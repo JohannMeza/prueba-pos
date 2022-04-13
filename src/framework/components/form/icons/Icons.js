@@ -1,0 +1,56 @@
+import CloseIcon from '@mui/icons-material/Close';
+import CheckIcon from '@mui/icons-material/Check';
+import SearchIcon from '@mui/icons-material/Search';
+import AddIcon from '@mui/icons-material/Add';
+import AddCircleOutlineIcon from '@mui/icons-material/AddCircleOutline';
+import EditIcon from '@mui/icons-material/Edit';
+import DeleteIcon from '@mui/icons-material/Delete';
+import ArrowBackIcon from '@mui/icons-material/ArrowBack';
+import SaveIcon from '@mui/icons-material/Save';
+import PowerSettingsNewIcon from '@mui/icons-material/PowerSettingsNew';
+import DownloadIcon from '@mui/icons-material/Download';
+import PublishIcon from '@mui/icons-material/Publish';
+import { FilterList, DeleteSweep } from '@mui/icons-material';
+import LocalPrintshopIcon from '@mui/icons-material/LocalPrintshop';
+import FileDownloadIcon from '@mui/icons-material/FileDownload';
+import PrintIcon from '@mui/icons-material/Print';
+import CheckCircleIcon from '@mui/icons-material/CheckCircle';
+import SendIcon from '@mui/icons-material/Send';
+import Brightness4Icon from '@mui/icons-material/Brightness4';
+import Brightness7Icon from '@mui/icons-material/Brightness7';
+import { AccountCircle } from "@material-ui/icons";
+import ChevronLeftIcon from '@mui/icons-material/ChevronLeft';
+import NotificationsIcon from '@mui/icons-material/Notifications';
+import MenuIcon from '@mui/icons-material/Menu';
+import HistoryIcon from '@mui/icons-material/History';
+import ReplayIcon from '@mui/icons-material/Replay';
+
+export const ICON = {
+  CLOSE     : <CloseIcon />,
+  CHECK     : <CheckIcon />,
+  SEARCH    : <SearchIcon />,
+  ADD       : <AddIcon />,
+  ADD_CIRCLE: <AddCircleOutlineIcon />,
+  EDIT      : <EditIcon />,
+  DELETE    : <DeleteIcon />,
+  BACK      : <ArrowBackIcon/>,
+  SAVE      : <SaveIcon/>,
+  ON        : <PowerSettingsNewIcon/>,
+  DOWNLOAD  : <DownloadIcon/>,
+  UPLOAD    : <PublishIcon/>,
+  FILTER    : <FilterList/>,
+  CANCEL    : <DeleteSweep/>,
+  PRINT     : <PrintIcon/>,
+  LOCAL_PRINT_SHOP: <LocalPrintshopIcon/>,
+  FILE_DOWNLOAD: <FileDownloadIcon/>,
+  SUCCESS   : <CheckCircleIcon color="success"/>,
+  SEND      : <SendIcon/>,
+  LIGHT     : <Brightness7Icon/>,
+  DARK      : <Brightness4Icon/>,
+  ACCOUNT      : <AccountCircle/>,
+  LEFT      : <ChevronLeftIcon/>,
+  NOTIFY      : <NotificationsIcon/>,
+  MENU      : <MenuIcon/>,
+  HISTORY      : <HistoryIcon/>,
+  REPLAY      : <ReplayIcon/>,
+};

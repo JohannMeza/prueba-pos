@@ -1,0 +1,99 @@
+import React, { useEffect, useState } from 'react';
+import { useHistory  } from 'react-router-dom'
+import { Button, Table, TableBody, TableCell, TableContainer, TableHead, Stack, TableRow, TablePagination} from '@mui/material';
+import Paper from '@mui/material/Paper';
+import IconButton from '@mui/material/IconButton';
+import EditIcon from '@mui/icons-material/Edit';
+import Box from '@mui/material/Box';
+import Title from '../../../../framework/layout/dashboard-layout/Title';
+import AddIcon from '@mui/icons-material/Add';
+import FileDownloadIcon from '@mui/icons-material/FileDownload';
+import { LoadUtil } from '../../../../framework/util/LoadUtil';
+import { EnvConstants } from '../../../../EnvConstants';
+import PrintIcon from '@mui/icons-material/Print';
+
+const TableAdminSalidaAlmacen = ({title, columns, data, startRow, endRow, total, onChangePage, onChangeRow}) => {
+  const { push } = useHistory();
+  const [page, setPage] = useState(endRow);
+  const [rowsPerPage, setRowsPerPage] = useState(startRow);
+  const [list, setList] = useState([]);
+
+  const handleChangePage = (event, newPage) => {
+      setPage(newPage);
+      if(onChangePage){
+        onChangePage(event, newPage);
+      }
+  };
+
+  const handleChangeRowsPerPage = (event) => {
+      setRowsPerPage(parseInt(event.target.value, 10));
+      setPage(0);
+      if(onChangeRow){
+        onChangeRow(event);
+      }
+  };
+ 
+
+
+
+  
+  return (
+    <Box sx={{ width: '100%' }}>  
+        <Title>{title}</Title>
+        <br/>      
+        <Stack spacing={2} direction="row" justifyContent="right" alignItems="right">
+          <Button className={"button-secondary"} variant="contained" startIcon={<FileDownloadIcon />} size="small"> DESCARGAR </Button> 
+          <Button className={"button-secondary"} variant="contained" startIcon={<PrintIcon />} size="small" onClick={() => alert("Trabajando...")}> REPORTE </Button>
+          <Button className="button-blue" variant="contained" startIcon={<AddIcon />} size="small" onClick={() => {
+            localStorage.setItem('id', '')
+            push(`/almacen/salida-almacen/salida-almacen`)}}> NUEVO </Button> 
+        </Stack>
+        <br/>     
+        <TableContainer component={Paper}>
+          <Table sx={{ minWidth: 650 }} size="small" aria-label="a dense table">
+            <TableHead className={"header-table"}>
+              <TableRow>
+                  {
+                      columns?.map( head => (
+                        <TableCell align="center" key={head.name}>{head.name}</TableCell>
+                      ))
+                  }
+              </TableRow>
+            </TableHead>
+            <TableBody>
+            {(data?.length > 0) ? data.map((row,i) => (
+              <TableRow
+              key={row.ID_ORDEN_SALIDA}
+              sx={{ '&:last-child td, &:last-child th': { border: 0 } }}
+              >
+                <TableCell align="center">{row.CORRELATIVO}</TableCell>                  
+                <TableCell align="center">{row.FECHA_PROCESADO}</TableCell>                           
+                <TableCell align="center">{row.AREA}</TableCell>
+                <TableCell align="center">{row.MOTIVO_SALIDA}</TableCell>           
+                <TableCell align="center" key={row.ESTADO}>{row.ESTADO}</TableCell>
+                <TableCell align="center" key={i}>                    
+                  <IconButton aria-label="edit" color="primary"  onClick={() => {
+                      localStorage.setItem('id', `${row.ID_ORDEN_SALIDA}`)
+                      push(`/almacen/salida-almacen/salida-almacen/${row.ID_ORDEN_SALIDA}`)
+                  }}>
+                    <EditIcon fontSize="inherit"/>
+                  </IconButton>
+                </TableCell>
+              </TableRow>
+            )) : <></>}
+            </TableBody>
+          </Table>
+        </TableContainer>
+        <TablePagination               
+          component="div"
+          count={total || 1}
+          rowsPerPage={rowsPerPage}
+          page={page}
+          onPageChange={handleChangePage}
+          onRowsPerPageChange={handleChangeRowsPerPage}
+        />
+    </Box>
+  );
+}
+
+export default TableAdminSalidaAlmacen;

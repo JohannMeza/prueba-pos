@@ -1,0 +1,24 @@
+ {
+  "short_name": "PSA",
+  "name": "Pastelería San Antonio",
+  "description": "Pastelería San Antonio",
+  "icons": [
+    {
+      "src": "icons-192.png",
+      "type": "image/png",
+      "sizes": "192x192"
+    },
+    {
+      "src": "icons-512.png",
+      "type": "image/png",
+      "sizes": "512x512",
+      "purpose": "any maskable"
+    }
+  ],
+  "start_url": "/",
+  "background_color": "#EBECFF",
+  "display": "standalone",
+  "scope": "/",
+  "theme_color": "#070942",
+  "orientation": "vertical"
+}
