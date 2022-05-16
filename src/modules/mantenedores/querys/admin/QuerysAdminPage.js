@@ -10,13 +10,13 @@ import { ICON } from '../../../../framework/components/form/icons/Icons';
 
 export const QuerysAdminPage = () => {
     //Con el context accederemos a los permisos o roles, tambien al loader general para cargas
-    const [ context, setContext ] = useContext(Context);
+    const { setLoader } = useContext(Context);
     const [ form, handleInputChange, reset ] = useForm( {descripcion: ''} );
     const [ pagination, setPagination ] = useState( { rowsPerPage: 10, page: 0, total: 0 } );
     const [ list, setList ] = useState([]);
 
     const searchQuerys = (rowsPerPage, page) => {
-        setContext({...context, loader: true});
+        setLoader(true);
         LoadUtil.loadByQueryId({
             url: EnvConstants.GET_FW_FORM_URL_LIST_BASE(),
             queryId: 4,
@@ -28,7 +28,7 @@ export const QuerysAdminPage = () => {
             fnOk: (resp) => {
                 setList(resp.dataList);
                 setPagination({total: resp.total, page, rowsPerPage});
-                setContext({...context, loader: false});
+                setLoader(false);
             }
         });
     }

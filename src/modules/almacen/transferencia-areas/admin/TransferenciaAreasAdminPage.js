@@ -129,6 +129,7 @@ export const TransferenciaAreasAdminPage = () => {
                     total={pagination.Total} 
                     startRow={pagination.StartRow} 
                     endRow={pagination.EndRow}
+                    filter={form}
                     onChangePage={(ev,page) => {
                         LoadUtil.loadByQueryId({
                             url: EnvConstants.GET_FW_FORM_URL_LIST_BASE(),

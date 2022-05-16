@@ -51,12 +51,15 @@ const OperacionLogisticaOCompraDetailPage = ({
   listOrdenCompraDetalle,
   listMonedas,
   searchOrdenCompra,
-  data,
+  dataCabecera,
   formulario,
   setFormulario,
   paginationOrdenCompra,
+  productsTable,
+  setProductsTable,
+  setSumaOrdenCompra,
+  setSumaPercepcionOrdenCompra,
 }) => {
-  // const { form, handleInputChange, reset } = UseOperacionLogisticaAdminPage();
   const [ form, setForm ] = useState({DESDE: DateUtil.getFirstDate ,HASTA: DateUtil.getDateFormat(0), NRO_ORDEN: ''});
   const [ viewTableOrdenCompra, setViewTableOrdenCompra ] = useState(handleOpen)
   const [ viewProductOrdenCompra, setViewProductOrdenCompra ] = useState(false)
@@ -65,15 +68,15 @@ const OperacionLogisticaOCompraDetailPage = ({
 
   const totalRow = () => {
 
-    const newListOrdenCompra = listOrdenCompra?.map(ordenCompra => {
-      return {
-        ID_ORDEN_COMPRA: ordenCompra?.ID_ORDEN_COMPRA,
-        NRO_ORDEN_COMPRA: ordenCompra?.NRO_ORDEN_COMPRA,
-        FECHA_REGISTRO: ordenCompra?.FECHA_REGISTRO,
-        ESTADO: ordenCompra?.ESTADO,
-        DETALLE: listOrdenCompraDetalle?.filter(detalle => ordenCompra.ID_ORDEN_COMPRA === detalle?.ID_ORDEN_COMPRA)
-      }
-    })
+    // const newListOrdenCompra = listOrdenCompra?.map(ordenCompra => {
+    //   return {
+    //     ID_ORDEN_COMPRA: ordenCompra?.ID_ORDEN_COMPRA,
+    //     NRO_ORDEN_COMPRA: ordenCompra?.NRO_ORDEN_COMPRA,
+    //     FECHA_REGISTRO: ordenCompra?.FECHA_REGISTRO,
+    //     ESTADO: ordenCompra?.ESTADO,
+    //     DETALLE: listOrdenCompraDetalle?.filter(detalle => ordenCompra.ID_ORDEN_COMPRA === detalle?.ID_ORDEN_COMPRA)
+    //   }
+    // })
 
     let sumaRow = 0;
     listOrdenCompra?.map(ordenCompra => {
@@ -94,21 +97,58 @@ const OperacionLogisticaOCompraDetailPage = ({
   }
 
   const save = (data) => {
-    const newData = data.filter(item => item.CHECK_ORDEN ? item : null)
-    console.log({
-      ORDEN_COMPRA: newData,
-    })
-    LoadUtil.loadByQueryId({
-      url: EnvConstants.GET_FW_FORM_URL_SAVE_BASE(),
-      queryId: 181,
-      params: {
-        ORDEN_COMPRA: JSON.stringify(newData),
-      },
-      fnOk: (resp) => {
-        return MessageUtil("success","En Hora buena!", 'La Cantidad Pendiente a sido Actualizada');
+    setSumaOrdenCompra(0)
+    let subTotal = 0;
+    let percepcion = 0;
+    let vacios = 0;
+    const newData = data.filter(item => item.CHECK_ORDEN ? item : null);
+
+    if(newData.length <= 0){
+      return MessageUtil("warning","Alerta", "Debe Seleccionar una Orden!");
+    }
+
+    newData.find(item => {
+      if (item.C_RECIBIDA == undefined || item.C_RECIBIDA === 0){
+        vacios +=1
+        return MessageUtil("warning","Alerta", `Debe Seleccionar una Cantidad Recibida del Producto ${item.NOMBRE_PRODUCTO}`);
+      } else {
+        console.log(item);
+        subTotal += item.C_RECIBIDA * item.PRECIO_UNITARIO;
+        percepcion += item.M_IMPUESTO2;
       }
-    }); 
-    handleClose()
+    })
+
+    setSumaOrdenCompra(subTotal);
+    setSumaPercepcionOrdenCompra(percepcion)
+    
+    if (vacios === 0) {
+      console.log({
+        ORDEN_COMPRA: newData,
+      })
+
+      const newProduct = newData.map(item => ({
+        ...item,
+        ID_ORDEN_COMPRA_PRODUCTO: item.ID_ORDEN_COMPRA_DETALLE,
+        IGV: (item.C_RECIBIDA * item.PRECIO_UNITARIO) * 0.18,
+        TOTAL: item.C_RECIBIDA * item.PRECIO_UNITARIO,
+        ID_AREA: dataCabecera?.ID_AREA,
+      }))
+
+      setProductsTable([...productsTable, ...newProduct]);
+
+      // LoadUtil.loadByQueryId({
+      //   url: EnvConstants.GET_FW_FORM_URL_SAVE_BASE(),
+      //   queryId: 181,
+      //   params: {
+      //     ORDEN_COMPRA: JSON.stringify(newData),
+      //   },
+      //   fnOk: (resp) => {
+      //     return MessageUtil("success","En Hora buena!", 'La Cantidad Pendiente a sido Actualizada');
+      //   }
+      // }); 
+      handleClose()
+    }
+    
   }
 
   useEffect(() => {
@@ -146,7 +186,7 @@ const OperacionLogisticaOCompraDetailPage = ({
                       <Controls.InputComponent label="Razón social" name="USUARIO_ESTADO" value={resultProveedorSelect?.label} disabled={true}/>
                     </Grid>  
                     <Grid item xs={12} sm={6} md={4} lg={3} xl={2} xxl={2}>
-                      <Controls.InputComponent label="Moneda" name="MONEDA" value={ listMonedas?.filter( moneda => moneda.value == data?.ID_MONEDA ? moneda?.label : '')[0]?.label || ''} disabled={true}/>
+                      <Controls.InputComponent label="Moneda" name="MONEDA" value={ listMonedas?.filter( moneda => moneda.value == dataCabecera?.ID_MONEDA ? moneda?.label : '')[0]?.label || ''} disabled={true}/>
                     </Grid> 
                   </Grid>
                 </Box>
@@ -180,7 +220,7 @@ const OperacionLogisticaOCompraDetailPage = ({
                     }} 
                   />
                   <Controls.ButtonComponent title="Filtrar" className={"button-principal"} icon={ICON.FILTER} 
-                  onClick={() => searchOrdenCompra(10, 0, proveedorSelect)}
+                    onClick={() => searchOrdenCompra(10, 0, proveedorSelect)}
                   />
                 </Stack>
               </React.Fragment>
@@ -293,7 +333,7 @@ const TableOrdenCompra = ({ listOrdenCompra, setIdOrdenCompra, paginationOrdenCo
                 <TableHead className={"header-table"}>
                   <TableRow>
                     {
-                      HeaderTableOrdenCompra?.map( head => ( <TableCell align="center" key={head.name}>{head.name}</TableCell> ))
+                      HeaderTableOrdenCompra?.map( head => ( <TableCell align="left" key={head.name}>{head.name}</TableCell> ))
                     }
                   </TableRow>
                 </TableHead>
@@ -310,10 +350,10 @@ const TableOrdenCompra = ({ listOrdenCompra, setIdOrdenCompra, paginationOrdenCo
                         [classes.activate]: (row?.ID_ORDEN_COMPRA == color ? true : false)
                       })}
                     >
-                      <TableCell align="center">{row?.NRO_ORDEN_COMPRA}</TableCell>                  
-                      <TableCell align="center">{row?.FECHA_REGISTRO}</TableCell>              
-                      <TableCell align="center">{row?.ESTADO}</TableCell>
-                      <TableCell align="center">{row?.VALOR}</TableCell>         
+                      <TableCell align="left">{row?.NRO_ORDEN_COMPRA}</TableCell>                  
+                      <TableCell align="left">{row?.FECHA_REGISTRO}</TableCell>              
+                      <TableCell align="left">{row?.ESTADO}</TableCell>
+                      <TableCell align="left">{row?.VALOR}</TableCell>         
                     </TableRow>
                   )) : (
                     <TableRow>
@@ -357,7 +397,6 @@ const TableProductOrdenCompra = ({ idOrdenCompra, list, setList }) => {
       queryId: queryId,
       params: { ID_ORDEN_COMPRA: id },
       fnOk: (resp) => {
-        console.log(resp);
         setList(resp.dataList)
       },
     });
@@ -367,6 +406,8 @@ const TableProductOrdenCompra = ({ idOrdenCompra, list, setList }) => {
     const { name, checked } = e?.target;
     let new_list = [...list];
     new_list[index][name] = checked;
+    let pendiente = new_list[index]['CANTIDAD_PENDIENTE']
+    new_list[index]['C_RECIBIDA'] = checked ? Number(pendiente) : '0'
     setList(new_list);
   };
 
@@ -412,7 +453,7 @@ const TableProductOrdenCompra = ({ idOrdenCompra, list, setList }) => {
                   <TableRow>
                     <TableCell align="center"> Todos <Controls.CheckComponent checked={checkAll || false} name="checkAll" onChange={handleChangeCheckAll}/> </TableCell>
                     {
-                      HeaderTableProductOrdenCompra?.map( head => ( <TableCell align="center" key={head.name}>{head.name}</TableCell> ))
+                      HeaderTableProductOrdenCompra?.map( head => ( <TableCell align="left" key={head.name}>{head.name}</TableCell> ))
                     }
                   </TableRow>
                 </TableHead>
@@ -423,13 +464,13 @@ const TableProductOrdenCompra = ({ idOrdenCompra, list, setList }) => {
                         [classes.activate]: (row?.CHECK_ORDEN)
                       })}
                     >
-                      <TableCell align="center"><Controls.CheckComponent checked={row?.CHECK_ORDEN || false} name="CHECK_ORDEN" onChange={(e) => handleInputTableChange(e,i)}/> </TableCell>             
-                      <TableCell align="center">{row?.CODIGO_SAP}</TableCell>                  
-                      <TableCell align="center">{row?.NOMBRE_PRODUCTO}</TableCell>                  
-                      <TableCell align="center">{'PRESENTACION'}</TableCell>                  
-                      <TableCell align="center">{row?.CANTIDAD_PENDIENTE}</TableCell>
-                      <TableCell align="center">{row?.PRECIO_UNITARIO}</TableCell>
-                      <TableCell align="center">
+                      <TableCell align="left"><Controls.CheckComponent checked={row?.CHECK_ORDEN || false} name="CHECK_ORDEN" onChange={(e) => handleInputTableChange(e,i)}/> </TableCell>             
+                      <TableCell align="left">{row?.CODIGO_SAP}</TableCell>                  
+                      <TableCell align="left">{row?.NOMBRE_PRODUCTO}</TableCell>                  
+                      <TableCell align="left">{'PRESENTACION'}</TableCell>                  
+                      <TableCell align="left">{row?.CANTIDAD_PENDIENTE}</TableCell>
+                      <TableCell align="left">{row?.PRECIO_UNITARIO}</TableCell>
+                      <TableCell align="left">
                         <div className={classes.cantidadRecibida}>
                           <Controls.InputComponent
                             type='number'
@@ -440,7 +481,7 @@ const TableProductOrdenCompra = ({ idOrdenCompra, list, setList }) => {
                           />
                         </div>
                       </TableCell>
-                      <TableCell align="center">{row?.FECHA_ESTIMADA_ENTREGA}</TableCell>              
+                      <TableCell align="left">{row?.FECHA_ESTIMADA_ENTREGA}</TableCell>              
                     </TableRow>
                   )) : (
                     <TableRow>

@@ -12,7 +12,7 @@ import { LoadUtil } from '../../../../framework/util/LoadUtil';
 import { EnvConstants } from '../../../../EnvConstants';
 import PrintIcon from '@mui/icons-material/Print';
 
-const TableAdminTransferenciaAreas = ({title, columns, data, startRow, endRow, total, onChangePage, onChangeRow}) => {
+const TableAdminTransferenciaAreas = ({title, columns, data, startRow, endRow, total, onChangePage, onChangeRow, filter}) => {
   const { push } = useHistory();
   const [page, setPage] = useState(endRow);
   const [rowsPerPage, setRowsPerPage] = useState(startRow);
@@ -34,17 +34,28 @@ const TableAdminTransferenciaAreas = ({title, columns, data, startRow, endRow, t
       }
   };
  
+  const searchReportTransferenciaAreas = () => {       
+      LoadUtil.loadByQueryId({
+          url: EnvConstants.GET_FW_URL_REPORT_BASE(),
+          queryId: 224,
+          params: {...filter},
+          fnOk: (resp) => {
+              const link = document.createElement('a');
+              link.href = resp?.mime + resp?.base64;
+              link.download = resp?.fileName;
+              document.body.appendChild(link);
+              link.click();
+              link.parentNode.removeChild(link);
+          }
+      });
+  };
 
-
-
-  
   return (
     <Box sx={{ width: '100%' }}>  
         <Title>{title}</Title>
         <br/>      
-        <Stack spacing={2} direction="row" justifyContent="right" alignItems="right">
-          <Button className={"button-secondary"} variant="contained" startIcon={<FileDownloadIcon />} size="small"> DESCARGAR </Button> 
-          <Button className={"button-secondary"} variant="contained" startIcon={<PrintIcon />} size="small" onClick={() => alert("Trabajando...")}> REPORTE </Button>
+        <Stack spacing={2} direction="row" justifyContent="right" alignItems="right">        
+          <Button className={"button-secondary"} variant="contained" startIcon={<FileDownloadIcon />} size="small" onClick={searchReportTransferenciaAreas}> DESCARGAR </Button>           
           <Button className="button-blue" variant="contained" startIcon={<AddIcon />} size="small" onClick={() => {
             localStorage.setItem('id', '')
             push(urlBaseOpcion)}}> NUEVO </Button>

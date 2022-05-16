@@ -2,19 +2,22 @@ import * as React from 'react';
 import {TextField, Checkbox, Autocomplete} from '@mui/material';
 import CheckBoxOutlineBlankIcon from '@mui/icons-material/CheckBoxOutlineBlank';
 import CheckBoxIcon from '@mui/icons-material/CheckBox';
+import { UserUtil } from '../../../../util/UserUtil';
 
-export const SearchComponent = React.memo(({list, label, onChange, value, name, disabled, multiple, className, error = null}) => {
-  const newList = [{value: 0, label: 'Seleccione'}, ...list];
-
+export const SearchComponent = React.memo(({list, label, onChange, value = null, name, disabled, multiple, className, error = null}) => {
+  const newList = [{value: 0, label: ''}, ...list];
 
   const handleChange = (ev, newValues) => { 
+    
     if(onChange){
-        const ev = {target: { name , value: newValues?.value}}
         if(multiple){
-          onChange(ev, newValues);
+          const new_values = newValues.map(x => x.value ).join(',');
+          const e = {target: { name , value: new_values}}
+          onChange(e);
         }
         else{
-          onChange(ev);
+          const e = {target: { name , value: newValues?.value}}
+          onChange(e);
         }
     }
   }
@@ -23,7 +26,6 @@ export const SearchComponent = React.memo(({list, label, onChange, value, name, 
   const checkedIcon = <CheckBoxIcon fontSize="small" />;
 
   return (
-        
           (multiple) ? 
           <Autocomplete
             multiple
@@ -36,29 +38,32 @@ export const SearchComponent = React.memo(({list, label, onChange, value, name, 
             getOptionLabel={(option) => option.label ? option.label : ''}
             name={name} 
             size="small"
-            value={value || []} 
-            // getoptionselected={(option, val) => val.id == option.id}
-            isOptionEqualToValue={(option,val) => val.value == option.value}
+            value={(value.length > 0) ? list.filter((item) => value.includes(item.value)) : []} 
+            disabled={disabled || false}
             renderOption={(props, option, { selected }) => (
               <li {...props}>
                 <Checkbox
                   icon={icon}
                   checkedIcon={checkedIcon}
-                  style={{ marginRight: 8 }}
+                  style={{ marginRight: 2 }}
                   checked={selected}
                 />
                 {option.label}
               </li>
             )}
             renderInput={(params) => (
-              <TextField {...params} label={label} size="small"/>
+              <TextField {...params} label={label} size="small"
+              {...(error && {error:true, helperText: error})}
+              />
             )}
+            sx={{ width: '100%' }}
         />
         :
         <Autocomplete
-            disablePortal
+            //disablePortal
+            disabled={disabled || false}
             style={{ width: "100%"}}
-            freeSolo
+            //freeSolo
             options={newList}
             className={className || ''}
             onChange={handleChange} 
@@ -67,23 +72,31 @@ export const SearchComponent = React.memo(({list, label, onChange, value, name, 
             getOptionLabel={(option) => option?.label || ''}
             name={name} 
             size="small"
-            value={ (value != 0) ? newList.find(x => x.value == value) : {value: 0, label: 'Seleccione'} } 
-            disabled={disabled || false}
-            isOptionEqualToValue={(option,value) => option.value == value.value}
+            value={ (value != undefined || value != null || value != 0 || value != '') ? newList.find(x => x.value == value) : {value: 0, label: ''}}
+            isOptionEqualToValue={(option,value) => option?.value == value?.value}
+            renderOption={(props, option) => {
+              return (
+                <li {...props} key={option.value+ UserUtil.getKey()}>
+                  {option.label}
+                </li>
+              );
+            }}
+            // popupIcon={ICON.SEARCH}
             renderInput={(params) => 
               <TextField 
+              disabled={disabled || false}
               label={label}  
-              inputProps={{
-                ...params.inputProps,
-              }}
+              InputProps={{
+                inputProps: { 
+                    readOnly: disabled || false
+                },
+              }
+              }
               {...params}
-              {...(error && {error:true, helperText: error})}
+              {...(error && {error:true, helperText: error, required: true})}
               />
             }
-        />
-        
-        
-        
+        />    
   );
 })
 

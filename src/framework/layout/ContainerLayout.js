@@ -1,19 +1,19 @@
-import React, { createContext } from 'react';
+import React, { createContext, useState } from 'react';
 import { ContainerRoutes } from '../../routers/ContainerRoutes';
 import Controls from '../components/Controls';
-
 
 export const Context = React.createContext({});
 
 const ContainerLayout = () => {
 
-    const [ context, setContext ] = React.useState({loader: false, permisos: [], params: {}})
+    const [ loader, setLoader ] = useState(false);
 
+    
     return (
       <>
-        <Context.Provider value={[ context, setContext ]}>
+        <Context.Provider value={{ loader, setLoader }}>
           <ContainerRoutes />
-          <Controls.SimpleBackdrop open={ context.loader }/>
+          <Controls.SimpleBackdrop open={ loader }/>
         </Context.Provider>
       </>
     );

@@ -19,6 +19,5 @@
   "background_color": "#EBECFF",
   "display": "standalone",
   "scope": "/",
-  "theme_color": "#070942",
-  "orientation": "vertical"
+  "theme_color": "#070942"
 }

@@ -11,7 +11,7 @@ import { ICON } from '../../../../framework/components/form/icons/Icons';
 
 export const PorcionamientoAdminPage = memo(() => {
     //Con el context accederemos a los permisos o roles, tambien al loader general para cargas
-    const [ context, setContext ] = useContext(Context);
+    const { setLoader } = useContext(Context);
     const [ form, handleInputChange, reset ] = useForm({DESDE: DateUtil.getFirstDate ,HASTA: DateUtil.getDateFormat(0), ID_TIENDA: 0, ID_TIENDA_AREA_ALMACEN: 0, ID_ESTADO: 0, ID_PRODUCTO: 0 });
     const { DESDE, HASTA, ID_TIENDA, ID_TIENDA_AREA_ALMACEN, ID_ESTADO, ID_PRODUCTO } = form; 
 
@@ -63,7 +63,7 @@ export const PorcionamientoAdminPage = memo(() => {
     }
 
     const searchPorcionamiento = (rowsPerPage, page) => {
-        setContext({...context, loader: true});
+        setLoader(true);
         LoadUtil.loadByQueryId({
             url: EnvConstants.GET_FW_FORM_URL_LIST_BASE(),
             queryId: 178,
@@ -75,7 +75,7 @@ export const PorcionamientoAdminPage = memo(() => {
             fnOk: (resp) => {
                 setList(resp.dataList);
                 setPagination({total: resp.total, page, rowsPerPage})
-                setContext({...context, loader: false});
+                setLoader(false);
             }
         });
     }

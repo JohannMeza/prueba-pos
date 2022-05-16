@@ -66,9 +66,9 @@ export const MenuLayout = () => {
                   <List component="div" disablePadding key={name}>
                     <ListItemButton component={CustomRouterLink} to={url} onClick={() => handleChangeOpcion(name)}>
                       <ListItemIcon>
-                        <i className={ICON} style={{color: '#070942', textAlign: 'center'}}></i>
+                        <i className={ICON} style={{color: 'white', textAlign: 'center'}}></i>
                       </ListItemIcon>
-                      <ListItemText primary={ name } />
+                      <ListItemText primary={ name } style={{color: 'white'}}/>
                     </ListItemButton>
                   </List>
                 </Tooltip>
@@ -81,9 +81,9 @@ export const MenuLayout = () => {
               <Tooltip title={name} key={`tool-tip-${name}`} placement="right">
                 <ListItemButton onClick={() => handleClick(name)}>
                   <ListItemIcon>
-                    <i className={ICON} style={{color: '#070942', textAlign: 'center'}}></i>
+                    <i className={ICON} style={{color: 'white', textAlign: 'center'}}></i>
                   </ListItemIcon>
-                  <ListItemText primary={name}/>
+                  <ListItemText primary={name} style={{color: 'white'}}/>
                     {(menu[ name ]) ? <ExpandLess /> : <ExpandMore />}
                 </ListItemButton>
               </Tooltip>

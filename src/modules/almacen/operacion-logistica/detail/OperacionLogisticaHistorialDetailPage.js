@@ -36,7 +36,7 @@ const useStyles = makeStyles({
   }
 });
 
-const OperacionLogisticaHistorialDetailPage = ({ handleOpen, handleClose, list, setList }) => {
+const OperacionLogisticaHistorialDetailPage = ({ handleOpen, handleClose, list, listHistorialOrdenProducts }) => {
   const [data, setData] = useState([]);
 
   const formatHour = (s) => {
@@ -50,16 +50,15 @@ const OperacionLogisticaHistorialDetailPage = ({ handleOpen, handleClose, list, 
     }
   }
   
-  useEffect(() => {
-    if (list.length > 0) {
-      const NewData = list.map(el => ({
-        ...el,
-        TIME: formatHour(el?.FECHA_EMITIDO)
-      }))
-      setData(NewData)
-      console.log(NewData);
-    }
-  }, [ list ])
+  // useEffect(() => {
+  //   if (list.length > 0) {
+  //     const NewData = list.map(el => ({
+  //       ...el,
+  //       TIME: formatHour(el?.FECHA_EMITIDO)
+  //     }))
+  //     setData(NewData)
+  //   }
+  // }, [ list ])
 
   return (
     <>
@@ -77,7 +76,8 @@ const OperacionLogisticaHistorialDetailPage = ({ handleOpen, handleClose, list, 
           HISTORIAL DE PRODUCTO
         </BootstrapDialogTitle>
         <TableOrdenCompra
-          list={data}
+          list={list}
+          listHistorialOrdenProducts={listHistorialOrdenProducts}
         />
         <DialogActions>
           <Stack
@@ -97,8 +97,21 @@ const OperacionLogisticaHistorialDetailPage = ({ handleOpen, handleClose, list, 
   );
 };
 
-const TableOrdenCompra = ({ list }) => {
+const TableOrdenCompra = ({ list, listHistorialOrdenProducts }) => {
   const classes = useStyles();
+
+  const HeaderTableHistorialCompraProducto = [
+    { name: 'FECHA Y HORA'},
+    { name: 'N° ORDEN COMPRA'},
+    { name: 'CÓDIGO ARTICULO'},
+    { name: 'NOMBRE ARTICULO'},
+    { name: 'MARCA Y PRESENTACIÓN'},
+    { name: 'PROVEEDOR'},
+    { name: 'MONEDA'},
+    { name: 'CANTIDAD'},
+    { name: 'PRECIO'},
+    { name: 'VALOR'},
+  ]
 
   const HeaderTableHistorialIngreso = [
     { name: 'FECHA Y HORA'},
@@ -113,50 +126,100 @@ const TableOrdenCompra = ({ list }) => {
   ]
 
   return (
-    <Paper sx={{ p: 2, display: "flex", flexDirection: "column", mt: 3 }}>
-      <Box>
-        <Grid container spacing={2}>
-          <Grid item xs={12} sm={12} md={12} lg={12} xl={12} xxl={12}>
-            <TableContainer component={Paper}>
-              <Table sx={{ minWidth: 650 }} size="small" aria-label="a dense table">
-                <TableHead className={"header-table"}>
-                  <TableRow>
-                    {
-                      HeaderTableHistorialIngreso?.map( head => ( <TableCell align="center" key={head.name}>{head.name}</TableCell> ))
-                    }
-                  </TableRow>
-                </TableHead>
-                <TableBody>
-                  {(list?.length > 0) ? list.map((row,i) => (
-                    <TableRow key={row?.ID_OPERACION_LOGISTICA} sx={{ '&:last-child td, &:last-child th': { border: 0 } }} >
-                      <TableCell align="center">{`${row?.FECHA_EMISION} ${row?.TIME}`}</TableCell>              
-                      <TableCell align="center">{row?.CORRELATIVO}</TableCell>              
-                      <TableCell align="center">{row?.RAZON_SOCIAL}</TableCell>
-                      <TableCell align="center">{row?.C_RECIBIDA}</TableCell>
-                      <TableCell align="center">{row?.U_INVENTARIO}</TableCell>
-                      <TableCell align="center">{row?.PRECIO_UNITARIO}</TableCell>
-                      <TableCell align="center">{row?.IGV}</TableCell>
-                      <TableCell align="center">{row?.TOTAL}</TableCell>         
-                      <TableCell align="center">{row?.USERNAME}</TableCell>         
-                    </TableRow>
-                  )) : (
+    <Grid container spacing={2}>            
+      <Grid item xs={12} sm={12} md={12} lg={12} xl={12} xxl={12}>
+        <Paper sx={{ p: 2, display: "flex", flexDirection: "column", mt: 3 }}>
+          <React.Fragment>
+            <Box sx={{ width: '100%' }}>  
+              <Controls.Title>Historial de Compras del Producto</Controls.Title>
+              <TableContainer component={Paper}>
+                <Table sx={{ minWidth: 650 }} size="small" aria-label="a dense table">
+                  <TableHead className={"header-table"}>
                     <TableRow>
-                      <TableCell
-                        p={10}
-                        colSpan={HeaderTableHistorialIngreso.length}
-                        align="center"
-                      >
-                        No hay datos
-                      </TableCell>
+                      {
+                        HeaderTableHistorialCompraProducto?.map( head => ( <TableCell align="center" key={head.name}>{head.name}</TableCell> ))
+                      }
                     </TableRow>
-                  )}
-                </TableBody>
-              </Table>
-            </TableContainer>
-          </Grid>
-        </Grid>
-      </Box>
-    </Paper>
+                  </TableHead>
+                  <TableBody>
+                    {(listHistorialOrdenProducts?.length > 0) ? listHistorialOrdenProducts.map((row,i) => (
+                      <TableRow key={row?.ID_ORDEN_COMPRA} sx={{ '&:last-child td, &:last-child th': { border: 0 } }} >
+                        {/* <TableCell align="center">{`${row?.FECHA_EMISION} ${row?.TIME}`}</TableCell>               */}
+                        <TableCell align="center">{`${row?.FECHA_REGISTRADA}`}</TableCell>              
+                        <TableCell align="center">{row?.NRO_ORDEN_COMPRA}</TableCell>              
+                        <TableCell align="center">{row?.CODIGO_PRODUCTO}</TableCell>
+                        <TableCell align="center">{row?.NOMBRE_CORTO}</TableCell>
+                        <TableCell align="center">{row?.DESCRIPCION_PRESENTACION}</TableCell>
+                        <TableCell align="center">{row?.RAZON_SOCIAL}</TableCell>
+                        <TableCell align="center">{row?.MONEDA}</TableCell>
+                        <TableCell align="center">{row?.CANTIDAD}</TableCell>         
+                        <TableCell align="center">{row?.PRECIO_UNITARIO}</TableCell>         
+                        <TableCell align="center">{(row?.CANTIDAD * row?.PRECIO_UNITARIO).toFixed(3)}</TableCell>         
+                      </TableRow>
+                    )) : (
+                      <TableRow>
+                        <TableCell
+                          p={10}
+                          colSpan={HeaderTableHistorialCompraProducto.length}
+                          align="center"
+                        >
+                          No hay datos
+                        </TableCell>
+                      </TableRow>
+                    )}
+                  </TableBody>
+                </Table>
+              </TableContainer>
+            </Box>
+          </React.Fragment>
+        </Paper>
+        <br/>
+        <Paper sx={{ p: 2, display: "flex", flexDirection: "column", mt: 3 }}>
+          <React.Fragment>
+            <Box sx={{ width: '100%' }}>  
+              <Controls.Title>Historial de Ingresos</Controls.Title>
+              <TableContainer component={Paper}>
+                <Table sx={{ minWidth: 650 }} size="small" aria-label="a dense table">
+                  <TableHead className={"header-table"}>
+                    <TableRow>
+                      {
+                        HeaderTableHistorialIngreso?.map( head => ( <TableCell align="center" key={head.name}>{head.name}</TableCell> ))
+                      }
+                    </TableRow>
+                  </TableHead>
+                  <TableBody>
+                    {(list?.length > 0) ? list.map((row,i) => (
+                      <TableRow key={row?.ID_OPERACION_LOGISTICA} sx={{ '&:last-child td, &:last-child th': { border: 0 } }} >
+                        {/* <TableCell align="center">{`${row?.FECHA_EMISION} ${row?.TIME}`}</TableCell>               */}
+                        <TableCell align="center">{`${row?.FECHA_EMISION}`}</TableCell>              
+                        <TableCell align="center">{row?.CORRELATIVO}</TableCell>              
+                        <TableCell align="center">{row?.RAZON_SOCIAL}</TableCell>
+                        <TableCell align="center">{row?.C_RECIBIDA}</TableCell>
+                        <TableCell align="center">{row?.U_INVENTARIO}</TableCell>
+                        <TableCell align="center">{row?.PRECIO_UNITARIO}</TableCell>
+                        <TableCell align="center">{row?.IGV}</TableCell>
+                        <TableCell align="center">{row?.TOTAL}</TableCell>         
+                        <TableCell align="center">{row?.USERNAME}</TableCell>         
+                      </TableRow>
+                    )) : (
+                      <TableRow>
+                        <TableCell
+                          p={10}
+                          colSpan={HeaderTableHistorialIngreso.length}
+                          align="center"
+                        >
+                          No hay datos
+                        </TableCell>
+                      </TableRow>
+                    )}
+                  </TableBody>
+                </Table>
+              </TableContainer>
+            </Box>
+          </React.Fragment>
+        </Paper>
+      </Grid>
+    </Grid>
   );
 };
 

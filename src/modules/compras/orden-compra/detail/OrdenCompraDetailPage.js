@@ -17,7 +17,7 @@ import { ModalSearchPresentaciones } from '../../modals/ModalPresentacion';
 export const OrdenCompraDetailPage = memo(() => {
     const { push } = useHistory();
     //Con el context accederemos a los permisos o roles, tambien al loader general para cargas
-    const [ context, setContext ] = useContext(Context);
+    const { setLoader } = useContext(Context);
     const initialValues = {
         ID_ORDEN_COMPRA: 0, 
         NRO_ORDEN_COMPRA: '', 
@@ -434,7 +434,7 @@ export const OrdenCompraDetailPage = memo(() => {
     }
 
     const loadOrdenCompra = () => {
-        setContext({...context, loader: true});
+        setLoader(true);
         LoadUtil.loadByQueryId({
             url: EnvConstants.GET_FW_FORM_URL_SEARCH_BASE(),
             queryId: 162,
@@ -452,7 +452,7 @@ export const OrdenCompraDetailPage = memo(() => {
                     setData({...data})
                 }
 
-                setContext({...context, loader: false});
+                setLoader(false);
             }
         });
     }

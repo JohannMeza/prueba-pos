@@ -22,8 +22,12 @@ export const SelectComponent = React.memo(({list, label, onChange, value, name, 
           name={name}
           select
           fullWidth
-          disabled={disabled || false}
-          {...(error && {error:true, helperText: error})}
+          InputProps={{
+            inputProps: { 
+                readOnly: disabled || false
+            }
+          }}
+          {...(error && {error:true, helperText: error, required: true})}
         >
           <MenuItem value={0} key={"Seleccione"}>Seleccione</MenuItem>
           
