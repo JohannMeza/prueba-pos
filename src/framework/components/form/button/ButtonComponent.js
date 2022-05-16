@@ -1,20 +1,27 @@
 import * as React from 'react';
 import { Button, Tooltip, IconButton } from '@mui/material';
 
-export const ButtonIconComponent = ({title, icon, onClick, color}) => {
+export const ButtonIconComponent = ({title, icon, onClick, color, disabled,className}) => {
   
+    const handleClick = (e) => {
+      if(onClick) {
+        onClick(e);
+      }
+    }
+    
+
     return (
-        <Tooltip title={title || ''}>
-          <IconButton onClick={onClick} color={color || 'primary'} size="small">
+        <Tooltip title={title || ''} placement="top">
+          <IconButton className={className || 'css-font-blue'} onClick={onClick} color={color || 'primary'} size="small" disabled={disabled || false} >
             {icon}
           </IconButton>
         </Tooltip>
     );
 }
 
-export const ButtonComponent = ({title, icon, onClick, className}) => {
+export const ButtonComponent = ({title, icon, onClick, className, disabled}) => {
   
     return (
-        <Button className={className || ''} variant="contained" startIcon={icon} onClick={onClick} size="small"> { title } </Button>
+        <Button disabled={disabled || false} className={className || 'button-principal'} variant="contained" startIcon={icon} onClick={onClick} size="small"> { title } </Button>
     );
 }

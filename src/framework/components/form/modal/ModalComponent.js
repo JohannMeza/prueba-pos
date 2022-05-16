@@ -45,17 +45,19 @@ export const BootstrapDialogTitle = (props) => {
 
 BootstrapDialogTitle.propTypes = {
   children: PropTypes.node,
-  onClose: PropTypes.func.isRequired
 };
 
 
-export const ModalComponent = ({handleOpen, handleClose, children, title, reset, onBackDrop, maxWidth}) => {
+export const ModalComponent = ({handleOpen, handleClose, children, title, reset, backDrop, maxWidth}) => {
 
   return (
     <>
       <BootstrapDialog
-        onClose={onBackDrop}
-        aria-labelledby="customized-dialog-title"
+        onClose={(ev,reason) => {
+          if(backDrop){
+            handleClose()
+          }
+        }}
         open={handleOpen}   
         maxWidth={maxWidth || "md"}     
       >

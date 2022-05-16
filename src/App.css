@@ -47,13 +47,15 @@
     color: white !important;
 }
 
+
+
 .button-secondary{
     background-color: white !important;
     color: #070942 !important;
 }
 
 .button-blue{
-    background-color: 00497E !important;
+    background-color: #00497E !important;
     color: white !important;
 }
 
@@ -199,15 +201,15 @@
 }
 
 .css-label-red{
-    color: red;
+    color: red !important;
 }
 
 .css-label-green{
-    color: green;
+    color: green !important;
 }
 
 .css-label-blue{
-    color: blue;
+    color: blue !important;
 }
 
 .css-md26zr-MuiInputBase-root-MuiOutlinedInput-root.Mui-disabled {
@@ -223,20 +225,127 @@
 }
 
 .css-font-blue-light{
-    color: #00497E;
+    color: #00497E !important;
 }
 
 .css-font-blue{
-    color: #070942;
+    color: #070942 !important;
+}
+
+.css-font-white{
+    color: white !important;
+}
+
+.css-font-gray{
+    color: gray !important;
 }
 
 .swal2-container{
     z-index: 1300 !important;
 }
 
-
 .css-jedpe8-MuiSelect-select-MuiInputBase-input-MuiOutlinedInput-input.Mui-disabled {
     -webkit-text-fill-color: black  !important;
     cursor: not-allowed !important;
     color: black  !important;
+}
+
+.stack-btn-center{
+    margin-top: 0.25rem;
+}
+
+.css-border-red{
+    border: 1px solid red !important;
+    border-radius: 4px !important;
+    color: red !important;
+}
+
+.css-border-green{
+    border: 1px solid green !important;
+    border-radius: 4px !important;
+    color: green !important;
+}
+
+.css-ul{
+    margin-top: 0px;
+    margin-bottom: 0px;
+}
+
+.color-gray{
+    color: gray !important;
+}
+
+.color-principal{
+    color: rgb(7, 9, 66) !important
+}
+
+.button-disabled{
+    background-color: gray !important;
+    color: white !important;
+}
+
+
+/* Estilos del contenedor */
+/* .container {
+    padding: 1rem 1.5rem;
+    width: 300px;
+    height: 400px;
+    background-color: #fff;
+    border-radius: 0.25rem;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+    color: #333;
+    font-family: sans-serif;
+    text-align: justify;
+    line-height: 1.3;
+    overflow: auto;
+  } */
+  
+
+  
+  /* Tamaño del scroll */
+  ::-webkit-scrollbar {
+    width: 9px;     /* Tamaño del scroll en vertical */
+    height: 9px;    /* Tamaño del scroll en horizontal */
+    display: auto;  /*Ocultar scroll*/
+  }
+  
+   /* Estilos barra (thumb) de scroll */
+  ::-webkit-scrollbar-thumb {
+    background: #ccc;
+    border-radius: 4px;
+  }
+  
+  ::-webkit-scrollbar-thumb:active {
+    background-color: #999999;
+  }
+  
+  ::-webkit-scrollbar-thumb:hover {
+    background: #b3b3b3;
+    box-shadow: 0 0 2px 1px rgba(0, 0, 0, 0.2);
+  }
+  
+   /* Estilos track de scroll */
+  ::-webkit-scrollbar-track {
+    background: #e1e1e1;
+    border-radius: 4px;
+  }
+  
+  ::-webkit-scrollbar-track:hover, 
+  ::-webkit-scrollbar-track:active {
+    background: #d4d4d4;
+  }
+  
+
+  .css-bg-stock{
+      background-color: #D6D8F9;
+  }
+
+
+  .css-navigate{
+      background-color: #070942;
+  }
+
+  .css-footer{
+    top: 'auto';
+    bottom: 0
 }

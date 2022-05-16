@@ -5,10 +5,12 @@ import Controls from '../../../../framework/components/Controls';
 import { ICON } from '../../../../framework/components/form/icons/Icons';
 import { LoadUtil } from '../../../../framework/util/LoadUtil';
 import { useForm } from '../../../../hooks/useForm';
+import { UserUtil } from '../../../../util/UserUtil';
 import { EnvConstants } from '../../../../EnvConstants';
 import { DateUtil } from '../../../../util/DateUtil';
 import { Context } from '../../../../framework/layout/ContainerLayout';
 import { makeStyles } from '@material-ui/core/styles';
+import { MessageUtil } from '../../../../util/MessageUtil';
 
 const useStyles = makeStyles({
   operacionesContainer: {
@@ -59,22 +61,49 @@ const useStyles = makeStyles({
     padding: 0,
     margin: 0,
     // backgroundColor: "blue",
+  },
+  tienda: {
+    width: "180px",
+  },
+  proveedor: {
+    width: "250px",
   }
 });
 
 export const OperacionLogisticaAdminPage = memo(() => {
   //Con el context accederemos a los permisos o roles, tambien al loader general para cargas
-  const [ context, setContext ] = useContext(Context);
-  const [ form, handleInputChange, reset ] = useForm({DESDE: DateUtil.getFirstDate ,HASTA: DateUtil.getDateFormat(0), ID_TIENDA: '', ID_PROVEEDOR: '', ID_ESTADO: 0});
-  const { DESDE, HASTA, ID_TIENDA, ID_PROVEEDOR, ID_ESTADO } = form;
+  const { setLoader } = useContext(Context);
+  const [ form, setForm ] = useState({DESDE: DateUtil.getFirstDate ,HASTA: DateUtil.getDateFormat(0), ID_TIENDA: '', ID_PROVEEDOR: '', ID_ESTADO: ''});
   const [ proveedores, setProveedores ] = useState([]);
   const [ tiendas, setTiendas ] = useState([]);
   const [ estados, setEstados ] = useState([]);
   const [ list, setList ] = useState([]);
+  const [ listBack, setListBack ] = useState([]);
   const [ pagination, setPagination ] = useState( { rowsPerPage: 10, page: 0, total: 0 } );
   const [ checkAll, setCheckAll ] = useState(false);
   const [ confirmDialog, setConfirmDialog ] = useState({ isOpen: false, title: '', subTitle: '' });
+  const [ proveedorSelect, setProveedorSelect ] = useState(0);
+  const [ canjeTotal, setCanjeTotal ] = useState(0);
 
+  const handleInputChange = ({ target }) => {
+    setForm({...form, [target.name]: (target.type == 'checkbox' || target.type == 'radio') ? target.checked : target.value});
+
+    if(target.name == 'HASTA') {
+      if (target.value < form?.DESDE) {
+        setForm({...form, HASTA: DateUtil.getDateFormat('YYYY-MM-DD')})
+        return MessageUtil("warning","Alerta", "La fecha Hasta no puede ser menor a la fecha Desde!");
+      }
+    }
+  }
+
+  const reset = () => {
+    setForm({DESDE: DateUtil.getFirstDate ,HASTA: DateUtil.getDateFormat(0), ID_TIENDA: '', ID_PROVEEDOR: '', ID_ESTADO: ''});
+    setProveedorSelect(0);
+    if (tiendas.length === 1) {
+      setForm({DESDE: DateUtil.getFirstDate ,HASTA: DateUtil.getDateFormat(0), ID_PROVEEDOR: '', ID_ESTADO: '',  ID_TIENDA: tiendas[0].value})
+    }
+  }
+  
   const handleChangeCheckAll = (e) => {
     const { checked } = e?.target;
     let new_list = [...list];
@@ -85,11 +114,20 @@ export const OperacionLogisticaAdminPage = memo(() => {
     setList(new_list);
   }
 
+  const canjeTotalSum = () => {
+    setCanjeTotal(0);
+    list.forEach(document => {
+      if (document?.CHECK_ORDEN)    
+        setCanjeTotal(canjeTotal => (canjeTotal + document.TOTAL))
+    })
+  }
+
   const handleChangeCheck = (e, index) => {
     const { name, checked } = e?.target;
     let new_list = [...list];
     new_list[index][name] = checked;
     setList(new_list);
+    canjeTotalSum()
   };
 
   const loadTiendas = () => {
@@ -97,7 +135,7 @@ export const OperacionLogisticaAdminPage = memo(() => {
           url: EnvConstants.GET_FW_FORM_URL_LIST_BASE(),
           queryId: 22,
           fnOk: (resp) => {
-              setTiendas(resp.dataList);
+            setTiendas(resp.dataList);
           }
       });  
   }
@@ -115,7 +153,7 @@ export const OperacionLogisticaAdminPage = memo(() => {
   const loadEstados = () => {
       LoadUtil.loadByQueryId({
           url: EnvConstants.GET_FW_FORM_URL_LIST_BASE(),
-          queryId: 147,
+          queryId: 247,
           fnOk: (resp) => {
               setEstados(resp.dataList);
           }
@@ -123,7 +161,8 @@ export const OperacionLogisticaAdminPage = memo(() => {
   }
 
   const searchSolicitudCompra = (rowsPerPage, page) => {
-    setContext({...context, loader: true});
+    setLoader(true);  
+    console.log({...form});
     LoadUtil.loadByQueryId({
       url: EnvConstants.GET_FW_FORM_URL_LIST_BASE(),
       queryId: 170,
@@ -131,33 +170,16 @@ export const OperacionLogisticaAdminPage = memo(() => {
       StartRow: rowsPerPage,
       EndRow: page,
       OrderBy: '',
-      params: {...form},
+      params: {...form, ID_USER: UserUtil.getUserId()},
+      // params: {...form, ID_USER: 4},
       fnOk: (resp) => {
         setList(resp.dataList);
+        setListBack(resp.dataList);
         setPagination({total: resp.total, page, rowsPerPage});      
-        setContext({...context, loader: false});
+        setLoader(false);
       }
     });
   }
-
-  const handleDelete = (id) => {
-    console.log("delete");
-    setConfirmDialog({
-      isOpen: true,
-      title: 'Desea Eliminar esta línea?',
-      subTitle: ``,
-      onConfirm: () => { 
-        LoadUtil.loadByQueryId({
-          url: EnvConstants.GET_FW_FORM_URL_DELETE_BASE(),
-          queryId: 184,
-          params: { ID_OPERACION_LOGISTICA: id },
-          fnOk: (resp) => {
-            searchSolicitudCompra(pagination.rowsPerPage, pagination.page);
-          },
-        });
-      }
-    })
-  };
 
   const onChangePage = (ev, page) => {
       searchSolicitudCompra(pagination.rowsPerPage, page);
@@ -173,74 +195,220 @@ export const OperacionLogisticaAdminPage = memo(() => {
     loadEstados();
     searchSolicitudCompra(pagination.rowsPerPage, pagination.page);
   }, [])
+
+  useEffect(() => {
+    if (tiendas.length === 1) {
+      setForm({...form, ID_TIENDA: tiendas[0].value})
+    }
+  }, [tiendas])
   
   return (
-      <>
-        <Grid container spacing={3} >            
-          <Grid item xs={12}>
-            <Paper sx={{ p: 2, display: 'flex', flexDirection: 'column' }} >
-              <React.Fragment>                                      
-                <Box >
-                  <Controls.Title>Filtros de Búsqueda</Controls.Title>                                                 
-                  <Grid container spacing={2}>
-                    <Grid item xs={12} sm={6} md={4} lg={3} xl={2} xxl={2}>
-                        <Controls.SelectComponent label="Tienda" list={tiendas} name="ID_TIENDA" onChange={handleInputChange} value={ID_TIENDA}/>
-                    </Grid>
-                    <Grid item xs={12} sm={6} md={4} lg={3} xl={2} xxl={2}>
-                        <Controls.InputComponent type="date" label="Desde" name="DESDE" onChange={handleInputChange} value={DESDE}/>
-                    </Grid>  
-                    <Grid item xs={12} sm={6} md={4} lg={3} xl={2} xxl={2}>
-                        <Controls.InputComponent type="date" label="Hasta" name="HASTA" onChange={handleInputChange} value={HASTA}/>
-                    </Grid>  
-                    <Grid item xs={12} sm={6} md={4} lg={3} xl={2} xxl={2}>
-                        <Controls.SelectComponent label="Proveedor" list={proveedores} name="ID_PROVEEDOR" onChange={handleInputChange} value={ID_PROVEEDOR}/>
-                    </Grid>
-                    <Grid item xs={12} sm={6} md={4} lg={3} xl={2} xxl={2}>
-                        <Controls.SelectComponent label="Estado" list={estados} name="ID_ESTADO" onChange={handleInputChange} value={ID_ESTADO}/>
-                    </Grid>
+    <>
+      <Grid container spacing={3} >            
+        <Grid item xs={12}>
+          <Paper sx={{ p: 2, display: 'flex', flexDirection: 'column' }} >
+            <React.Fragment>                                      
+              <Box >
+                <Controls.Title>Filtros de Búsqueda</Controls.Title>                                                 
+                <Grid container spacing={2}>
+                  <Grid item xs={12} sm={6} md={4} lg={3} xl={2} xxl={2}>
+                    <Controls.SelectComponent label="Tienda" list={tiendas} name="ID_TIENDA" onChange={handleInputChange} value={form?.ID_TIENDA}/>
                   </Grid>
-                </Box>
-                <br/>  
-                <Stack spacing={2} direction="row" justifyContent="center" alignItems="center">
-                  <Controls.ButtonComponent title="Borrar Selección" className={"button-secondary"} icon={ICON.CANCEL} onClick={reset} />
-                  <Controls.ButtonComponent title="Filtrar" className={"button-principal"} icon={ICON.FILTER} onClick={() => searchSolicitudCompra(pagination.rowsPerPage, pagination.page)} />
-                </Stack>
-              </React.Fragment>
-            </Paper>
-            <br/>
-            <Paper sx={{ p: 2, display: 'flex', flexDirection: 'column' }}>
-              <React.Fragment>
-                <TableSolicitudCompra 
-                  title="Pedidos internos"
-                  data={list} 
-                  setData={setList} 
-                  total={pagination.total} 
-                  rowsPerPage={pagination.rowsPerPage} 
-                  page={pagination.page}
-                  onChangePage={onChangePage}
-                  onChangeRow={onChangeRow}
-                  onCheckAll={handleChangeCheckAll}
-                  onChangeCheck={handleChangeCheck}
-                  checkAll={checkAll}
-                  handleDelete={handleDelete}
-                />
-              </React.Fragment>
-              <Controls.ConfirmComponent confirmDialog={confirmDialog} setConfirmDialog={setConfirmDialog}/>
-            </Paper>
-          </Grid>
+                  <Grid item xs={12} sm={6} md={4} lg={3} xl={2} xxl={2}>
+                    <Controls.InputComponent type="date" label="Desde" name="DESDE" max={form.HASTA} onChange={handleInputChange} value={form?.DESDE}/>
+                  </Grid>  
+                  <Grid item xs={12} sm={6} md={4} lg={3} xl={2} xxl={2}>
+                    <Controls.InputComponent type="date" label="Hasta" name="HASTA" min={form.DESDE} onChange={handleInputChange} value={form?.HASTA}/>
+                  </Grid>  
+                  <Grid item xs={12} sm={6} md={4} lg={3} xl={2} xxl={2}>
+                    <Controls.SearchComponent
+                      label="Proveedor"
+                      name="ID_PROVEEDOR"
+                      list={proveedores || []}
+                      value={proveedorSelect}
+                      onChange={(e, newva) => {
+                        setProveedorSelect(e.target.value)
+                        handleInputChange(e)
+                      }}
+                    />
+                  </Grid>
+                  <Grid item xs={12} sm={6} md={4} lg={3} xl={2} xxl={2}>
+                    <Controls.SelectComponent label="Estado" list={estados} name="ID_ESTADO" onChange={handleInputChange} value={form?.ID_ESTADO}/>
+                  </Grid>
+                </Grid>
+              </Box>
+              <br/>  
+              <Stack spacing={2} direction="row" justifyContent="center" alignItems="center">
+                <Controls.ButtonComponent title="Borrar Selección" className={"button-secondary"} icon={ICON.CANCEL} onClick={reset} />
+                <Controls.ButtonComponent title="Filtrar" className={"button-principal"} icon={ICON.FILTER} onClick={() => searchSolicitudCompra(pagination.rowsPerPage, pagination.page)} />
+              </Stack>
+            </React.Fragment>
+          </Paper>
+          <br/>
+          <Paper sx={{ p: 2, display: 'flex', flexDirection: 'column' }}>
+            <React.Fragment>
+              <TableSolicitudCompra 
+                title="Listado de ingreso"
+                data={list} 
+                setData={setList} 
+                listBack={listBack}
+                total={pagination.total} 
+                rowsPerPage={pagination.rowsPerPage} 
+                page={pagination.page}
+                onChangePage={onChangePage}
+                onChangeRow={onChangeRow}
+                onCheckAll={handleChangeCheckAll}
+                onChangeCheck={handleChangeCheck}
+                checkAll={checkAll}
+                filter={form}
+                canjeTotal={canjeTotal}
+              />
+            </React.Fragment>
+            <Controls.ConfirmComponent confirmDialog={confirmDialog} setConfirmDialog={setConfirmDialog}/>
+          </Paper>
         </Grid>
-      </>
+      </Grid>
+    </>
   );
 });
 
 // const TableSolicitudCompra = ({title, data, rowsPerPage, page, total, onChangePage, onChangeRow, checkAll, onCheckAll, onChangeCheck, handleDelete, loadList,setData, setProductsTable }) => {
-const TableSolicitudCompra = ({title, data, rowsPerPage, page, total, onChangePage, onChangeRow, checkAll, onCheckAll, onChangeCheck, handleDelete }) => {
-  const [list, setList] = useState([]);
+const TableSolicitudCompra = ({title, data, setData, listBack, rowsPerPage, page, total, onChangePage, onChangeRow, checkAll, onCheckAll, onChangeCheck, filter }) => {
+  const [idRow, setIdRow] = useState(0);
+  const [caso, setCaso] = useState('');
   const [estadoGuardado, setEstadoGuardado] = useState(0);
   const [estadoProcesado, setEstadoProcesado] = useState(0);
   const [estadoAnulado, setEstadoAnulado] = useState(0);
   const { push } = useHistory();
   const classes = useStyles();
+
+  const searchReportIngresoMercaderia = () => {       
+    LoadUtil.loadByQueryId({
+      url: EnvConstants.GET_FW_URL_REPORT_BASE(),
+      queryId: 254,
+      params: {...filter, ID_USER: UserUtil.getUserId()},
+      fnOk: (resp) => {
+        console.log(resp);
+        const link = document.createElement('a');
+        link.href = resp?.mime + resp?.base64;
+        link.download = resp?.fileName;
+        document.body.appendChild(link);
+        link.click();
+        link.parentNode.removeChild(link);
+      }
+    });
+  };
+
+  const ordenamiento = ({target}) => {
+    let i = 0;
+    const orderRow = [];
+    const index = [];
+    let column = [];
+
+    if (caso == target.innerText) {
+      setData(listBack);
+      return setCaso('')
+    }
+    setCaso(target.innerText)
+
+    switch (target.innerText) {
+      case "N° DOCUMENTO":
+        
+        column = data?.map(objeto => objeto?.CORRELATIVO);
+        
+        while (i < data.length) {
+          data?.map((objeto, ind) => {
+            if(objeto.CORRELATIVO === column.sort()[i]) {
+              if (!index.includes(ind)) {
+                orderRow.push({...objeto});
+                index.push(ind)
+              }
+            }
+          })
+          i++
+        }
+        setData(orderRow);
+          
+        break;
+        
+      case "TIENDA":
+        
+        column = data?.map(objeto => objeto?.DESCRIPCION_DETALLADA);
+        
+        while (i < data.length) {
+          data?.map((objeto, ind) => {
+            if(objeto.DESCRIPCION_DETALLADA === column.sort()[i]) {
+              if (!index.includes(ind)) {
+                orderRow.push({...objeto});
+                index.push(ind)
+              }
+            }
+          })
+          i++
+        }
+        setData(orderRow);
+        break;
+
+      case "FECHA EMISIÓN":
+
+        column = data?.map(objeto => DateUtil.momentToValueFormat(objeto?.FECHA_EMITIDO,'YYYYMMDDHHmm'));
+        
+        while (i < data.length) {
+          data?.map((objeto, ind) => {
+            if(DateUtil.momentToValueFormat(objeto?.FECHA_EMITIDO,'YYYYMMDDHHmm') === column.sort()[i]) {
+              if (!index.includes(ind)) {
+                orderRow.push({...objeto});
+                index.push(ind)
+              }
+            }
+          })
+          i++
+        }
+        setData(orderRow);
+        break;
+
+      case "PROVEEDOR":
+        column = data?.map(objeto => objeto?.RAZON_SOCIAL);
+        
+        while (i < data.length) {
+          data?.map((objeto, ind) => {
+            if(objeto.RAZON_SOCIAL === column.sort()[i]) {
+              if (!index.includes(ind)) {
+                orderRow.push({...objeto});
+                index.push(ind)
+              }
+            }
+          })
+          i++
+        }
+        setData(orderRow);
+        break;
+
+      case "ESTADO":
+        column = data?.map(objeto => objeto?.D_ESTADO);
+        
+        while (i < data.length) {
+          data?.map((objeto, ind) => {
+            if(objeto.D_ESTADO === column.sort()[i]) {
+              if (!index.includes(ind)) {
+                orderRow.push({...objeto});
+                index.push(ind)
+              }
+            }
+          })
+          i++
+        }
+        setData(orderRow);
+        break;
+    }
+  }
+
+  const openRow = (id) => {
+    if (idRow == id) {
+      updateSolicitud(id)
+    }
+    setIdRow(id)
+  }
 
   const handleChangePage = (event, newPage) => {
       if(onChangePage){
@@ -266,20 +434,9 @@ const TableSolicitudCompra = ({title, data, rowsPerPage, page, total, onChangePa
     }
   }
 
-  const formatHour = (s) => {
-    // let hour = Array.from("06/04/2022 14:21").slice(11, 13)
-    let hour = Array.from(s).slice(11, 13)
-    let hourString = hour.join("")
-
-    if ((parseInt(hourString) >= 0) && (parseInt(hourString) <= 11)) {
-      return "AM";
-    } else {
-      return "PM";
-    }
-  }
-
   const headTable = [  
-      { name: 'NRO DE INGRESO GENERADO'},
+      // { name: 'NRO DE INGRESO GENERADO'},
+      { name: 'N° DOCUMENTO'},
       { name: 'TIENDA'},
       { name: 'FECHA EMISIÓN'},
       { name: 'PROVEEDOR'},                 
@@ -300,16 +457,6 @@ const TableSolicitudCompra = ({title, data, rowsPerPage, page, total, onChangePa
       setEstadoAnulado( registro?.D_ESTADO === "ANULADO" ? (estadoAnulado) => estadoAnulado + 1 : (estadoAnulado) => estadoAnulado + 0)
     })
   }, [data])
-
-  useEffect(() => {
-    if (data.length > 0) {
-      const NewData = data.map(el => ({
-        ...el,
-        TIME: formatHour(el?.FECHA_EMITIDO)
-      }))
-      setList(NewData)
-    }
-  }, [ data ])
 
   return (
     <Box sx={{ width: '100%' }}>  
@@ -338,7 +485,7 @@ const TableSolicitudCompra = ({title, data, rowsPerPage, page, total, onChangePa
         </article>
       </section>
       <Stack spacing={2} direction="row" justifyContent="right" alignItems="right">
-        <Controls.ButtonComponent title="DESCARGAR" className={"button-secondary"} icon={ICON.FILE_DOWNLOAD} onClick={() => {}} />
+        <Controls.ButtonComponent title="DESCARGAR" className={"button-secondary"} icon={ICON.FILE_DOWNLOAD} onClick={searchReportIngresoMercaderia} />
         <Controls.ButtonComponent title="NUEVO" className="button-blue" icon={ICON.ADD} 
           onClick={() => {
             newSolicitud();
@@ -351,38 +498,26 @@ const TableSolicitudCompra = ({title, data, rowsPerPage, page, total, onChangePa
             <TableRow>
               <TableCell align="center"> Todos <Controls.CheckComponent checked={checkAll || false} name="checkAll" onChange={handleChangeCheckAll}/> </TableCell>
               {
-                headTable?.map( head => ( <TableCell align="center" key={head.name}>{head.name}</TableCell> ))
+                headTable?.map( head => ( <TableCell align="left" key={head.name} onClick={(e) => ordenamiento(e)}>{head.name}</TableCell> ))
               }
             </TableRow>
           </TableHead>
           <TableBody>
-          {(list?.length > 0) ? list.map((row,i) => (
-            <TableRow key={row?.ID_OPERACION_LOGISTICA} sx={{ '&:last-child td, &:last-child th': { border: 0 } }} >
-              <TableCell align="center"><Controls.CheckComponent checked={row?.CHECK_ORDEN || false} name="CHECK_ORDEN" onChange={(e) => handleInputTableChange(e,i)}/> </TableCell>             
-              <TableCell align="center">{row?.CORRELATIVO}</TableCell>                  
-              <TableCell align="center">{row?.DESCRIPCION_DETALLADA}</TableCell>
-              <TableCell align="center">{`${row?.FECHA_EMISION} ${row?.TIME}`}</TableCell>              
-              <TableCell align="center">{row?.RAZON_SOCIAL}</TableCell>
-              <TableCell align="center">{row?.D_ESTADO}</TableCell>
-              <TableCell align="center">                    
+          {(data?.length > 0) ? data.map((row,i) => (
+            <TableRow key={row?.ID_OPERACION_LOGISTICA} sx={{ '&:last-child td, &:last-child th': { border: 0 } }}>
+              <TableCell align="left"><Controls.CheckComponent checked={row?.CHECK_ORDEN || false} name="CHECK_ORDEN" onChange={(e) => handleInputTableChange(e,i)}/> </TableCell>             
+              <TableCell align="left" onClick={() => openRow(row?.ID_OPERACION_LOGISTICA)} >{row?.CORRELATIVO}</TableCell>                  
+              <TableCell align="left" onClick={() => openRow(row?.ID_OPERACION_LOGISTICA)}  className={classes.tienda}>{row?.DESCRIPCION_DETALLADA}</TableCell>
+              <TableCell align="left" onClick={() => openRow(row?.ID_OPERACION_LOGISTICA)} >{`${row?.FECHA_EMISION}`}</TableCell>              
+              <TableCell align="left" onClick={() => openRow(row?.ID_OPERACION_LOGISTICA)} >{row?.RAZON_SOCIAL}</TableCell>
+              <TableCell align="left" onClick={() => openRow(row?.ID_OPERACION_LOGISTICA)} >{row?.D_ESTADO}</TableCell>
+              <TableCell align="left" onClick={() => openRow(row?.ID_OPERACION_LOGISTICA)} >                    
                 <Stack direction="row" spacing={1} alignItems="center" justifyContent="center">
                   <Controls.ButtonIconComponent title="Editar" icon={ICON.EDIT} 
                     onClick={() => {
                       updateSolicitud(row?.ID_OPERACION_LOGISTICA)
                     }}
                   />
-                  {row?.ID_ESTADO == 1 &&
-                  <Controls.ButtonIconComponent title="Eliminar" icon={ICON.DELETE} color={"error"}
-                    onClick={() => {
-                      handleDelete(row?.ID_OPERACION_LOGISTICA);
-                    }}
-                  />}
-                  {row?.ID_ESTADO == 2 &&
-                  <Controls.ButtonIconComponent title="Eliminar" icon={ICON.DELETE} color={"error"}
-                    onClick={() => {
-                      handleDelete(row?.ID_OPERACION_LOGISTICA);
-                    }}
-                  />}
                 </Stack>
               </TableCell>
             </TableRow>

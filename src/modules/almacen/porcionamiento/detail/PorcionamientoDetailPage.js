@@ -14,7 +14,7 @@ import {DateUtil} from '../../../../util/DateUtil';
 export const PorcionamientoDetailPage = () => {
     const { push } = useHistory();  
     //Con el context accederemos a los permisos o roles, tambien al loader general para cargas
-    const [ context, setContext ] = useContext(Context);
+    const { setLoader } = useContext(Context);
     
     const initialValues = {
         ID_PORCIONAMIENTO: 0, 

@@ -11,19 +11,19 @@ const AlmacenRoutes = lazy(() => import('./almacen/AlmacenRoutes'));
 const SeguridadRoutes = lazy(() => import('./seguridad/SeguridadRoutes'));
 const ComprasRoutes = lazy(() => import('./compras/ComprasRoutes'));
 
-
 export const ModulesRoutes = () => {
     const { path } = useRouteMatch();
+
     return (
          <Suspense fallback={<SimpleBackdrop open={true}/>}>
-            <Switch>
-         
-                <Route path={`${path}mantenedores`} component={MantenedoresRoutes}/>
-                <Route path={`${path}almacen`} component={AlmacenRoutes}/>
-                <Route path={`${path}seguridad`} component={SeguridadRoutes}/>
-                <Route path={`${path}compras`} component={ComprasRoutes}/>
-           
-            </Switch>
+                <Switch>
+                    
+                    <Route path={`${path}mantenedores`} component={MantenedoresRoutes}/>
+                    <Route path={`${path}almacen`} component={AlmacenRoutes}/>
+                    <Route path={`${path}seguridad`} component={SeguridadRoutes}/>
+                    <Route path={`${path}compras`} component={ComprasRoutes}/>
+                
+                </Switch>
          </Suspense>
     )
 }

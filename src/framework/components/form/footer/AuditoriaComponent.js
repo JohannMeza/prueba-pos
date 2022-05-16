@@ -11,12 +11,12 @@ const AuditoriaComponent = memo(({value}) => {
   useEffect(() => {
     let counter;
     if (toggle) {
-      counter = setInterval(() => setTimer(timer => timer = moment().format('DD/MM/YYYY HH:mm:ss')), 1000);
+      counter = setInterval(() => setTimer(timer => timer = moment().format('DD/MM/YYYY hh:mm:ss A')), 1000);
     }
     return () => {
         clearInterval(counter);
     };
-  }, [toggle]);
+  }, [toggle, value]);
 
   return (
     <>    
@@ -32,7 +32,7 @@ const AuditoriaComponent = memo(({value}) => {
                 <h6 className='h6-space'>Fecha Creación:</h6>                                                
             </Grid>
             <Grid item xs={12} sm={6} md={3} lg={2} xl={2} xxl={2}>
-                <h6 className='bg-base'>{ (value?.FECHA_CREACION == undefined ||value?.FECHA_CREACION == null || value?.FECHA_CREACION == '') ? timer : value?.FECHA_CREACION }</h6>                                                
+                <h6 className='bg-base'>{  value?.FECHA_CREACION || timer}</h6>                                                
             </Grid>
             <Grid item xs={12} sm={6} md={3} lg={1} xl={1} xxl={1}>
                 <h6>Fecha Modific:</h6>                                                
@@ -48,7 +48,6 @@ const AuditoriaComponent = memo(({value}) => {
             </Grid>
         </Grid>
     </Box>
-    <br/>    
     </>    
   );
 })

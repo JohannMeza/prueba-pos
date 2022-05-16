@@ -1,111 +1,131 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useContext, memo } from 'react';
 import { useHistory } from 'react-router-dom';
-import { Button, Paper, Table, TableBody, TableCell, TableContainer,TableHead, TableRow, TablePagination } from "@mui/material";
-import IconButton from "@mui/material/IconButton";
-import AddIcon from '@mui/icons-material/Add';
-import EditIcon from '@mui/icons-material/Edit';
+import { Box, Paper, Table, TableBody, TableCell, TableContainer,TableHead, TableRow, TablePagination } from "@mui/material";
+import { Context } from '../../../../framework/layout/ContainerLayout';
 import { LoadUtil } from '../../../../framework/util/LoadUtil';
 import { EnvConstants } from '../../../../EnvConstants';
+import Controls from '../../../../framework/components/Controls';
+import { ICON } from '../../../../framework/components/form/icons/Icons';
 
-export const ProductoTable = ({cargarData, params}) => {
+export const ProductoTable = memo(({cargarData, params}) => {
+  //Con el context accederemos a los permisos o roles, tambien al loader general para cargas
+  const { setLoader } = useContext(Context);
   const { push } = useHistory();
   const { ID_FAMILIA, ID_SUB_FAMILIA } = params;
   const [ list, setList ] = useState([]);
-  const [ page, setPage ] = useState(0);
-  const [ rowsPerPage, setRowsPerPage ] = useState(10);
-  const [ pagination, setPagination ] = useState( { Total: 0 } );
+  const [ pagination, setPagination ] = useState( { rowsPerPage: 10, page: 0, total: 0 } );
 
-  const searchProductosBySubFamilia = (EndRow, StartRow) => {
+  const searchProductosBySubFamilia = (rowsPerPage, page) => {
+    setLoader(true);
     LoadUtil.loadByQueryId({
-      url: EnvConstants.GET_FW_FORM_URL_LIST_BASE(),
-      queryId: 96,
-      IsPaginated: true,
-      EndRow,
-      StartRow,
-      OrderBy: '',
-      params: {ID_FAMILIA, ID_SUB_FAMILIA},
-      fnOk: (resp) => {
-          setList(resp.dataList);
-          setPagination({Total: resp.total})
-      }
+        url: EnvConstants.GET_FW_FORM_URL_LIST_BASE(),
+        queryId: 96,
+        IsPaginated: true,
+        StartRow: rowsPerPage,
+        EndRow: page,
+        OrderBy: '',
+        params: {ID_FAMILIA, ID_SUB_FAMILIA},
+        fnOk: (resp) => {
+            setList(resp.dataList);
+            setPagination({total: resp.total, page, rowsPerPage})
+            setLoader(false);
+        }
     });
   }
+  
 
   useEffect(() => {
-    searchProductosBySubFamilia(page, rowsPerPage);
+    searchProductosBySubFamilia(pagination.rowsPerPage, pagination.page);
   }, [])
 
-  const handleChangePage = (event, newPage) => {
-      setPage(newPage);
-      searchProductosBySubFamilia(newPage, rowsPerPage);
-  };
+  const onChangePage = (ev, page) => {
+    searchProductosBySubFamilia(pagination.rowsPerPage, page);
+  }
 
-  const handleChangeRowsPerPage = (event) => {
-      setRowsPerPage(parseInt(event.target.value, 10));
-      setPage(0);
-      searchProductosBySubFamilia(page, event.target.value);
-  };
+  const onChangeRow = (ev) => {
+    searchProductosBySubFamilia(ev?.target?.value, 0);
+  }
 
+  const newProducto = () => {
+    push(`/almacen/productos/productos/new`);
+    localStorage.setItem('param', JSON.stringify(params));
+  }
 
   return (
-    <>
-    <TableContainer component={Paper}>
-      <Table aria-label="collapsible table" size="small">
-        <TableHead className={"header-table"}>
-          <TableRow className={"header-table"}>
-            <TableCell align="center">ARTÍCULOS</TableCell>
-            <TableCell align="center"></TableCell>
-            <TableCell align="center">CÓDIGO</TableCell>
-            <TableCell align="center">
-              <Button className="button-blue" variant="contained" startIcon={<AddIcon />} size="small" onClick={() => {
-                push(`/almacen/productos/productos/new`)
-                localStorage.setItem('param', JSON.stringify(params));
-              }}> NUEVO </Button>            
-             </TableCell>
-          </TableRow>
-        </TableHead>
-        <TableBody>
-          {(list?.length > 0) ? list.map((row) => (
-            <RowProducto key={row.KEY} row={row} cargarData={cargarData} params={params}/>
-          )) : <></>}
-        </TableBody>
-      </Table>
-    </TableContainer>
-    <TablePagination
-                // rowsPerPageOptions={[5, 10, 25, { label: 'Todos', value: -1 }]}
-                component="div"
-                count={pagination.Total || 1}
-                rowsPerPage={rowsPerPage}
-                page={page}
-                onPageChange={handleChangePage}
-                onRowsPerPageChange={handleChangeRowsPerPage}
-              />
-    
-    </>
+      <TablePro
+        data = {list} 
+        total = {pagination.total} 
+        rowsPerPage = {pagination.rowsPerPage} 
+        page = {pagination.page}
+        onChangePage = {onChangePage}
+        onChangeRow = {onChangeRow}
+        params = {params}
+      />
   );
-}
+})
 
-const RowProducto = (props) => {
+const TablePro = ({title, data, rowsPerPage, page, total, onChangePage, onChangeRow, params}) => {
     const { push } = useHistory();
-    const { row, cargarData, params } = props;
 
+    const handleChangePage = (event, newPage) => {
+        if(onChangePage){
+            onChangePage(event, newPage);
+        }
+    };
+
+    const handleChangeRowsPerPage = (event) => {
+        if(onChangeRow){
+            onChangeRow(event);
+        }
+    };
+
+    const newProducto = () => {
+      push(`/almacen/productos/productos/new`);
+      localStorage.setItem('param', JSON.stringify(params));
+    }
+
+    const updateProducto = (id) => {
+      push(`/almacen/productos/productos/${id}`);
+      localStorage.removeItem('param');
+      localStorage.setItem('param', JSON.stringify(params));
+    }
+
+    const headTable = [  
+        { name: 'ARTÍCULOS'},
+        { name: 'CÓDIGO'},
+    ];
+    
     return (
-      <React.Fragment>
-        <TableRow sx={{ "& > *": { borderBottom: "unset" } }} className={"body-table"} key={row.ID_PRODUCTO}>
-          <TableCell align="center" className={"body-table"}>{row.NOMBRE_PRODUCTO}</TableCell>
-          <TableCell align="center" className={"body-table"}></TableCell>
-          <TableCell align="center" className={"body-table"}>{row.CODIGO_PRODUCTO}</TableCell>
-          <TableCell align="center" className={"body-table"}>
-            <IconButton aria-label="editar" size="small"onClick={() => {
-                  push(`/almacen/productos/productos/${row.ID_PRODUCTO}`);
-                  localStorage.removeItem('param');
-                  localStorage.setItem('param', JSON.stringify(params));
-                }
-              }>
-              <EditIcon style={{color: '#070942'}} />
-            </IconButton>
-          </TableCell>
-        </TableRow>
-      </React.Fragment>
+      <Box sx={{ width: '100%' }}>   
+          <TableContainer component={Paper}>
+            <Table sx={{ minWidth: 650 }} size="small">
+              <TableHead className={"header-table"}>
+                <TableRow>
+                    {
+                        headTable?.map( head => ( <TableCell align="center" key={head.name}>{head.name}</TableCell> ))
+                    }
+                    <TableCell align="center"> <Controls.ButtonComponent title="Nuevo" className="button-blue" icon={ICON.ADD} onClick={() => newProducto()}/> </TableCell>
+                </TableRow>
+              </TableHead>
+              <TableBody>
+              {(data?.length > 0) ? data.map((row,i) => (
+                <TableRow key={row.ID_PRODUCTO} sx={{ '&:last-child td, &:last-child th': { border: 0 } }} >          
+                  <TableCell align="center">{row.NOMBRE_PRODUCTO}</TableCell>                  
+                  <TableCell align="center">{row.CODIGO_PRODUCTO}</TableCell>    
+                  <TableCell align="center"> <Controls.ButtonIconComponent title="Editar" icon={ICON.EDIT} onClick={() => updateProducto(row.ID_PRODUCTO)}/> </TableCell>
+                </TableRow>
+              )) : <></>}
+              </TableBody>
+            </Table>
+          </TableContainer>
+          <TablePagination  
+                    component="div"        
+                    count={total || 1}
+                    rowsPerPage={rowsPerPage}
+                    page={page}
+                    onPageChange={handleChangePage}
+                    onRowsPerPageChange={handleChangeRowsPerPage}
+            />
+      </Box>
     );
-  }
+}

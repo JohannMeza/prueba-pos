@@ -24,6 +24,19 @@ import NotificationsIcon from '@mui/icons-material/Notifications';
 import MenuIcon from '@mui/icons-material/Menu';
 import HistoryIcon from '@mui/icons-material/History';
 import ReplayIcon from '@mui/icons-material/Replay';
+import KeyboardArrowDownIcon from "@mui/icons-material/KeyboardArrowDown";
+import KeyboardArrowUpIcon from "@mui/icons-material/KeyboardArrowUp";
+import SettingsIcon from '@mui/icons-material/Settings';
+import ChevronRightIcon from '@mui/icons-material/ChevronRight';
+import InfoIcon from '@mui/icons-material/Info';
+import CheckCircleOutlineIcon from '@mui/icons-material/CheckCircleOutline';
+import AssignmentLateIcon from '@mui/icons-material/AssignmentLate';
+import VisibilityIcon from '@mui/icons-material/Visibility';
+import VisibilityOffIcon from '@mui/icons-material/VisibilityOff';
+import ArrowForwardIosIcon from '@mui/icons-material/ArrowForwardIos';
+import MoreVert from '@mui/icons-material/MoreVert';
+import PersonIcon from '@mui/icons-material/Person';
+import RefreshIcon from '@mui/icons-material/Refresh';
 
 export const ICON = {
   CLOSE     : <CloseIcon />,
@@ -47,10 +60,25 @@ export const ICON = {
   SEND      : <SendIcon/>,
   LIGHT     : <Brightness7Icon/>,
   DARK      : <Brightness4Icon/>,
-  ACCOUNT      : <AccountCircle/>,
+  ACCOUNT   : <AccountCircle/>,
   LEFT      : <ChevronLeftIcon/>,
-  NOTIFY      : <NotificationsIcon/>,
+  NOTIFY    : <NotificationsIcon/>,
   MENU      : <MenuIcon/>,
   HISTORY      : <HistoryIcon/>,
   REPLAY      : <ReplayIcon/>,
+  KEY_DOWN      : <KeyboardArrowDownIcon/>,
+  KEY_UP      : <KeyboardArrowUpIcon/>,
+  SETTINGS  : <SettingsIcon/>,
+  RIGHT     : <ChevronRightIcon/>,
+  INFO     : <InfoIcon/>,
+  CHECK_CIRCLE: <CheckCircleIcon/>,
+  CHECK_CIRCLE_OUTLINE: <CheckCircleOutlineIcon/>,
+  BADGE: <AssignmentLateIcon/>,
+  REPLAY    : <ReplayIcon/>,
+  EYE       : <VisibilityIcon/>,
+  EYE_OFF   : <VisibilityOffIcon/>,
+  ARROW_RIGHT: <ArrowForwardIosIcon/>,
+  MORE_VERT : <MoreVert/>,
+  PERSON : <PersonIcon/>,
+  REFRESH : <RefreshIcon/>
 };

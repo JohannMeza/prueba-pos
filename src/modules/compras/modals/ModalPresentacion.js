@@ -10,7 +10,7 @@ import { useFormValidation } from '../../../hooks/useFormValidation';
 
 export const ModalSearchPresentaciones = memo(({handleOpen, handleClose, params, selectPresentacion, addPresentacion}) => {
         
-    const [ form, handleInputFormChange, reset ] = useForm({ ID_PRODUCTO: params?.ID_PRODUCTO, CODIGO_PRODUCTO: params?.CODIGO_PRODUCTO, NOMBRE_PRODUCTO: params?.NOMBRE_PRODUCTO, UNIDAD_MEDIDA: params?.UNIDAD_MEDIDA, ID_MARCA: 0, ID_MONEDA: 0,  PRESENTACION: '', });
+    const [ form, handleInputFormChange, reset ] = useForm({ ID_PRODUCTO: params?.ID_PRODUCTO, CODIGO_PRODUCTO: params?.CODIGO_PRODUCTO, NOMBRE_PRODUCTO: params?.NOMBRE_PRODUCTO, UNIDAD_MEDIDA: params?.UNIDAD_MEDIDA, ID_MARCA: 0, ID_MONEDA: 115,  PRESENTACION: '', });
     const [ presentaciones, setPresentaciones ] = useState([]);        
     const [ marcas, setMarcas ] = useState([]);                  
     const [ monedas, setMonedas ] = useState([]);      
@@ -137,14 +137,14 @@ export const ModalSearchPresentaciones = memo(({handleOpen, handleClose, params,
                                             <Controls.SelectComponent label="Moneda" list={monedas} name="ID_MONEDA" onChange={handleInputFormChange} value={form.ID_MONEDA}/>
                                         </Grid>
                                         <Grid item xs={12} sm={6} md={4} lg={4} xl={4} xxl={4}>
-                                            <Controls.InputComponent label="Ingrese Presentación" name="PRESENTACION" onChange={handleInputFormChange} value={form.PRESENTACION}/>
+                                            <Controls.InputComponent label="Ingrese Presentación" name="PRESENTACION" onChange={handleInputFormChange} value={form.PRESENTACION} icon={ICON.SEARCH} onEnter={() => searchPresentacionesByProducto(pagination.rowsPerPage, 0)}/>
                                         </Grid>
                                     </Grid>
                                 </Box>
                                 <br/>  
                                 <Stack spacing={2} direction="row" justifyContent="center" alignItems="center">
                                     <Controls.ButtonComponent title="Borrar Selección" className={"button-secondary"} icon={ICON.CANCEL} onClick={reset} />
-                                    <Controls.ButtonComponent title="Filtrar" className={"button-principal"} icon={ICON.FILTER} onClick={() => searchPresentacionesByProducto(pagination.rowsPerPage, pagination.page)} />
+                                    <Controls.ButtonComponent title="Filtrar" className={"button-principal"} icon={ICON.FILTER} onClick={() => searchPresentacionesByProducto(pagination.rowsPerPage, 0)} />
                                 </Stack>
                             </React.Fragment>
                         </Paper>
@@ -221,11 +221,11 @@ export const TableSearchPresentaciones = memo(({data, rowsPerPage, page, total, 
     return (
         <>  
             <TableContainer component={Paper}>
-                <Table sx={{ minWidth: 650 }} size="small" aria-label="a dense table">
+                <Table sx={{ minWidth: 650 }} size="small">
                 <TableHead className={"header-table"}>
                     <TableRow>
                         {
-                            headTable?.map( head => ( <TableCell align="center" key={head.name}>{head.name}</TableCell> ))
+                            headTable?.map( head => ( <TableCell key={head.name}>{head.name}</TableCell> ))
                         }
                     </TableRow>
                 </TableHead>
@@ -233,12 +233,12 @@ export const TableSearchPresentaciones = memo(({data, rowsPerPage, page, total, 
                 {(data?.length > 0) ? data.map((row,i) => {
                     return(
                         <TableRow key={row.ID_PRODUCTO_PRESENTACION}>
-                            <TableCell align="center"><Radio name="FLG_CHECK" size="small" checked={row.FLG_CHECK} onChange={ev => handleCheckTableChange(ev, i, row)}/></TableCell>                  
-                            <TableCell align="center">{row.DESCRIPCION_PRESENTACION}</TableCell>              
-                            <TableCell align="center">{row.DESCRIPCION_MARCA}</TableCell>
-                            <TableCell align="center">{parseFloat(row.PRECIO).toFixed(3)}</TableCell>
-                            <TableCell align="center">{row.MONEDA}</TableCell>         
-                            <TableCell align="center">{row.PROVEEDOR}</TableCell>
+                            <TableCell><Radio name="FLG_CHECK" size="small" checked={row.FLG_CHECK} onChange={ev => handleCheckTableChange(ev, i, row)}/></TableCell>                  
+                            <TableCell>{row.DESCRIPCION_PRESENTACION}</TableCell>              
+                            <TableCell>{row.DESCRIPCION_MARCA}</TableCell>
+                            <TableCell align="right">{parseFloat(row.PRECIO).toFixed(3)}</TableCell>
+                            <TableCell>{row.MONEDA}</TableCell>         
+                            <TableCell>{row.PROVEEDOR}</TableCell>
                         </TableRow>
                         )
                     }) : <></>}

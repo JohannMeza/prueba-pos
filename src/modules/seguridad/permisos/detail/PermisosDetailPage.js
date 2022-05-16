@@ -76,7 +76,7 @@ export class PermisosDetailPage extends React.Component {
             const select = array_select.map( x =>{
                 return { ID_OPCION: x}
             })
-
+            debugger;
             LoadUtil.loadByQueryId({
                 url: EnvConstants.GET_FW_FORM_URL_SAVE_BASE(),
                 queryId: 84,

@@ -42,7 +42,7 @@ export class DateUtil {
         return m ? m.add('years', years).format(format) : null;
     };
 
-    static getDate = moment().format('YYYY/MM/DD');
+    static getDate = moment().format('YYYY-MM-DD');
     static getTime = moment().format("HH:mm:ss");
 
     static getDate2 = (Day_Subtract) => {       

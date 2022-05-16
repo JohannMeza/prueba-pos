@@ -1,7 +1,8 @@
 import React, { useEffect, useState, useContext } from 'react';
 import { useHistory  } from 'react-router-dom';
+import { useFormValidation } from '../../../../hooks/useFormValidation';
 import Title from '../../../../framework/layout/dashboard-layout/Title';
-import { Button, Paper, Box, Grid,Stack, TextField,Table,TableCell,TableContainer,TableHead,TableBody,TableRow,Autocomplete} from '@mui/material';
+import { Button, Paper, Box, Grid,Stack,Table,TableCell,TableContainer,TableHead,TableBody,TableRow} from '@mui/material';
 import { LoadUtil } from '../../../../framework/util/LoadUtil';
 import { EnvConstants } from '../../../../EnvConstants';
 import SelectComponent from '../../../../framework/components/form/select/SelectComponent';
@@ -14,27 +15,57 @@ import {DateUtil} from '../../../../util/DateUtil';
 import { Context } from '../../../../framework/layout/ContainerLayout';
 import Controls from '../../../../framework/components/Controls';
 import { ICON } from '../../../../framework/components/form/icons/Icons';
+import { ConfiguracionComponent } from '../storage/ConfiguracionComponent';
 
 export const SalidaAlmacenDetailPage = () => {
     const { push } = useHistory();
     //Con el context accederemos a los permisos o roles, tambien al loader general para cargas
-    const [ context, setContext ] = useContext(Context);
-    const id = localStorage.getItem('id');
-    const [ data, setData ] = useState({
-        ID_ORDEN_SALIDA: id,
+    const { setLoader } = useContext(Context);
+    const initialValues = {
+        ID_ORDEN_SALIDA: localStorage.getItem('id'),
         CORRELATIVO: '',
-        TIENDA: null,
-        FECHA_PROCESADO: DateUtil.getDateFormat(0),
-        ID_TIENDA_AREA_ALMACEN: null,
-        MOTIVO_SALIDA: null, 
+        ID_TIENDA: 0,
+        FECHA_PROCESADO: DateUtil.getDateFormat(0,'YYYY-MM-DDTHH:mm'),
+        ID_TIENDA_AREA_ALMACEN: 0,
+        ID_MOTIVO_SALIDA: 0, 
         PRODUCTOS: [],
-        ID_ESTADO: 1});
-    const [ error, setError ] = useState({});
+        ID_ESTADO: 0,
+        ESTADO: 'NUEVO'
+    };
+
+    const validate = (fieldValues = data) => {
+        let temp = { ...errors }
+        if ('ID_TIENDA' in fieldValues){
+            temp.ID_TIENDA = (fieldValues.ID_TIENDA == 0) ? 'Seleccionar Tienda!' : '';
+        }
+        if ('FECHA_PROCESADO' in fieldValues){
+            temp.FECHA_PROCESADO = (fieldValues.FECHA_PROCESADO == '') ? 'Ingresar Fecha Procesado!' : '';
+        }
+        if ('ID_TIENDA_AREA_ALMACEN' in fieldValues){            
+            temp.ID_TIENDA_AREA_ALMACEN = (fieldValues.ID_TIENDA_AREA_ALMACEN == 0 ) ? 'Seleccionar Área!' : '';
+        }
+        if ('ID_MOTIVO_SALIDA' in fieldValues){            
+            temp.ID_MOTIVO_SALIDA = (fieldValues.ID_MOTIVO_SALIDA == 0 ) ? 'Seleccionar Motivo Salida!' : '';
+        }
+        if ('PRODUCTOS' in fieldValues){
+            temp.ID_PRODUCTO = (fieldValues?.PRODUCTOS?.length == 0) ? 'Ingresar Producto!' : '';
+        }
+
+        setErrors({ ...temp })
+
+        if (fieldValues == data){
+            return Object.values(temp).every(x => x == "")
+        }
+    };
+
+    //Hook general para los values, campos requeridos y el change
+    const { data, setData, errors, setErrors, handleInputFormChange, resetForm} = useFormValidation(initialValues, true, validate); 
     const [ areas, setAreas] = useState([]);
-    const [ productos, setProductos] = useState([]);
-    const [ articuloSelect, setArticuloSelect] = useState({});
+    const [ productos, setProductos] = useState([]);    
+    const [ articuloSelect, setArticuloSelect ] = useState(0);
     const [ tienda, setTiendas] = useState([]);
     const [ motivosSalida, setMotivosSalida] = useState([]);
+    const [ disabled ] = ConfiguracionComponent(data);
 
     const loadAreasByTienda = (ID_TIENDA) => {
         LoadUtil.loadByQueryId({
@@ -45,7 +76,7 @@ export const SalidaAlmacenDetailPage = () => {
                 setAreas(resp.dataList);
             }
         });
-    }
+    };
 
     const loadProductosByTienda = (ID_TIENDA) => {
         LoadUtil.loadByQueryId({
@@ -56,83 +87,85 @@ export const SalidaAlmacenDetailPage = () => {
                 setProductos(resp.dataList);            
             }
         });
-    }
-
+    };
  
-    const handleInputChange = ({ target }) => {
-        setData({
-            ...data,
-            [ target.name ]: (target.type === 'checkbox' || target.type === 'radio') ? target.checked : target.value
-        });
-        if(target.name == 'TIENDA'){
-            loadAreasByTienda(target.value);
-            loadProductosByTienda(target.value);
-        }
-    }
-
-    const save = (TIPO_SAVE) => {       
-        if(data.TIENDA == null){
-            MessageUtil('warning','¡Advertencia!', 'No ha seleccionado la Tienda.');
-            setError({TIENDA:true});
-            return;
-        }
-        if(data.ID_TIENDA_AREA_ALMACEN == null){
-            MessageUtil('warning','¡Advertencia!', 'No ha seleccionado el Área.');
-            setError({AREA:true});
-            return;
-        }
-        if(data.MOTIVO_SALIDA == null){
-            MessageUtil('warning','¡Advertencia!', 'No ha seleccionado el Motivo de Salida.');
-            setError({MOTIVO_SALIDA:true});
-            return;
-        }
-
-        if(data.PRODUCTOS.length == 0){
-            MessageUtil('warning','¡Advertencia!', 'No ha seleccionado Productos.');
-            return;
-        }    
-        LoadUtil.loadByQueryId({
-            url: EnvConstants.GET_FW_FORM_URL_SAVE_BASE(),
-            queryId: 141,
-            params: {...data, TIPO_SAVE: TIPO_SAVE},
-            fnOk: (resp) => {
-                let message = resp?.message;
-                if(message !== null){
-                    MessageUtil('success','En Hora Buena', message);
-                    push('/almacen/salida-almacen/salida-almacen-admin');
-                } else {
-                    let error = JSON.parse(resp?.error);
-                    MessageUtil(error.type,error.title, error.message);
+    const save = (TIPO_SAVE) => {
+        if(validate()){
+            LoadUtil.loadByQueryId({
+                url: EnvConstants.GET_FW_FORM_URL_SAVE_BASE(),
+                queryId: 141,
+                params: {...data, TIPO_SAVE: TIPO_SAVE},
+                fnOk: (resp) => {
+                    debugger
+                    let message = resp?.message;
+                    if(message !== null){
+                        MessageUtil('success','En Hora Buena', message);
+                        push('/almacen/salida-almacen/salida-almacen-admin');
+                    } else {
+                        let error = JSON.parse(resp?.error);
+                        MessageUtil(error.type,error.title, error.message);
+                    }
                 }
-            }
-        });
+            });
+        };
     };
 
     const handleInputTableChange = (e, index) => {
         const { name, value } = e.target;
         const list = [...data.PRODUCTOS];
         list[index][name] = value;
-        setData({...data,PRODUCTOS: list});
-      };
 
-    const add = () => {       
-        if(Object.keys(articuloSelect).length > 0){            
-            let IS_Repetido = data.PRODUCTOS.filter(x => x.ID_PRODUCTO == articuloSelect.value);            
+        let CANTIDAD_INVENTARIO = list[index]["CANTIDAD_INVENTARIO"];
+        let CANTIDAD_CONSUMO = list[index]["CANTIDAD_CONSUMO"];
+        let FACTOR_CONVERSION = list[index]["FACTOR_CONVERSION"];
+
+        if(name == "CANTIDAD_INVENTARIO"){            
+            list[index]["CANTIDAD_CONSUMO"] = parseFloat(CANTIDAD_INVENTARIO * FACTOR_CONVERSION).toFixed(3);
+            // list[index]["CANTIDAD_INVENTARIO"] = parseFloat(CANTIDAD_INVENTARIO).toFixed(3);
+        } else if(name == "CANTIDAD_CONSUMO"){
+            list[index]["CANTIDAD_INVENTARIO"] = parseFloat(CANTIDAD_CONSUMO / FACTOR_CONVERSION).toFixed(3);
+            // list[index]["CANTIDAD_CONSUMO"] = parseFloat(CANTIDAD_CONSUMO).toFixed(3);
+        }
+
+        setData({...data,PRODUCTOS: list});
+    };
+
+    const add = () => {
+        const _Producto = productos?.find(x => x.value == articuloSelect);
+         if(Object?.keys(_Producto || [])?.length > 0){
+            let IS_Repetido = data.PRODUCTOS.filter(x => x.ID_PRODUCTO == _Producto.value);
             if(IS_Repetido.length == 0){
                 LoadUtil.loadByQueryId({
                     url: EnvConstants.GET_FW_FORM_URL_SEARCH_BASE(),
                     queryId: 174,
                     params:{ 
-                        ID_TIENDA: data.TIENDA,
+                        ID_TIENDA: data.ID_TIENDA,
                         ID_TIENDA_AREA_ALMACEN: data.ID_TIENDA_AREA_ALMACEN,
-                        ID_PRODUCTO: articuloSelect.value
+                        ID_PRODUCTO: _Producto.value
                      },
                     fnOk: (resp) => {       
                         let response = {...resp.dataObject};
                         if(response.STOCK_ACTUAL > 0){
                             setData({...data,PRODUCTOS: [...data.PRODUCTOS, 
-                                {ID_PRODUCTO: articuloSelect.value,CODIGO_PRODUCTO: articuloSelect.CODIGO_PRODUCTO, NOMBRE_PRODUCTO: articuloSelect.label,CANTIDAD_INVENTARIO:response.STOCK_ACTUAL, PRECIO_PROMEDIO:response.PRECIO_PROMEDIO, CANTIDAD_CONSUMO: 1, ID_UNIDAD_MEDIDA: articuloSelect.ID_UNIDAD_MEDIDA, UNIDAD_MEDIDA: articuloSelect.UNIDAD_MEDIDA,ID: (data.PRODUCTOS.length + 1), FLG_NUEVO: true, ESTADO: 1}
-                            ]})                            
+                                {
+                                    ID_PRODUCTO: _Producto.value,
+                                    CODIGO_PRODUCTO: _Producto.CODIGO_PRODUCTO, 
+                                    NOMBRE_PRODUCTO: _Producto.label,
+                                    STOCK_DISPONIBLE: response.STOCK_ACTUAL,
+                                    PRECIO_PROMEDIO:response.PRECIO_PROMEDIO, 
+                                    CANTIDAD_INVENTARIO: 0,                                                                         
+                                    ID_UNIDAD_MEDIDA: _Producto.ID_UNIDAD_MEDIDA,
+                                    UNIDAD_MEDIDA: _Producto.UNIDAD_MEDIDA,
+                                    FACTOR_CONVERSION: _Producto.FACTOR_CONVERSION,
+                                    CANTIDAD_CONSUMO: 0,
+                                    ID_UNIDAD_MEDIDA_CONSUMO: _Producto.ID_UNIDAD_MEDIDA_CONSUMO,
+                                    UNIDAD_MEDIDA_CONSUMO: _Producto.UNIDAD_MEDIDA_CONSUMO,
+                                    ID: (data.PRODUCTOS.length + 1),
+                                    FLG_NUEVO: true, 
+                                    ESTADO: 1}
+                            ]});
+                            setErrors({ ...errors,ID_PRODUCTO: ''});
+                            setArticuloSelect(0);            
                         } else {
                             MessageUtil('warning','Advertencia!', "El artículo no cuenta con Stock."); 
                         }                       
@@ -144,11 +177,10 @@ export const SalidaAlmacenDetailPage = () => {
         } else {
             MessageUtil('warning','Advertencia!', "No ha seleccionado un artículo."); 
         }
-    }
-
+    };
 
     const loadSalidaAlmacen = () => {
-        setContext({...context, loader: true});
+        setLoader(true);
         LoadUtil.loadByQueryId({
             url: EnvConstants.GET_FW_FORM_URL_SEARCH_BASE(),
             queryId: 148,
@@ -161,13 +193,13 @@ export const SalidaAlmacenDetailPage = () => {
                     loadAreasByTienda(response.TIENDA);
                     loadProductosByTienda(response.TIENDA);
                 }
-                setContext({...context, loader: false});
+                setLoader(false);
             },
             fnError: () => {
-                setContext({...context, loader: false});
+                setLoader(false);
             }
         });        
-    }
+    };
 
     useEffect(() => {    
         LoadUtil.loadByQueryId({
@@ -181,7 +213,7 @@ export const SalidaAlmacenDetailPage = () => {
         LoadUtil.loadByQueryId({
             url: EnvConstants.GET_FW_FORM_URL_LIST_BASE(),
             queryId: 140,
-            fnOk: (resp) => {
+            fnOk: (resp) => {           
                 setMotivosSalida(resp.dataList);
             }
         }); 
@@ -190,28 +222,33 @@ export const SalidaAlmacenDetailPage = () => {
         
     }, []);
 
+    useEffect(() => {
+        loadAreasByTienda(data.ID_TIENDA);
+        loadProductosByTienda(data.ID_TIENDA);
+    }, [data.ID_TIENDA]);
+
         return (
             <>
                 <Paper sx={{ p: 2, display: 'flex', flexDirection: 'column' }}>                   
                         <Box >
-                            <Title>Datos Generales del Proceso</Title>
+                            <Controls.Title>Datos Generales del Proceso</Controls.Title>
                             <div className='div-header-new'>
-                                <div className='div-correlativo'> {(data.ID_ORDEN_SALIDA === '') ? 'Nro. Código autogenerado' : data.CODIGO_PRODUCTO}  </div>
-                                <div className='div-new-update'> {(data.ID_ORDEN_SALIDA === '') ? 'NUEVO' : 'EDICIÓN'} </div>
+                                <div className='div-correlativo'> {(data.ID_ORDEN_SALIDA == "") ? 'Nro. Código autogenerado' : data?.CORRELATIVO} </div>
+                                <div className='div-new-update'> { data?.ESTADO } </div>
                             </div>  
                             <br/> 
                             <Grid container spacing={2}>
                                 <Grid item xs={12} sm={6} md={4} lg={3} xl={3} xxl={2}>
-                                    <SelectComponent disabled={(data.ID_ORDEN_SALIDA != '' ? true : false)} error={error.TIENDA} label="Tienda" list={tienda} name="TIENDA" onChange={handleInputChange} value={data.TIENDA}/>
+                                    <SelectComponent label="Tienda" list={tienda} name="ID_TIENDA" onChange={handleInputFormChange} value={data.ID_TIENDA} error={errors.ID_TIENDA} disabled={disabled.ID_TIENDA}/>
                                 </Grid>
                                 <Grid item xs={3} sm={3} md={3} lg={3} xl={3} xxl={3}>
-                                    <InputComponent error={error.FECHA_PROCESADO} type="date" label="Procesado el" name="FECHA_PROCESADO" onChange={handleInputChange} value={data.FECHA_PROCESADO}/>
+                                    <InputComponent type="datetime-local" label="Procesado el" name="FECHA_PROCESADO" onChange={handleInputFormChange} value={data.FECHA_PROCESADO} error={errors.FECHA_PROCESADO} disabled={disabled.FECHA_PROCESADO}/>
                                 </Grid>
                                 <Grid item xs={3} sm={3} md={3} lg={3} xl={3} xxl={3}>
-                                    <SelectComponent disabled={(data.ID_ORDEN_SALIDA != '' ? true : false)} error={error.ID_TIENDA_AREA_ALMACEN} label="Área" list={areas} name="ID_TIENDA_AREA_ALMACEN" onChange={handleInputChange} value={data.ID_TIENDA_AREA_ALMACEN}/>
+                                    <SelectComponent label="Área" list={areas} name="ID_TIENDA_AREA_ALMACEN" onChange={handleInputFormChange} value={data.ID_TIENDA_AREA_ALMACEN} error={errors.ID_TIENDA_AREA_ALMACEN} disabled={disabled.ID_TIENDA_AREA_ALMACEN}/>
                                 </Grid>
                                 <Grid item xs={3} sm={3} md={3} lg={3} xl={3} xxl={3}>
-                                    <SelectComponent error={error.MOTIVO_SALIDA} label="Motido de Salida" list={motivosSalida} name="MOTIVO_SALIDA" onChange={handleInputChange} value={data.MOTIVO_SALIDA}/>
+                                    <SelectComponent label="Motido de Salida" list={motivosSalida} name="ID_MOTIVO_SALIDA" onChange={handleInputFormChange} value={data.ID_MOTIVO_SALIDA} error={errors.ID_MOTIVO_SALIDA} disabled={disabled.ID_MOTIVO_SALIDA}/>
                                 </Grid>                                                       
                             </Grid>
                         </Box>                                                
@@ -220,40 +257,25 @@ export const SalidaAlmacenDetailPage = () => {
 
                 <Paper sx={{ p: 2, display: 'flex', flexDirection: 'column' }}>
                     <Box >
-                        <Title>Artículos de Salida</Title>
+                        <Controls.Title>Artículos de Salida</Controls.Title>
                         <Grid container spacing={2}>
                             <Grid item xs={12} sm={6} md={4} lg={3} xl={3} xxl={3}>
-                            <Autocomplete                            
-                            style={{ width: "100%" }}                             
-                            size="small"
-                            options={productos} 
-                            autoHighlight
-                            getOptionLabel={(option) => option.label}
-                            onChange={(event, newValue) => {
-                                setArticuloSelect(newValue);
-                              }}  
-                            renderInput={(params) => (
-                                <TextField
-                                {...params}
-                                label="Ingrese Artículo"
-                                inputProps={{
-                                    ...params.inputProps,
-                                    autoComplete: 'new-password', // disable autocomplete and autofill
-                                }}
+                                <Controls.SearchComponent
+                                    label="Ingrese Artículo"
+                                    name="ID_PRODUCTO"
+                                    list={productos || []}
+                                    value={articuloSelect || 0}
+                                    onChange={(ev) => setArticuloSelect(ev.target.value)}
+                                    error={errors.ID_PRODUCTO}
+                                    disabled={disabled.ID_PRODUCTO}
                                 />
-                            )}
-                            />
                             </Grid>    
 
                             <Grid item xs={12} sm={6} md={4} lg={3} xl={2} xxl={2}>
                                 <Stack spacing={2} direction="row" justifyContent="center" alignItems="center">
                                     <Button className="button-blue" variant="contained" startIcon={< AddIcon/>} size="small" onClick={add}> AÑADIR </Button> 
-                                    {/* <Button className={"button-secondary"} variant="contained" startIcon={< PublishIcon/>} size="small" onClick={() => alert("En construccón...")}> IMPORTAR </Button>  */}
                                 </Stack>
                             </Grid>
-                                 
-                            
-                            
                         </Grid>                 
                     </Box>
                     <br/>
@@ -266,9 +288,10 @@ export const SalidaAlmacenDetailPage = () => {
                                             <TableRow>
                                                 <TableCell align="center">CÓDIGO</TableCell>
                                                 <TableCell align="center">PRODUCTO</TableCell>
-                                                <TableCell align="center">CANTIDAD INVENTARIO</TableCell>                                              
-                                                <TableCell align="center">UNID. INVENTARIO</TableCell>                                   
-                                                <TableCell align="center">CANTIDAD CONSUMO</TableCell>
+                                                <TableCell align="center">STOCK DISPONIBLE</TableCell>
+                                                <TableCell align="center">CANT. INVENTARIO</TableCell>
+                                                <TableCell align="center">UNID. INVENTARIO</TableCell>
+                                                <TableCell align="center">CANT. CONSUMO</TableCell>
                                                 <TableCell align="center">UNID. CONSUMO</TableCell>
                                                 <TableCell align="center">ACCIONES</TableCell>
                                             </TableRow>
@@ -278,12 +301,15 @@ export const SalidaAlmacenDetailPage = () => {
                                             <TableRow key={row.ID + i}>                                        
                                             <TableCell align="center">{row.CODIGO_PRODUCTO}</TableCell>
                                             <TableCell align="center">{row.NOMBRE_PRODUCTO}</TableCell>
-                                            <TableCell align="center">{row.CANTIDAD_INVENTARIO}</TableCell>
-                                            <TableCell align="center">{row.UNIDAD_MEDIDA}</TableCell>
+                                            <TableCell align="center">{row.STOCK_DISPONIBLE}</TableCell>
                                             <TableCell align="center">
-                                                <Controls.InputComponent type="decimal" min={0} max={row.CANTIDAD_INVENTARIO} name="CANTIDAD_CONSUMO" onChange={(e) => handleInputTableChange(e, i)} value={row.CANTIDAD_CONSUMO}/>
+                                                <Controls.InputComponent type="decimal" min={0} max={row.STOCK_DISPONIBLE} precision={3} name="CANTIDAD_INVENTARIO" onChange={(e) => handleInputTableChange(e, i)} value={row.CANTIDAD_INVENTARIO} disabled={disabled.CANTIDAD_INVENTARIO}/>
                                             </TableCell>
                                             <TableCell align="center">{row.UNIDAD_MEDIDA}</TableCell>
+                                            <TableCell align="center">
+                                                <Controls.InputComponent type="decimal" min={0} max={(row.STOCK_DISPONIBLE * row.FACTOR_CONVERSION)} precision={3} name="CANTIDAD_CONSUMO" onChange={(e) => handleInputTableChange(e, i)} value={row.CANTIDAD_CONSUMO} disabled={disabled.CANTIDAD_CONSUMO}/>
+                                            </TableCell>
+                                            <TableCell align="center">{row.UNIDAD_MEDIDA_CONSUMO}</TableCell>
                                             <TableCell align="center"> 
                                                 <IconButton aria-label="delete" 
                                                 onClick={() => {                                                  
@@ -300,7 +326,13 @@ export const SalidaAlmacenDetailPage = () => {
                                                 </IconButton>
                                             </TableCell>
                                             </TableRow>
-                                            )): <></>}
+                                            )): (
+                                                <TableRow>
+                                                  <TableCell p={10} colSpan={8} align="center">
+                                                    No existen productos
+                                                  </TableCell>
+                                                </TableRow>
+                                              )}
                                         </TableBody>
                                     </Table>
                                 </TableContainer>
@@ -312,9 +344,12 @@ export const SalidaAlmacenDetailPage = () => {
                 <Controls.AuditoriaComponent value={data}/>
                 <Stack spacing={2} direction="row" justifyContent="center" alignItems="center">
                     <Controls.ButtonComponent title="VOLVER" className={"button-secondary"} icon={ICON.BACK} onClick={() => push('/almacen/salida-almacen/salida-almacen-admin')} />
-                    {data.ID_ESTADO == 1 ? <Controls.ButtonComponent title="GUARDAR" className={"button-blue"} icon={ICON.SAVE} onClick={() => save('Guardado')} /> : <></>}
-                    {data.ID_ESTADO == 1 ? <Controls.ButtonComponent title="GENERAR" className={"button-principal"} icon={ICON.CHECK} onClick={() => save('Procesado')} /> : <></> }
-                    {data.ID_ORDEN_SALIDA != "" && data.ID_ESTADO != 3 && data.ID_ESTADO != 4 && data.ID_ESTADO != 5 ? <Controls.ButtonComponent title="ANULAR" className={"button-danger"} icon={ICON.CLOSE} onClick={() => save('Anular')} /> : <></> }
+                    {disabled.BTN_ELIMINAR? <Controls.ButtonComponent title="ELIMINAR" className={"button-danger"} icon={ICON.CLOSE} onClick={() => save('Anular')} /> : null}
+                    {disabled.BTN_GUARDAR? <Controls.ButtonComponent title="GUARDAR" className={"button-blue"} icon={ICON.SAVE} onClick={() => save('Guardado')} /> : null}
+                    {disabled.BTN_GENERAR? <Controls.ButtonComponent title="GENERAR" className={"button-principal"} icon={ICON.CHECK} onClick={() => save('Generado')} /> : null}
+                    {disabled.BTN_GENERAR_EDIT? <Controls.ButtonComponent title="GUARDAR" className={"button-blue"} icon={ICON.SAVE} onClick={() => save('Generado')} /> : null}
+                    {disabled.BTN_PROCESAR? <Controls.ButtonComponent title="PROCESAR" className={"button-principal"} icon={ICON.CHECK} onClick={() => save('Procesado')} /> : null}                    
+                    {disabled.BTN_ANULAR? <Controls.ButtonComponent title="ANULAR" className={"button-danger"} icon={ICON.CLOSE} onClick={() => save('Anular')} /> : null}
                 </Stack>
             </>
         )

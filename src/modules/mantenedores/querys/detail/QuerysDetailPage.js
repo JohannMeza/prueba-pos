@@ -12,7 +12,7 @@ import { MessageUtil } from '../../../../util/MessageUtil';
 export const QuerysDetailPage = () => {
     const { push } = useHistory();
     //Con el context accederemos a los permisos o roles, tambien al loader general para cargas
-    const [ context, setContext ] = useContext(Context);
+    const { setLoader } = useContext(Context);
     const [ tipoQuery, setSelectTipoQuery] = useState([]);
     const [ data, setData ] = useState({descripcion: '', query: '', id_tipo_query: ''} );
 
@@ -54,7 +54,7 @@ export const QuerysDetailPage = () => {
     }
 
     const loadQuery = () => {
-        setContext({...context, loader: true});
+        setLoader(true);
         LoadUtil.loadByQueryId({
             url: EnvConstants.GET_FW_FORM_URL_SEARCH_BASE(),
             queryId: 6,
@@ -67,7 +67,7 @@ export const QuerysDetailPage = () => {
                 else{
                     setData({...data})
                 }
-                setContext({...context, loader: false});
+                setLoader(false);
             }
         });
     }

@@ -1,11 +1,9 @@
 import React, { useEffect, useState, useContext } from 'react';
 import { useHistory  } from 'react-router-dom';
 import Title from '../../../../framework/layout/dashboard-layout/Title';
-import { Button, Paper, Box, Grid,Stack, TextField,Table,TableCell,TableContainer,TableHead,TableBody,TableRow,Autocomplete} from '@mui/material';
+import { Button, Paper, Box, Grid,Stack,Table,TableCell,TableContainer,TableHead,TableBody,TableRow} from '@mui/material';
 import { LoadUtil } from '../../../../framework/util/LoadUtil';
 import { EnvConstants } from '../../../../EnvConstants';
-import SelectComponent from '../../../../framework/components/form/select/SelectComponent';
-import InputComponent from '../../../../framework/components/form/input/InputComponent';
 import { MessageUtil } from '../../../../util/MessageUtil';
 import DeleteIcon from '@mui/icons-material/Delete';
 import IconButton from '@mui/material/IconButton';
@@ -15,12 +13,11 @@ import { Context } from '../../../../framework/layout/ContainerLayout';
 import Controls from '../../../../framework/components/Controls';
 import { ICON } from '../../../../framework/components/form/icons/Icons';
 import { useFormValidation } from '../../../../hooks/useFormValidation';
-import { debug } from 'loglevel';
 
 export const TransferenciaAreasDetailPage = () => {
     const { push } = useHistory();
     //Con el context accederemos a los permisos o roles, tambien al loader general para cargas
-    const [ context, setContext ] = useContext(Context);
+    const{ setLoader } = useContext(Context);
     const initialValues = {
         ID_ORDEN_TRANSFERENCIA: localStorage.getItem('id'),
         CORRELATIVO: '',
@@ -146,12 +143,10 @@ export const TransferenciaAreasDetailPage = () => {
         setData({...data,PRODUCTOS: list});
     };
 
-    const add = () => {
-        debugger
+    const add = () => {        
         const _Producto = productos.find(x => x.value == articuloSelect);
-        // if(_Producto.length > 0){
-        if(Object.keys(_Producto).length > 0){        
-            let IS_Repetido = data.PRODUCTOS.filter(x => x.ID_PRODUCTO == _Producto.value);            
+        if(Object.keys(_Producto).length > 0){      
+            let IS_Repetido = data.PRODUCTOS.filter(x => x.ID_PRODUCTO == _Producto.value);
             if(IS_Repetido.length == 0){
                 LoadUtil.loadByQueryId({
                     url: EnvConstants.GET_FW_FORM_URL_SEARCH_BASE(),
@@ -183,7 +178,7 @@ export const TransferenciaAreasDetailPage = () => {
 
 
     const loadTransferenciaAreas = () => {
-        setContext({...context, loader: true});
+        setLoader(true);
         LoadUtil.loadByQueryId({
             url: EnvConstants.GET_FW_FORM_URL_SEARCH_BASE(),
             queryId: 155,
@@ -196,10 +191,10 @@ export const TransferenciaAreasDetailPage = () => {
                     loadAreasByTienda(response.ID_TIENDA);
                     loadProductosByTienda(response.ID_TIENDA);
                 }
-                setContext({...context, loader: false});
+                setLoader(false);
             },
             fnError: () => {
-                setContext({...context, loader: false});
+                setLoader(false);
             }
         });        
     };
@@ -257,7 +252,7 @@ export const TransferenciaAreasDetailPage = () => {
                                 list={productos || []}
                                 value={articuloSelect}
                                 onChange={(ev) => setArticuloSelect(ev.target.value)}
-                            />                            
+                            />
                             </Grid>
 
                             <Grid item xs={12} sm={6} md={4} lg={3} xl={2} xxl={2}>
@@ -296,7 +291,7 @@ export const TransferenciaAreasDetailPage = () => {
                                             <TableCell align="center">{row.CANTIDAD_INVENTARIO || 0}</TableCell>
                                             <TableCell align="center">{row.UNIDAD_MEDIDA}</TableCell>
                                             <TableCell align="center">
-                                                <Controls.InputComponent type="decimal" min={0} max={row.CANTIDAD_INVENTARIO} name="CANTIDAD_CONSUMO" onChange={(e) => handleInputTableChange(e, i)} value={row.CANTIDAD_CONSUMO}/>                                                
+                                                <Controls.InputComponent type="decimal" min={0} max={row.CANTIDAD_INVENTARIO} name="CANTIDAD_CONSUMO" onChange={(e) => handleInputTableChange(e, i)} value={row.CANTIDAD_CONSUMO}/>
                                             </TableCell>
                                             <TableCell align="center">{row.UNIDAD_MEDIDA}</TableCell>
                                             <TableCell align="center"> 

@@ -11,7 +11,7 @@ import Container from '@material-ui/core/Container';
 import { MessageUtil } from '../../util/MessageUtil';
 import  {useForm}  from './../../hooks/useForm';
 import Controls from './../../framework/components/Controls';
-
+import ImageListItem from '@material-ui/core/ImageListItem';
 
 const useStyles = makeStyles((theme) => ({
   paper: {
@@ -38,7 +38,12 @@ const useStyles = makeStyles((theme) => ({
     }
   },
   fondo:{
-    backgroundColor: '#EBECFF'
+    backgroundColor: '#ebecffcc',
+  },
+  img_logo: {
+    objectFit: 'cover',    
+    height: '80px !important',
+    width: '100%'
   }
 }));
 
@@ -73,11 +78,20 @@ const LoginPage = (props) => {
     <Container component="main" maxWidth="xs" className={classes.fondo}>
       <CssBaseline />
       <div className={classes.paper}>
-        <Avatar className={classes.avatar}>
+        {/* <Avatar className={classes.avatar}>
           <LockOutlinedIcon />
-        </Avatar>
-        <Typography component="h1" variant="h5">
-          Iniciar Sesión
+        </Avatar> */}
+        <ImageListItem component="div">
+          <img
+              className={classes.img_logo}
+              src={`${"http://test.emilia.pe:8080/icon-logo.png"}?h=80&fit=crop&auto=format`}
+              loading="lazy"
+              height="80px !important"
+              width="auto"
+            />
+        </ImageListItem>
+        <Typography component="h6" variant="h6">
+          Te damos la bienvenida a Emilia.pe
         </Typography>
         <form className={classes.form} autoComplete="off">
           <TextField

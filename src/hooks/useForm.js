@@ -8,9 +8,9 @@ export const useForm = ( initialState = {} ) => {
         setValues( initialState );
     }
 
-    const setData = ( data, name, value) => {
-        setValues( {...data, [name]: value } );
-    }
+    // const setData = ( data, name, value) => {
+    //     setValues( {...data, [name]: value } );
+    // }
 
 
     const handleInputChange = ({ target }) => {
@@ -21,6 +21,6 @@ export const useForm = ( initialState = {} ) => {
         });
     }
 
-    return [ values, handleInputChange, reset, setData ];
+    return [ values, handleInputChange, reset, setValues ];
 
 }
