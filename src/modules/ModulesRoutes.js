@@ -6,8 +6,8 @@ import {
   } from "react-router-dom"
 import { SimpleBackdrop } from '../framework/loading/LoadingPage';
 
-const AlmacenRoutes = lazy(() => import('./almacen/AlmacenRoutes'));
-const SeguridadRoutes = lazy(() => import('./seguridad/SeguridadRoutes'));
+const PosRoutes = lazy(() => import('./pos/PosRoutes'));
+const DashboardRoutes = lazy(() => import('./dashboard/DashboardRoutes'));
 
 export const ModulesRoutes = () => {
     const { path } = useRouteMatch();
@@ -15,10 +15,8 @@ export const ModulesRoutes = () => {
     return (
          <Suspense fallback={<SimpleBackdrop open={true}/>}>
                 <Switch>
-                         
-                    <Route path={`${path}almacen`} component={AlmacenRoutes}/>
-                    <Route path={`${path}seguridad`} component={SeguridadRoutes}/>
-                            
+                    <Route path={`${path}dashboard`} component={DashboardRoutes}/>
+                    <Route path={`${path}pos`} component={PosRoutes}/>                                   
                 </Switch>
          </Suspense>
     )

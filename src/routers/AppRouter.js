@@ -9,6 +9,7 @@ import { PrivateRoute } from './PrivateRoute';
 import { PublicRoute } from './PublicRoute';
 import { SimpleBackdrop } from '../framework/loading/LoadingPage';
 import { DashboardLayout } from '../framework/layout/dashboard-layout/DashboardLayout';
+import { DashboardAdminPage } from '../modules/dashboard/default/admin/DashboardAdminPage';
 
 export const AppRouter = ({ match, location }) => {    
     const [ isLoad, setIsLoad ] = React.useState(false);

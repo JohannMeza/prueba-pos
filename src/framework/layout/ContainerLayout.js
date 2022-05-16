@@ -7,7 +7,6 @@ export const Context = React.createContext({});
 const ContainerLayout = () => {
 
     const [ loader, setLoader ] = useState(false);
-
     
     return (
       <>
