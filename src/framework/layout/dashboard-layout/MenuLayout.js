@@ -13,38 +13,24 @@ export const MenuLayout = () => {
   const [ list, setList ] = React.useState([]);
 
   const searchMenu = () => {
-    LoadUtil.loadByQueryId({
-        url: EnvConstants.GET_FW_FORM_URL_LIST_BASE(),
-        queryId: 159,
-        fnOk: (resp) => {
-            setList(resp.dataList);
-        }
-    });
-}
+      LoadUtil.loadByQueryId({
+          url: EnvConstants.GET_FW_FORM_URL_LIST_BASE(),
+          queryId: 298,
+          fnOk: (resp) => {
+              console.log(resp.dataList)
+              setList(resp.dataList);
+          }
+      });
+  };
 
   React.useEffect(() => {
     searchMenu();
   }, []);
 
-  let menuParents = [];
-  let menuResult = [];
-  if (list.length > 0) {
-      menuParents = list.filter((menu, index) => menu.TIPO_OPCION === 1);
-      menuParents.forEach(element => {
-          let tempChildren = list.filter((child, idx) => child.ID_OPCION_PADRE === element.ID_OPCION);
-          tempChildren.sort((a, b) => a.ORDEN - b.ORDEN);
-          if (tempChildren.length > 0) {
-              element['children'] = tempChildren;
-          }
-      });
-      const menuResult = menuParents.filter(e => (!e.ID_OPCION_PADRE || e.ID_OPCION_PADRE == 0) && e.fields?.length > 0);
-      menuResult.sort((a, b) => a.ORDEN - b.ORDEN);
-  }
-
   const handleClick = (item) => {
       let newData = {[item] : !menu[item]};
       setMenu(newData);
-  }
+  };
 
   const CustomRouterLink = React.forwardRef((props, ref) => (
     <div ref={ref} style={{ flexGrow: 1 }}>
@@ -52,48 +38,44 @@ export const MenuLayout = () => {
     </div>
   ));
 
-
   const handleChangeOpcion = (name) => {
     localStorage.setItem('opcion_name', name)
-  }
+  };
+
+  return (
+    <>
+     {(list?.length > 0) ? list.map((row,i) => (
+       <Tooltip title={row.name} key={`tool-tip-${row.name}`} placement="right">
+              <List component="div" disablePadding key={row.name}>
+                <ListItemButton component={CustomRouterLink} to={row.url} onClick={() => handleChangeOpcion(row.name)}>
+                  <ListItemIcon>
+                    <i className={row.ICON} style={{color: 'white', textAlign: 'center'}}></i>
+                  </ListItemIcon>
+              <ListItemText primary={ row.name } style={{color: 'white'}}/>
+                </ListItemButton>
+              </List>
+      </Tooltip>
+      )) : (
+        null
+      )};
+    
+    </> 
+   
+    
+    );
 
     
-  const handleMenu = ( children, level=0 ) => {
-    return children?.map(({children, name, url, ICON, links}) => {
-        if ( !children ) {
-              return (
-                <Tooltip title={name} key={`tool-tip-${name}`} placement="right">
-                  <List component="div" disablePadding key={name}>
-                    <ListItemButton component={CustomRouterLink} to={url} onClick={() => handleChangeOpcion(name)}>
-                      <ListItemIcon>
-                        <i className={ICON} style={{color: 'white', textAlign: 'center'}}></i>
-                      </ListItemIcon>
-                      <ListItemText primary={ name } style={{color: 'white'}}/>
-                    </ListItemButton>
-                  </List>
-                </Tooltip>
-                
-              )
-        }
-        return (
-          
-            <List component="div" disablePadding key={ name }>
-              <Tooltip title={name} key={`tool-tip-${name}`} placement="right">
-                <ListItemButton onClick={() => handleClick(name)}>
-                  <ListItemIcon>
-                    <i className={ICON} style={{color: 'white', textAlign: 'center'}}></i>
-                  </ListItemIcon>
-                  <ListItemText primary={name} style={{color: 'white'}}/>
-                    {(menu[ name ]) ? <ExpandLess /> : <ExpandMore />}
-                </ListItemButton>
-              </Tooltip>
-              <Collapse in={ (menu[ name ]) ? true : false} timeout="auto" unmountOnExit>
-                { handleMenu( children, 1) }
-              </Collapse>
-            </List>
-        )
-    })
-  }
-
-  return handleMenu(menuParents);
+    // return list?.map(() => {        
+    //       <Tooltip title={list.name} key={`tool-tip-${list.name}`} placement="right">
+    //       <List component="div" disablePadding key={list.name}>
+    //         <ListItemButton component={CustomRouterLink} to={list.url} onClick={() => handleChangeOpcion(list.name)}>
+    //           <ListItemIcon>
+    //             <i className={list.ICON} style={{color: '#070942', textAlign: 'center'}}></i>
+    //           </ListItemIcon>
+    //           <ListItemText primary={ list.name } />
+    //         </ListItemButton>
+    //       </List>
+    //     </Tooltip>
+    // })
+  
 }
