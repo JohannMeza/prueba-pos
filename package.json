@@ -21,6 +21,7 @@
     "clsx": "^1.1.1",
     "custom-error": "^0.2.1",
     "date-fns": "^2.25.0",
+    "eslint": "^7.11.0",
     "exceljs": "^4.2.1",
     "file-saver": "^2.0.5",
     "formik": "2.1.4",
