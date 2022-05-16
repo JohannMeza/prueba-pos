@@ -106,7 +106,7 @@ const Drawer = styled(MuiDrawer, { shouldForwardProp: (prop) => prop !== 'open' 
     '& .MuiDrawer-paper': {
       position: 'relative',
       whiteSpace: 'nowrap',
-      backgroundColor: '#070942',      
+      backgroundColor: '#00011f',      
       width: drawerWidth,
       overflowY: 'scroll',
       height: '100vh',
@@ -140,8 +140,6 @@ export const DashboardLayout = () => {
   const [ anchorEl, setAnchorEl ] = React.useState(null);
   const [timer, setTimer] = React.useState({HORA: '',FECHA: ''});
   const [toggle, setToggle] = React.useState(true);
-  const Fecha_Hora = '';
-
 
   // const opcion = localStorage.getItem('opcion_name');
 
