@@ -12,6 +12,7 @@ import Controls from '../../components/Controls';
 import { ICON } from '../../components/form/icons/Icons';
 import { makeStyles } from '@material-ui/core/styles';
 import moment from 'moment';
+import FooterBar from '../dashboard-layout/FooterLayout'
 
 
 const Copyright = (props) => {
@@ -82,25 +83,6 @@ const AppBar = styled(MuiAppBar, { shouldForwardProp: (prop) => prop !== 'open' 
 }));
 
 
-const FooterBar = styled(MuiAppBar, { shouldForwardProp: (prop) => prop !== 'open' })(({ theme, open }) => ({
-  zIndex: theme.zIndex.drawer + 1,
-  backgroundColor: '#00011F',
-  transition: theme.transitions.create(['width', 'margin'], {
-    easing: theme.transitions.easing.sharp,
-    duration: theme.transitions.duration.leavingScreen,
-  }),
-  ...(open && {
-    marginLeft: drawerWidth,
-    width: `calc(100% - ${drawerWidth}px)`,
-    backgroundColor: '#00011F',
-    transition: theme.transitions.create(['width', 'margin'], {
-      easing: theme.transitions.easing.sharp,
-      duration: theme.transitions.duration.enteringScreen,
-    }),
-  }),
-}));
-
-
 const Drawer = styled(MuiDrawer, { shouldForwardProp: (prop) => prop !== 'open' })(
   ({ theme, open }) => ({
     '& .MuiDrawer-paper': {
@@ -108,7 +90,8 @@ const Drawer = styled(MuiDrawer, { shouldForwardProp: (prop) => prop !== 'open' 
       whiteSpace: 'nowrap',
       backgroundColor: '#00011f',      
       width: drawerWidth,
-      overflowY: 'scroll',
+      // overflowY: 'scroll',
+      overflow: 'auto',
       height: '100vh',
       [theme.breakpoints.up('sm')]: {
         width: drawerWidth,
@@ -210,32 +193,27 @@ export const DashboardLayout = () => {
 
             <Stack spacing={2} direction="row" alignItems="center" justifyContent="center">    
 
-            <Stack spacing={0} direction="column" alignItems="center" justifyContent="center">              
-              <Typography variant="body2" color="inherit">
-                PSA
-              </Typography>
-              
-              <Typography variant="body2" color="inherit">
-                PV12345
-              </Typography>
+              <Stack spacing={0} direction="column" alignItems="center" justifyContent="center">              
+                <Typography variant="body2" color="inherit">
+                  PSA
+                </Typography>
+                
+                <Typography variant="body2" color="inherit">
+                  PV12345
+                </Typography>
+              </Stack>
+
+              <Stack spacing={0} direction="column" alignItems="center" justifyContent="center">              
+                <Typography variant="body2" color="inherit">
+                  {timer.HORA || moment().format('hh:mm A')}
+                </Typography>
+                
+                <Typography variant="body2" color="inherit">
+                  {timer.FECHA || moment().format('DD/MM/YYYY')}
+                </Typography>
+              </Stack>
+
             </Stack>
-
-            <Stack spacing={0} direction="column" alignItems="center" justifyContent="center">              
-              <Typography variant="body2" color="inherit">
-                {timer.HORA || moment().format('hh:mm A')}
-              </Typography>
-              
-              <Typography variant="body2" color="inherit">
-                {timer.FECHA || moment().format('DD/MM/YYYY')}
-              </Typography>
-            </Stack>
-
-
-            </Stack>
-
-            
-
-      
 
             <Controls.ButtonIconComponent color="inherit" className="css-font-white" icon={ICON.PERSON}/>
             <Stack spacing={0} direction="column" alignItems="center" justifyContent="center">
@@ -247,9 +225,8 @@ export const DashboardLayout = () => {
                 {AUTH.role}
               </Typography>
             </Stack>
-           
-          
-            <Controls.ButtonIconComponent title="Usuario" onClick={handleMenuBar} className="css-font-white" icon={ICON.MORE_VERT}/>
+                     
+              <Controls.ButtonIconComponent title="Usuario" onClick={handleMenuBar} className="css-font-white" icon={ICON.MORE_VERT}/>
 
               <Menu id="basic-menu" anchorEl={anchorEl} open={Boolean(anchorEl)} onClose={handleClose} >
                 <MenuItem onClick={refresh} > {ICON.REFRESH} Actualizar</MenuItem>
@@ -291,26 +268,17 @@ export const DashboardLayout = () => {
             pt: 9
           }}
         >
-          {/* <Toolbar /> */}
+          {/* <Toolbar /> */}          
           <Container maxWidth="xxl">
-              <ContainerLayout />
+              <ContainerLayout/>
               <Copyright sx={{ pt: 4 }} />
          </Container>
         </Box>
 
-          <FooterBar position="fixed" sx={{ top: 'auto', bottom: 0 }} open={open}>
-            Hola
-          </FooterBar>
+          {/* <FooterBar open={open}>
+          </FooterBar> */}
 
-
-
-        {/* <Footer position="absolute" className={'css-footer'}>
-        HOLA
-        </Footer> */}
-
-
-
-              {/* <Copyright/> */}
+          {/* <Copyright/> */}
       </Box>
       
     </ThemeProvider>

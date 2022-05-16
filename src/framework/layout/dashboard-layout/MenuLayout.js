@@ -1,11 +1,12 @@
 import * as React from 'react';
 import { ExpandLess, ExpandMore } from "@material-ui/icons";
 import { NavLink as RouterLink } from 'react-router-dom';
-import {List, ListItemButton, ListItemIcon, ListItemText, Box } from '@mui/material';
+import {List, ListItemButton, ListItemIcon, ListItemText, Stack } from '@mui/material';
 import { Collapse } from '@material-ui/core';
 import { LoadUtil } from '../../util/LoadUtil';
 import { EnvConstants } from '../../../EnvConstants';
 import Tooltip from '@mui/material/Tooltip';
+import { ICON } from '../../components/form/icons/Icons';
 
 export const MenuLayout = () => {
     
@@ -57,25 +58,38 @@ export const MenuLayout = () => {
       </Tooltip>
       )) : (
         null
-      )};
-    
-    </> 
-   
-    
-    );
+      )}
 
-    
-    // return list?.map(() => {        
-    //       <Tooltip title={list.name} key={`tool-tip-${list.name}`} placement="right">
-    //       <List component="div" disablePadding key={list.name}>
-    //         <ListItemButton component={CustomRouterLink} to={list.url} onClick={() => handleChangeOpcion(list.name)}>
-    //           <ListItemIcon>
-    //             <i className={list.ICON} style={{color: '#070942', textAlign: 'center'}}></i>
-    //           </ListItemIcon>
-    //           <ListItemText primary={ list.name } />
-    //         </ListItemButton>
-    //       </List>
-    //     </Tooltip>
-    // })
+      <Stack spacing={0.3} direction="column" position="absolute" sx={{top: 'auto', bottom: 0 }} style={{width:'100%'}}>
+
+        {/* <Tooltip title={'CONFIGURACION'} key={`tool-tip-configuracion`} placement="right"> */}
+                <List component="div" disablePadding key={'CONFIGURACION'} style={{backgroundColor: '#070942'}}>
+                  <ListItemButton component={CustomRouterLink} to={'/'} onClick={() => handleChangeOpcion('CONFIGURACION')}>
+                    <ListItemIcon>
+                      <i style={{color: 'white', textAlign: 'center'}}>{ICON.BUILD}</i>
+                    </ListItemIcon>
+                    <ListItemText primary={ 'CONFIGURACION' } style={{color: 'white'}}/>
+                  </ListItemButton>
+                </List>
+        {/* </Tooltip> */}
+        {/* <Tooltip title={'SALIR'} key={`tool-tip-salir`} placement="right"> */}
+                <List component="div" disablePadding key={'SALIR'} style={{backgroundColor: '#070942'}}>
+                  <ListItemButton component={CustomRouterLink} to={'/'} onClick={() => handleChangeOpcion('SALIR')}>
+                    <ListItemIcon>
+                      <i style={{color: 'white', textAlign: 'center'}}>{ICON.EXIT_APP}</i>
+                    </ListItemIcon>
+                    <ListItemText primary={ 'SALIR' } style={{color: 'white'}}/>
+                  </ListItemButton>
+                </List>
+        {/* </Tooltip> */}
+        
+      </Stack>
+
+
+   
+
+
+    </> 
+    );
   
 }
