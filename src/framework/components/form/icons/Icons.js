@@ -37,6 +37,8 @@ import ArrowForwardIosIcon from '@mui/icons-material/ArrowForwardIos';
 import MoreVert from '@mui/icons-material/MoreVert';
 import PersonIcon from '@mui/icons-material/Person';
 import RefreshIcon from '@mui/icons-material/Refresh';
+import BuildIcon from '@mui/icons-material/Build';
+import ExitToAppIcon from '@mui/icons-material/ExitToApp';
 
 export const ICON = {
   CLOSE     : <CloseIcon />,
@@ -80,5 +82,7 @@ export const ICON = {
   ARROW_RIGHT: <ArrowForwardIosIcon/>,
   MORE_VERT : <MoreVert/>,
   PERSON : <PersonIcon/>,
-  REFRESH : <RefreshIcon/>
+  REFRESH : <RefreshIcon/>,
+  BUILD: <BuildIcon/>,
+  EXIT_APP: <ExitToAppIcon/>
 };
