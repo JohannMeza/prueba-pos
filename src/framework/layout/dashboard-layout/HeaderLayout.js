@@ -69,7 +69,7 @@ import moment from 'moment';
     );
 
 
-const HeaderLayout = ({open, setOpen}) => {    
+const HeaderLayout = ({open, setOpen, title}) => {    
     const [ mode, setMode ] = React.useState(true);
     const [ anchorEl, setAnchorEl ] = React.useState(null);
     const [timer, setTimer] = React.useState({HORA: '',FECHA: ''});
@@ -130,36 +130,42 @@ const HeaderLayout = ({open, setOpen}) => {
     }, [toggle]);
 
     return (
-        <AppBar position="absolute" open={open}>
+        <AppBar position="absolute" open={open}>             
         <Toolbar sx={{ pr: '24px', }} variant="dense">
+            
             <IconButton edge="start" color="inherit" onClick={toggleDrawer} sx={{ marginRight: '36px', ...(open && { display: 'none' }), }}>
             {ICON.MENU}
             </IconButton>
+            <Stack spacing={2} direction="row">
+                <Typography variant="body2" color="inherit" display="block">
+                    {title}
+                </Typography>
+            </Stack>
             <Typography component="h1" variant="h6" color="inherit" noWrap sx={{ flexGrow: 1 }} >
-            {/* {opcion ? opcion?.toUpperCase() : ''} */}
+        
             </Typography>
 
             <Stack spacing={2} direction="row" alignItems="center" justifyContent="center">    
 
-            <Stack spacing={0} direction="column" alignItems="center" justifyContent="center">              
-                <Typography variant="body2" color="inherit">
-                PSA
-                </Typography>
-                
-                <Typography variant="body2" color="inherit">
-                PV12345
-                </Typography>
-            </Stack>
+                <Stack spacing={0} direction="column" alignItems="center" justifyContent="center">              
+                    <Typography variant="body2" color="inherit">
+                    PSA
+                    </Typography>
+                    
+                    <Typography variant="body2" color="inherit">
+                    PV12345
+                    </Typography>
+                </Stack>
 
-            <Stack spacing={0} direction="column" alignItems="center" justifyContent="center">              
-                <Typography variant="body2" color="inherit">
-                {timer.HORA || moment().format('hh:mm A')}
-                </Typography>
-                
-                <Typography variant="body2" color="inherit">
-                {timer.FECHA || moment().format('DD/MM/YYYY')}
-                </Typography>
-            </Stack>
+                <Stack spacing={0} direction="column" alignItems="center" justifyContent="center">              
+                    <Typography variant="body2" color="inherit">
+                    {timer.HORA || moment().format('hh:mm A')}
+                    </Typography>
+                    
+                    <Typography variant="body2" color="inherit">
+                    {timer.FECHA || moment().format('DD/MM/YYYY')}
+                    </Typography>
+                </Stack>
 
             </Stack>
 
