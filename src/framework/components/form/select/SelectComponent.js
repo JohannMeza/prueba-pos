@@ -12,7 +12,7 @@ export const SelectComponent = React.memo(({list, label, onChange, value, name, 
 
   return (
         <TextField
-          style={{ width: "100%"}}
+          style={{ width: "100%",backgroundColor:'white',borderRadius: "0.28rem"}}
           className={className}
           variant="outlined"
           value={(list?.length > 0) ? ((list.filter(x => x.value == value).length > 0) ? value : 0 ) : 0}

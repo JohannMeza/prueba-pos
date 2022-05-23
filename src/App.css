@@ -348,4 +348,10 @@
   .css-footer{
     top: 'auto';
     bottom: 0
-}
+  }
+
+  .css-bg-celeste{
+      background-color: #EBECFF !important;
+  }
+
+

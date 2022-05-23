@@ -2,8 +2,7 @@ import React, { useEffect, useState, useContext, memo } from 'react';
 import { useHistory  } from 'react-router-dom';
 import { Context } from '../../../../framework/layout/ContainerLayout';
 import { Table, TableBody, TableCell, TableContainer, TableHead, Stack, TableRow, TablePagination, Paper, Box, Grid,
-    ButtonGroup,Button } from '@mui/material';
-import Title from '../../../../framework/layout/dashboard-layout/Title';
+    ButtonGroup } from '@mui/material';
 import { useForm } from '../../../../hooks/useForm';
 import { LoadUtil } from '../../../../framework/util/LoadUtil';
 import { EnvConstants } from '../../../../EnvConstants';
@@ -21,6 +20,7 @@ export const VitrinaAdminPage = memo(() => {
     const [ estados, setEstados] = useState([]);
     const [ list, setList ] = useState([]);
     const [ pagination, setPagination ] = useState( { rowsPerPage: 10, page: 0, total: 0 } );
+    const [ ambiente, setAmbiente ] = useState(1);
 
     const loadTiendas = () => {
         LoadUtil.loadByQueryId({
@@ -93,48 +93,47 @@ export const VitrinaAdminPage = memo(() => {
     return (
         <IndexLayout>
             <Grid container spacing={2} >
-                <Grid item xs={12}>
-                <Paper sx={{ p: 2, display: 'flex', flexDirection: 'column' }} >
-                    <React.Fragment>                                      
-                        <Box >
-                            {/* <Title>Filtros de Búsqueda del Salon</Title> */}
-                            <Grid container spacing={1}>
-                                <Grid item xs={12} sm={6} md={4} lg={3} xl={3} xxl={3}>                                
-                                    <ButtonGroup variant="contained" size="large"> 
-                                        <Controls.ButtonComponent title="PEDIDOS" className={"button-secondary"}/>
-                                        <Controls.ButtonComponent title="SALÓN" className={"button-secondary"}/>
-                                        <Controls.ButtonComponent title="DIFERIDOS" className={"button-secondary"}/>
-                                    </ButtonGroup>
-                                </Grid>                                                      
-                                <Grid item xs={12} sm={6} md={4} lg={3} xl={2} xxl={2}>
-                                    <Controls.SelectComponent label="" list={List_Filtros.Vitrina} name="ID_TIPO_ORDEN" primaryItem="ORDENAR POR..." onChange={handleInputChange} value={form.ID_TIPO_ORDEN}/>
-                                </Grid>
-                                <Grid item xs={12} sm={6} md={4} lg={4} xl={4} xxl={4}>
-                                    <Controls.InputSearchComponent label="Ingresa Texto de Búsqueda" name="TEXTO_BUSQUEDA" onChange={handleInputChange} value={form.TEXTO_BUSQUEDA} icon={ICON.SEARCH}/>
-                                </Grid>
+            {/* sx={{ paddingTop: 2, paddingBottom: 2, paddingLeft: 2, display: 'flex', flexDirection: 'column' }} */}
+                <Grid item xs={12} >
+                    <Box>
+                        <Grid container spacing={1}>
+                            <Grid item xs={12} sm={6} md={4} lg={3} xl={3} xxl={3} >                                
+                                <ButtonGroup variant="contained" sx={{ width: '100%',textAlign: 'center'}}>
+                                    <Grid item xs={12} sm={6} md={4} lg={4} xl={4} xxl={4} >
+                                        <Controls.ButtonComponent title="PEDIDOS" className={"button-secondary"} size={"medium"} sx={{ width: '100%'}}
+                                        onClick={() => setAmbiente(1)}/>
+                                    </Grid>
+                                    <Grid item xs={12} sm={6} md={4} lg={4} xl={4} xxl={4}>
+                                        <Controls.ButtonComponent title="SALÓN" className={"button-secondary"} size={"medium"} sx={{ width: '100%'}}
+                                        onClick={() => setAmbiente(2)}/>
+                                    </Grid>
+                                    <Grid item xs={12} sm={6} md={4} lg={4} xl={4} xxl={4}>
+                                        <Controls.ButtonComponent title="DIFERIDOS" className={"button-secondary"} size={"medium"} sx={{ width: '100%'}}
+                                        onClick={() => setAmbiente(3)}/>
+                                    </Grid>
+                                </ButtonGroup>
+                            </Grid>                                                      
+                            <Grid item xs={12} sm={6} md={3} lg={2} xl={2} xxl={2}>
+                                <Controls.SelectComponent className="css-bg-white" label="" list={List_Filtros.Vitrina} name="ID_TIPO_ORDEN" primaryItem="ORDENAR POR..." onChange={handleInputChange} value={form.ID_TIPO_ORDEN}/>
                             </Grid>
-                        </Box>
-                        {/* <Stack spacing={2} direction="row" justifyContent="center" alignItems="center">
-                            <Controls.ButtonComponent title="Borrar Selección" className={"button-secondary"} icon={ICON.DELETE} onClick={reset} />
-                            <Controls.ButtonComponent title="Filtrar" className={"button-principal"} icon={ICON.FILTER} onClick={() => searchAjusteDiario(pagination.rowsPerPage, pagination.page)} />
-                        </Stack> */}
-                    </React.Fragment>
-                </Paper>
-                <br/>
-                {/* <Paper sx={{ p: 2, display: 'flex', flexDirection: 'column' }}>
-                    <React.Fragment> */}
-                        <TableAjusteDiario
-                            title = "Ajuste Diario"
-                            data = {list}
-                            total = {pagination.total}
-                            rowsPerPage = {pagination.rowsPerPage}
-                            page = {pagination.page}
-                            onChangePage = {onChangePage}
-                            onChangeRow = {onChangeRow}
-                            filter = {form}
-                        />                
-                    {/* </React.Fragment>
-                </Paper> */}
+                            <Grid item xs={12} sm={6} md={5} lg={4} xl={4} xxl={4}>
+                                <Controls.InputSearchComponent label="Ingresa Texto de Búsqueda" name="TEXTO_BUSQUEDA" onChange={handleInputChange} value={form.TEXTO_BUSQUEDA} icon={ICON.SEARCH}/>
+                            </Grid>
+                        </Grid>
+                    </Box>
+                </Grid>
+
+                <Grid item xs={12}>
+                <TableAjusteDiario
+                    title = "Ajuste Diario"
+                    data = {list}
+                    total = {pagination.total}
+                    rowsPerPage = {pagination.rowsPerPage}
+                    page = {pagination.page}
+                    onChangePage = {onChangePage}
+                    onChangeRow = {onChangeRow}
+                    filter = {form}
+                />
                 </Grid>
             </Grid>
         </IndexLayout>
