@@ -48,7 +48,7 @@ const InputComponent = React.memo(({label, value, onChange, name, disabled, type
 
   return (
         <TextField
-        style={{ width: "100%",backgroundColor: "red" }} 
+        style={{ width: "100%" }} 
         className={className || ''}
         id="outlined-basic"
         label={label} 
@@ -61,17 +61,18 @@ const InputComponent = React.memo(({label, value, onChange, name, disabled, type
         fullWidth={true} 
         onInput={handleInput}
         onKeyPress={handlePress}
-        autoComplete={autoComplete || 'off'}     
+        autoComplete={autoComplete || 'off'}
+        // minDate={(type == 'datetime-local' || type == 'date' ? min : undefined)}
+        // maxDate={(type == 'datetime-local' || type == 'date' ? max : undefined)}        
         InputProps={{    
           inputProps: { 
               max, 
               min,
               type,
-              readOnly: disabled || false,
-              // style:"background-color: white"
-          },        
+              readOnly: disabled || false
+          },
           // startAdornment: <InputAdornment position="end">kg</InputAdornment>,
-          endAdornment: <InputAdornment style={{ color: "white"}} position="end">{icon || ''}</InputAdornment>,
+          endAdornment: <InputAdornment position="end">{icon || ''}</InputAdornment>,
           
         }}
         InputLabelProps={{

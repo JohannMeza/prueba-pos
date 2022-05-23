@@ -110,7 +110,7 @@ export const VitrinaAdminPage = memo(() => {
                                     <Controls.SelectComponent label="" list={List_Filtros.Vitrina} name="ID_TIPO_ORDEN" primaryItem="ORDENAR POR..." onChange={handleInputChange} value={form.ID_TIPO_ORDEN}/>
                                 </Grid>
                                 <Grid item xs={12} sm={6} md={4} lg={4} xl={4} xxl={4}>
-                                    <Controls.InputComponent label="Ingresa Texto de Búsqueda" name="TEXTO_BUSQUEDA" onChange={handleInputChange} value={form.TEXTO_BUSQUEDA} icon={ICON.SEARCH}/>
+                                    <Controls.InputSearchComponent label="Ingresa Texto de Búsqueda" name="TEXTO_BUSQUEDA" onChange={handleInputChange} value={form.TEXTO_BUSQUEDA} icon={ICON.SEARCH}/>
                                 </Grid>
                             </Grid>
                         </Box>
