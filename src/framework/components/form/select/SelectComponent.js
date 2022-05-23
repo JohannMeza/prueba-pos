@@ -2,7 +2,7 @@ import * as React from 'react';
 import MenuItem from '@mui/material/MenuItem';
 import { TextField } from '@mui/material';
 
-export const SelectComponent = React.memo(({list, label, onChange, value, name, disabled, className, error = null}) => {
+export const SelectComponent = React.memo(({list, label, onChange, value, name, disabled, className, error = null, primaryItem}) => {
 
   const handleChange = (ev) => {
     if(onChange){
@@ -29,7 +29,7 @@ export const SelectComponent = React.memo(({list, label, onChange, value, name, 
           }}
           {...(error && {error:true, helperText: error, required: true})}
         >
-          <MenuItem value={0} key={"Seleccione"}>Seleccione</MenuItem>
+          <MenuItem value={0} key={primaryItem || "Seleccione"}> {primaryItem ||"Seleccione"}</MenuItem>
           
           {(list?.length > 0) && list?.map( (x,i) => (
               
