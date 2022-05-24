@@ -39,6 +39,9 @@ import PersonIcon from '@mui/icons-material/Person';
 import RefreshIcon from '@mui/icons-material/Refresh';
 import BuildIcon from '@mui/icons-material/Build';
 import ExitToAppIcon from '@mui/icons-material/ExitToApp';
+import TimerOutlinedIcon from '@mui/icons-material/TimerOutlined';
+import AssignmentIcon from '@mui/icons-material/Assignment';
+import GroupIcon from '@mui/icons-material/Group';
 
 export const ICON = {
   CLOSE     : <CloseIcon />,
@@ -84,5 +87,8 @@ export const ICON = {
   PERSON : <PersonIcon/>,
   REFRESH : <RefreshIcon/>,
   BUILD: <BuildIcon/>,
-  EXIT_APP: <ExitToAppIcon/>
+  EXIT_APP: <ExitToAppIcon/>,
+  TIMER_OUTLINE: <TimerOutlinedIcon/>,
+  ASSIGNMENT: <AssignmentIcon/>,
+  GROUP: <GroupIcon/>
 };
