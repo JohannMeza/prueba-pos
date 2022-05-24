@@ -42,9 +42,9 @@ const MenuLayout = ({open, setOpen}) => {
             easing: theme.transitions.easing.sharp,
             duration: theme.transitions.duration.leavingScreen,
           }),
-          width: '53px',
+          width: '0px',
           [theme.breakpoints.up('sm')]: {
-            width: '53px',
+            width: '0px',
           },
         }),
       },
