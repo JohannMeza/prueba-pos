@@ -34,48 +34,12 @@ import moment from 'moment';
     }),
     }));
 
-    const Drawer = styled(MuiDrawer, { shouldForwardProp: (prop) => prop !== 'open' })(
-    ({ theme, open }) => ({
-        '& .MuiDrawer-paper': {
-        position: 'relative',
-        whiteSpace: 'nowrap',
-        backgroundColor: '#00011f',      
-        width: drawerWidth,
-        // overflowY: 'scroll',
-        overflow: 'auto',
-        height: '100vh',
-        [theme.breakpoints.up('sm')]: {
-            width: drawerWidth,
-        },
-        transition: theme.transitions.create('width', {
-            easing: theme.transitions.easing.sharp,
-            duration: theme.transitions.duration.enteringScreen,
-        }),
-        boxSizing: 'border-box',
-        ...(!open && {
-            overflowX: 'hidden',
-            overflowY: 'hidden',
-            transition: theme.transitions.create('width', {
-            easing: theme.transitions.easing.sharp,
-            duration: theme.transitions.duration.leavingScreen,
-            }),
-            width: '53px',
-            [theme.breakpoints.up('sm')]: {
-            width: '53px',
-            },
-        }),
-        },
-    }),
-    );
-
 
 const HeaderLayout = ({open, setOpen, title}) => {    
     const [ mode, setMode ] = React.useState(true);
     const [ anchorEl, setAnchorEl ] = React.useState(null);
     const [timer, setTimer] = React.useState({HORA: '',FECHA: ''});
     const [toggle, setToggle] = React.useState(true);
-
-    // const opcion = localStorage.getItem('opcion_name');
 
     const handleClose = () => {
         setAnchorEl(null);
@@ -84,14 +48,6 @@ const HeaderLayout = ({open, setOpen, title}) => {
     const handleMenuBar = (event) => {
         setAnchorEl(event.currentTarget);
     };
-
-    const theme = React.useMemo( () =>
-        createTheme({
-            palette: {
-            mode: mode ? 'light' :'dark',
-            },
-        }, locales['esES']), [mode ? 'light' :'dark'],
-    );
 
     const useStyles = makeStyles({
         img: {
@@ -107,10 +63,6 @@ const HeaderLayout = ({open, setOpen, title}) => {
     const toggleDrawer = () => {
         setOpen(!open);
     };
-
-    const handleTheme = () => {
-        setMode(!mode);
-    }
 
     const logout = () => SecurityUtil.setLogout();
 
@@ -131,62 +83,62 @@ const HeaderLayout = ({open, setOpen, title}) => {
 
     return (
         <AppBar position="absolute" open={open}>             
-        <Toolbar sx={{ pr: '24px', }} variant="dense">
+            <Toolbar sx={{ pr: '24px', }} variant="dense">
+                
+                <IconButton edge="start" color="inherit" onClick={toggleDrawer} sx={{ marginRight: '36px', ...(open && { display: 'none' }), }}>
+                {ICON.MENU}
+                </IconButton>
+                <Stack spacing={2} direction="row">
+                    <Typography variant="body2" color="inherit" display="block">
+                        {title}
+                    </Typography>
+                </Stack>
+                <Typography component="h1" variant="h6" color="inherit" noWrap sx={{ flexGrow: 1 }} >
             
-            <IconButton edge="start" color="inherit" onClick={toggleDrawer} sx={{ marginRight: '36px', ...(open && { display: 'none' }), }}>
-            {ICON.MENU}
-            </IconButton>
-            <Stack spacing={2} direction="row">
-                <Typography variant="body2" color="inherit" display="block">
-                    {title}
                 </Typography>
-            </Stack>
-            <Typography component="h1" variant="h6" color="inherit" noWrap sx={{ flexGrow: 1 }} >
-        
-            </Typography>
 
-            <Stack spacing={2} direction="row" alignItems="center" justifyContent="center">    
+                <Stack spacing={2} direction="row" alignItems="center" justifyContent="center">    
 
-                <Stack spacing={0} direction="column" alignItems="center" justifyContent="center">              
-                    <Typography variant="body2" color="inherit">
-                    PSA
-                    </Typography>
-                    
-                    <Typography variant="body2" color="inherit">
-                    PV12345
-                    </Typography>
+                    <Stack spacing={0} direction="column" alignItems="center" justifyContent="center">              
+                        <Typography variant="body2" color="inherit">
+                        PSA
+                        </Typography>
+                        
+                        <Typography variant="body2" color="inherit">
+                        PV12345
+                        </Typography>
+                    </Stack>
+
+                    <Stack spacing={0} direction="column" alignItems="center" justifyContent="center">              
+                        <Typography variant="body2" color="inherit">
+                        {timer.HORA || moment().format('hh:mm A')}
+                        </Typography>
+                        
+                        <Typography variant="body2" color="inherit">
+                        {timer.FECHA || moment().format('DD/MM/YYYY')}
+                        </Typography>
+                    </Stack>
+
                 </Stack>
 
-                <Stack spacing={0} direction="column" alignItems="center" justifyContent="center">              
-                    <Typography variant="body2" color="inherit">
-                    {timer.HORA || moment().format('hh:mm A')}
-                    </Typography>
-                    
-                    <Typography variant="body2" color="inherit">
-                    {timer.FECHA || moment().format('DD/MM/YYYY')}
-                    </Typography>
+                <Controls.ButtonIconComponent color="inherit" className="css-font-white" icon={ICON.PERSON}/>
+                <Stack spacing={0} direction="column" alignItems="center" justifyContent="center">
+                <Typography variant="body2" color="inherit" display="block">
+                    {USER[0].name} {USER[0].lastname1}
+                </Typography>
+                
+                <Typography variant="body2" color="inherit" display="block">
+                    {AUTH.role}
+                </Typography>
                 </Stack>
+                        
+                <Controls.ButtonIconComponent title="Usuario" onClick={handleMenuBar} className="css-font-white" icon={ICON.MORE_VERT}/>
 
-            </Stack>
-
-            <Controls.ButtonIconComponent color="inherit" className="css-font-white" icon={ICON.PERSON}/>
-            <Stack spacing={0} direction="column" alignItems="center" justifyContent="center">
-            <Typography variant="body2" color="inherit" display="block">
-                {USER[0].name} {USER[0].lastname1}
-            </Typography>
-            
-            <Typography variant="body2" color="inherit" display="block">
-                {AUTH.role}
-            </Typography>
-            </Stack>
-                    
-            <Controls.ButtonIconComponent title="Usuario" onClick={handleMenuBar} className="css-font-white" icon={ICON.MORE_VERT}/>
-
-            <Menu id="basic-menu" anchorEl={anchorEl} open={Boolean(anchorEl)} onClose={handleClose} >
-                <MenuItem onClick={refresh} > {ICON.REFRESH} Actualizar</MenuItem>
-                <MenuItem onClick={logout}> {ICON.ON} Cerrar Sesión</MenuItem>
-            </Menu>
-        </Toolbar>
+                <Menu id="basic-menu" anchorEl={anchorEl} open={Boolean(anchorEl)} onClose={handleClose} >
+                    <MenuItem onClick={refresh} > {ICON.REFRESH} Actualizar</MenuItem>
+                    <MenuItem onClick={logout}> {ICON.ON} Cerrar Sesión</MenuItem>
+                </Menu>
+            </Toolbar>
         </AppBar>    
     );
 

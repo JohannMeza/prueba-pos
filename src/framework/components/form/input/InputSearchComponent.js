@@ -68,7 +68,7 @@ const InputSearchComponent = React.memo(({label, value, onChange, name, disabled
               min,
               type,
               readOnly: disabled || false,
-              style: { backgroundColor: "white" }      
+              style: { backgroundColor: "white",borderTopLeftRadius: "0.28rem",borderBottomLeftRadius: "0.28rem" }      
           },           
           endAdornment: <InputAdornment style={{ color: "white"}} position="end">{icon || ''}</InputAdornment>,          
         }}

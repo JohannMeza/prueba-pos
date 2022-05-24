@@ -1,6 +1,5 @@
 import * as React from 'react';
 import { Box, Container } from '@mui/material';
-import CssBaseline from '@mui/material/CssBaseline';
 import HeaderLayout from './HeaderLayout';
 import MenuLayout from './MenuLayout';
 import FooterLayout from './FooterLayout';
@@ -23,10 +22,10 @@ const IndexLayout = ({children}) => {
             height: '100vh',
             overflow: 'auto',
             width: `calc(100% - ${drawerWidth}px)`,
-            pt: 9
+            pt: 4
           }}
         >              
-          <Container maxWidth="xxl">
+          <Container maxWidth="xl">
             {children}
           </Container>
         </Box>
