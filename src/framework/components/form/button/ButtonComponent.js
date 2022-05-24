@@ -19,9 +19,9 @@ export const ButtonIconComponent = ({title, icon, onClick, color, disabled,class
     );
 }
 
-export const ButtonComponent = ({title, icon, onClick, className, disabled}) => {
+export const ButtonComponent = ({title, icon, onClick, className, disabled, size, sx}) => {
   
     return (
-        <Button disabled={disabled || false} className={className || 'button-principal'} variant="contained" startIcon={icon} onClick={onClick} size="small"> { title } </Button>
+        <Button sx={sx} disabled={disabled || false} className={className || 'button-principal'} variant="contained" startIcon={icon} onClick={onClick} size={size || "small"}> { title } </Button>
     );
 }

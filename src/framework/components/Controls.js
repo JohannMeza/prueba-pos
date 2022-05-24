@@ -1,6 +1,7 @@
 import { ButtonComponent, ButtonIconComponent } from "../components/form/button/ButtonComponent";
 import FileComponent from "../components/form/file/FileComponent";
 import InputComponent from "../components/form/input/InputComponent";
+import InputSearchComponent from "../components/form/input/InputSearchComponent";
 import SearchComponent from "../components/form/search/SearchComponent";
 import SelectComponent from "../components/form/select/SelectComponent";
 import { ModalComponent } from "../components/form/modal/ModalComponent";
@@ -18,6 +19,7 @@ const Controls = {
     ButtonIconComponent,
     FileComponent,
     InputComponent,
+    InputSearchComponent,
     SearchComponent,
     SelectComponent,
     ModalComponent,
