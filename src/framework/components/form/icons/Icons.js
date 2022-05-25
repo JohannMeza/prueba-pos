@@ -99,7 +99,7 @@ export const ICON = {
   EXIT_APP: <ExitToAppIcon/>,
   FORK: <RestaurantIcon/>,
   KEY_DOWN_DOUBLE:  <KeyboardDoubleArrowDownIcon/>,
-  KEY_UP_DOUBLE:  <KeyboardDoubleArrowUpIcon/>
+  KEY_UP_DOUBLE:  <KeyboardDoubleArrowUpIcon/>,
   TIMER_OUTLINE: <TimerOutlinedIcon/>,
   ASSIGNMENT: <AssignmentIcon/>,
   GROUP: <GroupIcon/>,

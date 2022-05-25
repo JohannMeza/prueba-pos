@@ -132,16 +132,7 @@ export const SalonAdminPage = memo((props) => {
                 <Box sx={{ textAlign: "center", alignItems: 'center', pt: 1, backgroundColor: "#00497E", color: 'white', height: '50px' }}>
                     <Box onClick={toggleDrawer(true)}> Abrir Mesas { ICON.FORK } </Box>
                 </Box>
-                <Box
-                    sx={{
-                    textAlign: "center",
-                    pt: 1,
-                    backgroundColor: "#00497E",
-                    marginLeft: "15.85%",
-                    marginRight: "15.85%",
-                    borderRadius: "0px 0px 15px 15px", 
-                    color: 'white', 
-                    height: '50px'
+                <Box sx={{textAlign: "center",pt: 1,backgroundColor: "#00497E",marginLeft: "15.85%",marginRight: "15.85%",borderRadius: "0px 0px 15px 15px", color: 'white', height: '50px'
                     
                     }}
                 >
