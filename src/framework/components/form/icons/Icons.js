@@ -26,6 +26,8 @@ import HistoryIcon from '@mui/icons-material/History';
 import ReplayIcon from '@mui/icons-material/Replay';
 import KeyboardArrowDownIcon from "@mui/icons-material/KeyboardArrowDown";
 import KeyboardArrowUpIcon from "@mui/icons-material/KeyboardArrowUp";
+import KeyboardArrowRightIcon from '@mui/icons-material/KeyboardArrowRight';
+import KeyboardArrowLeftIcon from '@mui/icons-material/KeyboardArrowLeft';
 import SettingsIcon from '@mui/icons-material/Settings';
 import ChevronRightIcon from '@mui/icons-material/ChevronRight';
 import InfoIcon from '@mui/icons-material/Info';
@@ -42,6 +44,8 @@ import ExitToAppIcon from '@mui/icons-material/ExitToApp';
 import TimerOutlinedIcon from '@mui/icons-material/TimerOutlined';
 import AssignmentIcon from '@mui/icons-material/Assignment';
 import GroupIcon from '@mui/icons-material/Group';
+import BackspaceIcon from '@mui/icons-material/Backspace';
+import KeyboardHideIcon from '@mui/icons-material/KeyboardHide';
 
 export const ICON = {
   CLOSE     : <CloseIcon />,
@@ -73,6 +77,8 @@ export const ICON = {
   REPLAY      : <ReplayIcon/>,
   KEY_DOWN      : <KeyboardArrowDownIcon/>,
   KEY_UP      : <KeyboardArrowUpIcon/>,
+  KEY_RIGHT      : <KeyboardArrowRightIcon/>,
+  KEY_LEFT      : <KeyboardArrowLeftIcon/>,
   SETTINGS  : <SettingsIcon/>,
   RIGHT     : <ChevronRightIcon/>,
   INFO     : <InfoIcon/>,
@@ -90,5 +96,8 @@ export const ICON = {
   EXIT_APP: <ExitToAppIcon/>,
   TIMER_OUTLINE: <TimerOutlinedIcon/>,
   ASSIGNMENT: <AssignmentIcon/>,
-  GROUP: <GroupIcon/>
+  GROUP: <GroupIcon/>,
+  BACKSPACE: <BackspaceIcon/>,
+  KEYBOARD: <KeyboardHideIcon/>,
+
 };
