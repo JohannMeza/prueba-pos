@@ -39,6 +39,9 @@ import PersonIcon from '@mui/icons-material/Person';
 import RefreshIcon from '@mui/icons-material/Refresh';
 import BuildIcon from '@mui/icons-material/Build';
 import ExitToAppIcon from '@mui/icons-material/ExitToApp';
+import RestaurantIcon from '@mui/icons-material/Restaurant';
+import KeyboardDoubleArrowDownIcon from '@mui/icons-material/KeyboardDoubleArrowDown';
+import KeyboardDoubleArrowUpIcon from '@mui/icons-material/KeyboardDoubleArrowUp';
 
 export const ICON = {
   CLOSE     : <CloseIcon />,
@@ -84,5 +87,8 @@ export const ICON = {
   PERSON : <PersonIcon/>,
   REFRESH : <RefreshIcon/>,
   BUILD: <BuildIcon/>,
-  EXIT_APP: <ExitToAppIcon/>
+  EXIT_APP: <ExitToAppIcon/>,
+  FORK: <RestaurantIcon/>,
+  KEY_DOWN_DOUBLE:  <KeyboardDoubleArrowDownIcon/>,
+  KEY_UP_DOUBLE:  <KeyboardDoubleArrowUpIcon/>
 };
