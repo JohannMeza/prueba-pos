@@ -43,6 +43,7 @@ import BuildIcon from '@mui/icons-material/Build';
 import ExitToAppIcon from '@mui/icons-material/ExitToApp';
 import BackspaceIcon from '@mui/icons-material/Backspace';
 import KeyboardHideIcon from '@mui/icons-material/KeyboardHide';
+import RemoveIcon from '@mui/icons-material/Remove';
 
 export const ICON = {
   CLOSE     : <CloseIcon />,
@@ -93,5 +94,5 @@ export const ICON = {
   EXIT_APP: <ExitToAppIcon/>,
   BACKSPACE: <BackspaceIcon/>,
   KEYBOARD: <KeyboardHideIcon/>,
-
+  MINUS: <RemoveIcon/>,
 };
