@@ -2,7 +2,7 @@ import React, { useEffect, useState, useContext, memo } from 'react';
 import { useHistory  } from 'react-router-dom';
 import { Context } from '../../../../framework/layout/ContainerLayout';
 import { Table, TableBody, TableCell, TableContainer, TableHead, Stack, TableRow, TablePagination, Paper, Box, Grid,
-    ButtonGroup } from '@mui/material';
+    ButtonGroup, Typography } from '@mui/material';
 import { useForm } from '../../../../hooks/useForm';
 import { LoadUtil } from '../../../../framework/util/LoadUtil';
 import { EnvConstants } from '../../../../EnvConstants';
@@ -11,6 +11,9 @@ import Controls from '../../../../framework/components/Controls';
 import { ICON } from '../../../../framework/components/form/icons/Icons';
 import IndexLayout from '../../../../framework/layout/dashboard-layout/IndexLayout';
 import { List_Filtros } from "../../../../constants/combosConstants";
+import CardPedidoComponent from "../../../../framework/components/form/card/CardPedidoComponent";
+
+
 
 export const VitrinaAdminPage = memo(() => {
     //Con el context accederemos a los permisos o roles, tambien al loader general para cargas
@@ -72,13 +75,6 @@ export const VitrinaAdminPage = memo(() => {
         });
     }
 
-    const onChangePage = (ev, page) => {
-        searchAjusteDiario(pagination.rowsPerPage, page);
-    }
-
-    const onChangeRow = (ev) => {
-        searchAjusteDiario(ev?.target?.value, 0);
-    }
 
     useEffect(() => {           
         loadTiendas();
@@ -98,21 +94,21 @@ export const VitrinaAdminPage = memo(() => {
                     <Box>
                         <Grid container spacing={1}>
                             <Grid item xs={12} sm={6} md={4} lg={3} xl={3} xxl={3} >                                
-                                <ButtonGroup variant="contained" sx={{ width: '100%',textAlign: 'center'}}>
+                                <ButtonGroup variant="contained" aria-label="outlined primary button group" sx={{ width: '100%',textAlign: 'center',display: 'flex',flexDirection: 'row',}}>
                                     <Grid item xs={12} sm={6} md={4} lg={4} xl={4} xxl={4} >
-                                        <Controls.ButtonComponent title="PEDIDOS" className={"button-secondary"} size={"medium"} sx={{ width: '100%'}}
+                                        <Controls.ButtonComponent title="PEDIDOS" className={(ambiente == 1 ? "button-secondary" : "button-light-blue")} size={"medium"} sx={{ width: '100%'}}
                                         onClick={() => setAmbiente(1)}/>
                                     </Grid>
                                     <Grid item xs={12} sm={6} md={4} lg={4} xl={4} xxl={4}>
-                                        <Controls.ButtonComponent title="SALÓN" className={"button-secondary"} size={"medium"} sx={{ width: '100%'}}
+                                        <Controls.ButtonComponent title="SALÓN" className={(ambiente == 2 ? "button-secondary" : "button-light-blue")} size={"medium"} sx={{ width: '100%'}}
                                         onClick={() => setAmbiente(2)}/>
                                     </Grid>
                                     <Grid item xs={12} sm={6} md={4} lg={4} xl={4} xxl={4}>
-                                        <Controls.ButtonComponent title="DIFERIDOS" className={"button-secondary"} size={"medium"} sx={{ width: '100%'}}
+                                        <Controls.ButtonComponent title="DIFERIDOS" className={(ambiente == 3 ? "button-secondary" : "button-light-blue")} size={"medium"} sx={{ width: '100%'}}
                                         onClick={() => setAmbiente(3)}/>
                                     </Grid>
                                 </ButtonGroup>
-                            </Grid>                                                      
+                            </Grid>                                                                                  
                             <Grid item xs={12} sm={6} md={3} lg={2} xl={2} xxl={2}>
                                 <Controls.SelectComponent className="css-bg-white" label="" list={List_Filtros.Vitrina} name="ID_TIPO_ORDEN" primaryItem="ORDENAR POR..." onChange={handleInputChange} value={form.ID_TIPO_ORDEN}/>
                             </Grid>
@@ -124,15 +120,44 @@ export const VitrinaAdminPage = memo(() => {
                 </Grid>
 
                 <Grid item xs={12}>
-                <TableAjusteDiario
+                    <Stack direction="row" spacing={1} alignItems="center" justifyContent="left">
+                        <Grid item xs={2} sm={2} md={2} lg={2} xl={2} xxl={2}>
+                            <Stack direction="row" spacing={1}>
+                                <Typography variant="subtitle2" gutterBottom  component="div">00</Typography>
+                                <Typography variant="subtitle2" gutterBottom  component="div">Pedidos Ingresados</Typography>
+                            </Stack>
+                        </Grid>
+                        <Grid item xs={2} sm={2} md={2} lg={2} xl={2} xxl={2}>
+                            <Stack direction="row" spacing={1}>
+                                <Typography variant="subtitle2" className='button-light-blue' gutterBottom  component="div">00</Typography>
+                                <Typography variant="subtitle2" gutterBottom  component="div">Status 1</Typography>
+                            </Stack>
+                        </Grid>
+                        <Grid item xs={2} sm={2} md={2} lg={2} xl={2} xxl={2}>
+                            <Stack direction="row" spacing={1}>
+                                <Typography variant="subtitle2" className='button-light-blue' gutterBottom  component="div">00</Typography>
+                                <Typography variant="subtitle2" gutterBottom  component="div">Status 2</Typography>
+                            </Stack>
+                        </Grid>
+                        <Grid item xs={2} sm={2} md={2} lg={2} xl={2} xxl={2}>
+                            <Stack direction="row" spacing={1}>
+                                <Typography variant="subtitle2" className='button-light-blue' gutterBottom  component="div">00</Typography>
+                                <Typography variant="subtitle2" gutterBottom  component="div">Status 3</Typography>
+                            </Stack>
+                        </Grid>
+                        <Grid item xs={2} sm={2} md={2} lg={2} xl={2} xxl={2}>
+                            <Stack direction="row" spacing={1}>
+                                <Typography variant="subtitle2" className='button-light-blue' gutterBottom  component="div">00</Typography>
+                                <Typography variant="subtitle2" gutterBottom  component="div">Status 4</Typography>
+                            </Stack>
+                        </Grid>
+                    </Stack>
+                </Grid>
+
+                <Grid item xs={12}>
+                <TableListaPedidos                
                     title = "Ajuste Diario"
                     data = {list}
-                    total = {pagination.total}
-                    rowsPerPage = {pagination.rowsPerPage}
-                    page = {pagination.page}
-                    onChangePage = {onChangePage}
-                    onChangeRow = {onChangeRow}
-                    filter = {form}
                 />
                 </Grid>
             </Grid>
@@ -140,29 +165,16 @@ export const VitrinaAdminPage = memo(() => {
     );
 });
 
-const TableAjusteDiario = ({title, data, rowsPerPage, page, total, onChangePage, onChangeRow, filter}) => {
+const TableListaPedidos = ({title, rowsPerPage, page, total, onChangePage, onChangeRow, filter}) => {
     const { push } = useHistory();
 
-    const handleChangePage = (event, newPage) => {
-        if(onChangePage){
-        onChangePage(event, newPage);
-        }
-    };
-
-    const handleChangeRowsPerPage = (event) => {
-        if(onChangeRow){
-        onChangeRow(event);
-        }
-    };
-
-    const headTable = [      
-        { name: 'NUMERACIÓN'},
-        { name: 'ÁREA'},
-        { name: 'FECHA'},
-        { name: 'USUARIO'},
-        { name: 'ESTADO'},
-        { name: 'ACCIONES'}
-    ];
+    const data = [
+        {ID: 1, CORRELATIVO: 'N° 00000000001',COLABORADOR: 'Jhon Molina Gonzales', TIEMPO: '0h 59 min', CANTIDAD_PRODUCTO:'00 Prod.',COMENSALES:'002',MONTO:'S/ 000.00', ID_ESTADO:1},
+        {ID: 2, CORRELATIVO: 'N° 00000000002',COLABORADOR: 'Luis Espino E.', TIEMPO: '2h 00 min', CANTIDAD_PRODUCTO:'02 Prod.',COMENSALES:'010',MONTO:'S/ 250.00',ID_ESTADO:2},
+        {ID: 3, CORRELATIVO: 'N° 00000000003',COLABORADOR: 'Kevin Kevin Kevin', TIEMPO: '0h 30 min', CANTIDAD_PRODUCTO:'03 Prod.',COMENSALES:'001',MONTO:'S/ 105.00',ID_ESTADO:3},
+        {ID: 4, CORRELATIVO: 'N° 00000000004',COLABORADOR: 'Gerson Ocrospoma C.', TIEMPO: '0h 00 min', CANTIDAD_PRODUCTO:'06 Prod.',COMENSALES:'000',MONTO:'S/ 90.00',ID_ESTADO:4}
+    ]
+    
 
     const _new = () => {
         localStorage.setItem('id', '');
@@ -177,47 +189,17 @@ const TableAjusteDiario = ({title, data, rowsPerPage, page, total, onChangePage,
 
     return (
       <Box sx={{ width: '100%' }}>
-            <TableContainer component={Paper}>
-                <Table sx={{ minWidth: 650 }} size="small">
-                <TableHead className={"header-table"}>
-                    <TableRow>
-                        {
-                            headTable?.map( head => ( <TableCell key={head.name}>{head.name}</TableCell> ))
-                        }
-                    </TableRow>
-                </TableHead>
-                <TableBody>
                 {(data?.length > 0) ? data.map((row,i) => (
-                    <TableRow key={row.ID_ORDEN_AJUSTE_DIARIO} sx={{ '&:last-child td, &:last-child th': { border: 0 } }} hover onClick={() => update(row.ID_ORDEN_AJUSTE_DIARIO)}>
-                    <TableCell>{row.CORRELATIVO}</TableCell>
-                    <TableCell>{row.AREA}</TableCell>
-                    <TableCell>{row.FECHA_PROCESADO}</TableCell>
-                    <TableCell>{row.RESPONSABLE}</TableCell>
-                    <TableCell>{row.ESTADO}</TableCell>
-                    <TableCell>
-                        <Stack direction="row" spacing={1} alignItems="center" justifyContent="center">
-                            <Controls.ButtonIconComponent title="Editar" icon={ICON.EDIT} onClick={() => update(row.ID_ORDEN_AJUSTE_DIARIO)}/>                      
-                        </Stack>
-                    </TableCell>
-                    </TableRow>
+                    <Grid spacing={2} sx={{ paddingBottom: 1}}>
+                        <CardPedidoComponent idx={i} row={row}/>
+                    </Grid>                                       
                 )) : (
                     <TableRow>
-                      <TableCell p={10} colSpan={headTable?.length} align="center">
+                      <TableCell p={10} colSpan={12} align="center">
                         No existen resultados en la búsqueda realizada
                       </TableCell>
                     </TableRow>
                   )}
-                </TableBody>
-                </Table>
-            </TableContainer>
-            <TablePagination  
-                component="div"        
-                count={total || 0}
-                rowsPerPage={rowsPerPage}
-                page={page}
-                onPageChange={handleChangePage}
-                onRowsPerPageChange={handleChangeRowsPerPage}
-            />
       </Box>
     );
 }
