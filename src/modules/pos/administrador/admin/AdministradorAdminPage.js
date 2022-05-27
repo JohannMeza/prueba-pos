@@ -8,24 +8,33 @@ import CategorySubcategory from "../../components/CategorySubcategory";
 import FechaEntregaPedido from "../../components/FechaEntregaPedido";
 import EditarEntregaPedido from "../../components/EditarEntregaPedido";
 import Modificadores from "../../components/Modificadores";
+import ProgramarPedido from "../../components/ProgramarPedido";
+import RealizarPago from "../../components/RealizarPago";
+import ProcesoPago from "../../components/ProcesoPago";
 
 export const AdministradorAdminPage = memo(() => {    
   // const [back, setBack] = useState()
   const [isTomaPedidos, setIsTomaPedidos] = useState();
-
+  const [back, setBack] = useState()
   return (
     <IndexLayout>
       <Grid container spacing={1}>
-        <TomaPedido setIsTomaPedidos={setIsTomaPedidos} />
-        {/* <SeleccionCombos /> */}
+        <TomaPedido />
+        {/* {
+          back 
+          ? <RealizarPago />
+          : <ProgramarPedido  />
+        } */}
+        
+        <ProcesoPago />
 
-        {isTomaPedidos ? 
+        {/* {isTomaPedidos ? 
         <CategorySubcategory />
-        : <FechaEntregaPedido />
-        }
+        : <Modificadores />
+      } */}
+      {/* <FechaEntregaPedido /> */}
 
         {/* <EditarEntregaPedido /> */}
-        {/* <Modificadores /> */}
       </Grid>
     </IndexLayout>
   );

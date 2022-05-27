@@ -22,7 +22,7 @@ const IndexLayout = ({children}) => {
             height: '100vh',
             overflow: 'auto',
             width: `calc(100% - ${drawerWidth}px)`,
-            pt: 4
+            pt: 9
           }}
         >              
           <Container maxWidth="xl">

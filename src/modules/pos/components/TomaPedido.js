@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useRef, useState } from "react";
 import {
   Paper,
   Box,
@@ -89,11 +89,11 @@ const dataDescuento = [
   { nombre: "Nombre del descuento, Nombre del descuento", dsct: "S/. 0000%" },
 ];
 
-export default function TomaPedido({setIsTomaPedidos}) {
+export default function TomaPedido({setIsTomaPedidos, setBack}) {
   const [openModalDelete, setOpenModalDelete] = useState();
   const [openModal, setOpenModal] = useState();
   const [isSend, setIsSend] = useState(null);
-
+   
   const send = () => {
     setIsSend(true);
   };
@@ -319,11 +319,20 @@ export default function TomaPedido({setIsTomaPedidos}) {
               </Stack>
             </Button> */}
 
-            <Button
+            {/* <Button
               endIcon={ICON.SEND}
               className="button-principal"
               variant="outlined"
               onClick={send}
+            >
+              ENVIAR
+            </Button> */}
+
+            <Button
+              endIcon={ICON.SEND}
+              className="button-principal"
+              variant="outlined"
+              onClick={() => setBack(true)}
             >
               ENVIAR
             </Button>
@@ -346,8 +355,9 @@ export default function TomaPedido({setIsTomaPedidos}) {
 }
 
 const ModalDSCT = ({ openModal, setOpenModal }) => {
-  const ToolTipText =
-    "Aquí mostraremos una breve descripción que complemente la idea del descuento, deberá ser muy breve";
+  const ToolTipText = "Aquí mostraremos una breve descripción que complemente la idea del descuento, deberá ser muy breve";
+  const [character, setCharacter] = useState("");
+  const tableOverflow = useRef(null)
 
   return (
     <Controls.ModalComponent
@@ -361,6 +371,7 @@ const ModalDSCT = ({ openModal, setOpenModal }) => {
           <Controls.InputSearchComponent
             label="Ingresa Texto de Búsqueda"
             name="TEXTO_BUSQUEDA"
+            value={character}
             icon={ICON.SEARCH}
           />
         </Grid>
@@ -369,22 +380,26 @@ const ModalDSCT = ({ openModal, setOpenModal }) => {
         <br />
 
         <Grid item xs={12}>
-          <TableContainer sx={{ height: 200 }}>
+          <TableContainer sx={{ height: 200 }} ref={tableOverflow}>
             <Table>
               <TableBody>
                 {dataDescuento &&
                   dataDescuento.map((el, index) => (
                     <TableRow key={index}>
-                      <TableCell sx={{ padding: "5px 0" }}>
+                      <TableCell sx={{ padding: "10px 0", position: "relative" }}>
                         <Stack
                           direction="row"
                           justifyContent="space-between"
                           alignItems="center"
                           spacing={3}
+                          data-id={`elemento_desplazable_${index}`}
                           sx={{
                             padding: "5px 15px",
                             border: "solid 1px #ccc",
                             borderRadius: "5px",
+                            position: "relative",
+                            zIndex: "100",
+                            background: "#FFF"
                           }}
                         >
                           <span>{el.nombre}</span>
@@ -401,6 +416,7 @@ const ModalDSCT = ({ openModal, setOpenModal }) => {
                             />
                           </Stack>
                         </Stack>
+                        {/* <input type="text" style={{ position: "absolute", top: "0", left: "0", width: "100%", height: "100%", zIndex: "1" }} data-id={`descuento_${index}`} /> */}
                       </TableCell>
                     </TableRow>
                   ))}
@@ -431,7 +447,7 @@ const ModalDSCT = ({ openModal, setOpenModal }) => {
         </Grid>
       </Grid>
 
-      <TecladoVirtual />
+      <TecladoVirtual character={character} setCharacter={setCharacter} tableOverflow={tableOverflow} />
     </Controls.ModalComponent>
   );
 };

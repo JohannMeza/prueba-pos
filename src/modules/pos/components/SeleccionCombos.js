@@ -31,7 +31,7 @@ const dataInitialObservacion = [
   },
 ];
 
-export default function SeleccionCombos() {
+export default function SeleccionCombos({ setBack }) {
   return (
     <Grid item xs={6} sx={{ height: "80vh" }}>
       <Paper sx={{ display: "flex", flexDirection: "column" }}>
@@ -228,6 +228,7 @@ export default function SeleccionCombos() {
             <Button
               className="button-principal"
               variant="outlined"
+              onClick={() => setBack(false)}
             >
               <Stack direction="row" alignItems="center" spacing={1}>
                 {ICON.KEY_LEFT} VOLVER
