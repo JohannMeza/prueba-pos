@@ -35,7 +35,7 @@ import moment from 'moment';
     }));
 
 
-const HeaderLayout = ({open, setOpen, title}) => {    
+const HeaderLayout = ({open, setOpen, title, headerBar}) => {    
     const [ mode, setMode ] = React.useState(true);
     const [ anchorEl, setAnchorEl ] = React.useState(null);
     const [timer, setTimer] = React.useState({HORA: '',FECHA: ''});
@@ -88,6 +88,10 @@ const HeaderLayout = ({open, setOpen, title}) => {
                 <IconButton edge="start" color="inherit" onClick={toggleDrawer} sx={{ marginRight: '36px', ...(open && { display: 'none' }), }}>
                 {ICON.MENU}
                 </IconButton>
+                {/* <IconButton edge="start" color="inherit" onClick={toggleDrawer} sx={{ marginRight: '36px', ...(open && { display: 'none' }), }}>
+                    {ICON.BACK}
+                </IconButton> */}
+                {headerBar}
                 <Stack spacing={2} direction="row">
                     <Typography variant="body2" color="inherit" display="block">
                         {title}

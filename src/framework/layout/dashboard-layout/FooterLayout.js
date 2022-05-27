@@ -25,11 +25,11 @@ const FooterBar = styled(MuiAppBar, { shouldForwardProp: (prop) => prop !== 'ope
 }));
 
 
-const FooterLayout = ({open, setOpen, children}) => {
+const FooterLayout = ({open, setOpen, footerBar}) => {
 
     return (
         <FooterBar position="fixed" sx={{ top: 'auto', bottom: 0 }} open={open}>
-            {children}
+            {footerBar}
         </FooterBar>        
     );
 
