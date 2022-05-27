@@ -14,7 +14,7 @@ import {
 } from "@mui/material";
 import { ICON } from "../../../framework/components/form/icons/Icons";
 import Controls from "../../../framework/components/Controls";
-import TecladoVirtual from "./TecladoVirtual";
+import TecladoAlfanumerico from "./TecladoAlfanumerico";
 
 const dataInitialObservacion = [
   {
@@ -454,7 +454,7 @@ const ModalDSCT = ({ openModal, setOpenModal }) => {
       </Grid>
 
       {nameInputFocus && (
-        <TecladoVirtual
+        <TecladoAlfanumerico
           nameInputFocus={nameInputFocus}
           form={form}
           setForm={setForm}

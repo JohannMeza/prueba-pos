@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { ICON } from "../../../framework/components/form/icons/Icons";
-import "./TecladoVirtual.css";
+import "./TecladoAlfanumerico.css";
 
 const letters = [
   { id: "LETRA", valueMinus: "q", valueMayus: "Q", colSpanStart: 1, colSpanEnd: 1, rowSpanStart: 1, rowSpanEnd: 1 },
@@ -55,7 +55,7 @@ const letters = [
   { id: "LETRA", valueMinus: ".", valueMayus: ".", colSpanStart: 15, colSpanEnd: 1, rowSpanStart: 1, rowSpanEnd: 1 },
 ]
 
-export default function TecladoVirtual ({ float = false, nameInputFocus, form, setForm, nameElementsScroll, tableOverflow }) {
+export default function TecladoAlfanumerico ({ float = false, nameInputFocus, form, setForm, nameElementsScroll, tableOverflow }) {
   const [isBlockMayus, setIsBlockMayus] = useState(true);
   const [show, setShow] = useState(true); 
   const [write, setWrite] = useState("");

@@ -3,7 +3,7 @@ import TextField from '@mui/material/TextField';
 import NumericInput from 'material-ui-numeric-input';
 import InputAdornment from '@mui/material/InputAdornment';
 
-const InputComponent = React.memo(({label, value, onChange, name, disabled, type, className , error = null, min, max, precision, icon, autoComplete, onEnter }) => {
+const InputComponent = React.memo(({label, value, onChange, name, disabled, type, className , error = null, min, max, precision, icon, autoComplete, onEnter, onClick }) => {
   
   const handleChange = (ev) => {
     const value_ant = value;
@@ -62,6 +62,7 @@ const InputComponent = React.memo(({label, value, onChange, name, disabled, type
         onInput={handleInput}
         onKeyPress={handlePress}
         autoComplete={autoComplete || 'off'}
+        onClick={onClick}
         // minDate={(type == 'datetime-local' || type == 'date' ? min : undefined)}
         // maxDate={(type == 'datetime-local' || type == 'date' ? max : undefined)}        
         InputProps={{    
