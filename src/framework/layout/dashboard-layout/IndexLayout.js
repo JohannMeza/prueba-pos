@@ -4,15 +4,14 @@ import HeaderLayout from './HeaderLayout';
 import MenuLayout from './MenuLayout';
 import FooterLayout from './FooterLayout';
 
-const IndexLayout = ({children}) => {
+const IndexLayout = ({ headerBar, footerBar, children }) => {
 
     const [ open, setOpen ] = React.useState(false);
     const drawerWidth = 260;
 
     return (
       <>
-   
-        <HeaderLayout open={open} setOpen={setOpen}/>
+        <HeaderLayout open={open} setOpen={setOpen} headerBar={headerBar}/>
         <MenuLayout open={open} setOpen={setOpen}/>
         <Box
           component="main"
@@ -29,11 +28,8 @@ const IndexLayout = ({children}) => {
             {children}
           </Container>
         </Box>
-        <FooterLayout open={open} setOpen={setOpen}/>
-        
-          {/* <ContainerLayout/> */}
-        </>
-       
+        <FooterLayout open={open} setOpen={setOpen} footerBar={footerBar} />
+      </>
     );
 
 };
