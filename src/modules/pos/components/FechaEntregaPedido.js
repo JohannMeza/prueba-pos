@@ -2,16 +2,26 @@ import React, { useState } from 'react';
 import { Box, Grid, Stack, Button } from "@mui/material";
 import Controls from "../../../framework/components/Controls";
 import { ICON } from "../../../framework/components/form/icons/Icons";
+import TecladoVirtual from './TecladoVirtual';
 
 export default function FechaEntregaPedido () {
   const [openModalSave, setOpenModalSave] = useState();
   
+  const [form, setForm] = useState({ TEXTO_BUSQUEDA: "" }); // STATE DE INPUTS AL ESCRIBIR
+  const [nameInputFocus, setNameInputFocus] = useState(null); // NAME DEL INPUT QUE ESTA EN FOCO
+
   return (
     <Grid item xs={6}>
       <Stack direction="column" justifyContent="space-between" sx={{ height:"100%" }}>
         <Box>
           <Box>
-            <Controls.InputSearchComponent label="Ingresa Texto de Búsqueda" name="TEXTO_BUSQUEDA" icon={ICON.SEARCH}/>
+            <Controls.InputSearchComponent 
+            label="Ingresa Texto de Búsqueda" 
+            name="TEXTO_BUSQUEDA" 
+            icon={ICON.SEARCH}
+            value={form.TEXTO_BUSQUEDA}
+            onClick={() => setNameInputFocus("TEXTO_BUSQUEDA")}
+            />
           </Box>
           <Stack direction="row" spacing={2}>
             <span>{ICON.PERSON}</span>
@@ -72,6 +82,15 @@ export default function FechaEntregaPedido () {
           </Box>
         </Box>
       </Stack>
+
+        {nameInputFocus && (
+            <TecladoVirtual
+              float={true}
+              nameInputFocus={nameInputFocus}
+              form={form}
+              setForm={setForm}
+            />
+          )}
     </Grid>
   )
 }

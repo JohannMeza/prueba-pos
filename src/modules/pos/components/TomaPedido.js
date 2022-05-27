@@ -89,11 +89,11 @@ const dataDescuento = [
   { nombre: "Nombre del descuento, Nombre del descuento", dsct: "S/. 0000%" },
 ];
 
-export default function TomaPedido({setIsTomaPedidos, setBack}) {
+export default function TomaPedido({ setIsTomaPedidos, setBack }) {
   const [openModalDelete, setOpenModalDelete] = useState();
   const [openModal, setOpenModal] = useState();
   const [isSend, setIsSend] = useState(null);
-   
+
   const send = () => {
     setIsSend(true);
   };
@@ -356,8 +356,11 @@ export default function TomaPedido({setIsTomaPedidos, setBack}) {
 
 const ModalDSCT = ({ openModal, setOpenModal }) => {
   const ToolTipText = "Aquí mostraremos una breve descripción que complemente la idea del descuento, deberá ser muy breve";
-  const [character, setCharacter] = useState("");
-  const tableOverflow = useRef(null)
+
+  const [form, setForm] = useState({ TEXTO_BUSQUEDA: ""}); // STATE DE INPUTS AL ESCRIBIR
+  const [nameInputFocus, setNameInputFocus] = useState(null); // NAME DEL INPUT QUE ESTA EN FOCO
+  const tableOverflow = useRef(null); // SCROLL CON LAS FECHAS DE ARRIBA Y ABAJO - se necesita para calcular el alto de la caja del scroll
+  const [nameElementsScroll] = useState("[data-descuentos]") // elementos en el que se desplazara 
 
   return (
     <Controls.ModalComponent
@@ -371,8 +374,9 @@ const ModalDSCT = ({ openModal, setOpenModal }) => {
           <Controls.InputSearchComponent
             label="Ingresa Texto de Búsqueda"
             name="TEXTO_BUSQUEDA"
-            value={character}
+            value={form.TEXTO_BUSQUEDA}
             icon={ICON.SEARCH}
+            onClick={() => setNameInputFocus("TEXTO_BUSQUEDA")}
           />
         </Grid>
 
@@ -386,20 +390,22 @@ const ModalDSCT = ({ openModal, setOpenModal }) => {
                 {dataDescuento &&
                   dataDescuento.map((el, index) => (
                     <TableRow key={index}>
-                      <TableCell sx={{ padding: "10px 0", position: "relative" }}>
+                      <TableCell
+                        sx={{ padding: "10px 0", position: "relative" }}
+                      >
                         <Stack
                           direction="row"
                           justifyContent="space-between"
                           alignItems="center"
                           spacing={3}
-                          data-id={`elemento_desplazable_${index}`}
+                          data-descuentos={`elemento_desplazable_${index}`}
                           sx={{
                             padding: "5px 15px",
                             border: "solid 1px #ccc",
                             borderRadius: "5px",
                             position: "relative",
                             zIndex: "100",
-                            background: "#FFF"
+                            background: "#FFF",
                           }}
                         >
                           <span>{el.nombre}</span>
@@ -447,7 +453,15 @@ const ModalDSCT = ({ openModal, setOpenModal }) => {
         </Grid>
       </Grid>
 
-      <TecladoVirtual character={character} setCharacter={setCharacter} tableOverflow={tableOverflow} />
+      {nameInputFocus && (
+        <TecladoVirtual
+          nameInputFocus={nameInputFocus}
+          form={form}
+          setForm={setForm}
+          nameElementsScroll={nameElementsScroll}
+          tableOverflow={tableOverflow}
+        />
+      )}
     </Controls.ModalComponent>
   );
 };
