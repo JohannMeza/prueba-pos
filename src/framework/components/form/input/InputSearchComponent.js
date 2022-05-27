@@ -3,7 +3,7 @@ import TextField from '@mui/material/TextField';
 import NumericInput from 'material-ui-numeric-input';
 import InputAdornment from '@mui/material/InputAdornment';
 
-const InputSearchComponent = React.memo(({label, value, onChange, name, disabled, type, className , error = null, min, max, precision, icon, autoComplete, onEnter }) => {
+const InputSearchComponent = React.memo(({label, value, onChange, name, disabled, type, className , error = null, min, max, precision, icon, autoComplete, onEnter, onClick }) => {
   
   const handleChange = (ev) => {
     const value_ant = value;
@@ -61,6 +61,7 @@ const InputSearchComponent = React.memo(({label, value, onChange, name, disabled
         fullWidth={true} 
         onInput={handleInput}
         onKeyPress={handlePress}
+        onClick={onClick}
         autoComplete={autoComplete || 'off'}     
         InputProps={{    
           inputProps: { 

@@ -19,20 +19,20 @@ export const AdministradorAdminPage = memo(() => {
   return (
     <IndexLayout>
       <Grid container spacing={1}>
+        {/* <RealizarPago /> */}
         <TomaPedido />
         {/* {
           back 
-          ? <RealizarPago />
           : <ProgramarPedido  />
         } */}
         
-        <ProcesoPago />
+        {/* <ProcesoPago /> */}
 
+        {/* <CategorySubcategory /> */}
         {/* {isTomaPedidos ? 
-        <CategorySubcategory />
         : <Modificadores />
       } */}
-      {/* <FechaEntregaPedido /> */}
+      <FechaEntregaPedido />
 
         {/* <EditarEntregaPedido /> */}
       </Grid>

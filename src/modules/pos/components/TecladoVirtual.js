@@ -12,10 +12,11 @@ const letters = [
   { id: "LETRA", valueMinus: "u", valueMayus: "U", colSpanStart: 7, colSpanEnd: 1, rowSpanStart: 1, rowSpanEnd: 1 },
   { id: "LETRA", valueMinus: "i", valueMayus: "I", colSpanStart: 8, colSpanEnd: 1, rowSpanStart: 1, rowSpanEnd: 1 },
   { id: "LETRA", valueMinus: "o", valueMayus: "O", colSpanStart: 9, colSpanEnd: 1, rowSpanStart: 1, rowSpanEnd: 1 },
-  { id: "BORRAR", txt: "BORRAR", colSpanStart: 10, colSpanEnd: 2, rowSpanStart: 1, rowSpanEnd: 1, icon: ICON.BACKSPACE },
-  { id: "LETRA", valueMinus: "7", valueMayus: "7", colSpanStart: 12, colSpanEnd: 1, rowSpanStart: 1, rowSpanEnd: 1 },
-  { id: "LETRA", valueMinus: "8", valueMayus: "8", colSpanStart: 13, colSpanEnd: 1, rowSpanStart: 1, rowSpanEnd: 1 },
-  { id: "LETRA", valueMinus: "9", valueMayus: "9", colSpanStart: 14, colSpanEnd: 1, rowSpanStart: 1, rowSpanEnd: 1 },
+  { id: "LETRA", valueMinus: "p", valueMayus: "P", colSpanStart: 10, colSpanEnd: 1, rowSpanStart: 1, rowSpanEnd: 1 },
+  { id: "BORRAR", txt: "BORRAR", colSpanStart: 11, colSpanEnd: 2, rowSpanStart: 1, rowSpanEnd: 1, icon: ICON.BACKSPACE },
+  { id: "LETRA", valueMinus: "7", valueMayus: "7", colSpanStart: 13, colSpanEnd: 1, rowSpanStart: 1, rowSpanEnd: 1 },
+  { id: "LETRA", valueMinus: "8", valueMayus: "8", colSpanStart: 14, colSpanEnd: 1, rowSpanStart: 1, rowSpanEnd: 1 },
+  { id: "LETRA", valueMinus: "9", valueMayus: "9", colSpanStart: 15, colSpanEnd: 1, rowSpanStart: 1, rowSpanEnd: 1 },
   
   { id: "LETRA", valueMinus: "a", valueMayus: "A", colSpanStart: 1, colSpanEnd: 1, rowSpanStart: 1, rowSpanEnd: 1 },
   { id: "LETRA", valueMinus: "s", valueMayus: "S", colSpanStart: 2, colSpanEnd: 1, rowSpanStart: 1, rowSpanEnd: 1 },
@@ -24,11 +25,12 @@ const letters = [
   { id: "LETRA", valueMinus: "g", valueMayus: "G", colSpanStart: 5, colSpanEnd: 1, rowSpanStart: 1, rowSpanEnd: 1 },
   { id: "LETRA", valueMinus: "h", valueMayus: "H", colSpanStart: 6, colSpanEnd: 1, rowSpanStart: 1, rowSpanEnd: 1 },
   { id: "LETRA", valueMinus: "j", valueMayus: "J", colSpanStart: 7, colSpanEnd: 1, rowSpanStart: 1, rowSpanEnd: 1 },
-  { id: "LETRA", valueMinus: "l", valueMayus: "L", colSpanStart: 8, colSpanEnd: 1, rowSpanStart: 1, rowSpanEnd: 1 },
-  { id: "LETRA", valueMinus: "ñ", valueMayus: "Ñ", colSpanStart: 9, colSpanEnd: 1, rowSpanStart: 1, rowSpanEnd: 1 },
-  { id: "LETRA", valueMinus: "4", valueMayus: "4", colSpanStart: 12, colSpanEnd: 1, rowSpanStart: 1, rowSpanEnd: 1 },
-  { id: "LETRA", valueMinus: "5", valueMayus: "5", colSpanStart: 13, colSpanEnd: 1, rowSpanStart: 1, rowSpanEnd: 1 },
-  { id: "LETRA", valueMinus: "6", valueMayus: "6", colSpanStart: 14, colSpanEnd: 1, rowSpanStart: 1, rowSpanEnd: 1 },
+  { id: "LETRA", valueMinus: "k", valueMayus: "K", colSpanStart: 8, colSpanEnd: 1, rowSpanStart: 1, rowSpanEnd: 1 },
+  { id: "LETRA", valueMinus: "l", valueMayus: "L", colSpanStart: 9, colSpanEnd: 1, rowSpanStart: 1, rowSpanEnd: 1 },
+  { id: "LETRA", valueMinus: "ñ", valueMayus: "Ñ", colSpanStart: 10, colSpanEnd: 1, rowSpanStart: 1, rowSpanEnd: 1 },
+  { id: "LETRA", valueMinus: "4", valueMayus: "4", colSpanStart: 13, colSpanEnd: 1, rowSpanStart: 1, rowSpanEnd: 1 },
+  { id: "LETRA", valueMinus: "5", valueMayus: "5", colSpanStart: 14, colSpanEnd: 1, rowSpanStart: 1, rowSpanEnd: 1 },
+  { id: "LETRA", valueMinus: "6", valueMayus: "6", colSpanStart: 15, colSpanEnd: 1, rowSpanStart: 1, rowSpanEnd: 1 },
   
   { id: "BLOCK MAYUS", txt: "BLOCK MAYUS", colSpanStart: 1, colSpanEnd: 2, rowSpanStart: 1, rowSpanEnd: 1},
   { id: "LETRA", valueMinus: "z", valueMayus: "Z", colSpanStart: 3, colSpanEnd: 1, rowSpanStart: 1, rowSpanEnd: 1 },
@@ -39,9 +41,9 @@ const letters = [
   { id: "LETRA", valueMinus: "n", valueMayus: "N", colSpanStart: 8, colSpanEnd: 1, rowSpanStart: 1, rowSpanEnd: 1 },
   { id: "LETRA", valueMinus: "m", valueMayus: "M", colSpanStart: 9, colSpanEnd: 1, rowSpanStart: 1, rowSpanEnd: 1 },
   { id: "KEY_UP", colSpanStart: 10, colSpanEnd: 1, rowSpanStart: 1, rowSpanEnd: 1, icon: ICON.KEY_UP },
-  { id: "LETRA", valueMinus: "1", valueMayus: "1", colSpanStart: 12, colSpanEnd: 1, rowSpanStart: 1, rowSpanEnd: 1 },
-  { id: "LETRA", valueMinus: "2", valueMayus: "2", colSpanStart: 13, colSpanEnd: 1, rowSpanStart: 1, rowSpanEnd: 1 },
-  { id: "LETRA", valueMinus: "3", valueMayus: "3", colSpanStart: 14, colSpanEnd: 1, rowSpanStart: 1, rowSpanEnd: 1 },
+  { id: "LETRA", valueMinus: "1", valueMayus: "1", colSpanStart: 13, colSpanEnd: 1, rowSpanStart: 1, rowSpanEnd: 1 },
+  { id: "LETRA", valueMinus: "2", valueMayus: "2", colSpanStart: 14, colSpanEnd: 1, rowSpanStart: 1, rowSpanEnd: 1 },
+  { id: "LETRA", valueMinus: "3", valueMayus: "3", colSpanStart: 15, colSpanEnd: 1, rowSpanStart: 1, rowSpanEnd: 1 },
 
   { id: "OCULTAR", txt: "OCULTAR", colSpanStart: 1, colSpanEnd: 2, rowSpanStart: 1, rowSpanEnd: 1, icon: ICON.KEYBOARD, color: "#00497E"},
   { id: "LETRA", txt: "ESPACIO", valueMinus: " ", valueMayus: " ", colSpanStart: 3, colSpanEnd: 5, rowSpanStart: 1, rowSpanEnd: 1},
@@ -49,16 +51,17 @@ const letters = [
   { id: "KEY_LEFT", colSpanStart: 9, colSpanEnd: 1, rowSpanStart: 1, rowSpanEnd: 1, icon: ICON.KEY_LEFT },
   { id: "KEY_DOWN", colSpanStart: 10, colSpanEnd: 1, rowSpanStart: 1, rowSpanEnd: 1, icon: ICON.KEY_DOWN },
   { id: "KEY_RIGHT", colSpanStart: 11, colSpanEnd: 1, rowSpanStart: 1, rowSpanEnd: 1, icon: ICON.KEY_RIGHT },
-  { id: "LETRA", valueMinus: "0", valueMayus: "0", colSpanStart: 12, colSpanEnd: 2, rowSpanStart: 1, rowSpanEnd: 1 },
-  { id: "LETRA", valueMinus: ".", valueMayus: ".", colSpanStart: 14, colSpanEnd: 1, rowSpanStart: 1, rowSpanEnd: 1 },
+  { id: "LETRA", valueMinus: "0", valueMayus: "0", colSpanStart: 13, colSpanEnd: 2, rowSpanStart: 1, rowSpanEnd: 1 },
+  { id: "LETRA", valueMinus: ".", valueMayus: ".", colSpanStart: 15, colSpanEnd: 1, rowSpanStart: 1, rowSpanEnd: 1 },
 ]
 
-export default function TecladoVirtual ({ character, setCharacter, tableOverflow }) {
+export default function TecladoVirtual ({ float = false, nameInputFocus, form, setForm, nameElementsScroll, tableOverflow }) {
   const [isBlockMayus, setIsBlockMayus] = useState(true);
   const [show, setShow] = useState(true); 
   const [write, setWrite] = useState("");
   const [positionInitial, setPositionInitial] = useState(0)
   const [scrollInitial, setScrollInitial] = useState(0)
+  const selectorElementos = nameElementsScroll;
 
   const [positionInitialCharacter, setPositionInitialCharacter] = useState(0);
 
@@ -67,12 +70,12 @@ export default function TecladoVirtual ({ character, setCharacter, tableOverflow
   }
 
   const handleMoveElements = () => {
-    const heightElement = document.querySelectorAll("[data-id]")[positionInitial].scrollHeight;
+    const heightElement = document.querySelectorAll(nameElementsScroll)[positionInitial].scrollHeight;
 
-    if (document.querySelector("[data-id][style]")) {
-      document.querySelector("[data-id][style]").removeAttribute("style");
+    if (document.querySelector(`${selectorElementos}[style]`)) {
+      document.querySelector(`${selectorElementos}[style]`).removeAttribute("style");
     }
-    document.querySelectorAll("[data-id]")[positionInitial].style.border = "solid 2px blue"
+    document.querySelectorAll(selectorElementos)[positionInitial].style.border = "solid 2px blue"
     
     setScrollInitial(positionInitial * heightElement)
     tableOverflow.current.scrollTop = scrollInitial
@@ -83,7 +86,7 @@ export default function TecladoVirtual ({ character, setCharacter, tableOverflow
     const arrLetrasRight = arrLetrasLeft
     const arrLeftLetras = arrLetrasLeft.slice(0, positionInitialCharacter)
     const arrRigthLetras = arrLetrasRight.slice(positionInitialCharacter, write.length)
-    setCharacter(arrLeftLetras.join("") + arrRigthLetras.join(""))
+    setForm({ ...form, [nameInputFocus]: arrLeftLetras.join("") + arrRigthLetras.join("")})
     // setCharacter(arrLeftLetras.join("") + "❚" + arrRigthLetras.join(""))
   }
 
@@ -122,10 +125,12 @@ export default function TecladoVirtual ({ character, setCharacter, tableOverflow
       setPositionInitialCharacter(positionInitialCharacter < 1 ? 0 : positionInitialCharacter - 2)
     }
     if (value === "KEY_UP") {
+      if (!tableOverflow || !nameElementsScroll) return;
       positionInitial === 0 ? setPositionInitial(0) : setPositionInitial(positionInitial - 1)
     }
     if (value === "KEY_DOWN") {
-      const longTotal = document.querySelectorAll("[data-id]").length - 1;
+      if (!tableOverflow || !nameElementsScroll) return;
+      const longTotal = document.querySelectorAll(selectorElementos).length - 1;
       positionInitial < longTotal ? setPositionInitial(positionInitial + 1) : setPositionInitial(longTotal)
     }
 
@@ -145,25 +150,27 @@ export default function TecladoVirtual ({ character, setCharacter, tableOverflow
     }
   }
 
-
   useEffect(() => {
-    setCharacter(write)
-    actualizarPosicion()
-    console.log("change 1")
-  }, [setCharacter, write])
+    setWrite(form[nameInputFocus] || "")
+    setPositionInitialCharacter(form[nameInputFocus].length || 0)
+  }, [nameInputFocus])
   
   useEffect(() => {
+    setForm({ ...form, [nameInputFocus]: write } )
+    actualizarPosicion()
+  }, [setForm, write])
+  
+  useEffect(() => {
+    if (!tableOverflow || !nameElementsScroll) return;
     handleMoveElements()
-    console.log("change 2")
   }, [positionInitial, scrollInitial])
   
   useEffect(() => {
     handleBarraCharacter()
-    console.log("change 3")
   }, [positionInitialCharacter])
 
   return (
-    <div className="contentTeclado">
+    <div className={ float ? "contentTeclado teclado-float" : "contentTeclado" }>
       <div className="tecladoVirtual" style={{ display: show ? "grid" : "none" }}>
         { letters.length > 0 && 
           letters.map((el, index) => 
