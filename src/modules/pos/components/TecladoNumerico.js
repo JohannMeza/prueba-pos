@@ -16,7 +16,7 @@ const numbers = [
   { id: "NUMBER", value: "0" },
 ]
 
-export default function TecladoAlfanumerico ({ 
+export default function TecladoNumerico ({ 
   openModalTecladoNumerico: openModal, 
   setOpenModalTecladoNumerico: setOpenModal,
   type = "number",

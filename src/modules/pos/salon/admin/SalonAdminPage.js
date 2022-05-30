@@ -1,9 +1,7 @@
 import React, { useEffect, useState, useContext, memo } from 'react';
-import './Salon.css';
 import { useHistory  } from 'react-router-dom';
 import { Context } from '../../../../framework/layout/ContainerLayout';
 import { Paper, Box, Button, ButtonGroup, Card, CardActions, CardContent, CardHeader, Grid, Typography, Stack } from '@mui/material';
-import Title from '../../../../framework/layout/dashboard-layout/Title';
 import { useForm } from '../../../../hooks/useForm';
 import { LoadUtil } from '../../../../framework/util/LoadUtil';
 import { EnvConstants } from '../../../../EnvConstants';
@@ -12,7 +10,6 @@ import Controls from '../../../../framework/components/Controls';
 import { ICON } from '../../../../framework/components/form/icons/Icons';
 import IndexLayout from '../../../../framework/layout/dashboard-layout/IndexLayout';
 import { List_Filtros } from "../../../../constants/combosConstants";
-import { createTheme, ThemeProvider, styled } from '@mui/material/styles';
 import SwipeableDrawer from "@mui/material/SwipeableDrawer";
 import CssBaseline from "@mui/material/CssBaseline";
 import { Global } from "@emotion/react";
@@ -22,12 +19,18 @@ import TimerOutlinedIcon from '@mui/icons-material/TimerOutlined';
 import ListAltIcon from '@mui/icons-material/ListAlt';
 import GroupIcon from '@mui/icons-material/Group';
 import { UserUtil } from '../../../../util/UserUtil';
+import { KeyNumeric } from '../../../../framework/components/keys/numeric/KeyNumeric';
 
 export const SalonAdminPage = memo((props) => {
     const { setLoader } = useContext(Context);
     const [ form, handleInputChange, reset, setData ] = useForm({ID_TIENDA:0, DESDE: DateUtil.getFirstDate, HASTA: DateUtil.getDateFormat(0), ID_TIENDA_AREA_ALMACEN: 0, ID_ESTADO: 1});
     
     const [ ambiente, setAmbiente ] = useState(1);
+
+    
+    const [ dataTeclado, setDataTeclado ] = useState({ TEXTO_BUSQUEDA: ""}); // STATE DE INPUTS AL ESCRIBIR
+    const [ nameInputFocus, setNameInputFocus ] = useState(null); // NAME DEL INPUT QUE ESTA EN FOCO
+    const [ openTeclado, setOpenTeclado ] = useState(false);
 
     const [ listPisos, setListPisos ] = useState([]);
     const [ listAmbientes, setListAmbientes ] = useState([]);
@@ -102,11 +105,9 @@ export const SalonAdminPage = memo((props) => {
         </Box>
     </Stack>;
 
-    
 
     return (
         <IndexLayout headerBar={(open) && headerBar} footerBar={(!open) && footerBar}>
-
             <Box sx={{mt: -3}}>
                 <CssBaseline />
                 <Global styles={{ ".MuiDrawer-root > .MuiPaper-root": { height: "100%",  overflow: "visible" } }} />
@@ -495,7 +496,7 @@ export const SalonAdminPage = memo((props) => {
                                                         (JSON.parse(x?.MESAS).length > 0) &&
                                                         JSON.parse(x?.MESAS).map((m) => (
                                                             <Grid key={UserUtil.getKey()} item xs={12} sm={6} md={3} lg={3} xl={3} xxl={3}>
-                                                                <Box key={UserUtil.newId()} sx={{ width: '100px', height: '60px', border: 1, borderColor: '#C4C4C4', borderRadius: '10px 10px 10px 10px', textAlign: 'center', alignItems: 'center', p: 1 }}>
+                                                                <Box key={UserUtil.newId()} sx={{ width: '100px', height: '60px', border: 1, borderColor: '#C4C4C4', borderRadius: '10px 10px 10px 10px', textAlign: 'center', alignItems: 'center', p: 1 }} onClick={ () => setOpenTeclado(true)}>
                                                                     <Box key={UserUtil.newId()} sx={{fontSize: '18px', textAlign: 'center', alignItems: 'center', fontWeight: '500', fontStyle: 'bold', color: '#070942'}}>
                                                                         {m.NOMBRE}
                                                                     </Box>
@@ -536,7 +537,61 @@ export const SalonAdminPage = memo((props) => {
                         </Box>
                     </Box>
                 </SwipeableDrawer>
-                </Box>
+            </Box>
+
+            <ModalElegirMesa handleOpen={openTeclado} handleClose={() => setOpenTeclado(false)} />
         </IndexLayout>
     );
 });
+
+const ModalElegirMesa = ({handleOpen, handleClose, params}) => {
+    const [ data, setData ] = useState({ID_CANAL_VENTA: 0, CANTIDAD: 0});
+    const [ canalVenta, setCanalVenta ] = useState([]);
+
+    const loadCanalVenta = () => {
+        LoadUtil.loadByQueryId({
+            url: EnvConstants.GET_FW_FORM_URL_LIST_BASE(),
+            queryId: 117,
+            fnOk: (resp) => {
+                setCanalVenta(resp.dataList)
+            }
+        });  
+    }
+
+    const handleEnter = () => {
+        console.log(data);
+    }
+
+    useEffect(() => {
+        loadCanalVenta();
+    }, [])
+
+    return (
+        <Controls.ModalComponent maxWidth="xs" title="Elegiste la Mesa" handleOpen={handleOpen} handleClose={handleClose}>
+            <Grid container spacing={2}>
+                <Grid item xs={12}>
+                    <Box>
+                        <Grid container spacing={1}>
+                            <Grid item xs={12} sm={12} md={12} lg={12} xl={12} xxl={12}>    
+                                Selecciona Canal de Venta
+                            </Grid>                                                      
+                            <Grid item xs={12} sm={12} md={12} lg={12} xl={12} xxl={12}>
+                                <Controls.SelectComponent sx={{textAlign: 'center', alignItems: 'center'}} className="css-bg-white" label="" list={canalVenta} name="ID_CANAL_VENTA" onChange={({target}) => setData({...data, ID_CANAL_VENTA: target.value})} value={data.ID_CANAL_VENTA}/>
+                            </Grid>
+                            <Grid item xs={12} sm={12} md={12} lg={12} xl={12} xxl={12}>    
+                                <Stack spacing={1} justifyContent="center" alignItems="center" direction="row">
+                                    <GroupIcon size="small" /> ¿Cuántos clientes son?
+                                </Stack>
+                            </Grid> 
+                        </Grid>
+                    </Box>
+                    <Box>
+                        <KeyNumeric value={data.CANTIDAD} onChange={(value) => setData({...data, CANTIDAD: value})} onEnter={handleEnter}/>
+                    </Box>
+                </Grid>
+            </Grid>
+            
+        </Controls.ModalComponent>
+        
+    )
+}
