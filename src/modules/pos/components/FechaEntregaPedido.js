@@ -136,6 +136,7 @@ export default function FechaEntregaPedido() {
       {nameInputFocus && (
         <TecladoAlfanumerico
           float={true}
+          setNameInputFocus={setNameInputFocus}
           nameInputFocus={nameInputFocus}
           form={form}
           setForm={setForm}

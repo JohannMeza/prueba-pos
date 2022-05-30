@@ -55,12 +55,13 @@ const letters = [
   { id: "LETRA", valueMinus: ".", valueMayus: ".", colSpanStart: 15, colSpanEnd: 1, rowSpanStart: 1, rowSpanEnd: 1 },
 ]
 
-export default function TecladoAlfanumerico ({ float = false, nameInputFocus, form, setForm, nameElementsScroll, tableOverflow }) {
+export default function TecladoAlfanumerico ({ float = false, nameInputFocus, setNameInputFocus, form, setForm, nameElementsScroll, tableOverflow }) {
   const [isBlockMayus, setIsBlockMayus] = useState(true);
   const [show, setShow] = useState(true); 
   const [write, setWrite] = useState("");
   const [positionInitial, setPositionInitial] = useState(0)
   const [scrollInitial, setScrollInitial] = useState(0)
+  const [stateInitial, setStateInitial] = useState(true) // este estado sirve cuando se renderice por primera vez el teclado
   const selectorElementos = nameElementsScroll;
 
   const [positionInitialCharacter, setPositionInitialCharacter] = useState(0);
@@ -103,6 +104,14 @@ export default function TecladoAlfanumerico ({ float = false, nameInputFocus, fo
   }
 
   const actionTeclas = (value, letra) => {
+    let letraEnd = stateInitial ? form[nameInputFocus].length : positionInitialCharacter;
+
+    if (stateInitial) {
+      setPositionInitialCharacter(form[nameInputFocus].length)
+    } else {
+      setPositionInitialCharacter(positionInitialCharacter)
+    }
+    
     if (value === "BLOCK MAYUS") {
       (isBlockMayus) ? setIsBlockMayus(false) : setIsBlockMayus(true)
     }
@@ -115,14 +124,14 @@ export default function TecladoAlfanumerico ({ float = false, nameInputFocus, fo
     if (value === "BORRAR") {
       const arrLetrasLeft = Array.from(write.split(""), el => el);
       const arrLetrasRight = arrLetrasLeft
-
-      const arrLeftLetras = arrLetrasLeft.slice(0, positionInitialCharacter)
+  
+      const arrLeftLetras = arrLetrasLeft.slice(0, letraEnd)
         arrLeftLetras.splice(-1, 1)
       
-      const arrRigthLetras = arrLetrasRight.slice(positionInitialCharacter, write.length)
+      const arrRigthLetras = arrLetrasRight.slice(letraEnd, write.length)
       const text = arrLeftLetras.join("") + arrRigthLetras.join("")
       setWrite(text)
-      setPositionInitialCharacter(positionInitialCharacter < 1 ? 0 : positionInitialCharacter - 2)
+      setPositionInitialCharacter(letraEnd < 1 ? 0 : letraEnd - 2)
     }
     if (value === "KEY_UP") {
       if (!tableOverflow || !nameElementsScroll) return;
@@ -135,19 +144,25 @@ export default function TecladoAlfanumerico ({ float = false, nameInputFocus, fo
     }
 
     if (value === "KEY_LEFT") {
-      positionInitialCharacter <= 0 ? setPositionInitialCharacter(0) : setPositionInitialCharacter(positionInitialCharacter - 1)
+      letraEnd <= 0 ? setPositionInitialCharacter(0) : setPositionInitialCharacter(letraEnd - 1)
     }
     if (value === "KEY_RIGHT") {
-      positionInitialCharacter < write.length -1 && positionInitialCharacter >= 0 ? setPositionInitialCharacter(positionInitialCharacter + 1) : setPositionInitialCharacter(write.length)  
+      letraEnd < write.length -1 && letraEnd >= 0 ? setPositionInitialCharacter(letraEnd + 1) : setPositionInitialCharacter(write.length)  
     }
     if (value === "LETRA") {
       // setPositionInitialCharacter(positionInitialCharacter || write.length)
       const arrLetrasLeft = Array.from(write.split(""), el => el);
       const arrLetrasRight = arrLetrasLeft
-      const arrLeftLetras = arrLetrasLeft.slice(0, positionInitialCharacter)
-      const arrRigthLetras = arrLetrasRight.slice(positionInitialCharacter, write.length)
+      const arrLeftLetras = arrLetrasLeft.slice(0, letraEnd)
+      const arrRigthLetras = arrLetrasRight.slice(letraEnd, write.length)
       setWrite(arrLeftLetras.join("") + letra + arrRigthLetras.join(""))
     }
+
+    setStateInitial(false)
+  }
+
+  const handleCloseTeclado = () => {
+    setNameInputFocus(null)
   }
 
   useEffect(() => {
@@ -155,6 +170,10 @@ export default function TecladoAlfanumerico ({ float = false, nameInputFocus, fo
     setPositionInitialCharacter(form[nameInputFocus].length || 0)
   }, [nameInputFocus])
   
+  useEffect(() => {
+    handleBarraCharacter()
+  }, [positionInitialCharacter])
+
   useEffect(() => {
     setForm({ ...form, [nameInputFocus]: write } )
     actualizarPosicion()
@@ -164,10 +183,6 @@ export default function TecladoAlfanumerico ({ float = false, nameInputFocus, fo
     if (!tableOverflow || !nameElementsScroll) return;
     handleMoveElements()
   }, [positionInitial, scrollInitial])
-  
-  useEffect(() => {
-    handleBarraCharacter()
-  }, [positionInitialCharacter])
 
   return (
     <div className={ float ? "contentTeclado teclado-float" : "contentTeclado" }>
@@ -180,6 +195,10 @@ export default function TecladoAlfanumerico ({ float = false, nameInputFocus, fo
             </div>
           )
         }
+        <div className="closeButtonTeclado" onClick={handleCloseTeclado}>
+          {ICON.CLOSE}
+          CERRAR
+        </div>
       </div>
 
       <div className="showButtonTeclado" style={{ display: show ? "none" : "flex" }} onClick={() => handleShowTeclado()}>

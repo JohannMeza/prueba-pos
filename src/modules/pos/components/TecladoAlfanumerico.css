@@ -15,9 +15,10 @@
   grid-template-columns: repeat(15,  1fr);
   grid-template-rows: repeat(4, 60px);
   user-select: none;
+  position: relative;
 }
 
-.tecladoVirtual > div {
+.tecladoVirtual > div:not(:last-child) {
   display: flex;
   justify-content: center;
   align-items: center;
@@ -26,7 +27,7 @@
   position: relative;
 }
 
-.tecladoVirtual > div:active {
+.tecladoVirtual > div:not(:last-child):active {
   box-shadow: 5px 5px 15px 0 rgba(0, 0, 0, 0.209);
   transform: scale(1.1);
   z-index: 10
@@ -41,4 +42,20 @@
   justify-content: center;
   align-items: center;
   color: #fff;
+}
+
+.closeButtonTeclado{
+  width: 210px;
+  height: 40px;
+  border-radius: 0 50px 0 0;
+  position: absolute;
+  color: #fff;
+  top: 0;
+  right: 0;
+  transform: translateY(-100%);
+  background: #00497E;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 10px;
 }

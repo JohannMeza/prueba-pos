@@ -236,3 +236,107 @@
 .css-bg-celeste{
     background-color: #EBECFF !important;
 }
+
+   /*  Scroll personalizado con botones */
+  .scrollbar-box::-webkit-scrollbar {
+    width: 50px;
+  }
+
+  .scrollbar-box::-webkit-scrollbar-track {
+    background: #e1e1e1;
+    border-radius: 4px;
+  }
+  
+  .scrollbar-box::-webkit-scrollbar-thumb {
+    box-shadow: inset 0px 0px 0px 6px #e1e1e1; 
+    /* border: 5px solid #e1e1e1; */
+    background: #ccc;
+    border-radius: 4px;
+  }
+
+  .scrollbar-box::-webkit-scrollbar-thumb:hover {
+    background: #b3b3b3;
+  }
+
+  .scrollbar-box::-webkit-scrollbar-button:single-button {
+    background-color: #ccc;
+    display: block;
+    background-size: 10px;
+    background-repeat: no-repeat;
+  }
+  
+  /* boton arriba */
+  .scrollbar-box::-webkit-scrollbar-button:single-button:vertical:decrement {
+    width: 16px;
+    height: 30px;
+    border-radius: 5px 5px 0 0;
+    background-position: center 10px;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='100' height='100' fill='rgb(7, 9, 66)'><polygon points='50,00 0,50 100,50'/></svg>");
+    background-size: 40%;
+  }
+
+  .scrollbar-box::-webkit-scrollbar-button:single-button:vertical:decrement:hover {
+    background: #b3b3b3;
+    border-radius: 5px 5px 0 0;
+    background-position: center 10px;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='100' height='100' fill='rgb(7, 9, 66)'><polygon points='50,00 0,50 100,50'/></svg>");
+    background-size: 40%;
+    background-repeat: no-repeat;
+  }
+  
+  /* boton abajo */
+  .scrollbar-box::-webkit-scrollbar-button:single-button:vertical:increment {
+    width: 16px;
+    height: 30px;
+    border-radius: 0px 0px 5px 5px;
+    background-position: center 10px;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='100' height='100' fill='rgb(7, 9, 66)'><polygon points='0,0 100,0 50,50'/></svg>");
+    background-size: 40%;
+  }
+
+  .scrollbar-box::-webkit-scrollbar-button:single-button:vertical:increment:hover {
+    background: #b3b3b3;
+    border-radius: 0px 0px 5px 5px;
+    background-position: center 10px;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='100' height='100' fill='rgb(7, 9, 66)'><polygon points='0,0 100,0 50,50'/></svg>");
+    background-size: 40%;
+    background-repeat: no-repeat;
+  }
+  
+  /* boton izquierda */
+  .scrollbar-box::-webkit-scrollbar-button:single-button:horizontal:decrement {
+    width: 12px;
+    height: 12px;
+    border-radius: 5px 0px 0 5px;
+    background-position: center 10px;
+    background-size: 40%;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='100' height='100' fill='rgb(7, 9, 66)'><polygon points='0,50 50,100 50,0'/></svg>");
+  }
+
+  .scrollbar-box::-webkit-scrollbar-button:single-button:horizontal:decrement:hover {
+    background: #b3b3b3;
+    border-radius: 5px 0px 0 5px;
+    background-position: center 10px;
+    background-size: 40%;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='100' height='100' fill='rgb(7, 9, 66)'><polygon points='0,50 50,100 50,0'/></svg>");
+    background-repeat: no-repeat;
+  }
+  
+  /* boton derecha */
+  .scrollbar-box::-webkit-scrollbar-button:single-button:horizontal:increment {
+    width: 12px;
+    height: 12px;
+    border-radius: 0 5px 5px 0;
+    background-position: center 10px;
+    background-size: 40%;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='100' height='100' fill='rgb(7, 9, 66)'><polygon points='0,0 0,100 50,50'/></svg>");
+  }
+
+  .scrollbar-box::-webkit-scrollbar-button:single-button:horizontal:increment:hover {
+    background: #b3b3b3;
+    border-radius: 0 5px 5px 0;
+    background-position: center 10px;
+    background-size: 40%;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='100' height='100' fill='rgb(7, 9, 66)'><polygon points='0,0 0,100 50,50'/></svg>");
+    background-repeat: no-repeat;
+  }

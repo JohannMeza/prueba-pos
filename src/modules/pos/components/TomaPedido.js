@@ -202,7 +202,7 @@ export default function TomaPedido({ setIsTomaPedidos, setBack }) {
             className="button-blue"
           />
 
-          <TableContainer sx={{ height: 450 }}>
+          <TableContainer sx={{ height: 450 }} className="scrollbar-box">
             <Table>
               <TableHead>
                 <TableRow>
@@ -357,7 +357,7 @@ export default function TomaPedido({ setIsTomaPedidos, setBack }) {
 const ModalDSCT = ({ openModal, setOpenModal }) => {
   const ToolTipText = "Aquí mostraremos una breve descripción que complemente la idea del descuento, deberá ser muy breve";
 
-  const [form, setForm] = useState({ TEXTO_BUSQUEDA: ""}); // STATE DE INPUTS AL ESCRIBIR
+  const [form, setForm] = useState({ SEARCH_DESCTO: "" }); // STATE DE INPUTS AL ESCRIBIR
   const [nameInputFocus, setNameInputFocus] = useState(null); // NAME DEL INPUT QUE ESTA EN FOCO
   const tableOverflow = useRef(null); // SCROLL CON LAS FECHAS DE ARRIBA Y ABAJO - se necesita para calcular el alto de la caja del scroll
   const [nameElementsScroll] = useState("[data-descuentos]") // elementos en el que se desplazara 
@@ -373,10 +373,10 @@ const ModalDSCT = ({ openModal, setOpenModal }) => {
           <h2 style={{ textAlign: "center" }}>INGRESA DESCUENTO</h2>
           <Controls.InputSearchComponent
             label="Ingresa Texto de Búsqueda"
-            name="TEXTO_BUSQUEDA"
-            value={form.TEXTO_BUSQUEDA}
+            name="SEARCH_DESCTO"
+            value={form.SEARCH_DESCTO}
             icon={ICON.SEARCH}
-            onClick={() => setNameInputFocus("TEXTO_BUSQUEDA")}
+            onClick={() => setNameInputFocus("SEARCH_DESCTO")}
           />
         </Grid>
 
@@ -384,7 +384,7 @@ const ModalDSCT = ({ openModal, setOpenModal }) => {
         <br />
 
         <Grid item xs={12}>
-          <TableContainer sx={{ height: 200 }} ref={tableOverflow}>
+          <TableContainer sx={{ height: 200 }} ref={tableOverflow} className="scrollbar-box">
             <Table>
               <TableBody>
                 {dataDescuento &&
@@ -456,6 +456,7 @@ const ModalDSCT = ({ openModal, setOpenModal }) => {
       {nameInputFocus && (
         <TecladoAlfanumerico
           nameInputFocus={nameInputFocus}
+          setNameInputFocus={setNameInputFocus}
           form={form}
           setForm={setForm}
           nameElementsScroll={nameElementsScroll}
