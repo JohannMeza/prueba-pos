@@ -2,7 +2,7 @@ import * as React from 'react';
 import MenuItem from '@mui/material/MenuItem';
 import { TextField } from '@mui/material';
 
-export const SelectComponent = React.memo(({list, label, onChange, value, name, disabled, className, error = null, primaryItem}) => {
+export const SelectComponent = React.memo(({list, label, onChange, value, name, disabled, className, error = null, primaryItem, sx}) => {
 
   const handleChange = (ev) => {
     if(onChange){
@@ -12,6 +12,7 @@ export const SelectComponent = React.memo(({list, label, onChange, value, name, 
 
   return (
         <TextField
+          sx={sx}
           style={{ width: "100%",backgroundColor:'white',borderRadius: "0.28rem"}}
           className={className}
           variant="outlined"
