@@ -12,9 +12,9 @@ const AdministradorRoutes = lazy(() => import('./administrador/AdministradorRout
 const PosRoutes = () => {
     return (
         <Switch> 
-            <Route path="/pos/salon/salon-admin" component={SalonRoutes} />
-            <Route path="/pos/vitrina/vitrina-admin" component={VitrinaRoutes} />
-            <Route path="/pos/delivery/delivery-admin" component={AdministradorRoutes} />
+            <Route path="/pos/salon" component={SalonRoutes} />
+            <Route path="/pos/vitrina" component={VitrinaRoutes} />
+            <Route path="/pos/delivery" component={AdministradorRoutes} />
         </Switch>
     )
 }

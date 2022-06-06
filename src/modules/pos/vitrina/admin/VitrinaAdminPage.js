@@ -89,7 +89,7 @@ export const VitrinaAdminPage = memo(() => {
 
     const tomaPedido = () => {
         localStorage.setItem('id', '');
-        push(`/pos/vitrina/toma-pedido`);
+        push(`/pos/vitrina/vitrina-toma-pedido`);
         // push(`/pos/vitrina/toma-pedido`);
     };
 

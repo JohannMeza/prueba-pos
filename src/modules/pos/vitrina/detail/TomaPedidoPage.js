@@ -12,8 +12,8 @@ import { ICON } from '../../../../framework/components/form/icons/Icons';
 import IndexLayout from '../../../../framework/layout/dashboard-layout/IndexLayout';
 import { List_Filtros } from "../../../../constants/combosConstants";
 import { MessageUtil } from '../../../../util/MessageUtil';
-// import TomaPedido  from '../../components/TomaPedido';
-
+import TomaPedido  from '../../components/TomaPedido';
+import FechaEntregaPedido from "../../components/FechaEntregaPedido";
 
 export const TomaPedidoPage = memo(() => {
     //Con el context accederemos a los permisos o roles, tambien al loader general para cargas
@@ -21,11 +21,6 @@ export const TomaPedidoPage = memo(() => {
     const [ list, setList ] = useState([]);
     const [ pagination, setPagination ] = useState( { rowsPerPage: 10, page: 0, total: 0 } );
     const [ ambiente, setAmbiente ] = useState(1);
-
-
-    useEffect(() => {           
-        
-    }, []);
 
 
     const footerBar = 
@@ -60,11 +55,13 @@ export const TomaPedidoPage = memo(() => {
 
 
     return (
-         <IndexLayout footerBar={footerBar}>
-            <Grid container spacing={2} >
-                Hola
+        <IndexLayout footerBar={footerBar}>
+            <Grid container spacing={1}>
+  
+                <TomaPedido />
+  
+                <FechaEntregaPedido />
             </Grid>            
-            {/* <TomaPedido/>  */}
          </IndexLayout>
     );
 });
