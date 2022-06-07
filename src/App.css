@@ -240,6 +240,7 @@
    /*  Scroll personalizado con botones */
   .scrollbar-box::-webkit-scrollbar {
     width: 50px;
+    height: 50px;
   }
 
   .scrollbar-box::-webkit-scrollbar-track {

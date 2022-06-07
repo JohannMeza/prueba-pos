@@ -89,7 +89,7 @@ const dataDescuento = [
   { nombre: "Nombre del descuento, Nombre del descuento", dsct: "S/. 0000%" },
 ];
 
-export default function TomaPedido({ setIsTomaPedidos, setBack }) {
+export default function TomaPedido() {
   const [openModalDelete, setOpenModalDelete] = useState();
   const [openModal, setOpenModal] = useState();
   const [isSend, setIsSend] = useState(null);
@@ -298,14 +298,14 @@ export default function TomaPedido({ setIsTomaPedidos, setBack }) {
               </Stack>
             </Button> */}
 
-            <Button variant="outlined" onClick={() => setIsTomaPedidos(true)}>
+            <Button variant="outlined">
               <Stack direction="column" spacing={0}>
                 <span>{ICON.PRINT}</span>
                 <span>CUENTA</span>
               </Stack>
             </Button>
 
-            <Button variant="outlined" onClick={() => setIsTomaPedidos(false)}>
+            <Button variant="outlined" onClick={() => setOpenModalDelete(true)}>
               <Stack direction="column" spacing={0}>
                 <span>{ICON.DELETE}</span>
                 <span>ELIMINAR</span>
@@ -332,7 +332,6 @@ export default function TomaPedido({ setIsTomaPedidos, setBack }) {
               endIcon={ICON.SEND}
               className="button-principal"
               variant="outlined"
-              onClick={() => setBack(true)}
             >
               ENVIAR
             </Button>
@@ -528,6 +527,10 @@ const ModalDeleteMotivo = ({
     setOpenModalMotivo(false);
   };
 
+  const [nameInputFocus, setNameInputFocus] = useState(null);
+  const [form, setForm] = useState({ SEARCH_MOTIVO_DELETE: "" });
+  const [nameElementsScroll] = useState("[data-motivo-delete]")
+  const tableOverflow = useRef(null)
   return (
     <Controls.ModalComponent
       handleOpen={openModalMotivo}
@@ -539,8 +542,10 @@ const ModalDeleteMotivo = ({
           <h2 style={{ textAlign: "center" }}>INGRESA MOTIVO DE ELIMINACIÓN</h2>
           <Controls.InputSearchComponent
             label="Ingresa Texto de Búsqueda"
-            name="TEXTO_BUSQUEDA"
+            name="SEARCH_MOTIVO_DELETE"
+            value={form.SEARCH_MOTIVO_DELETE}
             icon={ICON.SEARCH}
+            onClick={() => setNameInputFocus("SEARCH_MOTIVO_DELETE")}
           />
         </Grid>
 
@@ -548,7 +553,7 @@ const ModalDeleteMotivo = ({
         <br />
 
         <Grid item xs={12}>
-          <TableContainer sx={{ height: 200 }}>
+          <TableContainer sx={{ height: 200 }} ref={tableOverflow}>
             <Table>
               <TableBody>
                 {dataDescuento &&
@@ -560,6 +565,7 @@ const ModalDeleteMotivo = ({
                           justifyContent="space-between"
                           alignItems="center"
                           spacing={3}
+                          data-motivo-delete
                           sx={{
                             padding: "5px 15px",
                             border: "solid 1px #ccc",
@@ -597,6 +603,17 @@ const ModalDeleteMotivo = ({
           </Stack>
         </Grid>
       </Grid>
+
+        {nameInputFocus && (
+        <TecladoAlfanumerico
+          nameInputFocus={nameInputFocus}
+          setNameInputFocus={setNameInputFocus}
+          form={form}
+          setForm={setForm}
+          nameElementsScroll={nameElementsScroll}
+          tableOverflow={tableOverflow}
+        />
+      )}
     </Controls.ModalComponent>
   );
 };

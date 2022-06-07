@@ -4,9 +4,11 @@
   text-align:center; 
   outline: solid 1px #ccc;
   cursor: pointer;
+  user-select: none;
 }
 
 .styleBoxGrupo { background: #D6D8F9; }
 .styleBoxGrupo:hover { background: #070942; color: #fff }
 .styleBoxSubGrupo { background: #EBECFF; }
 .styleBoxSubGrupo:hover { background: #01208B; color: #fff }
+.styleBoxProducto:hover { background: #ccc }

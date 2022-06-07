@@ -202,7 +202,7 @@ export default function TomaPedido({setIsTomaPedidos, setBack}) {
             className="button-blue"
           />
 
-          <TableContainer sx={{ height: 450 }}>
+          <TableContainer sx={{ height: 450, overflow: "auto" }} className="scrollbar-box">
             <Table>
               <TableHead>
                 <TableRow>
