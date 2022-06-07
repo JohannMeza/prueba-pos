@@ -12,7 +12,7 @@ import { ICON } from '../../../../framework/components/form/icons/Icons';
 import IndexLayout from '../../../../framework/layout/dashboard-layout/IndexLayout';
 import { List_Filtros } from "../../../../constants/combosConstants";
 import CardPedidoComponent from "../../../../framework/components/form/card/CardPedidoComponent";
-
+import { MessageUtil } from '../../../../util/MessageUtil';
 
 
 export const VitrinaAdminPage = memo(() => {
@@ -24,6 +24,7 @@ export const VitrinaAdminPage = memo(() => {
     const [ list, setList ] = useState([]);
     const [ pagination, setPagination ] = useState( { rowsPerPage: 10, page: 0, total: 0 } );
     const [ ambiente, setAmbiente ] = useState(1);
+    const { push } = useHistory();
 
     const loadTiendas = () => {
         LoadUtil.loadByQueryId({
@@ -73,8 +74,7 @@ export const VitrinaAdminPage = memo(() => {
                 setPagination({total: resp?.dataList?.length || 0, page, rowsPerPage});           
             }
         });
-    }
-
+    };
 
     useEffect(() => {           
         loadTiendas();
@@ -86,8 +86,50 @@ export const VitrinaAdminPage = memo(() => {
         searchAreabyTienda(form.ID_TIENDA);
     }, [form.ID_TIENDA]);
 
+
+    const tomaPedido = () => {
+        localStorage.setItem('id', '');
+        push(`/pos/vitrina/vitrina-toma-pedido`);
+        // push(`/pos/vitrina/toma-pedido`);
+    };
+
+    const footerBar = 
+    <Stack spacing={1} justifyContent="flex-start" alignItems="center" direction="row">
+        <Box sx={{width: '85%'}}>
+            <Stack spacing={1} justifyContent="flex-start" alignItems="center" direction="row" sx={{p:1, overflowX: 'auto'}}>
+                <Box sx={{minWidth: '155px', minHeight: '35px', border: 1, borderColor: 'white', textAlign: 'center', alignItems: 'center'}}
+                onClick={() => searchAjusteDiario(pagination.rowsPerPage, pagination.page)}
+                > 
+                    <Typography sx={{marginTop: '5px'}}> PROGRAMAR </Typography> 
+                </Box> 
+                <Box sx={{minWidth: '155px', minHeight: '35px', border: 1, borderColor: 'white', textAlign: 'center', alignItems: 'center'}}
+                onClick={() => MessageUtil('warning','Advertencia', 'Trabajando...')}
+                > 
+                    <Typography sx={{marginTop: '5px'}}> UNIR CUENTA </Typography> 
+                </Box>
+                <Box sx={{minWidth: '155px', minHeight: '35px', border: 1, borderColor: 'white', textAlign: 'center', alignItems: 'center'}}
+                onClick={() => MessageUtil('warning','Advertencia', 'Trabajando...')}> 
+                    <Typography sx={{marginTop: '5px'}}> TRANSFERIR P. </Typography> 
+                </Box>
+                <Box sx={{minWidth: '155px', minHeight: '35px', border: 1, borderColor: 'white', textAlign: 'center', alignItems: 'center'}}
+                onClick={() => MessageUtil('warning','Advertencia', 'Trabajando...')}> 
+                    <Typography sx={{marginTop: '5px'}}> SEPARACION </Typography> 
+                </Box>
+            </Stack>
+        </Box>
+        <Box sx={{width: '15%'}}>
+            <Stack spacing={1} justifyContent="flex-start" alignItems="center" direction="row" sx={{p:1}}>
+                <Box sx={{width: '155px', height: '35px', border: 1, backgroundColor: 'white', color: '#00011F', textAlign: 'center', alignItems: 'center'}}
+                onClick={tomaPedido}> 
+                    <Typography sx={{marginTop: '5px'}}> NUEVO PEDIDO </Typography> 
+                </Box>
+            </Stack>
+        </Box>
+    </Stack>;
+
+
     return (
-        <IndexLayout>
+        <IndexLayout footerBar={footerBar}>
             <Grid container spacing={2} >
             {/* sx={{ paddingTop: 2, paddingBottom: 2, paddingLeft: 2, display: 'flex', flexDirection: 'column' }} */}
                 <Grid item xs={12} >
@@ -189,17 +231,17 @@ const TableListaPedidos = ({title, rowsPerPage, page, total, onChangePage, onCha
 
     return (
       <Box sx={{ width: '100%' }}>
-                {(data?.length > 0) ? data.map((row,i) => (
-                    <Grid spacing={2} sx={{ paddingBottom: 1}}>
-                        <CardPedidoComponent idx={i} row={row}/>
-                    </Grid>                                       
-                )) : (
-                    <TableRow>
-                      <TableCell p={10} colSpan={12} align="center">
-                        No existen resultados en la búsqueda realizada
-                      </TableCell>
-                    </TableRow>
-                  )}
+        {(data?.length > 0) ? data.map((row,i) => (
+            <Grid spacing={2} sx={{ paddingBottom: 1}}>
+                <CardPedidoComponent idx={i} row={row}/>
+            </Grid>                                       
+        )) : (
+            <TableRow>
+                <TableCell p={10} colSpan={12} align="center">
+                No existen resultados en la búsqueda realizada
+                </TableCell>
+            </TableRow>
+            )}
       </Box>
     );
 }
