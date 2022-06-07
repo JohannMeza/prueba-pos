@@ -2,6 +2,7 @@ import React from "react";
 import { Paper, Box, Grid, Stack, Button } from "@mui/material";
 import { ICON } from "../../../framework/components/form/icons/Icons";
 import Controls from "../../../framework/components/Controls";
+import './CategorySubcategory.css';
 
 export default function Modificadores() {
   return (

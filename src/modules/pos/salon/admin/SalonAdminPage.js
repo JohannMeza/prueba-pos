@@ -23,6 +23,7 @@ import { KeyNumeric } from '../../../../framework/components/keys/numeric/KeyNum
 
 export const SalonAdminPage = memo((props) => {
     const { setLoader } = useContext(Context);
+    const { push } = useHistory();
     const [ form, handleInputChange, reset, setData ] = useForm({ID_TIENDA:0, DESDE: DateUtil.getFirstDate, HASTA: DateUtil.getDateFormat(0), ID_TIENDA_AREA_ALMACEN: 0, ID_ESTADO: 1});
     
     const [ ambiente, setAmbiente ] = useState(1);
@@ -78,6 +79,10 @@ export const SalonAdminPage = memo((props) => {
         });  
     }
 
+    const nuevoPedido = () => {
+        push(`/pos/salon/nuevo-pedido`);
+    };
+
     // useEffect(() => {
     //     loadPisosByTienda();
     // }, [])
@@ -92,15 +97,17 @@ export const SalonAdminPage = memo((props) => {
     <Stack spacing={1} justifyContent="flex-start" alignItems="center" direction="row">
         <Box sx={{width: '85%'}}>
             <Stack spacing={1} justifyContent="flex-start" alignItems="center" direction="row" sx={{p:1, overflowX: 'auto'}}>
-                <Box sx={{minWidth: '155px', minHeight: '35px', border: 1, borderColor: 'white', textAlign: 'center', alignItems: 'center'}}> <Typography sx={{marginTop: '5px'}}> OPCION 1 </Typography> </Box> 
-                <Box sx={{minWidth: '155px', minHeight: '35px', border: 1, borderColor: 'white', textAlign: 'center', alignItems: 'center'}}> <Typography sx={{marginTop: '5px'}}> OPCION 2 </Typography> </Box>
-                <Box sx={{minWidth: '155px', minHeight: '35px', border: 1, borderColor: 'white', textAlign: 'center', alignItems: 'center'}}> <Typography sx={{marginTop: '5px'}}> OPCION 3 </Typography> </Box>
-                <Box sx={{minWidth: '155px', minHeight: '35px', border: 1, borderColor: 'white', textAlign: 'center', alignItems: 'center'}}> <Typography sx={{marginTop: '5px'}}> OPCION 4 </Typography> </Box>
+                <Box sx={{minWidth: '155px', minHeight: '35px', border: 1, borderColor: 'white', textAlign: 'center', alignItems: 'center', cursor: 'pointer'}}> <Typography sx={{marginTop: '5px'}}> OPCION 1 </Typography> </Box> 
+                <Box sx={{minWidth: '155px', minHeight: '35px', border: 1, borderColor: 'white', textAlign: 'center', alignItems: 'center', cursor: 'pointer'}}> <Typography sx={{marginTop: '5px'}}> OPCION 2 </Typography> </Box>
+                <Box sx={{minWidth: '155px', minHeight: '35px', border: 1, borderColor: 'white', textAlign: 'center', alignItems: 'center', cursor: 'pointer'}}> <Typography sx={{marginTop: '5px'}}> OPCION 3 </Typography> </Box>
+                <Box sx={{minWidth: '155px', minHeight: '35px', border: 1, borderColor: 'white', textAlign: 'center', alignItems: 'center', cursor: 'pointer'}}> <Typography sx={{marginTop: '5px'}}> OPCION 4 </Typography> </Box>
             </Stack>
         </Box>
         <Box sx={{width: '15%'}}>
             <Stack spacing={1} justifyContent="flex-start" alignItems="center" direction="row" sx={{p:1}}>
-                <Box sx={{width: '155px', height: '35px', border: 1, backgroundColor: 'white', color: '#00011F', textAlign: 'center', alignItems: 'center'}}> <Typography sx={{marginTop: '5px'}}> NUEVO PEDIDO </Typography> </Box>
+                <Box sx={{width: '155px', height: '35px', border: 1, backgroundColor: 'white', color: '#00011F', textAlign: 'center', alignItems: 'center', cursor: 'pointer'}} onClick={nuevoPedido}> 
+                    <Typography sx={{marginTop: '5px'}}> NUEVO PEDIDO </Typography> 
+                </Box>
             </Stack>
         </Box>
     </Stack>;

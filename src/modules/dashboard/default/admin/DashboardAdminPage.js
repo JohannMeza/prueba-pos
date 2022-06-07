@@ -48,16 +48,16 @@ export const DashboardAdminPage = memo(() => {
             <Grid item xs={12}>
             <Paper sx={{ p: 2, display: 'flex', flexDirection: 'column' }} >
                 <React.Fragment>
-                    <Title>Documentos</Title>      
+                    {/* <Title>Documentos</Title>      
                     <Box >
-                        <Title>Filtros de Búsqueda</Title>                                                 
+                        <Title>Filtros de Búsqueda</Title>                                                  */}
                         {/* <Grid container spacing={2}>                            
                         </Grid> */}
-                    </Box>
+                    {/* </Box>
                     <Stack spacing={2} direction="row" justifyContent="center" alignItems="center">
                         <Controls.ButtonComponent title="Borrar Selección" className={"button-secondary"} icon={ICON.DELETE} onClick={reset} />
                         <Controls.ButtonComponent title="Filtrar" className={"button-principal"} icon={ICON.FILTER}/>
-                    </Stack>
+                    </Stack> */}
                 </React.Fragment>
             </Paper>
 
