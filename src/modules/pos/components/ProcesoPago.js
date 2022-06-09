@@ -36,11 +36,10 @@ const tipeCortesias = [
   { type: "MOTIVO DE CORTESÍA MOTIVO DE CORTESÍA MOTIVO DE CORTESÍA" },
 ]
 
-
-
 export default function ProcesoPago() {
   const [openModal, setOpenModal] = useState(null);
   const [openModalCortesias, setOpenModalCortesias] = useState(null);
+  const [openModalDatosCliente, setOpenModalDatosClientes] = useState(true);
 
   return (
     <Grid item xs={6} sx={{ height: "80vh" }}>
@@ -52,7 +51,7 @@ export default function ProcesoPago() {
           height: "100%",
         }}
       >
-        <Box>
+        <Stack direction="column" spacing={1}>
           <Stack direction="row">
             <Button sx={{ width: "100%", border: "1px solid #ccc" }}>
               BOLETA
@@ -64,7 +63,9 @@ export default function ProcesoPago() {
               FACTURA
             </Button>
           </Stack>
-
+          <Controls.InputComponent 
+            label="Añadir Datos de Cliente"
+          />
           <Stack direction="row">
             <Box>
               <Button
@@ -114,7 +115,7 @@ export default function ProcesoPago() {
               </Stack>
             </Box>
           </Stack>
-        </Box>
+        </Stack>
 
         <TableContainer>
           <Table>
@@ -167,6 +168,13 @@ export default function ProcesoPago() {
         <ModalCortesias
           openModal={openModalCortesias}
           setOpenModal={setOpenModalCortesias}
+        />
+      )}
+
+      {openModalDatosCliente && (
+        <ModalDatosCliente
+          openModal={openModalDatosCliente}
+          setOpenModal={setOpenModalDatosClientes}
         />
       )}
     </Grid>
@@ -326,6 +334,91 @@ const ModalCortesias = ({ openModal, setOpenModal }) => {
           setForm={setForm}
           nameElementsScroll={nameElementsScroll}
           tableOverflow={tableOverflow}
+        />
+      )}
+
+      { openModalSuccess && <ModalSuccess openModal={openModalSuccess} setOpenModal={setOpenModalSuccess} /> }
+    </Controls.ModalComponent>
+  );
+};
+
+const ModalDatosCliente = ({ openModal, setOpenModal }) => {
+  const [openModalSuccess, setOpenModalSuccess] = useState(null);
+  
+  const [form, setForm] = useState({ SEARCH_CANCELAR: "" }); // STATE DE INPUTS AL ESCRIBIR
+  const [nameInputFocus, setNameInputFocus] = useState(null); // NAME DEL INPUT QUE ESTA EN FOCO
+  
+  return (
+    <Controls.ModalComponent
+      handleOpen={openModal}
+      handleClose={() => setOpenModal(false)}
+      maxWidth="lg"
+    >
+      <Grid container spacing={2} direction="row" justifyContent="center">
+        <Grid item xs={6}>
+          <h2 style={{ textAlign: "center" }}>INGRESA NOMBRE O DNI DE CLIENTE</h2>
+          <Controls.InputSearchComponent
+            label="Ingresa Texto de Búsqueda"
+            name="SEARCH_CANCELAR"
+            value={form.SEARCH_CANCELAR}
+            icon={ICON.SEARCH}
+            onClick={() => setNameInputFocus("SEARCH_CANCELAR")}
+          />
+        </Grid>
+
+        <br />
+        <br />
+
+        <Grid item xs={12}>
+          <TableContainer sx={{ height: 190 }} className="scrollbar-box">
+            <Table>
+              <TableBody>
+                <TableRow>
+                  <TableCell sx={{ padding: "10px", position: "relative" }}>
+                    <Stack direction="row" justifyContent="space-between">
+                      <span>USUARIO NO ENCONTRADO</span>
+                      <Controls.ButtonComponent 
+                        title="AÑADIR CLIENTE"
+                        icon={ICON.ACCOUNT}
+                        className="button-secondary"
+                      />
+                    </Stack>
+                  </TableCell>
+                </TableRow>
+              </TableBody>
+            </Table>
+          </TableContainer>
+        </Grid>
+
+        <br />
+
+        <Grid item xs={12}>
+          <Stack
+            spacing={2}
+            direction="row"
+            justifyContent="center"
+            alignItems="center"
+          >
+            <Controls.ButtonComponent
+              title="CANCELAR"
+              className={"button-secondary"}
+              onClick={() => setOpenModal(false)}
+            />
+            <Controls.ButtonComponent
+              title="CONFIRMAR"
+              className={"button-principal"}
+              onClick={() => setOpenModalSuccess(true)}
+            />
+          </Stack>
+        </Grid>
+      </Grid>
+
+      {nameInputFocus && (
+        <TecladoAlfanumerico
+          nameInputFocus={nameInputFocus}
+          setNameInputFocus={setNameInputFocus}
+          form={form}
+          setForm={setForm}
         />
       )}
 

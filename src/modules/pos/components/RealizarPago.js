@@ -202,7 +202,7 @@ export default function TomaPedido({setIsTomaPedidos, setBack}) {
             className="button-blue"
           />
 
-          <TableContainer sx={{ height: 450, overflow: "auto" }} className="scrollbar-box">
+          <TableContainer sx={{ height: 400, overflow: "auto" }} className="scrollbar-box">
             <Table>
               <TableHead>
                 <TableRow>
@@ -210,12 +210,6 @@ export default function TomaPedido({setIsTomaPedidos, setBack}) {
                   <TableCell>Productos</TableCell>
                   <TableCell>Subtotal</TableCell>
                   <TableCell>Total</TableCell>
-                  {/* <TableCell>
-                        <Stack direction="column" justifyContent="center">
-                          {ICON.KEY_UP}
-                          {ICON.KEY_DOWN}
-                        </Stack>
-                      </TableCell> */}
                 </TableRow>
               </TableHead>
               <TableBody>

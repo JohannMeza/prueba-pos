@@ -1,12 +1,18 @@
 import React from 'react'
 import { Route, Switch } from 'react-router-dom'
 import { DeliveryAdminPage } from './admin/DeliveryAdminPage';
+import { TomaPedidoPage } from './detail/TomaPedidoPage';
+import { ProgramarPedidoPage } from './detail/ProgramarPedidoPage';
+import { PagosPedidoPage } from './detail/PagosPedidoPage';
 
 
 const SalonRoutes = () => {
     return (
         <Switch>
             <Route exact path="/pos/delivery/delivery-admin" component={DeliveryAdminPage} />
+            <Route path="/pos/delivery/delivery-toma-pedido" component={TomaPedidoPage} />
+            <Route path="/pos/delivery/delivery-programar-pedido" component={ProgramarPedidoPage} />
+            <Route path="/pos/delivery/delivery-pagos-pedido" component={PagosPedidoPage} />
         </Switch>
     )
 }

@@ -89,7 +89,7 @@ const dataDescuento = [
   { nombre: "Nombre del descuento, Nombre del descuento", dsct: "S/. 0000%" },
 ];
 
-export default function TomaPedido() {
+export default function TomaPedido({ isSave, onClick }) {
   const [openModalDelete, setOpenModalDelete] = useState();
   const [openModal, setOpenModal] = useState();
   const [isSend, setIsSend] = useState(null);
@@ -97,6 +97,12 @@ export default function TomaPedido() {
   const send = () => {
     setIsSend(true);
   };
+
+  const handleClickPagar = () => {
+    if (onClick) {
+      onClick()
+    }
+  }
 
   return (
     <Grid item xs={6} sx={{ height: "80vh" }}>
@@ -327,14 +333,24 @@ export default function TomaPedido() {
             >
               ENVIAR
             </Button> */}
-
-            <Button
-              endIcon={ICON.SEND}
-              className="button-principal"
-              variant="outlined"
-            >
-              ENVIAR
-            </Button>
+            {isSave ? (
+              <Button
+                endIcon={ICON.SEND}
+                className="button-principal"
+                variant="outlined"
+                onClick={handleClickPagar}
+              >
+                PAGAR
+              </Button>
+            ) : (
+              <Button
+                endIcon={ICON.SEND}
+                className="button-principal"
+                variant="outlined"
+              >
+                ENVIAR
+              </Button>
+            )}
           </Stack>
 
           {openModal && (
@@ -354,12 +370,13 @@ export default function TomaPedido() {
 }
 
 const ModalDSCT = ({ openModal, setOpenModal }) => {
-  const ToolTipText = "Aquí mostraremos una breve descripción que complemente la idea del descuento, deberá ser muy breve";
+  const ToolTipText =
+    "Aquí mostraremos una breve descripción que complemente la idea del descuento, deberá ser muy breve";
 
   const [form, setForm] = useState({ SEARCH_DESCTO: "" }); // STATE DE INPUTS AL ESCRIBIR
   const [nameInputFocus, setNameInputFocus] = useState(null); // NAME DEL INPUT QUE ESTA EN FOCO
   const tableOverflow = useRef(null); // SCROLL CON LAS FECHAS DE ARRIBA Y ABAJO - se necesita para calcular el alto de la caja del scroll
-  const [nameElementsScroll] = useState("[data-descuentos]") // elementos en el que se desplazara 
+  const [nameElementsScroll] = useState("[data-descuentos]"); // elementos en el que se desplazara
 
   return (
     <Controls.ModalComponent
@@ -383,7 +400,11 @@ const ModalDSCT = ({ openModal, setOpenModal }) => {
         <br />
 
         <Grid item xs={12}>
-          <TableContainer sx={{ height: 200 }} ref={tableOverflow} className="scrollbar-box">
+          <TableContainer
+            sx={{ height: 200 }}
+            ref={tableOverflow}
+            className="scrollbar-box"
+          >
             <Table>
               <TableBody>
                 {dataDescuento &&
@@ -529,8 +550,8 @@ const ModalDeleteMotivo = ({
 
   const [nameInputFocus, setNameInputFocus] = useState(null);
   const [form, setForm] = useState({ SEARCH_MOTIVO_DELETE: "" });
-  const [nameElementsScroll] = useState("[data-motivo-delete]")
-  const tableOverflow = useRef(null)
+  const [nameElementsScroll] = useState("[data-motivo-delete]");
+  const tableOverflow = useRef(null);
   return (
     <Controls.ModalComponent
       handleOpen={openModalMotivo}
@@ -604,7 +625,7 @@ const ModalDeleteMotivo = ({
         </Grid>
       </Grid>
 
-        {nameInputFocus && (
+      {nameInputFocus && (
         <TecladoAlfanumerico
           nameInputFocus={nameInputFocus}
           setNameInputFocus={setNameInputFocus}
