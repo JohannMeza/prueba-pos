@@ -461,8 +461,8 @@ export default function TecladoAlfanumerico({
         .querySelector(`${selectorElementos}[style]`)
         .removeAttribute("style");
     }
-    document.querySelectorAll(selectorElementos)[positionInitial].style.border =
-      "solid 2px blue";
+    document.querySelectorAll(selectorElementos)[positionInitial].style.background = "#070942";
+    document.querySelectorAll(selectorElementos)[positionInitial].style.color = "white";
 
     setScrollInitial(positionInitial * heightElement);
     tableOverflow.current.scrollTop = scrollInitial;

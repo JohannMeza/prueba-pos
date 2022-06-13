@@ -210,12 +210,6 @@ export default function TomaPedido({setIsTomaPedidos, setBack}) {
                   <TableCell>Productos</TableCell>
                   <TableCell>Subtotal</TableCell>
                   <TableCell>Total</TableCell>
-                  {/* <TableCell>
-                        <Stack direction="column" justifyContent="center">
-                          {ICON.KEY_UP}
-                          {ICON.KEY_DOWN}
-                        </Stack>
-                      </TableCell> */}
                 </TableRow>
               </TableHead>
               <TableBody>
@@ -291,13 +285,6 @@ export default function TomaPedido({setIsTomaPedidos, setBack}) {
               </Stack>
             </Button>
 
-            {/* <Button variant="outlined" onClick={() => setOpenModal(true)}>
-              <Stack direction="column" spacing={0}>
-                <span>{ICON.PRINT}</span>
-                <span>CUENTA</span>
-              </Stack>
-            </Button> */}
-
             <Button variant="outlined" onClick={() => setIsTomaPedidos(true)}>
               <Stack direction="column" spacing={0}>
                 <span>{ICON.PRINT}</span>
@@ -312,27 +299,11 @@ export default function TomaPedido({setIsTomaPedidos, setBack}) {
               </Stack>
             </Button>
 
-            {/* <Button variant="outlined" onClick={() => setOpenModalDelete(true)}>
-              <Stack direction="column" spacing={0}>
-                <span>{ICON.DELETE}</span>
-                <span>ELIMINAR</span>
-              </Stack>
-            </Button> */}
-
-            {/* <Button
-              endIcon={ICON.SEND}
-              className="button-principal"
-              variant="outlined"
-              onClick={send}
-            >
-              ENVIAR
-            </Button> */}
-
             <Button
               endIcon={ICON.SEND}
               className="button-principal"
               variant="outlined"
-              onClick={() => setBack(true)}
+              onClick={() => setIsSend(true)}
             >
               PAGAR
             </Button>

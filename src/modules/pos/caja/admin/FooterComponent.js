@@ -1,0 +1,126 @@
+import React from 'react';
+import { Stack, Box, Typography } from '@mui/material'
+import { MessageUtil } from '../../../../util/MessageUtil';
+import { useHistory  } from 'react-router-dom';
+
+export default function FooterComponent() {
+  const { push } = useHistory();
+  
+  return (
+    <Stack
+      spacing={1}
+      justifyContent="flex-start"
+      alignItems="center"
+      direction="row"
+    >
+      <Box sx={{ width: "85%" }}>
+        <Stack
+          spacing={1}
+          justifyContent="flex-start"
+          alignItems="center"
+          direction="row"
+          sx={{ p: 1, overflowX: "auto" }}
+          
+        >
+          <Box
+            sx={{
+              minWidth: "155px",
+              minHeight: "35px",
+              border: 1,
+              borderColor: "white",
+              textAlign: "center",
+              alignItems: "center",
+            }}
+            onClick={() => push(`/pos/caja/caja-cierre-caja`)}
+          >
+            <Typography sx={{ marginTop: "5px" }}> CIERRE DE CAJA </Typography>
+          </Box>
+          <Box
+            sx={{
+              minWidth: "155px",
+              minHeight: "35px",
+              border: 1,
+              borderColor: "white",
+              textAlign: "center",
+              alignItems: "center",
+            }}
+            onClick={() =>
+              MessageUtil("warning", "Advertencia", "Trabajando...")
+            }
+          >
+            <Typography sx={{ marginTop: "5px" }}> UNIR CUENTA </Typography>
+          </Box>
+          <Box
+            sx={{
+              minWidth: "155px",
+              minHeight: "35px",
+              border: 1,
+              borderColor: "white",
+              textAlign: "center",
+              alignItems: "center",
+            }}
+            onClick={() =>
+              MessageUtil("warning", "Advertencia", "Trabajando...")
+            }
+          >
+            <Typography sx={{ marginTop: "5px" }}> TRANSFERIR P. </Typography>
+          </Box>
+          <Box
+            sx={{
+              minWidth: "155px",
+              minHeight: "35px",
+              border: 1,
+              borderColor: "white",
+              textAlign: "center",
+              alignItems: "center",
+            }}
+            onClick={() =>
+              MessageUtil("warning", "Advertencia", "Trabajando...")
+            }
+          >
+            <Typography sx={{ marginTop: "5px" }}> DOCUMENTOS </Typography>
+          </Box>
+          <Box
+            sx={{
+              minWidth: "155px",
+              minHeight: "35px",
+              border: 1,
+              borderColor: "white",
+              textAlign: "center",
+              alignItems: "center",
+            }}
+            onClick={() =>
+              MessageUtil("warning", "Advertencia", "Trabajando...")
+            }
+          >
+            <Typography sx={{ marginTop: "5px" }}> SEPARACION </Typography>
+          </Box>
+        </Stack>
+      </Box>
+      <Box sx={{ width: "15%" }}>
+        <Stack
+          spacing={1}
+          justifyContent="flex-start"
+          alignItems="center"
+          direction="row"
+          sx={{ p: 1 }}
+        >
+          <Box
+            sx={{
+              width: "155px",
+              height: "35px",
+              border: 1,
+              backgroundColor: "white",
+              color: "#00011F",
+              textAlign: "center",
+              alignItems: "center",
+            }}
+            onClick={() => push(`/pos/caja/caja-nuevo-pedido`)}
+          >
+            <Typography sx={{ marginTop: "5px" }}> NUEVO PEDIDO </Typography>
+          </Box>
+        </Stack>
+      </Box>
+    </Stack>
+  );
+}

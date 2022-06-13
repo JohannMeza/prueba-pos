@@ -16,7 +16,7 @@ import Controls from "../../../framework/components/Controls";
 import { Box } from "@mui/system";
 import { ICON } from "../../../framework/components/form/icons/Icons";
 
-export default function ResumenTurno() {
+export default function ResumenTurno({ groupComponent, setGroupComponent }) {
   const [openModal, setOpenModal] = useState(null);
 
   return (
@@ -42,7 +42,11 @@ export default function ResumenTurno() {
             <TableBody>
               <TableRow>
                 <TableCell sx={{ padding: "5px" }}>
-                  <Paper sx={{ textAlign: "center", padding: "8px" }}>
+                  <Paper 
+                  sx={{ textAlign: "center", padding: "8px" }} 
+                  className={groupComponent === 1 ? "button-blue" : ""}
+                  onClick={() => setGroupComponent(1)}
+                  >
                     Efectivo Apertura
                   </Paper>
                 </TableCell>
@@ -55,7 +59,11 @@ export default function ResumenTurno() {
               </TableRow>
               <TableRow>
                 <TableCell sx={{ padding: "5px" }}>
-                  <Paper sx={{ textAlign: "center", padding: "8px" }}>
+                  <Paper 
+                  sx={{ textAlign: "center", padding: "8px" }}
+                  className={groupComponent === 2 ? "button-blue" : ""}
+                  onClick={() => setGroupComponent(2)}
+                  >
                     EFECTIVO VENTAS
                   </Paper>
                 </TableCell>
@@ -68,7 +76,11 @@ export default function ResumenTurno() {
               </TableRow>
               <TableRow>
                 <TableCell sx={{ padding: "5px" }}>
-                  <Paper sx={{ textAlign: "center", padding: "8px" }}>
+                  <Paper 
+                  sx={{ textAlign: "center", padding: "8px" }}
+                  className={groupComponent === 3 ? "button-blue" : ""}
+                  onClick={() => setGroupComponent(3)}
+                  >
                     TARJETA VENTAS
                   </Paper>
                 </TableCell>
@@ -81,7 +93,11 @@ export default function ResumenTurno() {
               </TableRow>
               <TableRow>
                 <TableCell sx={{ padding: "5px" }}>
-                  <Paper sx={{ textAlign: "center", padding: "8px" }}>
+                  <Paper 
+                  sx={{ textAlign: "center", padding: "8px" }}
+                  className={groupComponent === 4 ? "button-blue" : ""}
+                  onClick={() => setGroupComponent(4)}
+                  >
                     DEPÓSITOS
                   </Paper>
                 </TableCell>
@@ -94,7 +110,11 @@ export default function ResumenTurno() {
               </TableRow>
               <TableRow>
                 <TableCell sx={{ padding: "5px" }}>
-                  <Paper sx={{ textAlign: "center", padding: "8px" }}>
+                  <Paper 
+                  sx={{ textAlign: "center", padding: "8px" }}
+                  className={groupComponent === 5 ? "button-blue" : ""}
+                  onClick={() => setGroupComponent(5)}
+                  >
                     PUNTOS VIDA
                   </Paper>
                 </TableCell>
@@ -107,7 +127,11 @@ export default function ResumenTurno() {
               </TableRow>
               <TableRow>
                 <TableCell sx={{ padding: "5px" }}>
-                  <Paper sx={{ textAlign: "center", padding: "8px" }}>
+                  <Paper 
+                  sx={{ textAlign: "center", padding: "8px" }}
+                  className={groupComponent === 6 ? "button-blue" : ""}
+                  onClick={() => setGroupComponent(6)}
+                  >
                     OTROS
                   </Paper>
                 </TableCell>
@@ -120,7 +144,11 @@ export default function ResumenTurno() {
               </TableRow>
               <TableRow>
                 <TableCell sx={{ padding: "5px" }}>
-                  <Paper sx={{ textAlign: "center", padding: "8px" }}>
+                  <Paper 
+                  sx={{ textAlign: "center", padding: "8px" }}
+                  className={groupComponent === 7 ? "button-blue" : ""}
+                  onClick={() => setGroupComponent(7)}
+                  >
                     MONTO FINAL EN CAJA
                   </Paper>
                 </TableCell>

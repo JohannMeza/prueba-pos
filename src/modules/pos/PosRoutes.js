@@ -7,14 +7,16 @@ import {
 const SalonRoutes = lazy(() => import('./salon/SalonRoutes'));
 const VitrinaRoutes = lazy(() => import('./vitrina/VitrinaRoutes'));
 const AdministradorRoutes = lazy(() => import('./administrador/AdministradorRoutes'));
-const DeliveryAdminPage = lazy(() => import('./delivery/DeliveryRoutes'));
+const DeliveryRoutes = lazy(() => import('./delivery/DeliveryRoutes'));
+const CajaRoutes = lazy(() => import('./caja/CajaRoutes'));
 
 const PosRoutes = () => {
     return (
         <Switch> 
             <Route path="/pos/salon" component={SalonRoutes} />
             <Route path="/pos/vitrina" component={VitrinaRoutes} />
-            <Route path="/pos/delivery" component={DeliveryAdminPage} />
+            <Route path="/pos/delivery" component={DeliveryRoutes} />
+            <Route path="/pos/caja" component={CajaRoutes} />
         </Switch>
     )
 }
