@@ -1,5 +1,16 @@
-import React, { useState } from "react";
-import { Paper, Box, Grid, Stack } from "@mui/material";
+import React, { useRef, useState } from "react";
+import {
+  Paper,
+  Box,
+  Grid,
+  Stack,
+  TableContainer,
+  Table,
+  TableBody,
+  TableRow,
+  TableCell,
+  Typography,
+} from "@mui/material";
 import { ICON } from "../../../framework/components/form/icons/Icons";
 import Controls from "../../../framework/components/Controls";
 import "./CategorySubcategory.css";
@@ -8,7 +19,8 @@ import TecladoAlfanumerico from "./TecladoAlfanumerico";
 export default function CategorySubcategory() {
   const [form, setForm] = useState({ SEARCH_CATEGORY: "" }); // STATE DE INPUTS AL ESCRIBIR
   const [nameInputFocus, setNameInputFocus] = useState(null); // NAME DEL INPUT QUE ESTA EN FOCO
-  
+  const [openModal, setOpenModal] = useState(null)
+  const [openModalBusquedaProduct, setOpenModalBusquedaProduct] = useState(null);
   return (
     <Grid item xs={6}>
       <Paper sx={{ display: "flex", flexDirection: "column" }}>
@@ -19,7 +31,7 @@ export default function CategorySubcategory() {
               name="SEARCH_CATEGORY"
               value={form.SEARCH_CATEGORY}
               icon={ICON.SEARCH}
-              onClick={() => setNameInputFocus("SEARCH_CATEGORY")}
+              onClick={() => setOpenModal(true)}
             />
           </Box>
           <Box>
@@ -33,7 +45,7 @@ export default function CategorySubcategory() {
               <Box className="styleBox styleBoxGrupo">GRUPO</Box>
               <Box className="styleBox styleBoxGrupo">GRUPO</Box>
               <Box className="styleBox styleBoxGrupo">GRUPO</Box>
-              <Box className="styleBox styleBoxGrupo">GRUPO</Box>
+              <Box className="styleBox styleBoxGrupo" onClick={() => setOpenModalBusquedaProduct(true)}>VER MÁS</Box>
             </Stack>
           </Box>
           <hr />
@@ -48,7 +60,7 @@ export default function CategorySubcategory() {
               <Box className="styleBox styleBoxSubGrupo">SUBGRUPO</Box>
               <Box className="styleBox styleBoxSubGrupo">SUBGRUPO</Box>
               <Box className="styleBox styleBoxSubGrupo">SUBGRUPO</Box>
-              <Box className="styleBox styleBoxSubGrupo">SUBGRUPO</Box>
+              <Box className="styleBox styleBoxSubGrupo" onClick={() => setOpenModalBusquedaProduct(true)}>VER MÁS</Box>
             </Stack>
           </Box>
           <hr />
@@ -68,21 +80,220 @@ export default function CategorySubcategory() {
               <Box className="styleBox styleBoxProducto">PRODUCTO</Box>
               <Box className="styleBox styleBoxProducto">PRODUCTO</Box>
               <Box className="styleBox styleBoxProducto">PRODUCTO</Box>
-              <Box className="styleBox styleBoxProducto">PRODUCTO</Box>
+              <Box className="styleBox styleBoxProducto" onClick={() => setOpenModalBusquedaProduct(true)}>VER MÁS</Box>
             </Stack>
           </Box>
         </React.Fragment>
 
-        {nameInputFocus && (
-          <TecladoAlfanumerico
-            float={true}
-            nameInputFocus={nameInputFocus}
-            setNameInputFocus={setNameInputFocus}
-            form={form}
-            setForm={setForm}
-          />
-        )}
+        {openModal && <ModalSearchProduct openModal={openModal} setOpenModal={setOpenModal} />}
+        {openModalBusquedaProduct && <ModalBusqueda openModal={openModalBusquedaProduct} setOpenModal={setOpenModalBusquedaProduct} />}
       </Paper>
     </Grid>
+  );
+}
+
+const ModalSearchProduct = ({ openModal, setOpenModal }) => {
+  const [form, setForm] = useState({ SEARCH_CANCELAR: "" }); // STATE DE INPUTS AL ESCRIBIR
+  const [nameInputFocus, setNameInputFocus] = useState(null); // NAME DEL INPUT QUE ESTA EN FOCO
+
+  return (
+    <Controls.ModalComponent
+      handleOpen={openModal}
+      handleClose={() => setOpenModal(false)}
+      maxWidth="lg"
+    >
+      <Grid container spacing={2} direction="row" justifyContent="center">
+        <Grid item xs={6}>
+          <h2 style={{ textAlign: "center" }}>INGRESA PRODUCTO A BUSCAR</h2>
+          <Controls.InputSearchComponent
+            label="Ingresa el texto aquí"
+            name="SEARCH_CANCELAR"
+            value={form.SEARCH_CANCELAR}
+            icon={ICON.SEARCH}
+            onClick={() => setNameInputFocus("SEARCH_CANCELAR")}
+          />
+        </Grid>
+
+        <br />
+        <br />
+
+        <Grid item xs={12}>
+          <TableContainer sx={{ height: 190 }} className="scrollbar-box">
+            <Table>
+              <TableBody>
+                <TableRow>
+                  <TableCell sx={{ padding: "10px", position: "relative" }}>
+                    <Stack direction="row" justifyContent="space-between">
+                      <span>NOMBRE DEL PRODUCTO NOMBRE DEL PRODUCTO NOMBRE </span>
+                      <span>COD:123456789</span>
+                    </Stack>
+                  </TableCell>
+                </TableRow>
+                <TableRow>
+                  <TableCell sx={{ padding: "10px", position: "relative" }}>
+                    <Stack direction="row" justifyContent="space-between">
+                      <span>NOMBRE DEL PRODUCTO NOMBRE DEL PRODUCTO NOMBRE </span>
+                      <span>COD:123456789</span>
+                    </Stack>
+                  </TableCell>
+                </TableRow>
+              </TableBody>
+            </Table>
+          </TableContainer>
+        </Grid>
+
+        <br />
+
+        <Grid item xs={12}>
+          <Stack
+            spacing={2}
+            direction="row"
+            justifyContent="center"
+            alignItems="center"
+          >
+            <Controls.ButtonComponent
+              title="CANCELAR"
+              className={"button-secondary"}
+              onClick={() => setOpenModal(false)}
+            />
+            <Controls.ButtonComponent
+              title="CONFIRMAR"
+              className={"button-principal"}
+            />
+          </Stack>
+        </Grid>
+      </Grid>
+
+      {nameInputFocus && (
+        <TecladoAlfanumerico
+          nameInputFocus={nameInputFocus}
+          setNameInputFocus={setNameInputFocus}
+          form={form}
+          setForm={setForm}
+        />
+      )}
+    </Controls.ModalComponent>
+  );
+};
+
+const dataDescuento = [
+  { nombre: "Nombre del producto", precio: "S/. 0000.00" },
+  { nombre: "Nombre del producto", precio: "S/. 0000.00" },
+  { nombre: "Nombre del producto", precio: "S/. 0000.00" },
+  { nombre: "Nombre del producto", precio: "S/. 0000.00" },
+  { nombre: "Nombre del producto", precio: "S/. 0000.00" },
+  { nombre: "Nombre del producto", precio: "S/. 0000.00" },
+  { nombre: "Nombre del producto", precio: "S/. 0000.00" },
+];
+
+const ModalBusqueda = ({ openModal, setOpenModal }) => {
+  const [form, setForm] = useState({ SEARCH_DESCTO: "" }); // STATE DE INPUTS AL ESCRIBIR
+  const [nameInputFocus, setNameInputFocus] = useState(null); // NAME DEL INPUT QUE ESTA EN FOCO
+  const tableOverflow = useRef(null); // SCROLL CON LAS FECHAS DE ARRIBA Y ABAJO - se necesita para calcular el alto de la caja del scroll
+  const [nameElementsScroll] = useState("[data-descuentos]"); // elementos en el que se desplazara
+  
+  return (
+    <Controls.ModalComponent
+      handleOpen={openModal}
+      handleClose={() => setOpenModal(false)}
+      maxWidth="lg"
+    >
+      <Grid container spacing={2} direction="row" justifyContent="center">
+        <Grid item xs={6}>
+          <h2 style={{ textAlign: "center" }}>BÚSQUEDA DE PRODUCTOS</h2>
+          <Controls.InputSearchComponent
+            label="Ingresa Texto de Búsqueda"
+            name="SEARCH_DESCTO"
+            value={form.SEARCH_DESCTO}
+            icon={ICON.SEARCH}
+            onClick={() => setNameInputFocus("SEARCH_DESCTO")}
+          />
+        </Grid>
+
+        <br />
+
+        <Grid item xs={12}>
+          <TableContainer
+            sx={{ height: 200 }}
+            ref={tableOverflow}
+            className="scrollbar-box"
+          >
+            <Table>
+              <TableBody>
+                {dataDescuento &&
+                  dataDescuento.map((el, index) => (
+                    <TableRow key={index}>
+                      <TableCell
+                        sx={{ padding: "5px 0", position: "relative" }}
+                      >
+                        <Stack
+                          direction="row"
+                          justifyContent="space-between"
+                          alignItems="center"
+                          spacing={3}
+                          data-descuentos={`elemento_desplazable_${index}`}
+                          sx={{
+                            padding: "10px 15px",
+                            border: "solid 1px #ccc",
+                            borderRadius: "5px",
+                            position: "relative",
+                            zIndex: "100",
+                            background: "#FFF",
+                          }}
+                        >
+                          <Box>
+                            <Typography variant="subtitle" component="span">{el.nombre}</Typography>
+                          </Box>
+
+                          <Stack
+                            direction="row"
+                            alignItems="center"
+                            spacing={3}
+                          >
+                            <Box>{el.precio}</Box>
+                          </Stack>
+                        </Stack>
+                        {/* <input type="text" style={{ position: "absolute", top: "0", left: "0", width: "100%", height: "100%", zIndex: "1" }} data-id={`descuento_${index}`} /> */}
+                      </TableCell>
+                    </TableRow>
+                  ))}
+              </TableBody>
+            </Table>
+          </TableContainer>
+        </Grid>
+
+        <br />
+
+        <Grid item xs={12}>
+          <Stack
+            spacing={2}
+            direction="row"
+            justifyContent="center"
+            alignItems="center"
+          >
+            <Controls.ButtonComponent
+              title="CANCELAR"
+              className={"button-secondary"}
+              onClick={() => setOpenModal(false)}
+            />
+            <Controls.ButtonComponent
+              title="CONFIRMAR"
+              className={"button-principal"}
+            />
+          </Stack>
+        </Grid>
+      </Grid>
+
+      {nameInputFocus && (
+        <TecladoAlfanumerico
+          nameInputFocus={nameInputFocus}
+          setNameInputFocus={setNameInputFocus}
+          form={form}
+          setForm={setForm}
+          nameElementsScroll={nameElementsScroll}
+          tableOverflow={tableOverflow}
+        />
+      )}
+    </Controls.ModalComponent>
   );
 }

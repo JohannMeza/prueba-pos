@@ -102,6 +102,7 @@ export default function FechaEntregaPedido({ onClick, isSave }) {
                 <Button
                   variant="outlined"
                   sx={{ background: "#070942", color: "#fff" }}
+                  className="button-principal"
                 >
                   <Stack direction="column" spacing={0}>
                     <span>{ICON.CHECK}</span>
@@ -112,7 +113,7 @@ export default function FechaEntregaPedido({ onClick, isSave }) {
                 <>
                   <Button
                     variant="outlined"
-                    sx={{ background: "#D60A0A", color: "#fff" }}
+                    className="button-danger"
                   >
                     <Stack direction="column" spacing={0}>
                       <span>{ICON.CLOSE}</span>
@@ -122,7 +123,7 @@ export default function FechaEntregaPedido({ onClick, isSave }) {
 
                   <Button
                     variant="outlined"
-                    sx={{ background: "#070942", color: "#fff" }}
+                    className="button-principal"
                     onClick={handleClick}
                   >
                     <Stack direction="column" spacing={0}>

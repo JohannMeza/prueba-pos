@@ -1,0 +1,91 @@
+.tecladoNumerico__button {
+  z-index: 1
+}
+
+.tecladoNumerico__button:active {
+  box-shadow: 5px 5px 15px 0 rgba(0, 0, 0, 0.209);
+  transform: scale(1.1);
+  z-index: 10;
+}
+
+.tecladoNumerico {
+  min-width: 100%;
+  padding: 15px 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: 80px 1fr;
+  grid-gap: 15px;
+  grid-template-areas:  "cantidad   delete"
+                        "numeros    enter";
+}
+
+.teclado__result {
+  background: #EBECFF;
+  height: 60px;
+  padding: 0 15px;
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  border-radius: 5px;
+  margin-bottom: 10px;
+  font-size: 20px;
+}
+
+.teclado__button-def {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  height: 50px;
+  width: 100%;
+  grid-gap: 10px;
+}
+  .teclado__button-def > div {
+    border: 1px solid #ccc;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 23px;
+  }
+
+  .teclado__button-def > div:active {
+    box-shadow: 5px 5px 15px 0 rgba(0, 0, 0, 0.209);
+    transform: scale(1.1);
+    z-index: 10;
+  }
+
+.teclado__numeros {
+  display: grid;
+  grid-template-columns: 80px 80px 80px;
+  grid-gap: 10px;
+  grid-row: 1 / 2 span;
+}
+
+  .teclado__numeros > div {
+    width: 100%;
+    height: 80px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    border: 1px solid #ccc;
+  }
+
+  .teclado__numeros > div:last-child {
+    grid-column: 1 / 3 span;
+  }
+
+.teclado__enter {
+  grid-area: enter;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 25px;
+  color: #fff;
+  font-size: 25px;
+  background: #070942;
+}
+
+.teclado__enter > span:last-child {
+  transform: scale(1.5);
+}
+
+  
