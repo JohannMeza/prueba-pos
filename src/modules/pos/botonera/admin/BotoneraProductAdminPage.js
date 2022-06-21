@@ -126,10 +126,6 @@ const BotoneraProductAdminPage = () => {
           }
         });
 
-        console.log(categorie);
-        console.log(subCategorie);
-        console.log(productos);
-
         setCategories(newCategorie);
         setSubCategories(newSubCategorie);
         setProducts(newProductos);
