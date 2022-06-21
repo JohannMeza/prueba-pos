@@ -49,9 +49,6 @@ const BotoneraProductsDetailPage = ({
   setCountSelectedProducts,
   categorieRow,
   subCategorieRow,
-  categories, 
-  setCategories,
-  index
 }) => {
   const [ listSubCategories, setListSubCategories ] = useState([]);
   const [ listSubCategoriesTable, setListSubCategoriesTable ] = useState([]);
@@ -90,19 +87,6 @@ const BotoneraProductsDetailPage = ({
       },
       fnOk: (resp) => {
         let subCategoriesFetch = resp.dataList;
-        // const idSubCategories = [];
-        // const newSubCategoriesTemporary = [];
-        // subCategoriesTemporary.forEach(subcategorie => idSubCategories.push(subcategorie.ID_SUB_CATEGORIA));
-
-        // const new_listTemporary = subCategoriesFetch.map(subcategorie => {
-        //   if(idSubCategories.includes(subcategorie.ID_SUB_CATEGORIA)){
-        //     newSubCategoriesTemporary.push({ ...subcategorie, CHECK_ORDEN: true });
-        //     return { ...subcategorie, CHECK_ORDEN: true };
-        //   }
-        //   else 
-        //     return { ...subcategorie };
-        // });
-
         setListSubCategoriesTable(subCategoriesFetch);
         setPagination({total: resp.total, page, rowsPerPage});
       }
@@ -117,42 +101,42 @@ const BotoneraProductsDetailPage = ({
     loadListTableSubCategories(ev?.target?.value, 0, 0);
   }
 
-  const handleInputChange = () => {
-
-  }
-
-  // const confirmSubCategories = () => {
-  //   const newCategorieTable = subCategoriesTemporary.map(categorie => {
-  //     return {
-  //       ...categorie,
-  //       BOTON: 0,
-  //       CHECK_ORDEN: true
-  //     }
-  //   });
-
-  //   setCountSelectedProducts(newCategorieTable?.length);
-  //   setProducts(newCategorieTable);
-  //   handleClose();
-  // }
-
   const confirmSubCategories = () => {
-    const newCategorieTable = subCategoriesTemporary.map(categorie => {
+    const idSubCategorie = [];
+    const subCategorieFilter = [];
+    const newProducts = products.filter(product => {
       return {
-        ...categorie,
+        ...product
+      }
+    });
+
+    const newCategorieTable = subCategoriesTemporary.map(product => {
+      return {
+        ...product,
         BOTON: 0,
         CHECK_ORDEN: true
       }
     });
-    console.log(categories);
+    console.log(newProducts);
     console.log(newCategorieTable);
 
-    const newCategorie = categories.map((categorie, i) => {
-      if (i === index) return { ...categorie, PRODUCTO: newCategorieTable };
-      else return { ...categorie };
-    });
+    const unionSubCategories = [...newProducts, ...newCategorieTable ];
+
+    unionSubCategories.forEach(subcategorie => {
+      if(!idSubCategorie.includes(subcategorie.ID_PRODUCTO))
+        idSubCategorie.push(subcategorie.ID_PRODUCTO);
+    })
+
+    unionSubCategories.forEach(subcategorie => {
+      if(idSubCategorie.includes(subcategorie.ID_PRODUCTO))
+        subCategorieFilter.push({...subcategorie});
+    })
+
+    console.log(idSubCategorie);
+    console.log(unionSubCategories);
 
     setCountSelectedProducts(newCategorieTable?.length);
-    setCategories(newCategorie);
+    setProducts(unionSubCategories);
     handleClose();
   }
   
@@ -178,10 +162,10 @@ const BotoneraProductsDetailPage = ({
                   <Controls.Title>Filtros de Búsqueda</Controls.Title>                                                 
                   <Grid container spacing={2}>
                     <Grid item xs={12} sm={6} md={4} lg={3} xl={3} xxl={2}>
-                      <Controls.InputComponent label="Categoría" name="ID_CATEGORIA" onChange={(e) => handleInputChange(e)} value={categorieRow?.DESCRIPCION_CORTA} disabled={true} />
+                      <Controls.InputComponent label="Categoría" name="ID_CATEGORIA" value={categorieRow?.DESCRIPCION_CORTA} disabled={true} />
                     </Grid>  
                     <Grid item xs={12} sm={6} md={4} lg={3} xl={3} xxl={2}>
-                      <Controls.InputComponent label="Subcategoría" name="ID_SUB_CATEGORIA" onChange={(e) => handleInputChange(e)} value={subCategorieRow?.DESCRIPCION_CORTA} disabled={true} />
+                      <Controls.InputComponent label="Subcategoría" name="ID_SUB_CATEGORIA" value={subCategorieRow?.DESCRIPCION_CORTA} disabled={true} />
                     </Grid>  
                     <Grid item xs={12} sm={6} md={4} lg={3} xl={3} xxl={2}>
                       <Controls.SearchComponent
@@ -204,6 +188,7 @@ const BotoneraProductsDetailPage = ({
             </Paper>
           </Grid>
           <TableProducts
+            // list={listSubCategoriesTable}
             list={listSubCategoriesTable}
             setList={setListSubCategoriesTable}
             total={pagination.total} 
@@ -253,7 +238,8 @@ const TableProducts = ({
   countSelectedProducts, 
   setCountSelectedProducts, 
   subCategoriesTemporary,
-  setSubCategoriesTemporary }) => {
+  setSubCategoriesTemporary 
+}) => {
   const [ checkAll, setCheckAll ] = useState(false);
   const classes = useStyles();
 

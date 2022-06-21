@@ -41,12 +41,11 @@ const useStyles = makeStyles({
 const BotoneraSubCategoriesDetailPage = ({ 
   handleOpen, 
   handleClose, 
-  categories, 
-  setCategories, 
+  subCategories, 
+  setSubCategories, 
   countSelectedSubCategories,
   setCountSelectedSubCategories,
   categorieRow,
-  index,
 }) => {
   const [ listSubCategories, setListSubCategories ] = useState([]);
   const [ listSubCategoriesTable, setListSubCategoriesTable ] = useState([]);
@@ -76,39 +75,9 @@ const BotoneraSubCategoriesDetailPage = ({
       params: { ID_CATEGORIA: categorieRow?.ID_CATEGORIA, ID_SUB_CATEGORIA },
       fnOk: (resp) => {
         let subCategoriesFetch = resp.dataList;
-        // const idSubCategories = [];
-        // const newSubCategoriesTemporary = []
-        // categories[]?.SUB_CATEGORIA?.forEach(subcategorie => idSubCategories.push(subcategorie.ID_SUB_CATEGORIA));
+        
 
-        // const new_list = subCategoriesFetch.map(subcategorie => {
-        //   if(idSubCategories.includes(subcategorie.ID_SUB_CATEGORIA)){
-        //     newSubCategoriesTemporary.push({ ...subcategorie, CHECK_ORDEN: true });
-        //     return { ...subcategorie, CHECK_ORDEN: true };
-        //   }
-        //   else 
-        //     return { ...subcategorie }
-        // });
-
-        // setSubCategoriesTemporary([...subCategoriesTemporary, ...newSubCategoriesTemporary]);
-
-        // setListSubCategoriesTable(new_list);
-        // setPagination({total: resp.total, page, rowsPerPage});
-
-        // let subCategoriesFetch = resp.dataList;
-        const idSubCategories = [];
-        const newSubCategoriesTemporary = [];
-        subCategoriesTemporary.forEach(subcategorie => idSubCategories.push(subcategorie.ID_SUB_CATEGORIA));
-
-        const new_listTemporary = subCategoriesFetch.map(subcategorie => {
-          if(idSubCategories.includes(subcategorie.ID_SUB_CATEGORIA)){
-            newSubCategoriesTemporary.push({ ...subcategorie, CHECK_ORDEN: true });
-            return { ...subcategorie, CHECK_ORDEN: true };
-          }
-          else 
-            return { ...subcategorie };
-        });
-
-        setListSubCategoriesTable(new_listTemporary);
+        setListSubCategoriesTable(subCategoriesFetch);
         setPagination({total: resp.total, page, rowsPerPage});
       }
     });
@@ -123,21 +92,41 @@ const BotoneraSubCategoriesDetailPage = ({
   }
 
   const confirmSubCategories = () => {
-    const newCategorieTable = subCategoriesTemporary.map(categorie => {
+    const idSubCategorie = [];
+    const subCategorieFilter = [];
+    const newSubCategorie = subCategories.filter(subcategorie => {
       return {
-        ...categorie,
+        ...subcategorie
+      }
+    });
+
+    const newCategorieTable = subCategoriesTemporary.map(subcategorie => {
+      return {
+        ...subcategorie,
         BOTON: 0,
         CHECK_ORDEN: true
       }
     });
+    console.log(newSubCategorie);
+    console.log(newCategorieTable);
 
-    const newCategorie = categories.map((categorie, i) => {
-      if (i === index) return { ...categorie, SUB_CATEGORIA: newCategorieTable };
-      else return { ...categorie };
-    });
+    const unionSubCategories = [...newSubCategorie, ...newCategorieTable ];
+
+    unionSubCategories.forEach(subcategorie => {
+      if(!idSubCategorie.includes(subcategorie.ID_SUB_CATEGORIA))
+        idSubCategorie.push(subcategorie.ID_SUB_CATEGORIA);
+    })
+
+    unionSubCategories.forEach(subcategorie => {
+      if(idSubCategorie.includes(subcategorie.ID_SUB_CATEGORIA))
+        subCategorieFilter.push({...subcategorie});
+    })
+
+    console.log(idSubCategorie);
+    console.log(unionSubCategories);
 
     setCountSelectedSubCategories(newCategorieTable?.length);
-    setCategories(newCategorie);
+    setSubCategories(unionSubCategories);
     handleClose();
   }
   
@@ -212,7 +201,7 @@ const BotoneraSubCategoriesDetailPage = ({
             alignItems="center"
           >
             <Controls.ButtonComponent title="VOLVER" className={"button-secondary"} icon={ICON.BACK} onClick={() => {
-              setCountSelectedSubCategories(categories[index]?.SUB_CATEGORIA?.length);
+              setCountSelectedSubCategories(subCategories.length);
               handleClose();
               }} 
             />

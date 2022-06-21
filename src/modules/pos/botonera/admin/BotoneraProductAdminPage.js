@@ -54,14 +54,13 @@ const BotoneraProductAdminPage = () => {
   const [countSelectedSubCategories, setCountSelectedSubCategories] = useState(0);
   const [categories, setCategories] = useState([]);
   const [subCategories, setSubCategories] = useState([]);
-  const [ products, setProducts ] = useState([]);
+  const [products, setProducts] = useState([]);
   const [categorieRow, setCategorieRow] = useState();
   const [subCategorieRow, setSubCategorieRow] = useState();
   const [modalCategories, setModalCategories] = useState(false);
   const [modalSubCategories, setModalSubCategories] = useState(false);
   const [modalProducts, setModalProducts] = useState(false);
   const [viewSubCategories, setViewSubCategories] = useState(false);
-  const [index, setIndex] = useState(0);
 
   const handleClose = () => {
     setModalCategories(false);
@@ -71,15 +70,10 @@ const BotoneraProductAdminPage = () => {
 
   const save = () => {
 
-    const newSubCategorie = [];
-     categories.map(categorie => {
-      newSubCategorie.push(...categorie.SUB_CATEGORIA)
-    })
-
     console.log ({
       FECHA_CREACION: `${DateUtil.getDateFormat()} ${moment().format('HH:mm:ss')}`,
       CATEGORIA: categories,
-      SUB_CATEGORIA: newSubCategorie
+      SUB_CATEGORIA: subCategories
     })
 
     LoadUtil.loadByQueryId({
@@ -89,7 +83,8 @@ const BotoneraProductAdminPage = () => {
         FECHA_CREACION: `${DateUtil.getDateFormat()} ${moment().format('HH:mm:ss')}`,
         CATEGORIA: JSON.stringify(categories),
         CATEGORIA_LENGTH: categories.length,
-        SUB_CATEGORIA: JSON.stringify(newSubCategorie),
+        SUB_CATEGORIA: JSON.stringify(subCategories),
+        PRODUCTOS: JSON.stringify(products),
       },
       fnOk: (resp) => {   
         console.log(resp);
@@ -105,17 +100,39 @@ const BotoneraProductAdminPage = () => {
         ID_CATEGORIA: 1,
       },
       fnOk: (resp) => {
-        
-        let result = resp.dataList;
-        const newResult = result.map(categorie => {
+        console.log(resp);
+        let categorie = resp.dataObject?.CATEGORIAS;
+        let subCategorie = resp.dataObject?.SUB_CATEGORIAS;
+        let productos = resp.dataObject?.PRODUCTOS;
+        const newCategorie = categorie.map(categorie => {
           return {
             ...categorie,
             CHECK_ORDEN: true,
-            SUB_CATEGORIA: JSON.parse(categorie.SUB_CATEGORIA)
+            // SUB_CATEGORIA: JSON.parse(categorie.SUB_CATEGORIA)
           }
         });
 
-        setCategories(newResult);
+        const newSubCategorie = subCategorie.map(subcategorie => {
+          return {
+            ...subcategorie,
+            CHECK_ORDEN: true
+          }
+        });
+
+        const newProductos = productos.map(producto => {
+          return {
+            ...producto,
+            CHECK_ORDEN: true
+          }
+        });
+
+        console.log(categorie);
+        console.log(subCategorie);
+        console.log(productos);
+
+        setCategories(newCategorie);
+        setSubCategories(newSubCategorie);
+        setProducts(newProductos);
       },
     });
   };
@@ -158,7 +175,6 @@ const BotoneraProductAdminPage = () => {
                       setCountSelectedCategories={setCountSelectedCategories}
                       setCategorieRow={setCategorieRow}
                       setViewSubCategories={setViewSubCategories}
-                      setIndex={setIndex}
                     />
                   </Grid>
                   <Stack spacing={1} justifyContent="flex-start" alignItems="center" direction="row" style={{ marginTop: '15px', marginBottom: '45px' }} >
@@ -185,13 +201,12 @@ const BotoneraProductAdminPage = () => {
                   </Stack>
                   <Grid item xs={12} style={{ marginTop: '20px' }}>
                     <TableSubCategorias
-                      // subCategories={subCategories}
-                      subCategories={categories[index]?.SUB_CATEGORIA}
+                      subCategories={subCategories}
                       setSubCategories={setSubCategories}
                       setCountSelectedSubCategories={setCountSelectedSubCategories}
                       setSubCategorieRow={setSubCategorieRow}
                       setModalProducts={setModalProducts}
-                      index={index}
+                      categorieRow={categorieRow}
                     />
                   </Grid>
                   <Stack spacing={1} justifyContent="flex-start" alignItems="center" direction="row" style={{ marginTop: '15px', marginBottom: '45px' }} >
@@ -228,12 +243,11 @@ const BotoneraProductAdminPage = () => {
             <BotoneraSubCategoriesDetailPage
               handleOpen={modalSubCategories}
               handleClose={handleClose}
-              categories={categories}
-              setCategories={setCategories}
+              subCategories={subCategories}
+              setSubCategories={setSubCategories}
               countSelectedSubCategories={countSelectedSubCategories}
               setCountSelectedSubCategories={setCountSelectedSubCategories}
               categorieRow={categorieRow}
-              index={index}
             />}
             {modalProducts &&
             <BotoneraProductsTableDetailPage
@@ -243,9 +257,6 @@ const BotoneraProductAdminPage = () => {
               setProducts={setProducts}
               categorieRow={categorieRow}
               subCategorieRow={subCategorieRow}
-              categories={categories}
-              setCategories={setCategories}
-              index={index}
               />}
           </Grid>
         </Grid>
@@ -254,7 +265,7 @@ const BotoneraProductAdminPage = () => {
   )
 }
 
-const TableCategorias = ({ categories, setCategories, setCountSelectedCategories, setCategorieRow, setViewSubCategories, setIndex }) => {
+const TableCategorias = ({ categories, setCategories, setCountSelectedCategories, setCategorieRow, setViewSubCategories }) => {
   const classes = useStyles();
 
   const handleInputTableChange = (e, index) => {
@@ -311,7 +322,6 @@ const TableCategorias = ({ categories, setCategories, setCountSelectedCategories
                       <Controls.ButtonIconComponent title="Delete" icon={ICON.DELETE} onClick={() => deleteRow(row)} />
                       <Controls.ButtonIconComponent title="subcaterogias" icon={ICON.ARROW_RIGHT} onClick={() => {
                           setCategorieRow(row);
-                          setIndex(i)
                           setViewSubCategories(true);
                         }} 
                       />
@@ -337,8 +347,9 @@ const TableCategorias = ({ categories, setCategories, setCountSelectedCategories
   )
 }
 
-const TableSubCategorias = ({ subCategories, setSubCategories, setCountSelectedSubCategories, setSubCategorieRow, setModalProducts }) => {
+const TableSubCategorias = ({ subCategories, setSubCategories, setCountSelectedSubCategories, setSubCategorieRow, setModalProducts, categorieRow }) => {
   const classes = useStyles();
+  const [subCategorieTable, setSubCategorieTable] = useState([]);
 
   const handleInputTableChange = (e, index) => {
     const list = [...subCategories];
@@ -360,6 +371,11 @@ const TableSubCategorias = ({ subCategories, setSubCategories, setCountSelectedS
     { name: ''}
   ];
 
+  useEffect(() => {
+    const list = subCategories.filter(subcategorie => subcategorie.ID_CATEGORIA == categorieRow.ID_CATEGORIA);
+    setSubCategorieTable(list);
+  }, [categorieRow, subCategories])
+
   return (
     <>
        <Box sx={{ width: '100%' }}>
@@ -373,7 +389,7 @@ const TableSubCategorias = ({ subCategories, setSubCategories, setCountSelectedS
               </TableRow>
             </TableHead>
             <TableBody>
-              {(subCategories?.length > 0) ? subCategories.map((row, i) => (
+              {(subCategorieTable?.length > 0) ? subCategorieTable.map((row, i) => (
                 <TableRow key={row?.ID_SUB_CATEGORIA} sx={{ '&:last-child td, &:last-child th': { border: 0 } }}>
                   <TableCell align="left">{row?.DESCRIPCION_CORTA}</TableCell>
                   <TableCell align="left" style={{ width: '50px' }}>

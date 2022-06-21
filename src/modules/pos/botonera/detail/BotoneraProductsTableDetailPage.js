@@ -45,23 +45,14 @@ const BotoneraProductsTableDetailPage = ({
   products, 
   setProducts, 
   categorieRow,
-  subCategorieRow,
-  categories, 
-  setCategories,
-  index
+  subCategorieRow
 }) => {
   const classes = useStyles();
-  const [ countSelectedProducts, setCountSelectedProducts ] = useState(0);
-
+  const [countSelectedProducts, setCountSelectedProducts] = useState(0);
   const [modalProducts2, setModalProducts2] = useState(false);
 
   const handleCloseProduct = () => {
     setModalProducts2(false);
-  }
-
-  
-  const handleInputChange = () => {
-
   }
 
   return (
@@ -86,13 +77,13 @@ const BotoneraProductsTableDetailPage = ({
                   <Stack spacing={1} justifyContent="flex-start" alignItems="center" direction="row" style={{ width: '460px' }} >
                     <span style={{ marginRight: '24px' }}>CATEGORÍA</span>
                     <Grid item xs={12} sm={6} md={4} lg={12} xl={12} xxl={12}>
-                      <Controls.InputComponent name="ID_CATEGORIA" onChange={(e) => handleInputChange(e)} value={categorieRow?.DESCRIPCION_CORTA} disabled={true} />
+                      <Controls.InputComponent name="ID_CATEGORIA" value={categorieRow?.DESCRIPCION_CORTA} disabled={true} />
                     </Grid>  
                   </Stack>
                   <Stack spacing={1} justifyContent="flex-start" alignItems="center" direction="row" style={{ width: '500px', marginLeft: '30px' }} >
                     <span style={{ marginRight: '24px' }} >SUBCATEGORÍA</span>
                     <Grid item xs={12} sm={6} md={4} lg={12} xl={12} xxl={12}>
-                      <Controls.InputComponent name="ID_SUB_CATEGORIA" onChange={(e) => handleInputChange(e)} value={subCategorieRow?.DESCRIPCION_LARGA} disabled={true} />
+                      <Controls.InputComponent name="ID_SUB_CATEGORIA" value={subCategorieRow?.DESCRIPCION_LARGA} disabled={true} />
                     </Grid>  
                   </Stack>
                 </Grid>
@@ -116,10 +107,12 @@ const BotoneraProductsTableDetailPage = ({
             <Box style={{ width: '510px' }}>
               <Grid item xs={12} sm={6} md={4} lg={12} xl={12} xxl={12}>
                 <TableProducts
-                  list={products}
-                  setList={setProducts}
                   countSelectedProducts={countSelectedProducts}
                   setCountSelectedProducts={setCountSelectedProducts}
+                  categorieRow={categorieRow}
+                  subCategorieRow={subCategorieRow}
+                  products={products}
+                  setProducts={setProducts}
                 />
               </Grid>
             </Box>
@@ -161,56 +154,44 @@ const BotoneraProductsTableDetailPage = ({
         setCountSelectedProducts={setCountSelectedProducts}
         categorieRow={categorieRow}
         subCategorieRow={subCategorieRow}
-
-        categories={categories}
-        setCategories={setCategories}
-        index={index}
       />}
     </>
   )
 }
 
 const TableProducts = ({ 
-  list, 
-  setList, 
-  countSelectedProducts, 
   setCountSelectedProducts, 
-  subCategoriesTemporary,
-  setSubCategoriesTemporary }) => {
+  categorieRow,
+  subCategorieRow,
+  products, 
+  setProducts, 
+}) => {
   const classes = useStyles();
+  const [ProductsTable, setProductsTable] = useState([]);
 
-  const handleInputTableChange = (e, index, row) => {
-    const { checked } = e?.target;
-    const new_list = list.map(subcategorie => {
-      if (subcategorie.ID_SUB_CATEGORIA === row.ID_SUB_CATEGORIA) 
-        return { ...subcategorie, CHECK_ORDEN: checked }
-      else 
-        return { ...subcategorie }
-    });
-
-    let idSubCAtegoria = new_list[index]['ID_SUB_CATEGORIA'];
-
-    if (checked) {
-      if (countSelectedProducts === 9)
-        return MessageUtil("warning","Alerta", "No es posible agregar mas subcategorias!");
-
-      setSubCategoriesTemporary([...subCategoriesTemporary, {...row, CHECK_ORDEN: checked}])
-      setCountSelectedProducts(subCategoriesTemporary.length + 1);
-    }
-    else {
-      const subCategoriesSelected = subCategoriesTemporary.filter(categorie => categorie.ID_SUB_CATEGORIA != idSubCAtegoria);
-      setSubCategoriesTemporary(subCategoriesSelected);
-      setCountSelectedProducts(subCategoriesSelected.length);
-    }
-
-    setList(new_list);
+  const handleInputTableChange = (e, index) => {
+    const list = [...products];
+    const { name, value } = e?.target;
+    list[index][name] = value;
+    setProducts(list);
   };
+
+  const deleteRow = (row) => {
+    const list = products.filter(product => product?.ID_PRODUCTO !== row?.ID_PRODUCTO)
+    setProducts(list);
+    setCountSelectedProducts(list.length);
+  }
 
   const HeaderTableProducts = [
     { name: 'PRODUCTO'},
     { name: 'BOTÓN'},
     { name: ''}
   ]
+
+  useEffect(() => {
+    const list = products.filter(subcategorie => (subcategorie.ID_CATEGORIA == categorieRow.ID_CATEGORIA) && (subcategorie.ID_SUB_CATEGORIA == subCategorieRow.ID_SUB_CATEGORIA));
+    setProductsTable(list);
+  }, [categorieRow, subCategorieRow, products])
   
   return (
       <Box style={{ width: '97%', margin: 'auto', marginTop: '20px' }} >
@@ -226,7 +207,7 @@ const TableProducts = ({
                   </TableRow>
                 </TableHead>
                 <TableBody>
-                  {(list?.length > 0) ? list.map((row,i) => (
+                  {(ProductsTable?.length > 0) ? ProductsTable.map((row,i) => (
                     <TableRow key={row?.ID_PRODUCTO} sx={{ '&:last-child td, &:last-child th': { border: 0 } }} 
                       className={clsx(classes.input, {
                         [classes.activate]: (row?.CHECK_ORDEN)
@@ -240,7 +221,7 @@ const TableProducts = ({
                             min="0"
                             max='9'
                             name="BOTON"
-                            onChange={(e) => handleInputTableChange(e, i)}
+                            onChange={(e) => handleInputTableChange(e, i, row)}
                             value={`${row?.BOTON}`}
                           />
                         </div>
