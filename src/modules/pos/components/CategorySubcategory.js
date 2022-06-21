@@ -15,6 +15,7 @@ import { ICON } from "../../../framework/components/form/icons/Icons";
 import Controls from "../../../framework/components/Controls";
 import "./CategorySubcategory.css";
 import TecladoAlfanumerico from "./TecladoAlfanumerico";
+import { useFormTeclado } from "../../../hooks/useFormTeclado";
 
 export default function CategorySubcategory() {
   const [form, setForm] = useState({ SEARCH_CATEGORY: "" }); // STATE DE INPUTS AL ESCRIBIR
@@ -187,11 +188,31 @@ const dataDescuento = [
 ];
 
 const ModalBusqueda = ({ openModal, setOpenModal }) => {
-  const [form, setForm] = useState({ SEARCH_DESCTO: "" }); // STATE DE INPUTS AL ESCRIBIR
-  const [nameInputFocus, setNameInputFocus] = useState(null); // NAME DEL INPUT QUE ESTA EN FOCO
-  const tableOverflow = useRef(null); // SCROLL CON LAS FECHAS DE ARRIBA Y ABAJO - se necesita para calcular el alto de la caja del scroll
-  const [nameElementsScroll] = useState("[data-descuentos]"); // elementos en el que se desplazara
+  const [form, setForm] = useState({ SEARCH_PRODUCTS: "" }); // STATE DE INPUTS AL ESCRIBIR
+  // const [nameInputFocus, setNameInputFocus] = useState(null); // NAME DEL INPUT QUE ESTA EN FOCO
+  // const tableOverflow = useRef(null); // SCROLL CON LAS FECHAS DE ARRIBA Y ABAJO - se necesita para calcular el alto de la caja del scroll
+  // const [nameElementsScroll] = useState("[data-products]"); // elementos en el que se desplazara
   
+  const {
+    nameInputFocus, 
+    setNameInputFocus, 
+    resetNameInput, 
+    handleInputTeclado, 
+    dataForm, 
+    setDataForm, 
+    tableRef, 
+    nameElementsScroll,
+    dataElementSelect, 
+    setDataElementSelect
+  } = useFormTeclado(
+    form, 
+    true, 
+    {
+      name: "[data-products]",
+      table: useRef(null)
+    }
+  )
+
   return (
     <Controls.ModalComponent
       handleOpen={openModal}
@@ -203,10 +224,10 @@ const ModalBusqueda = ({ openModal, setOpenModal }) => {
           <h2 style={{ textAlign: "center" }}>BÚSQUEDA DE PRODUCTOS</h2>
           <Controls.InputSearchComponent
             label="Ingresa Texto de Búsqueda"
-            name="SEARCH_DESCTO"
-            value={form.SEARCH_DESCTO}
+            name="SEARCH_PRODUCTS"
+            value={dataForm.SEARCH_PRODUCTS}
             icon={ICON.SEARCH}
-            onClick={() => setNameInputFocus("SEARCH_DESCTO")}
+            onClick={() => handleInputTeclado("SEARCH_PRODUCTS")}
           />
         </Grid>
 
@@ -215,7 +236,7 @@ const ModalBusqueda = ({ openModal, setOpenModal }) => {
         <Grid item xs={12}>
           <TableContainer
             sx={{ height: 200 }}
-            ref={tableOverflow}
+            ref={tableRef}
             className="scrollbar-box"
           >
             <Table>
@@ -231,7 +252,7 @@ const ModalBusqueda = ({ openModal, setOpenModal }) => {
                           justifyContent="space-between"
                           alignItems="center"
                           spacing={3}
-                          data-descuentos={`elemento_desplazable_${index}`}
+                          data-products={JSON.stringify(el)}
                           sx={{
                             padding: "10px 15px",
                             border: "solid 1px #ccc",
@@ -286,12 +307,14 @@ const ModalBusqueda = ({ openModal, setOpenModal }) => {
 
       {nameInputFocus && (
         <TecladoAlfanumerico
-          nameInputFocus={nameInputFocus}
-          setNameInputFocus={setNameInputFocus}
-          form={form}
-          setForm={setForm}
-          nameElementsScroll={nameElementsScroll}
-          tableOverflow={tableOverflow}
+        nameInputFocus={nameInputFocus}
+        setNameInputFocus={setNameInputFocus}
+        form={dataForm}
+        setForm={setDataForm}
+        nameElementsScroll={nameElementsScroll}
+        tableOverflow={tableRef}
+        dataElementSelect={dataElementSelect}
+        setDataElementSelect={setDataElementSelect}
         />
       )}
     </Controls.ModalComponent>

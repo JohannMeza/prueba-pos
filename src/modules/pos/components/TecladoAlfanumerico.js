@@ -436,6 +436,10 @@ export default function TecladoAlfanumerico({
   setForm,
   nameElementsScroll,
   tableOverflow,
+  dataElementSelect,
+  setDataElementSelect,
+  validate,
+
 }) {
   const [isBlockMayus, setIsBlockMayus] = useState(true);
   const [show, setShow] = useState(true);
@@ -451,6 +455,17 @@ export default function TecladoAlfanumerico({
     show ? setShow(false) : setShow(true);
   };
 
+  function camelCase(str) {
+    return str
+        .replace(/\s(.)/g, function(a) {
+            return a.toUpperCase();
+        })
+        .replace(/\s/g, '')
+        .replace(/^(.)/, function(b) {
+            return b.toLowerCase();
+        });
+}
+
   const handleMoveElements = () => {
     const heightElement =
       document.querySelectorAll(nameElementsScroll)[positionInitial]
@@ -461,8 +476,20 @@ export default function TecladoAlfanumerico({
         .querySelector(`${selectorElementos}[style]`)
         .removeAttribute("style");
     }
+
+
     document.querySelectorAll(selectorElementos)[positionInitial].style.background = "#070942";
     document.querySelectorAll(selectorElementos)[positionInitial].style.color = "white";
+
+    let stringDataset = nameElementsScroll.substring(1, nameElementsScroll.length - 1).split("-");
+    stringDataset.shift()
+    let nameDataSet = camelCase(stringDataset.join(" ")).split(" ").join("");
+    let data = document.querySelector(`${selectorElementos}[style]`).dataset[nameDataSet];
+    setDataElementSelect(JSON.parse(data))
+
+    if (document.querySelector(`${selectorElementos}.card-azul`)) {
+      document.querySelector(`${selectorElementos}.card-azul`).classList.remove("card-azul")
+    }
 
     setScrollInitial(positionInitial * heightElement);
     tableOverflow.current.scrollTop = scrollInitial;
@@ -476,10 +503,25 @@ export default function TecladoAlfanumerico({
       positionInitialCharacter,
       write.length
     );
-    setForm({
-      ...form,
-      [nameInputFocus]: arrLeftLetras.join("") + arrRigthLetras.join(""),
-    });
+
+    if (nameInputFocus.index === null) {
+      setForm({
+        ...form,
+        [nameInputFocus.input]: arrLeftLetras.join("") + arrRigthLetras.join(""),
+      });
+    } else {
+      let name = form[nameInputFocus.list][nameInputFocus.index];
+      let text = arrLeftLetras.join("") + arrRigthLetras.join("");
+      setForm({
+        ...form,
+        [name]: {
+          ...name,
+          [nameInputFocus.input]: text
+        }
+      });
+
+      // form[nameInputFocus.list][nameInputFocus.index][nameInputFocus.input] = arrLeftLetras.join("") + arrRigthLetras.join("");
+    }
     // setCharacter(arrLeftLetras.join("") + "❚" + arrRigthLetras.join(""))
   };
 
@@ -497,11 +539,15 @@ export default function TecladoAlfanumerico({
 
   const actionTeclas = (value, letra) => {
     let letraEnd = stateInitial
-      ? form[nameInputFocus].length
+      ? (nameInputFocus.index === null)
+        ? form[nameInputFocus.input].length 
+        : form[nameInputFocus.list][nameInputFocus.index][nameInputFocus.input].length 
       : positionInitialCharacter;
 
     if (stateInitial) {
-      setPositionInitialCharacter(form[nameInputFocus].length);
+      setPositionInitialCharacter(nameInputFocus.index === null 
+        ? form[nameInputFocus.input].length 
+        : form[nameInputFocus.list][nameInputFocus.index][nameInputFocus.input].length)
     } else {
       setPositionInitialCharacter(positionInitialCharacter);
     }
@@ -568,8 +614,15 @@ export default function TecladoAlfanumerico({
   };
 
   useEffect(() => {
-    setWrite(form[nameInputFocus] || "");
-    setPositionInitialCharacter(form[nameInputFocus].length || 0);
+    setWrite(nameInputFocus.index === null 
+      ? form[nameInputFocus.input] || ""
+      : form[nameInputFocus.list][nameInputFocus.index][nameInputFocus.input])
+      
+    setPositionInitialCharacter(nameInputFocus.index === null 
+      ? form[nameInputFocus.input].length 
+      : form[nameInputFocus.list][nameInputFocus.index][nameInputFocus.input].length || 0);
+
+   
   }, [nameInputFocus]);
 
   useEffect(() => {
@@ -577,9 +630,22 @@ export default function TecladoAlfanumerico({
   }, [positionInitialCharacter]);
 
   useEffect(() => {
-    setForm({ ...form, [nameInputFocus]: write });
+    if (nameInputFocus.index === null) {
+      setForm({
+        ...form,
+        [nameInputFocus.input]: write,
+      });
+    } else {
+      form[nameInputFocus.list][nameInputFocus.index][nameInputFocus.input] = write
+    }
     actualizarPosicion();
   }, [setForm, write]);
+
+  useEffect(() => {
+    if (validate) {
+      validate()
+    }
+  }, [form])
 
   useEffect(() => {
     if (!tableOverflow || !nameElementsScroll) return;
