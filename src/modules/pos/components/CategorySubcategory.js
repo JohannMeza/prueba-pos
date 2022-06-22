@@ -93,9 +93,36 @@ export default function CategorySubcategory() {
   );
 }
 
+
+const dataProduct = [
+  {NOMBRE: "NOMBRE DEL PRODUCTO NOMBRE DEL PRODUCTO NOMBRE ", COD: "123456789"},
+  {NOMBRE: "NOMBRE DEL PRODUCTO NOMBRE DEL PRODUCTO NOMBRE ", COD: "123456789"},
+  {NOMBRE: "NOMBRE DEL PRODUCTO NOMBRE DEL PRODUCTO NOMBRE ", COD: "123456789"},
+  {NOMBRE: "NOMBRE DEL PRODUCTO NOMBRE DEL PRODUCTO NOMBRE ", COD: "123456789"},
+  {NOMBRE: "NOMBRE DEL PRODUCTO NOMBRE DEL PRODUCTO NOMBRE ", COD: "123456789"},
+]
+
 const ModalSearchProduct = ({ openModal, setOpenModal }) => {
-  const [form, setForm] = useState({ SEARCH_CANCELAR: "" }); // STATE DE INPUTS AL ESCRIBIR
-  const [nameInputFocus, setNameInputFocus] = useState(null); // NAME DEL INPUT QUE ESTA EN FOCO
+  const [form, setForm] = useState({ SEARCH_PRODUCT: "" }); // STATE DE INPUTS AL ESCRIBIR
+  const {
+    nameInputFocus, 
+    setNameInputFocus, 
+    resetNameInput, 
+    handleInputTeclado, 
+    dataForm, 
+    setDataForm, 
+    tableRef, 
+    nameElementsScroll,
+    dataElementSelect, 
+    setDataElementSelect
+  } = useFormTeclado(
+    form, 
+    true, 
+    {
+      name: "[data-products]",
+      table: useRef(null)
+    }
+  )
 
   return (
     <Controls.ModalComponent
@@ -108,10 +135,10 @@ const ModalSearchProduct = ({ openModal, setOpenModal }) => {
           <h2 style={{ textAlign: "center" }}>INGRESA PRODUCTO A BUSCAR</h2>
           <Controls.InputSearchComponent
             label="Ingresa el texto aquí"
-            name="SEARCH_CANCELAR"
-            value={form.SEARCH_CANCELAR}
+            name="SEARCH_PRODUCT"
+            value={form.SEARCH_PRODUCT}
             icon={ICON.SEARCH}
-            onClick={() => setNameInputFocus("SEARCH_CANCELAR")}
+            onClick={() => handleInputTeclado("SEARCH_PRODUCT")}
           />
         </Grid>
 
@@ -119,25 +146,32 @@ const ModalSearchProduct = ({ openModal, setOpenModal }) => {
         <br />
 
         <Grid item xs={12}>
-          <TableContainer sx={{ height: 190 }} className="scrollbar-box">
+          <TableContainer ref={tableRef} sx={{ height: 190 }} className="scrollbar-box">
             <Table>
               <TableBody>
-                <TableRow>
-                  <TableCell sx={{ padding: "10px", position: "relative" }}>
-                    <Stack direction="row" justifyContent="space-between">
-                      <span>NOMBRE DEL PRODUCTO NOMBRE DEL PRODUCTO NOMBRE </span>
-                      <span>COD:123456789</span>
-                    </Stack>
-                  </TableCell>
-                </TableRow>
-                <TableRow>
-                  <TableCell sx={{ padding: "10px", position: "relative" }}>
-                    <Stack direction="row" justifyContent="space-between">
-                      <span>NOMBRE DEL PRODUCTO NOMBRE DEL PRODUCTO NOMBRE </span>
-                      <span>COD:123456789</span>
-                    </Stack>
-                  </TableCell>
-                </TableRow>
+                {dataProduct && dataProduct.map((el, index) => 
+                  <TableRow key={index}>
+                    <TableCell sx={{ padding: "10px", position: "relative" }}>
+                      <Stack 
+                        direction="row" 
+                        justifyContent="space-between" 
+                        data-products={JSON.stringify(el)}
+                        sx={{
+                          padding: "10px 15px",
+                          border: "solid 1px #ccc",
+                          borderRadius: "5px",
+                          position: "relative",
+                          zIndex: "100",
+                          background: "#FFF",
+                        }}
+                        >
+                        <span>{el.NOMBRE}</span>
+                        <span>{el.COD}</span>
+                      </Stack>
+                      
+                    </TableCell>
+                  </TableRow>
+                )}
               </TableBody>
             </Table>
           </TableContainer>
@@ -167,10 +201,14 @@ const ModalSearchProduct = ({ openModal, setOpenModal }) => {
 
       {nameInputFocus && (
         <TecladoAlfanumerico
-          nameInputFocus={nameInputFocus}
-          setNameInputFocus={setNameInputFocus}
-          form={form}
-          setForm={setForm}
+        nameInputFocus={nameInputFocus}
+        setNameInputFocus={setNameInputFocus}
+        form={dataForm}
+        setForm={setDataForm}
+        nameElementsScroll={nameElementsScroll}
+        tableOverflow={tableRef}
+        dataElementSelect={dataElementSelect}
+        setDataElementSelect={setDataElementSelect}
         />
       )}
     </Controls.ModalComponent>

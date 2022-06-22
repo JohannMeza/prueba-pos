@@ -15,7 +15,7 @@ export const ProgramarPedidoPage = memo(() => {
   }
 
   const handleClick = () => {
-    setIsSave(true)
+    setIsSave(!isSave)
   };
 
   return (
