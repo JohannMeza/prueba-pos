@@ -347,11 +347,26 @@ const TableSubCategorias = ({ subCategories, setSubCategories, setCountSelectedS
   const classes = useStyles();
   const [subCategorieTable, setSubCategorieTable] = useState([]);
 
-  const handleInputTableChange = (e, index) => {
-    const list = [...subCategories];
-    const { name, value } = e?.target;
-    list[index][name] = value;
-    setSubCategories(list);
+  // const handleInputTableChange = (e, index) => {
+  //   const list = [...subCategories];
+  //   console.log(list);
+  //   const { name, value } = e?.target;
+  //   list[index][name] = value;
+  //   console.log(list[index][name]);
+  //   setSubCategories(list);
+  // };
+
+  const handleInputTableChange = (e, index, idSubCategorie) => {
+    const { value } = e?.target;
+    const newSubCategorie = subCategories.map(subcategorie => {
+      if(subcategorie.ID_SUB_CATEGORIA == idSubCategorie)
+        return { ...subcategorie, BOTON: Number(value) };
+      else
+        return { ...subcategorie };
+    });
+
+    console.log(newSubCategorie);
+    setSubCategories(newSubCategorie);
   };
 
   const deleteRow = (row) => {
@@ -368,7 +383,7 @@ const TableSubCategorias = ({ subCategories, setSubCategories, setCountSelectedS
   ];
 
   useEffect(() => {
-    const list = subCategories.filter(subcategorie => subcategorie.ID_CATEGORIA == categorieRow.ID_CATEGORIA);
+    const list = subCategories?.filter(subcategorie => subcategorie?.ID_CATEGORIA == categorieRow?.ID_CATEGORIA);
     setSubCategorieTable(list);
   }, [categorieRow, subCategories])
 
@@ -395,7 +410,7 @@ const TableSubCategorias = ({ subCategories, setSubCategories, setCountSelectedS
                         min="0"
                         max='9'
                         name="BOTON"
-                        onChange={(e) => handleInputTableChange(e, i)}
+                        onChange={(e) => handleInputTableChange(e, i, row?.ID_SUB_CATEGORIA)}
                         value={`${row?.BOTON}`}
                       />
                     </div>
