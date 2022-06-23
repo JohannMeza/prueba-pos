@@ -3,7 +3,7 @@ import TextField from '@mui/material/TextField';
 import NumericInput from 'material-ui-numeric-input';
 import InputAdornment from '@mui/material/InputAdornment';
 
-const InputSearchComponent = React.memo(({label, value, onChange, name, disabled, type, className , error = null, min, max, precision, icon, autoComplete, onEnter, onClick }) => {
+const InputSearchComponent = React.memo(({label, value, onChange, name, disabled, type, className , error = null, min, max, precision, icon, autoComplete, onEnter, onClick, onClickIcon }) => {
   
   const handleChange = (ev) => {
     const value_ant = value;
@@ -46,6 +46,13 @@ const InputSearchComponent = React.memo(({label, value, onChange, name, disabled
     }
   }
 
+  const handleClickIcon = () => {
+    console.log(onClickIcon)
+    if (onClickIcon) {
+      onClickIcon()
+    }
+  }
+
   return (
         <TextField
         style={{ width: "100%", background: "#00011F",borderRadius: "0.28rem" }} 
@@ -71,7 +78,7 @@ const InputSearchComponent = React.memo(({label, value, onChange, name, disabled
               readOnly: disabled || false,
               style: { backgroundColor: "white",borderTopLeftRadius: "0.28rem",borderBottomLeftRadius: "0.28rem" }      
           },           
-          endAdornment: <InputAdornment style={{ color: "white"}} position="end">{icon || ''}</InputAdornment>,          
+          endAdornment: <InputAdornment style={{ color: "white"}} position="end" onClick={onClickIcon}>{icon || ''}</InputAdornment>,          
         }}
         InputLabelProps={{
           shrink: (type == 'datetime-local' || type == 'date' || type == 'time' ? true : undefined),

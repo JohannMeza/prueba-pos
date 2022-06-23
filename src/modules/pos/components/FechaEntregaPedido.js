@@ -1,31 +1,132 @@
-import React, { useState, useRef } from "react";
-import { Box, Grid, Stack, Button, Paper, Table, TableCell, TableRow, TableContainer, TableBody } from "@mui/material";
+import React, { useState, useRef, useContext, useEffect } from "react";
+import {
+  Box,
+  Grid,
+  Stack,
+  Button,
+  Paper,
+  Table,
+  TableCell,
+  TableRow,
+  TableContainer,
+  TableBody,
+  Typography,
+  FormControlLabel,
+  Radio,
+  RadioGroup,
+} from "@mui/material";
 import Controls from "../../../framework/components/Controls";
 import { ICON } from "../../../framework/components/form/icons/Icons";
 import TecladoAlfanumerico from "./TecladoAlfanumerico";
+import { useFormValidation } from "../../../hooks/useFormValidation";
+import { useFormTeclado } from "../../../hooks/useFormTeclado";
+import { Context } from "../../../framework/layout/ContainerLayout";
+import { LoadUtil } from "../../../framework/util/LoadUtil";
+import { EnvConstants } from "../../../EnvConstants";
+import { MessageUtil } from "../../../util/MessageUtil";
 
 const dataDescuento = [
-  { nombre: "Nombre del descuento, Nombre del descuento", ref: "Ingrese de referencias de este campo", distrito: "DISTRITO" },
-  { nombre: "Nombre del descuento, Nombre del descuento", ref: "Ingrese de referencias de este campo", distrito: "DISTRITO" },
-  { nombre: "Nombre del descuento, Nombre del descuento", ref: "Ingrese de referencias de este campo", distrito: "DISTRITO" },
-  { nombre: "Nombre del descuento, Nombre del descuento", ref: "Ingrese de referencias de este campo", distrito: "DISTRITO" },
-  { nombre: "Nombre del descuento, Nombre del descuento", ref: "Ingrese de referencias de este campo", distrito: "DISTRITO" },
-  { nombre: "Nombre del descuento, Nombre del descuento", ref: "Ingrese de referencias de este campo", distrito: "DISTRITO" },
-  { nombre: "Nombre del descuento, Nombre del descuento", ref: "Ingrese de referencias de este campo", distrito: "DISTRITO" },
+  {
+    nombre: "Nombre del descuento, Nombre del descuento",
+    ref: "Ingrese de referencias de este campo",
+    distrito: "DISTRITO",
+  },
+  {
+    nombre: "Nombre del descuento, Nombre del descuento",
+    ref: "Ingrese de referencias de este campo",
+    distrito: "DISTRITO",
+  },
+  {
+    nombre: "Nombre del descuento, Nombre del descuento",
+    ref: "Ingrese de referencias de este campo",
+    distrito: "DISTRITO",
+  },
+  {
+    nombre: "Nombre del descuento, Nombre del descuento",
+    ref: "Ingrese de referencias de este campo",
+    distrito: "DISTRITO",
+  },
+  {
+    nombre: "Nombre del descuento, Nombre del descuento",
+    ref: "Ingrese de referencias de este campo",
+    distrito: "DISTRITO",
+  },
+  {
+    nombre: "Nombre del descuento, Nombre del descuento",
+    ref: "Ingrese de referencias de este campo",
+    distrito: "DISTRITO",
+  },
+  {
+    nombre: "Nombre del descuento, Nombre del descuento",
+    ref: "Ingrese de referencias de este campo",
+    distrito: "DISTRITO",
+  },
 ];
 
-export default function FechaEntregaPedido({ onClick, isSave }) {
-  const [openModalSave, setOpenModalSave] = useState();
-  const [form, setForm] = useState({ TEXTO_BUSQUEDA: "" }); // STATE DE INPUTS AL ESCRIBIR
-  const [nameInputFocus, setNameInputFocus] = useState(null); // NAME DEL INPUT QUE ESTA EN FOCO
+const initialState = {
+  NOMBRE: "",
+  DIRECCION: "",
+  FECHA_ENTREGA: "",
+  DESDE: "",
+  HASTA: "",
+};
 
-  const [openModalDireccion, setOpenModalDireccion] = useState(null)
+export default function FechaEntregaPedido({ onClick, isSave }) {
+  const validate = (fieldValues = data) => {
+    let temp = { ...errors };
+    if ("NOMBRE" in fieldValues) {
+      temp.NOMBRE =
+        fieldValues.NOMBRE === "" ? "El campo Nombre de cliente es Requerido!" : "";
+    }
+    if ("DIRECCION" in fieldValues) {
+      temp.DIRECCION =
+        fieldValues.DIRECCION === ""
+          ? "El campo Dirección es Requerido!"
+          : "";
+    }
+    if ("FECHA_ENTREGA" in fieldValues) {
+      temp.FECHA_ENTREGA =
+        fieldValues.FECHA_ENTREGA === ""
+          ? "El campo Fecha de Entrega es Requerido!"
+          : "";
+    }
+    if ("DESDE" in fieldValues) {
+      temp.DESDE =
+        fieldValues.DESDE === ""
+          ? "El campo Desde es Requerido!"
+          : "";
+    }
+    if ("HASTA" in fieldValues) {
+      temp.HASTA =
+        fieldValues.HASTA === ""
+          ? "El campo Hasta es Requerido!"
+          : "";
+    }
+    setErrors({ ...temp });
+
+    if (fieldValues === data) {
+      return Object.values(temp).every((x) => x === "");
+    }
+  };
+
+  const [openModalSave, setOpenModalSave] = useState();
+  const [openModalSearchCliente, setOpenModalSearchCliente] = useState(null);
+  
+  const [form, setForm] = useState({ TEXTO_BUSQUEDA: "" });
+  const {data, setData, errors, setErrors, handleInputFormChange, resetForm} = useFormValidation(initialState, true, validate);
+  
 
   const handleClick = () => {
     if (onClick) {
-      onClick();
+      if (validate()) {
+        onClick();
+      }
     }
   };
+
+  useEffect(() => {
+    validate()
+  }, [data])
 
   return (
     <Grid item xs={6}>
@@ -41,41 +142,71 @@ export default function FechaEntregaPedido({ onClick, isSave }) {
               name="TEXTO_BUSQUEDA"
               icon={ICON.SEARCH}
               value={form.TEXTO_BUSQUEDA}
-              onClick={() => setNameInputFocus("TEXTO_BUSQUEDA")}
+              onClick={() => (isSave) ? false : setOpenModalSearchCliente(true)}
+              disabled={(isSave) ? true : false}
             />
           </Box>
           <br />
           <Stack direction="column" spacing={2}>
             <Paper>
               <Stack direction="row" spacing={2}>
-                <span>{ICON.PERSON}</span>
-                <span>María Teresa Suárez Silva</span>
+                <Controls.InputComponent
+                  label="Nombre"
+                  name="NOMBRE"
+                  value={data.NOMBRE}
+                  onChange={handleInputFormChange}
+                  icon={ICON.PERSON}
+                  error={errors.NOMBRE}
+                  disabled={isSave ? true: false}
+                />
               </Stack>
             </Paper>
             <Paper>
               <Stack direction="row" spacing={2}>
-                <span>{ICON.PERSON}</span>
-                <span>Calle Juan Pablo II 123- Santiago de Surco</span>
-              </Stack>
-            </Paper>
-            <Paper onClick={() => setOpenModalDireccion(true)}>
-              <Stack direction="row" spacing={2}>
-                <span>{ICON.PERSON}</span>
-                <span>INGRESE TERCERA PERSONA QUE RECIBIRÁ</span>
+                <Controls.InputComponent
+                  label="Dirección"
+                  name="DIRECCION"
+                  value={data.DIRECCION}
+                  onChange={handleInputFormChange}
+                  icon={ICON.PERSON}
+                  error={errors.DIRECCION}
+                  disabled={isSave ? true: false}
+                />
               </Stack>
             </Paper>
           </Stack>
           <Stack direction="row" justifyContent="space-between" spacing={2}>
             <Box sx={{ width: "100%" }}>
               <h3>Fecha de Entrega</h3>
-              <Controls.InputComponent type="date" />
+              <Controls.InputComponent
+                type="date"
+                name="FECHA_ENTREGA"
+                value={data.FECHA_ENTREGA}
+                onChange={handleInputFormChange}
+                error={errors.FECHA_ENTREGA}
+                disabled={isSave ? true: false}
+              />
             </Box>
             <Box sx={{ width: "100%" }}>
               <h3>Desde</h3>
-              <Controls.InputComponent type="time" />
+              <Controls.InputComponent
+                type="time"
+                name="DESDE"
+                value={data.DESDE}
+                onChange={handleInputFormChange}
+                error={errors.DESDE}
+                disabled={isSave ? true: false}
+              />
               <br />
               <h3>Hasta</h3>
-              <Controls.InputComponent type="time" />
+              <Controls.InputComponent
+                type="time"
+                name="HASTA"
+                value={data.HASTA}
+                onChange={handleInputFormChange}
+                error={errors.HASTA}
+                disabled={isSave ? true: false}
+              />
             </Box>
           </Stack>
         </Box>
@@ -103,6 +234,7 @@ export default function FechaEntregaPedido({ onClick, isSave }) {
                   variant="outlined"
                   sx={{ background: "#070942", color: "#fff" }}
                   className="button-principal"
+                  onClick={handleClick}
                 >
                   <Stack direction="column" spacing={0}>
                     <span>{ICON.CHECK}</span>
@@ -111,10 +243,7 @@ export default function FechaEntregaPedido({ onClick, isSave }) {
                 </Button>
               ) : (
                 <>
-                  <Button
-                    variant="outlined"
-                    className="button-danger"
-                  >
+                  <Button variant="outlined" className="button-danger">
                     <Stack direction="column" spacing={0}>
                       <span>{ICON.CLOSE}</span>
                       <span>Descartar</span>
@@ -145,21 +274,16 @@ export default function FechaEntregaPedido({ onClick, isSave }) {
         </Box>
       </Stack>
 
-      {nameInputFocus && (
-        <TecladoAlfanumerico
-          float={true}
-          setNameInputFocus={setNameInputFocus}
-          nameInputFocus={nameInputFocus}
-          form={form}
-          setForm={setForm}
+      {openModalSearchCliente && (
+        <ModalSearchCliente
+          openModal={openModalSearchCliente}
+          setOpenModal={setOpenModalSearchCliente}
+          data={data}
+          setData={setData}
         />
       )}
 
-      {openModalDireccion && 
-      <DireccionCliente 
-      openModal={openModalDireccion}
-      setOpenModal={setOpenModalDireccion}
-      />}
+      {}
     </Grid>
   );
 }
@@ -196,15 +320,56 @@ const ModalSavePedido = ({ openModalSave, setOpenModalSave }) => {
   );
 };
 
-const DireccionCliente = ({ openModal, setOpenModal }) => {
-  const ToolTipText =
-  "Aquí mostraremos una breve descripción que complemente la idea del descuento, deberá ser muy breve";
+const ModalSearchCliente = ({ openModal, setOpenModal, setData, data }) => {
+  const dataInitial = { SEARCH: "" }
+  const [clienteSelect, setClienteSelect] = useState(null)
+  const [openModalDireccion, setOpenModalDireccion] = useState(null);
+  const { setLoader } = useContext(Context);
+  const [clientes, setClientes] = useState([]);
+  const {
+    nameInputFocus, 
+    setNameInputFocus, 
+    resetNameInput, 
+    handleInputTeclado, 
+    dataForm, 
+    setDataForm, 
+    tableRef, 
+    nameElementsScroll,
+    dataElementSelect, 
+    setDataElementSelect
+  } = useFormTeclado(
+    dataInitial, 
+    true, 
+    {
+      name: "[data-cliente]",
+      table: useRef(null)
+    }
+  )
 
-  const [form, setForm] = useState({ SEARCH_DESCTO: "" }); // STATE DE INPUTS AL ESCRIBIR
-  const [nameInputFocus, setNameInputFocus] = useState(null); // NAME DEL INPUT QUE ESTA EN FOCO
-  const tableOverflow = useRef(null); // SCROLL CON LAS FECHAS DE ARRIBA Y ABAJO - se necesita para calcular el alto de la caja del scroll
-  const [nameElementsScroll] = useState("[data-descuentos]"); // elementos en el que se desplazara
-  
+  const searchClientes = () => {
+    setLoader(true);
+    LoadUtil.loadByQueryId({
+      url: EnvConstants.GET_FW_FORM_URL_LIST_BASE(),
+      queryId: 326,
+      params: { ...dataForm },
+      fnOk: (resp) => {
+        setClientes(resp.dataList);
+        setLoader(false);
+        resetNameInput();
+      },
+    });
+  };
+
+  const handleClickSelect = () => {
+    setOpenModal(false)
+    let { NOMBRE, DIRECCION } = clienteSelect || dataElementSelect;
+    setData({
+      ...data,
+      NOMBRE,
+      DIRECCION
+    })
+  }
+
   return (
     <Controls.ModalComponent
       handleOpen={openModal}
@@ -212,14 +377,17 @@ const DireccionCliente = ({ openModal, setOpenModal }) => {
       maxWidth="lg"
     >
       <Grid container spacing={2} direction="row" justifyContent="center">
-        <Grid item xs={6}>
-          <h2 style={{ textAlign: "center" }}>DIRECCIONES DEL CLIENTE</h2>
+        <Grid item xs={7}>
+          <h2 style={{ textAlign: "center" }}>
+            INGRESA NOMBRE O DNI DE CLIENTE
+          </h2>
           <Controls.InputSearchComponent
             label="Ingrese el texto aquí"
-            name="SEARCH_DESCTO"
-            value={form.SEARCH_DESCTO}
+            name="SEARCH"
+            value={dataForm.SEARCH}
             icon={ICON.SEARCH}
-            onClick={() => setNameInputFocus("SEARCH_DESCTO")}
+            onClick={() => handleInputTeclado("SEARCH")}
+            onClickIcon={searchClientes}
           />
         </Grid>
 
@@ -228,50 +396,81 @@ const DireccionCliente = ({ openModal, setOpenModal }) => {
 
         <Grid item xs={12}>
           <TableContainer
-            sx={{ height: 200 }}
-            ref={tableOverflow}
+            sx={{ height: 180 }}
+            ref={tableRef}
             className="scrollbar-box"
           >
             <Table>
               <TableBody>
-                {dataDescuento &&
-                  dataDescuento.map((el, index) => (
+                {clientes && clientes.length !== 0 ? (
+                  clientes.map((el, index) => (
                     <TableRow key={index}>
                       <TableCell
                         sx={{ padding: "10px 0", position: "relative" }}
+                        onClick={() => {
+                          setClienteSelect(el)
+                          if (document.querySelector(`[data-cliente][style]`)) {
+                            document
+                              .querySelector(`[data-cliente][style]`)
+                              .removeAttribute("style");
+                          }
+                        }}
                       >
                         <Stack
                           direction="row"
                           justifyContent="space-between"
+                          className={clienteSelect && clienteSelect.ID_CLIENTE === el.ID_CLIENTE ? "card-azul" : ""}
                           alignItems="center"
                           spacing={3}
-                          data-descuentos={`elemento_desplazable_${index}`}
+                          data-cliente={JSON.stringify(el)}
                           sx={{
-                            padding: "5px 15px",
+                            padding: "10px 15px",
                             border: "solid 1px #ccc",
                             borderRadius: "5px",
                             position: "relative",
                             zIndex: "100",
-                            background: "#FFF",
                           }}
                         >
                           <Box>
-                            <Box>{el.nombre}</Box>
-                            <Box>{el.ref}</Box>
+                            <Box>{el.NOMBRE}</Box>
                           </Box>
-
-                          <Stack
-                            direction="row"
-                            alignItems="center"
-                            spacing={3}
-                          >
-                            <Box>{el.distrito}</Box>
-                          </Stack>
                         </Stack>
-                        {/* <input type="text" style={{ position: "absolute", top: "0", left: "0", width: "100%", height: "100%", zIndex: "1" }} data-id={`descuento_${index}`} /> */}
                       </TableCell>
                     </TableRow>
-                  ))}
+                  ))
+                ) : (
+                  <TableRow>
+                    <TableCell sx={{ padding: "15px 0", position: "relative" }}>
+                      <Stack
+                        direction="row"
+                        justifyContent="space-between"
+                        alignItems="center"
+                        spacing={3}
+                        data-cliente
+                        sx={{
+                          padding: "5px 15px",
+                          border: "solid 1px #ccc",
+                          borderRadius: "5px",
+                          position: "relative",
+                          zIndex: "100",
+                          background: "#FFF",
+                        }}
+                      >
+                        <Box>
+                          <Box>USUARIO NO ENCONTRADO</Box>
+                        </Box>
+                        <Stack direction="row" alignItems="center" spacing={3}>
+                          <Controls.ButtonComponent
+                            icon={ICON.ADD}
+                            title="AÑADIR CLIENTE"
+                            className="button-secondary"
+                            onClick={() => setOpenModalDireccion(true)}
+                          />
+                        </Stack>
+                      </Stack>
+                    </TableCell>
+                  </TableRow>
+                )}
               </TableBody>
             </Table>
           </TableContainer>
@@ -294,6 +493,7 @@ const DireccionCliente = ({ openModal, setOpenModal }) => {
             <Controls.ButtonComponent
               title="CONFIRMAR"
               className={"button-principal"}
+              onClick={handleClickSelect}
             />
           </Stack>
         </Grid>
@@ -303,12 +503,353 @@ const DireccionCliente = ({ openModal, setOpenModal }) => {
         <TecladoAlfanumerico
           nameInputFocus={nameInputFocus}
           setNameInputFocus={setNameInputFocus}
-          form={form}
-          setForm={setForm}
+          form={dataForm}
+          setForm={setDataForm}
           nameElementsScroll={nameElementsScroll}
-          tableOverflow={tableOverflow}
+          tableOverflow={tableRef}
+          dataElementSelect={dataElementSelect}
+          setDataElementSelect={setDataElementSelect}
+        />
+      )}
+
+      {openModalDireccion && (
+        <ModalAñadirCliente
+          openModal={openModalDireccion}
+          setOpenModal={setOpenModalDireccion}
         />
       )}
     </Controls.ModalComponent>
   );
-}
+};
+
+const ModalAñadirCliente = ({ openModal, setOpenModal }) => {
+  const { setLoader } = useContext(Context);
+  const dataCliente = {
+    DNI: "",
+    NOMBRE: "",
+    LIST_DIRECCION: [{ NOMBRE_DIRECCION: "", DIRECCION: "", DISTRITO: "", CIUDAD: "", ESTADO: true }],
+    LIST_TELEFONO: [{ NOMBRE_TELEFONO: "", NUMERO_TELEFONO: "", ESTADO: true }],
+  };
+  const validate = (fieldValues = dataForm) => {
+    let temp = { ...errors };
+    if ("DNI" in fieldValues) {
+      temp.DNI = fieldValues.DNI === "" ? "DNI de cliente es Requerido!" : "";
+    }
+    if ("NOMBRE" in fieldValues) {
+      temp.NOMBRE =
+        fieldValues.NOMBRE === "" ? "Nombre de cliente es Requerido!" : "";
+    }
+
+    setErrors({ ...temp });
+
+    if (fieldValues === dataForm) {
+      return Object.values(temp).every((x) => x === "");
+    }
+  };
+
+  // const [nameInputFocus, setNameInputFocus] = useState(null); // NAME DEL INPUT QUE ESTA EN FOCO
+  const { data, setData, errors, setErrors, handleInputFormChange, resetForm } = useFormValidation(dataCliente);
+  const { nameInputFocus, setNameInputFocus, handleInputTeclado, dataForm, setDataForm } = useFormTeclado(data)
+
+  const handleFormDirecciones = (e, index) => {
+    const list = [...data.LIST_DIRECCION];
+    const { name, value, checked, type } = e?.target;
+    list[index][name] = type == "checkbox" || type == "radio" ? checked : value;
+    setData({ ...dataForm, LIST_DIRECCION: list });
+    
+    if (type === "radio") {
+      dataForm.LIST_DIRECCION.forEach(el => {
+        el.ESTADO = false
+      });
+  
+      list[index][name] = !list[index][name];
+      setData({ ...dataForm, LIST_DIRECCION: list });
+    }
+  };
+
+  const handleFormTelefonos = (e, index) => {
+    const list = [...data.LIST_TELEFONO];
+    const { name, value, checked, type } = e?.target;
+    list[index][name] = type == "checkbox" || type == "radio" ? checked : value;
+    setData({ ...dataForm, LIST_TELEFONO: list });
+
+    if (type === "radio") {
+      dataForm.LIST_TELEFONO.forEach(el => {
+        el.ESTADO = false
+      });
+  
+      list[index][name] = !list[index][name];
+      setData({ ...dataForm, LIST_TELEFONO: list });
+    }
+  };
+
+  const addInputDynamic = (arr, name) => {
+    setData({
+      ...dataForm,
+      [arr]: [...dataForm[arr], { ...dataCliente[arr][0], ESTADO: false }],
+    });
+
+    
+  };
+
+  useEffect(() => {
+    setDataForm(data)
+  }, [data, setDataForm])
+
+  //  --- PETICIONES
+
+  const guardarDatosCliente = (e) => {
+    e.preventDefault();
+    if (validate()) {    
+      setLoader(true)
+      LoadUtil.loadByQueryId({
+        url: EnvConstants.GET_FW_FORM_URL_SAVE_BASE(),
+        queryId: 334,
+        params: { ...dataForm },
+        fnOk: (resp) => {
+          const message = resp?.message;
+          setLoader(false)
+          MessageUtil("success", "En Hora buena!", message);
+          setOpenModal(false)
+        },
+      });
+    }
+  }
+
+  return (
+    <Controls.ModalComponent
+      handleOpen={openModal}
+      handleClose={() => setOpenModal(false)}
+      maxWidth="lg"
+    >
+
+        <form onSubmit={guardarDatosCliente}>
+      <Grid container spacing={2} direction="row" justifyContent="center">
+          <Grid item xs={6}>
+            <h2 style={{ textAlign: "center" }}>COMPLETA DATOS DE CLIENTE</h2>
+          </Grid>
+
+          <br />
+
+          <Grid
+            item
+            xs={12}
+            sx={{ height: 200, overflow: "auto" }}
+            className="scrollbar-box"
+          >
+
+            <Grid container spacing={2} direction="column">
+              <Grid item xs={12}>
+                <Controls.InputComponent
+                  name="DNI"
+                  label="DNI DE CLIENTE"
+                  onChange={handleInputFormChange}
+                  onClick={() => handleInputTeclado("DNI")}
+                  value={dataForm.DNI}
+                  error={errors.DNI}
+                  />
+              </Grid>
+
+              <Grid item xs={12}>
+                <Controls.InputComponent
+                  name="NOMBRE"
+                  label="NOMBRE Y APELLIDOS"
+                  onChange={handleInputFormChange}
+                  onClick={() => handleInputTeclado("NOMBRE")}
+                  value={dataForm.NOMBRE}
+                  error={errors.NOMBRE}
+                />
+              </Grid>
+
+              <Grid item xs={12}>
+                  <RadioGroup
+                    aria-labelledby="demo-radio-buttons-group-label"
+                    defaultValue="valor0"
+                    name="radioButtonDireccion"
+                    value=""
+                  >
+                    <Grid container direction="column" spacing={2}>
+                      {dataForm &&
+                        dataForm.LIST_DIRECCION.map((el, index) => (
+                          <React.Fragment key={index}>
+                            <Grid item xs={12}>
+                              <Stack direction="row" spacing={3}>
+                                <Typography variant="h6" component="span">
+                                  DIRECCIÓN {index + 1}
+                                </Typography>
+                                <Radio
+                                  type="radio"
+                                  name="ESTADO"
+                                  checked={el.ESTADO}
+                                  onClick={(e) => handleFormDirecciones(e, index) }
+                                />
+                              </Stack>
+                            </Grid>
+                            <Grid item xs={12}>
+                              <Controls.InputComponent
+                                required
+                                name="NOMBRE_DIRECCION"
+                                label="Nombre"
+                                onChange={(e) => handleFormDirecciones(e, index)}
+                                onClick={() => handleInputTeclado("NOMBRE_DIRECCION", index, "LIST_DIRECCION")}
+                                value={el.NOMBRE_DIRECCION}
+                              />
+                            </Grid>
+                            <Grid item xs={12}>
+                              <Controls.InputComponent
+                                required
+                                name="DIRECCION"
+                                label="Dirección"
+                                onChange={(e) => handleFormDirecciones(e, index)}
+                                onClick={() => handleInputTeclado("DIRECCION", index, "LIST_DIRECCION")}
+                                value={el.DIRECCION}
+                              />
+                            </Grid>
+                            <Grid item xs={12}>
+                              <Controls.InputComponent
+                                required
+                                name="DISTRITO"
+                                label="Distrito"
+                                onChange={(e) => handleFormDirecciones(e, index)}
+                                onClick={() => handleInputTeclado("DISTRITO", index, "LIST_DIRECCION")}
+                                value={el.DISTRITO}
+                              />
+                            </Grid>
+                            <Grid item xs={12}>
+                              <Controls.InputComponent
+                                required
+                                name="CIUDAD"
+                                label="Ciudad"
+                                onChange={(e) => handleFormDirecciones(e, index)}
+                                onClick={() => handleInputTeclado("CIUDAD", index, "LIST_DIRECCION")}
+                                value={el.CIUDAD}
+                              />
+                            </Grid>
+                        </React.Fragment>
+                        ))}
+                    </Grid>
+                  </RadioGroup>
+
+                  <br />
+                  <Box sx={{ display: "flex", justifyContent: "center" }}>
+                    <Controls.ButtonComponent
+                      icon={ICON.ADD}
+                      title="DIRECCIÓN"
+                      className="button-secondary"
+                      onClick={() => addInputDynamic("LIST_DIRECCION", "DIRECCION")}
+                    />
+                  </Box>
+              </Grid>
+
+              <Grid item xs={12}>
+                <RadioGroup
+                  aria-labelledby="demo-radio-buttons-group-label"
+                  defaultValue="valor0"
+                  name="radioButtonDireccion"
+                >
+                  <Grid container direction="column" spacing={2}>
+                    {dataForm &&
+                      dataForm.LIST_TELEFONO.map((el, index) => (
+                        <React.Fragment key={index}>
+                          <Grid item xs={12}>
+                            <Stack direction="row" spacing={3}>
+                              <Typography variant="h6" component="span">
+                                TELÉFONO {index + 1}
+                              </Typography>
+                              <Radio
+                                name="ESTADO"
+                                type="radio"
+                                checked={el.ESTADO}
+                                onClick={(e) =>
+                                  handleFormTelefonos(e, index)
+                                }
+                              />
+                            </Stack>
+                          </Grid>
+                          <Grid item xs={12}>
+                            <Controls.InputComponent
+                              required
+                              name="NOMBRE_TELEFONO"
+                              label="Nombre"
+                              onChange={(e) => handleFormTelefonos(e, index)}
+                              value={el.NOMBRE_TELEFONO}
+                              onClick={() =>
+                                setNameInputFocus({
+                                  input: "NOMBRE_TELEFONO",  
+                                  index,
+                                  list: "LIST_TELEFONO",
+                                })
+                              }
+                            />
+                          </Grid>
+                          <Grid item xs={12}>
+                            <Controls.InputComponent
+                              required
+                              name="NUMERO_TELEFONO"
+                              label="Teléfono"
+                              onChange={(e) => handleFormTelefonos(e, index)}
+                              value={el.NUMERO_TELEFONO}
+                              onClick={() =>
+                                setNameInputFocus({
+                                  input: "NUMERO_TELEFONO",  
+                                  index,
+                                  list: "LIST_TELEFONO",
+                                })
+                              }
+                            />
+                          </Grid>
+                        </React.Fragment>
+                      ))}
+                  </Grid>
+                </RadioGroup>
+
+                <br />
+                <Box sx={{ display: "flex", justifyContent: "center" }}>
+                  <Controls.ButtonComponent
+                    icon={ICON.ADD}
+                    title="TELEFONO"
+                    className="button-secondary"
+                    onClick={() => addInputDynamic("LIST_TELEFONO", "TELEFONO")}
+                  />
+                </Box>
+              </Grid>
+            </Grid>
+          </Grid>
+
+          <br />
+
+          <Grid item xs={12}>
+            <Stack
+              spacing={2}
+              direction="row"
+              justifyContent="center"
+              alignItems="center"
+            >
+              <Controls.ButtonComponent
+                title="CANCELAR"
+                className={"button-secondary"}
+                onClick={() => setOpenModal(false)}
+              />
+              <Controls.ButtonComponent
+                title="CONFIRMAR"
+                type="submit"
+                className={"button-principal"}
+              />
+            </Stack>
+          </Grid>
+
+      </Grid>
+        </form>
+
+      {nameInputFocus && (
+        <TecladoAlfanumerico
+          nameInputFocus={nameInputFocus}
+          setNameInputFocus={setNameInputFocus}
+          form={dataForm}
+          setForm={setDataForm}
+          validate={validate}
+        />
+      )}
+    </Controls.ModalComponent>
+  );
+};

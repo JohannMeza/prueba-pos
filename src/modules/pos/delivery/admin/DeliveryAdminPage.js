@@ -9,6 +9,8 @@ import { List_Filtros } from "../../../../constants/combosConstants";
 import CardPedidoComponent from "../../../../framework/components/form/card/CardPedidoComponent";
 import FooterComponent from './FooterComponent';
 import { useHistory  } from 'react-router-dom';
+import { TabContext, TabList, TabPanel } from '@mui/lab';
+
 
 export const DeliveryAdminPage = memo(() => {
     //Con el context accederemos a los permisos o roles, tambien al loader general para cargas
@@ -22,9 +24,9 @@ export const DeliveryAdminPage = memo(() => {
 
     return (
         <IndexLayout footerBar={<FooterComponent />}>
-            <Grid container spacing={2} >
+            <Grid container spacing={2}>
             {/* sx={{ paddingTop: 2, paddingBottom: 2, paddingLeft: 2, display: 'flex', flexDirection: 'column' }} */}
-                <Grid item xs={12} >
+                <Grid item xs={12}>
                     <Box>
                         <Grid container spacing={1}>
                             <Grid item xs={12} sm={6} md={4} lg={3} xl={3} xxl={3} >                                
@@ -54,50 +56,58 @@ export const DeliveryAdminPage = memo(() => {
                 </Grid>
 
                 <Grid item xs={12}>
-                    <Stack direction="row" spacing={1} alignItems="center" justifyContent="left">
-                        <Grid item xs={2} sm={2} md={2} lg={2} xl={2} xxl={2}>
-                            <Stack direction="row" spacing={1}>
-                                <Typography variant="subtitle2" gutterBottom  component="div">00</Typography>
-                                <Typography variant="subtitle2" gutterBottom  component="div">Pedidos Ingresados</Typography>
-                            </Stack>
-                        </Grid>
-                        <Grid item xs={2} sm={2} md={2} lg={2} xl={2} xxl={2}>
-                            <Stack direction="row" spacing={1}>
-                                <Typography variant="subtitle2" className='button-light-blue' gutterBottom  component="div">00</Typography>
-                                <Typography variant="subtitle2" gutterBottom  component="div">Status 1</Typography>
-                            </Stack>
-                        </Grid>
-                        <Grid item xs={2} sm={2} md={2} lg={2} xl={2} xxl={2}>
-                            <Stack direction="row" spacing={1}>
-                                <Typography variant="subtitle2" className='button-light-blue' gutterBottom  component="div">00</Typography>
-                                <Typography variant="subtitle2" gutterBottom  component="div">Status 2</Typography>
-                            </Stack>
-                        </Grid>
-                        <Grid item xs={2} sm={2} md={2} lg={2} xl={2} xxl={2}>
-                            <Stack direction="row" spacing={1}>
-                                <Typography variant="subtitle2" className='button-light-blue' gutterBottom  component="div">00</Typography>
-                                <Typography variant="subtitle2" gutterBottom  component="div">Status 3</Typography>
-                            </Stack>
-                        </Grid>
-                        <Grid item xs={2} sm={2} md={2} lg={2} xl={2} xxl={2}>
-                            <Stack direction="row" spacing={1}>
-                                <Typography variant="subtitle2" className='button-light-blue' gutterBottom  component="div">00</Typography>
-                                <Typography variant="subtitle2" gutterBottom  component="div">Status 4</Typography>
-                            </Stack>
-                        </Grid>
+                    <Stack direction="row" spacing={2} alignItems="center" className="color-principal" sx={{ padding: "0 20px" }}>
+                        <Box>000 pedidos ingresos</Box>
+                        <Box sx={{ display: "flex", gap: "5px", alignItems: "center" }}>
+                            <Box sx={{ p: 1 }} className="css-bg-celeste">00</Box>
+                            <Box>Status 01</Box>
+                        </Box>
+                        <Box sx={{ display: "flex", gap: "5px", alignItems: "center" }}>
+                            <Box sx={{ p: 1 }} className="css-bg-celeste">00</Box>
+                            <Box>Status 02</Box>
+                        </Box>
+                        <Box sx={{ display: "flex", gap: "5px", alignItems: "center" }}>
+                            <Box sx={{ p: 1 }} className="css-bg-celeste">00</Box>
+                            <Box>Status 03</Box>
+                        </Box>
+                        <Box sx={{ display: "flex", gap: "5px", alignItems: "center" }}>
+                            <Box sx={{ p: 1 }} className="css-bg-celeste">00</Box>
+                            <Box>Status 04</Box>
+                        </Box>
                     </Stack>
                 </Grid>
 
                 <Grid item xs={12}>
-                <TableListaPedidos                
-                    title = "Ajuste Diario"
-                    data = {list}
-                />
+                    <TableListaPedidos                
+                        title = "Ajuste Diario"
+                        data = {list}
+                    />
                 </Grid>
             </Grid>
         </IndexLayout>
     );
 });
+
+const dataPedidos = [
+  { id: "001", numero_cuenta: "Nº 00000000000", name: "Camarero’s name", time: "05 min", cant_productos: "14 productos", cant: "04", precio: "S/. 140.00" },
+  { id: "001", numero_cuenta: "Nº 00000000000", name: "Camarero’s name", time: "05 min", cant_productos: "14 productos", cant: "04", precio: "S/. 140.00" },
+  { id: "001", numero_cuenta: "Nº 00000000000", name: "Camarero’s name", time: "05 min", cant_productos: "14 productos", cant: "04", precio: "S/. 140.00" },
+  { id: "001", numero_cuenta: "Nº 00000000000", name: "Camarero’s name", time: "05 min", cant_productos: "14 productos", cant: "04", precio: "S/. 140.00" },
+  { id: "001", numero_cuenta: "Nº 00000000000", name: "Camarero’s name", time: "05 min", cant_productos: "14 productos", cant: "04", precio: "S/. 140.00" },
+  { id: "001", numero_cuenta: "Nº 00000000000", name: "Camarero’s name", time: "05 min", cant_productos: "14 productos", cant: "04", precio: "S/. 140.00" },
+  { id: "001", numero_cuenta: "Nº 00000000000", name: "Camarero’s name", time: "05 min", cant_productos: "14 productos", cant: "04", precio: "S/. 140.00" },
+  { id: "001", numero_cuenta: "Nº 00000000000", name: "Camarero’s name", time: "05 min", cant_productos: "14 productos", cant: "04", precio: "S/. 140.00" },
+  { id: "001", numero_cuenta: "Nº 00000000000", name: "Camarero’s name", time: "05 min", cant_productos: "14 productos", cant: "04", precio: "S/. 140.00" },
+  { id: "001", numero_cuenta: "Nº 00000000000", name: "Camarero’s name", time: "05 min", cant_productos: "14 productos", cant: "04", precio: "S/. 140.00" },
+  { id: "001", numero_cuenta: "Nº 00000000000", name: "Camarero’s name", time: "05 min", cant_productos: "14 productos", cant: "04", precio: "S/. 140.00" },
+  { id: "001", numero_cuenta: "Nº 00000000000", name: "Camarero’s name", time: "05 min", cant_productos: "14 productos", cant: "04", precio: "S/. 140.00" },
+  { id: "001", numero_cuenta: "Nº 00000000000", name: "Camarero’s name", time: "05 min", cant_productos: "14 productos", cant: "04", precio: "S/. 140.00" },
+  { id: "001", numero_cuenta: "Nº 00000000000", name: "Camarero’s name", time: "05 min", cant_productos: "14 productos", cant: "04", precio: "S/. 140.00" },
+  { id: "001", numero_cuenta: "Nº 00000000000", name: "Camarero’s name", time: "05 min", cant_productos: "14 productos", cant: "04", precio: "S/. 140.00" },
+  { id: "001", numero_cuenta: "Nº 00000000000", name: "Camarero’s name", time: "05 min", cant_productos: "14 productos", cant: "04", precio: "S/. 140.00" },
+  { id: "001", numero_cuenta: "Nº 00000000000", name: "Camarero’s name", time: "05 min", cant_productos: "14 productos", cant: "04", precio: "S/. 140.00" },
+  { id: "001", numero_cuenta: "Nº 00000000000", name: "Camarero’s name", time: "05 min", cant_productos: "14 productos", cant: "04", precio: "S/. 140.00" },
+]
 
 const TableListaPedidos = ({title, rowsPerPage, page, total, onChangePage, onChangeRow, filter}) => {
     const { push } = useHistory();
@@ -122,18 +132,42 @@ const TableListaPedidos = ({title, rowsPerPage, page, total, onChangePage, onCha
 
 
     return (
-      <Box sx={{ width: '100%' }}>
-        {(data?.length > 0) ? data.map((row,i) => (
-            <Box spacing={2} sx={{ paddingBottom: 1}} key={i}>
-                <CardPedidoComponent idx={i} row={row}/>
-            </Box>                                       
-        )) : (
-            <TableRow>
-                <TableCell p={10} colSpan={12} align="center">
-                No existen resultados en la búsqueda realizada
-                </TableCell>
-            </TableRow>
-            )}
-      </Box>
-    );
+    <Grid container justifyContent="center" sx={{ padding: "5px", gap: "25px", height: "520px", overflow: "auto" }} className="scrollbar-box">
+        { dataPedidos && 
+          dataPedidos.map((el, index) => 
+            <Grid item xs={12} key={index} sx={{ borderRadius: "15px", boxShadow: "0 4px 4px 0 rgba(0,0,0,.25)", border: "1px solid #ccc" }}>
+              <Grid container sx={{ padding: "5px" }} className="color-principal">
+                <Grid item xs={6}>
+                  <Grid container>
+                    <Grid item xs={2} sx={{ display: "flex", justifyContent: "center", alignItems: "center", borderRight: "1px solid #ccc" }}>{el.id}</Grid>
+                    <Grid item xs={8} sx={{ padding: "10px" }}>
+                      <Box className="color-principal">{el.numero_cuenta}</Box>
+                      <Box className="color-principal" sx={{ display: "flex", alignItems: "center", gap: "5px" }}>{ICON.PERSON}{el.name}</Box>
+                    </Grid>
+                    <Grid item xs={2} sx={{ padding: "10px" }}>
+                      {/* <Controls.ButtonIconComponent icon={ICON.EDIT} title="Editar" onClick={() => setOpenModalCamareros(true)} /> */}
+                    </Grid>
+                  </Grid> 
+                </Grid> 
+
+                <Grid item xs={6}>
+                  <Grid container>
+                    <Grid item xs={5} sx={{ padding: "10px" }}>
+                      <Box className="color-principal" sx={{ display: "flex", alignItems: "center", gap: "5px" }}>{ICON.TIMER_OUTLINE}{el.time}</Box>
+                      <Box className="color-principal" sx={{ display: "flex", alignItems: "center", gap: "5px" }}>{ICON.PERSON}{el.cant_productos}</Box>
+                    </Grid>
+                    <Grid item xs={3} sx={{ display: "flex", padding: "10px", alignItems: "center" }}>
+                      <Box className="color-principal" sx={{ display: "flex", alignItems: "center", gap: "5px" }}>{ICON.PERSON}{el.cant}</Box>
+                    </Grid>
+                    <Grid item xs={4} sx={{ display: "flex", padding: "10px", alignItems: "center" }}>
+                      <Box className="color-principal">{el.precio}</Box>
+                    </Grid>
+                  </Grid> 
+                </Grid> 
+              </Grid>
+            </Grid>
+          )
+        }
+    </Grid>
+    )
 }
