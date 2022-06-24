@@ -73,7 +73,8 @@ const BotoneraProductAdminPage = () => {
     console.log ({
       FECHA_CREACION: `${DateUtil.getDateFormat()} ${moment().format('HH:mm:ss')}`,
       CATEGORIA: categories,
-      SUB_CATEGORIA: subCategories
+      SUB_CATEGORIA: subCategories,
+      PRODUCTOS: products,
     })
 
     LoadUtil.loadByQueryId({
@@ -81,10 +82,10 @@ const BotoneraProductAdminPage = () => {
       queryId: 339,
       params: {
         FECHA_CREACION: `${DateUtil.getDateFormat()} ${moment().format('HH:mm:ss')}`,
-        CATEGORIA: JSON.stringify(categories),
+        CATEGORIA: categories,
         CATEGORIA_LENGTH: categories.length,
-        SUB_CATEGORIA: JSON.stringify(subCategories),
-        PRODUCTOS: JSON.stringify(products),
+        SUB_CATEGORIA: subCategories,
+        PRODUCTOS: products,
       },
       fnOk: (resp) => {   
         console.log(resp);
@@ -168,6 +169,10 @@ const BotoneraProductAdminPage = () => {
                     <TableCategorias
                       categories={categories}
                       setCategories={setCategories}
+                      subCategories={subCategories}
+                      setSubCategories={setSubCategories}
+                      products={products}
+                      setProducts={setProducts}
                       setCountSelectedCategories={setCountSelectedCategories}
                       setCategorieRow={setCategorieRow}
                       setViewSubCategories={setViewSubCategories}
@@ -197,6 +202,8 @@ const BotoneraProductAdminPage = () => {
                   </Stack>
                   <Grid item xs={12} style={{ marginTop: '20px' }}>
                     <TableSubCategorias
+                      products={products}
+                      setProducts={setProducts}
                       subCategories={subCategories}
                       setSubCategories={setSubCategories}
                       setCountSelectedSubCategories={setCountSelectedSubCategories}
@@ -253,7 +260,7 @@ const BotoneraProductAdminPage = () => {
               setProducts={setProducts}
               categorieRow={categorieRow}
               subCategorieRow={subCategorieRow}
-              />}
+            />}
           </Grid>
         </Grid>
       </IndexLayout>
@@ -261,7 +268,7 @@ const BotoneraProductAdminPage = () => {
   )
 }
 
-const TableCategorias = ({ categories, setCategories, setCountSelectedCategories, setCategorieRow, setViewSubCategories }) => {
+const TableCategorias = ({ categories, setCategories, subCategories, setSubCategories, products, setProducts, setCountSelectedCategories, setCategorieRow, setViewSubCategories }) => {
   const classes = useStyles();
 
   const handleInputTableChange = (e, index) => {
@@ -272,11 +279,13 @@ const TableCategorias = ({ categories, setCategories, setCountSelectedCategories
   };
 
   const deleteRow = (row) => {
-    console.log(row);
-    const list = categories.filter(categorie => categorie?.ID_CATEGORIA !== row?.ID_CATEGORIA)
-    console.log(list);
-    setCategories(list);
-    setCountSelectedCategories(list.length);
+    const listCategories = categories.filter(categorie => categorie?.ID_CATEGORIA !== row?.ID_CATEGORIA)
+    const listSubCategories = subCategories.filter(subcategorie => subcategorie?.ID_CATEGORIA !== row?.ID_CATEGORIA)
+    const listProducts = products.filter(subcategorie => subcategorie?.ID_CATEGORIA !== row?.ID_CATEGORIA)
+    setCategories(listCategories);
+    setSubCategories(listSubCategories);
+    setProducts(listProducts);
+    setCountSelectedCategories(listCategories.length);
   }
   
   const headTable = [  
@@ -343,18 +352,9 @@ const TableCategorias = ({ categories, setCategories, setCountSelectedCategories
   )
 }
 
-const TableSubCategorias = ({ subCategories, setSubCategories, setCountSelectedSubCategories, setSubCategorieRow, setModalProducts, categorieRow }) => {
+const TableSubCategorias = ({ subCategories, setSubCategories, products, setProducts, setCountSelectedSubCategories, setSubCategorieRow, setModalProducts, categorieRow }) => {
   const classes = useStyles();
   const [subCategorieTable, setSubCategorieTable] = useState([]);
-
-  // const handleInputTableChange = (e, index) => {
-  //   const list = [...subCategories];
-  //   console.log(list);
-  //   const { name, value } = e?.target;
-  //   list[index][name] = value;
-  //   console.log(list[index][name]);
-  //   setSubCategories(list);
-  // };
 
   const handleInputTableChange = (e, index, idSubCategorie) => {
     const { value } = e?.target;
@@ -370,9 +370,11 @@ const TableSubCategorias = ({ subCategories, setSubCategories, setCountSelectedS
   };
 
   const deleteRow = (row) => {
-    const list = subCategories.filter(subcategorie => subcategorie?.ID_SUB_CATEGORIA !== row?.ID_SUB_CATEGORIA)
-    setSubCategories(list);
-    setCountSelectedSubCategories(list.length);
+    const listSubCategorie = subCategories.filter(subcategorie => subcategorie?.ID_SUB_CATEGORIA !== row?.ID_SUB_CATEGORIA)
+    const listProducts = products.filter(subcategorie => subcategorie?.ID_SUB_CATEGORIA !== row?.ID_SUB_CATEGORIA)
+    setSubCategories(listSubCategorie);
+    setProducts(listProducts)
+    setCountSelectedSubCategories(listSubCategorie.length);
   }
   
   const headTable = [  
