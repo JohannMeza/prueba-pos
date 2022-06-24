@@ -15,6 +15,7 @@ import {
 import { ICON } from "../../../framework/components/form/icons/Icons";
 import Controls from "../../../framework/components/Controls";
 import TecladoAlfanumerico from "./TecladoAlfanumerico";
+import { useFormTeclado } from "../../../hooks/useFormTeclado";
 
 const dataInitialObservacion = [
   {
@@ -89,7 +90,7 @@ const dataDescuento = [
   { nombre: "Nombre del descuento, Nombre del descuento", dsct: "S/. 0000%" },
 ];
 
-export default function TomaPedido({ isSave, onClick }) {
+export default function TomaPedido({ isSave, onClick, productos, setProductos }) {
   const [openModalDelete, setOpenModalDelete] = useState();
   const [openModal, setOpenModal] = useState();
   const [isSend, setIsSend] = useState(null);
@@ -102,6 +103,11 @@ export default function TomaPedido({ isSave, onClick }) {
     if (onClick) {
       onClick()
     }
+  }
+
+  const handleClickDelete = (product) => {
+    let arrProductos = productos.filter(el => el.ID_PRODUCTO !== product.ID_PRODUCTO)
+    setProductos(arrProductos)
   }
 
   return (
@@ -216,17 +222,11 @@ export default function TomaPedido({ isSave, onClick }) {
                   <TableCell>Productos</TableCell>
                   <TableCell>Subtotal</TableCell>
                   <TableCell>Total</TableCell>
-                  {/* <TableCell>
-                        <Stack direction="column" justifyContent="center">
-                          {ICON.KEY_UP}
-                          {ICON.KEY_DOWN}
-                        </Stack>
-                      </TableCell> */}
                 </TableRow>
               </TableHead>
               <TableBody>
-                {dataInitialObservacion.length > 0 ? (
-                  dataInitialObservacion.map((el, index) => (
+                {productos.length > 0 ? (
+                  productos.map((el, index) => (
                     <TableRow key={index}>
                       <TableCell sx={{ padding: "5px 16px" }}>
                         <span
@@ -236,24 +236,29 @@ export default function TomaPedido({ isSave, onClick }) {
                             borderRadius: "5px",
                           }}
                         >
-                          {el.cant}
+                          000
                         </span>
                       </TableCell>
                       <TableCell sx={{ padding: "5px 16px" }}>
-                        {el.productos}
+                        {el.NOMBRE}
                       </TableCell>
                       <TableCell sx={{ padding: "5px 16px" }}>
-                        S/.{el.subtotal}
+                        S/. 125.00
+                        {/* S/.{el.subtotal} */}
                       </TableCell>
                       <TableCell sx={{ padding: "5px 16px" }}>
                         <Stack direction="row" alignItems="center" spacing={2}>
-                          <span>S/.{el.total}</span>
+                          <span>S/. 125.00</span>
+
+                          {/* <span>S/.{el.total}</span> */}
+                          
                           {isSend ? (
                             <Controls.ButtonIconComponent icon={ICON.CHECK} />
                           ) : (
                             <Controls.ButtonIconComponent
                               icon={ICON.DELETE}
                               title="Eliminar"
+                              onClick={() => handleClickDelete(el)}
                             />
                           )}
                         </Stack>
@@ -373,10 +378,26 @@ const ModalDSCT = ({ openModal, setOpenModal }) => {
   const ToolTipText =
     "Aquí mostraremos una breve descripción que complemente la idea del descuento, deberá ser muy breve";
 
-  const [form, setForm] = useState({ SEARCH_DESCTO: "" }); // STATE DE INPUTS AL ESCRIBIR
-  const [nameInputFocus, setNameInputFocus] = useState(null); // NAME DEL INPUT QUE ESTA EN FOCO
-  const tableOverflow = useRef(null); // SCROLL CON LAS FECHAS DE ARRIBA Y ABAJO - se necesita para calcular el alto de la caja del scroll
-  const [nameElementsScroll] = useState("[data-descuentos]"); // elementos en el que se desplazara
+  const [form, setForm] = useState({ SEARCH_DESCTO: "" }); 
+  const {
+    nameInputFocus, 
+    setNameInputFocus, 
+    resetNameInput, 
+    handleInputTeclado, 
+    dataForm, 
+    setDataForm, 
+    tableRef, 
+    nameElementsScroll,
+    dataElementSelect, 
+    setDataElementSelect
+  } = useFormTeclado(
+    form, 
+    true, 
+    {
+      name: "[data-dscto]",
+      table: useRef(null)
+    }
+  )
 
   return (
     <Controls.ModalComponent
@@ -390,9 +411,9 @@ const ModalDSCT = ({ openModal, setOpenModal }) => {
           <Controls.InputSearchComponent
             label="Ingresa Texto de Búsqueda"
             name="SEARCH_DESCTO"
-            value={form.SEARCH_DESCTO}
+            value={dataForm.SEARCH_DESCTO}
             icon={ICON.SEARCH}
-            onClick={() => setNameInputFocus("SEARCH_DESCTO")}
+            onClick={() => handleInputTeclado("SEARCH_DESCTO")}
           />
         </Grid>
 
@@ -402,7 +423,7 @@ const ModalDSCT = ({ openModal, setOpenModal }) => {
         <Grid item xs={12}>
           <TableContainer
             sx={{ height: 200 }}
-            ref={tableOverflow}
+            ref={tableRef}
             className="scrollbar-box"
           >
             <Table>
@@ -418,7 +439,7 @@ const ModalDSCT = ({ openModal, setOpenModal }) => {
                           justifyContent="space-between"
                           alignItems="center"
                           spacing={3}
-                          data-descuentos={`elemento_desplazable_${index}`}
+                          data-dscto={JSON.stringify(el)}
                           sx={{
                             padding: "5px 15px",
                             border: "solid 1px #ccc",
@@ -477,10 +498,12 @@ const ModalDSCT = ({ openModal, setOpenModal }) => {
         <TecladoAlfanumerico
           nameInputFocus={nameInputFocus}
           setNameInputFocus={setNameInputFocus}
-          form={form}
-          setForm={setForm}
+          form={dataForm}
+          setForm={setDataForm}
           nameElementsScroll={nameElementsScroll}
-          tableOverflow={tableOverflow}
+          tableOverflow={tableRef}
+          dataElementSelect={dataElementSelect}
+          setDataElementSelect={setDataElementSelect}
         />
       )}
     </Controls.ModalComponent>

@@ -20,7 +20,7 @@ export const ButtonIconComponent = ({title, icon, onClick, color, disabled,class
     );
 }
 
-export const ButtonComponent = ({title, icon, onClick, className, disabled, size, sx, value}) => {
+export const ButtonComponent = ({title, icon, onClick, className, disabled, size, sx, value, type}) => {
   const handleClick = (e) => {
     if(onClick) {
       onClick(e);
@@ -28,6 +28,6 @@ export const ButtonComponent = ({title, icon, onClick, className, disabled, size
   }
 
     return (
-        <Button sx={sx} disabled={disabled || false} className={className || 'button-principal'} variant="contained" startIcon={icon} onClick={handleClick} size={size || "small"} value={value}> { title } </Button>
+        <Button type={type || "button"} sx={sx} disabled={disabled || false} className={className || 'button-principal'} variant="contained" startIcon={icon} onClick={handleClick} size={size || "small"} value={value}> { title } </Button>
     );
 }

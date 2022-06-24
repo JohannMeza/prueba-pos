@@ -232,6 +232,11 @@
     color: white;
 }
 
+.card-celeste{
+  background: #01208B; 
+  color: #fff
+}
+
 .card-gray{
     background-color: #525252;
     color: white;

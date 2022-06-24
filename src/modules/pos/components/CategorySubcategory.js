@@ -1,4 +1,4 @@
-import React, { useRef, useState } from "react";
+import React, { useRef, useState, useContext, useEffect } from "react";
 import {
   Paper,
   Box,
@@ -15,12 +15,97 @@ import { ICON } from "../../../framework/components/form/icons/Icons";
 import Controls from "../../../framework/components/Controls";
 import "./CategorySubcategory.css";
 import TecladoAlfanumerico from "./TecladoAlfanumerico";
+import { useFormTeclado } from "../../../hooks/useFormTeclado";
+import { Context } from "../../../framework/layout/ContainerLayout";
+import { LoadUtil } from "../../../framework/util/LoadUtil";
+import { EnvConstants } from "../../../EnvConstants";
 
-export default function CategorySubcategory() {
+export default function CategorySubcategory({ productos, setProductos }) {
   const [form, setForm] = useState({ SEARCH_CATEGORY: "" }); // STATE DE INPUTS AL ESCRIBIR
   const [nameInputFocus, setNameInputFocus] = useState(null); // NAME DEL INPUT QUE ESTA EN FOCO
   const [openModal, setOpenModal] = useState(null)
   const [openModalBusquedaProduct, setOpenModalBusquedaProduct] = useState(null);
+  const { setLoader } = useContext(Context);
+
+  const [listCategoria, setListCategoria] = useState([])
+  const [idCategoriaSelect, setIdCategoriaSelect] = useState(null)
+  
+  const [listSubCategoria, setListSubCategoria] = useState([])
+  const [idSubCategoriaSelect, setIdSubCategoriaSelect] = useState(null)
+
+  const [listProductos, setListProductos] = useState([])
+  const [idProducto, setIdProducto] = useState(null)
+
+
+  // ### LOGICA DEL MODAL DE BUSQUEDA
+  const [config, setConfig] = useState({ 
+    sqlQuery: null,
+    params: {}
+  })
+
+  const handleClickModal = (values) => {
+    setConfig(values)
+  }
+
+  // ### PETICIONES 
+  const getCategories = () => {
+    setLoader(true);
+    LoadUtil.loadByQueryId({
+      url: EnvConstants.GET_FW_FORM_URL_LIST_BASE(),
+      queryId: 343,
+      params: {},
+      fnOk: (resp) => {
+        setLoader(false);
+        setListCategoria(resp.dataList)
+      },
+    });
+  }
+
+  const getSubCategorias = (idCategoria, startRow = 9) => {
+    setLoader(true);
+    LoadUtil.loadByQueryId({
+      url: EnvConstants.GET_FW_FORM_URL_LIST_BASE(),
+      queryId: 344,
+      EndRow: 0,
+      StartRow: startRow,
+      params: { ID_CATEGORIA: idCategoria },
+      fnOk: (resp) => {
+        setLoader(false);
+        setListSubCategoria(resp.dataList || [])
+        setListProductos([])        
+        setIdProducto(null)
+      },
+    });
+  }
+
+  const getProductos = (idSubCategoria, startRow = 14) => {
+    setLoader(true);
+    LoadUtil.loadByQueryId({
+      url: EnvConstants.GET_FW_FORM_URL_LIST_BASE(),
+      queryId: 345,
+      EndRow: 0,
+      StartRow: startRow,
+      params: { ID_SUB_CATEGORIA: idSubCategoria },
+      fnOk: (resp) => {
+        setLoader(false);
+        setListProductos(resp.dataList || [])
+      },
+    });
+  }
+  
+  useEffect(() => {
+    getCategories()
+  }, [])
+
+  useEffect(() => {
+    setIdSubCategoriaSelect(null)
+    getSubCategorias(idCategoriaSelect, 9)
+  }, [idCategoriaSelect])
+
+  useEffect(() => {
+    getProductos(idSubCategoriaSelect, 14)
+  }, [idSubCategoriaSelect])
+  
   return (
     <Grid item xs={6}>
       <Paper sx={{ display: "flex", flexDirection: "column" }}>
@@ -31,70 +116,193 @@ export default function CategorySubcategory() {
               name="SEARCH_CATEGORY"
               value={form.SEARCH_CATEGORY}
               icon={ICON.SEARCH}
-              onClick={() => setOpenModal(true)}
+              onClick={() => {
+                setOpenModal(true)
+                handleClickModal({ 
+                  sqlQuery: 345, 
+                  params: { ID_SUB_CATEGORIA: 0 },
+                  select: null,
+                  type: "producto"
+                })
+              }}
             />
           </Box>
+          {/* CATEGORIA */}
           <Box>
             <Stack direction="row" sx={{ flexWrap: "wrap" }}>
-              <Box className="styleBox styleBoxGrupo">GRUPO</Box>
-              <Box className="styleBox styleBoxGrupo">GRUPO</Box>
-              <Box className="styleBox styleBoxGrupo">GRUPO</Box>
-              <Box className="styleBox styleBoxGrupo">GRUPO</Box>
-              <Box className="styleBox styleBoxGrupo">GRUPO</Box>
-              <Box className="styleBox styleBoxGrupo">GRUPO</Box>
-              <Box className="styleBox styleBoxGrupo">GRUPO</Box>
-              <Box className="styleBox styleBoxGrupo">GRUPO</Box>
-              <Box className="styleBox styleBoxGrupo">GRUPO</Box>
-              <Box className="styleBox styleBoxGrupo" onClick={() => setOpenModalBusquedaProduct(true)}>VER MÁS</Box>
+              { 
+                listCategoria && listCategoria.map((el, index) => 
+                  <Box 
+                  className={el.ID_CATEGORIA === idCategoriaSelect ? "styleBox card-azul" : "styleBox styleBoxGrupo" }
+                  key={index}
+                  onClick={() => setIdCategoriaSelect(el.ID_CATEGORIA)}
+                  >
+                    {el.DESCRIPCION_CORTA}
+                  </Box>    
+                ) 
+              }
             </Stack>
           </Box>
           <hr />
+          {/* SUBCATEGORIA */}
           <Box>
             <Stack direction="row" sx={{ flexWrap: "wrap" }}>
-              <Box className="styleBox styleBoxSubGrupo">SUBGRUPO</Box>
-              <Box className="styleBox styleBoxSubGrupo">SUBGRUPO</Box>
-              <Box className="styleBox styleBoxSubGrupo">SUBGRUPO</Box>
-              <Box className="styleBox styleBoxSubGrupo">SUBGRUPO</Box>
-              <Box className="styleBox styleBoxSubGrupo">SUBGRUPO</Box>
-              <Box className="styleBox styleBoxSubGrupo">SUBGRUPO</Box>
-              <Box className="styleBox styleBoxSubGrupo">SUBGRUPO</Box>
-              <Box className="styleBox styleBoxSubGrupo">SUBGRUPO</Box>
-              <Box className="styleBox styleBoxSubGrupo">SUBGRUPO</Box>
-              <Box className="styleBox styleBoxSubGrupo" onClick={() => setOpenModalBusquedaProduct(true)}>VER MÁS</Box>
+              {
+                listSubCategoria && listSubCategoria.map((el, index) => 
+                  <Box 
+                  className={el.ID_SUB_CATEGORIA === idSubCategoriaSelect ? "styleBox card-celeste" : "styleBox styleBoxSubGrupo" }
+                  key={index}
+                  onClick={() => setIdSubCategoriaSelect(el.ID_SUB_CATEGORIA)}
+                  >
+                    {el.DESCRIPCION_CORTA}
+                  </Box>
+                )
+              }
+
+              {
+                idCategoriaSelect && 
+                <Box 
+                  className="styleBox styleBoxSubGrupo" 
+                  onClick={() => {
+                    setOpenModal(true)
+                    handleClickModal({ 
+                      sqlQuery: 344, 
+                      params: { ID_CATEGORIA: idCategoriaSelect },
+                      select: setIdSubCategoriaSelect,
+                      type: "subcategoria"
+                    })
+                  }}>
+                  VER MÁS
+                </Box>
+              }
+              
             </Stack>
           </Box>
           <hr />
+          {/* PRODUCTO */}
           <Box>
             <Stack direction="row" sx={{ flexWrap: "wrap" }}>
-              <Box className="styleBox styleBoxProducto">PRODUCTO</Box>
-              <Box className="styleBox styleBoxProducto">PRODUCTO</Box>
-              <Box className="styleBox styleBoxProducto">PRODUCTO</Box>
-              <Box className="styleBox styleBoxProducto">PRODUCTO</Box>
-              <Box className="styleBox styleBoxProducto">PRODUCTO</Box>
-              <Box className="styleBox styleBoxProducto">PRODUCTO</Box>
-              <Box className="styleBox styleBoxProducto">PRODUCTO</Box>
-              <Box className="styleBox styleBoxProducto">PRODUCTO</Box>
-              <Box className="styleBox styleBoxProducto">PRODUCTO</Box>
-              <Box className="styleBox styleBoxProducto">PRODUCTO</Box>
-              <Box className="styleBox styleBoxProducto">PRODUCTO</Box>
-              <Box className="styleBox styleBoxProducto">PRODUCTO</Box>
-              <Box className="styleBox styleBoxProducto">PRODUCTO</Box>
-              <Box className="styleBox styleBoxProducto">PRODUCTO</Box>
-              <Box className="styleBox styleBoxProducto" onClick={() => setOpenModalBusquedaProduct(true)}>VER MÁS</Box>
+              {
+                listProductos && listProductos.map((el, index) => 
+                  <Box 
+                  className={el.ID_PRODUCTO === idProducto ? "styleBox card-gray" : "styleBox styleBoxProducto" }
+                  key={index}
+                  onClick={() => {
+                    setIdProducto(el.ID_PRODUCTO)
+                    setProductos([
+                      ...productos,
+                      el
+                    ])
+                  }}
+                  >
+                    {el.NOMBRE.substring(0,25)}
+                  </Box>
+                )
+              }
+
+              {
+                idSubCategoriaSelect && 
+                <Box 
+                className="styleBox styleBoxProducto" 
+                onClick={() => {
+                  setOpenModal(true)
+                  handleClickModal({ 
+                    sqlQuery: 345, 
+                    params: { ID_SUB_CATEGORIA: idSubCategoriaSelect },
+                    select: setProductos,
+                    type: "producto"
+                  })
+                }}>
+                  VER MÁS
+                </Box>
+              }
+
             </Stack>
           </Box>
         </React.Fragment>
 
-        {openModal && <ModalSearchProduct openModal={openModal} setOpenModal={setOpenModal} />}
-        {openModalBusquedaProduct && <ModalBusqueda openModal={openModalBusquedaProduct} setOpenModal={setOpenModalBusquedaProduct} />}
+        {
+          openModal && 
+          <ModalSearchProduct 
+            openModal={openModal} 
+            setOpenModal={setOpenModal} 
+            config={config}
+            productos={productos}
+            setProductos={setProductos}
+          />
+        }
+
+        {
+          openModalBusquedaProduct && 
+          <ModalBusqueda 
+            openModal={openModalBusquedaProduct} 
+            setOpenModal={setOpenModalBusquedaProduct}
+          />
+        }
       </Paper>
     </Grid>
   );
 }
 
-const ModalSearchProduct = ({ openModal, setOpenModal }) => {
-  const [form, setForm] = useState({ SEARCH_CANCELAR: "" }); // STATE DE INPUTS AL ESCRIBIR
-  const [nameInputFocus, setNameInputFocus] = useState(null); // NAME DEL INPUT QUE ESTA EN FOCO
+const ModalSearchProduct = ({ openModal, setOpenModal, config, productos, setProductos }) => {
+  const [form, setForm] = useState({ SEARCH: "" }); // STATE DE INPUTS AL ESCRIBIR
+  const { setLoader } = useContext(Context);
+  const [listData, setListData] = useState([])
+  const {
+    nameInputFocus, 
+    setNameInputFocus, 
+    resetNameInput, 
+    handleInputTeclado, 
+    dataForm, 
+    setDataForm, 
+    tableRef, 
+    nameElementsScroll,
+    dataElementSelect, 
+    setDataElementSelect
+  } = useFormTeclado(
+    form, 
+    true, 
+    {
+      name: "[data-products]",
+      table: useRef(null)
+    }
+  )
+
+  const searchList = () => {
+    const { params, sqlQuery } = config;
+    setLoader(true);
+    LoadUtil.loadByQueryId({
+      url: EnvConstants.GET_FW_FORM_URL_LIST_BASE(),
+      queryId: sqlQuery,
+      EndRow: 0,
+      StartRow: 0,
+      params: { ...params, ...dataForm },
+      fnOk: (resp) => {
+        setLoader(false);
+        setListData(resp.dataList)
+      },
+    });
+  }
+
+  const handleClickSelect = () => {
+    const { select, type } = config;
+    if (type === "producto") {
+      setProductos([
+        ...productos,
+        dataElementSelect
+      ])
+    }
+
+    if (type === "subcategoria") {
+      select(dataElementSelect.ID_SUB_CATEGORIA)
+    }
+
+    setOpenModal(false)
+  }
+
+  useEffect(() => {
+    searchList()
+  }, [])
 
   return (
     <Controls.ModalComponent
@@ -107,10 +315,11 @@ const ModalSearchProduct = ({ openModal, setOpenModal }) => {
           <h2 style={{ textAlign: "center" }}>INGRESA PRODUCTO A BUSCAR</h2>
           <Controls.InputSearchComponent
             label="Ingresa el texto aquí"
-            name="SEARCH_CANCELAR"
-            value={form.SEARCH_CANCELAR}
+            name="SEARCH"
+            value={dataForm.SEARCH}
             icon={ICON.SEARCH}
-            onClick={() => setNameInputFocus("SEARCH_CANCELAR")}
+            onClick={() => handleInputTeclado("SEARCH")}
+            onClickIcon={searchList}
           />
         </Grid>
 
@@ -118,25 +327,41 @@ const ModalSearchProduct = ({ openModal, setOpenModal }) => {
         <br />
 
         <Grid item xs={12}>
-          <TableContainer sx={{ height: 190 }} className="scrollbar-box">
+          <TableContainer ref={tableRef} sx={{ height: 190 }} className="scrollbar-box">
             <Table>
               <TableBody>
-                <TableRow>
-                  <TableCell sx={{ padding: "10px", position: "relative" }}>
-                    <Stack direction="row" justifyContent="space-between">
-                      <span>NOMBRE DEL PRODUCTO NOMBRE DEL PRODUCTO NOMBRE </span>
-                      <span>COD:123456789</span>
-                    </Stack>
-                  </TableCell>
-                </TableRow>
-                <TableRow>
-                  <TableCell sx={{ padding: "10px", position: "relative" }}>
-                    <Stack direction="row" justifyContent="space-between">
-                      <span>NOMBRE DEL PRODUCTO NOMBRE DEL PRODUCTO NOMBRE </span>
-                      <span>COD:123456789</span>
-                    </Stack>
-                  </TableCell>
-                </TableRow>
+                {listData && listData.map((el, index) => 
+                  <TableRow key={index}>
+                    <TableCell 
+                    sx={{ padding: "10px", position: "relative" }}
+                    onClick={() => {
+                      setDataElementSelect(el)
+                      if (document.querySelector(`[data-products][style]`)) {
+                        document
+                          .querySelector(`[data-products][style]`)
+                          .removeAttribute("style");
+                      }
+                    }}
+                    >
+                      <Stack 
+                        direction="row" 
+                        justifyContent="space-between" 
+                        data-products={JSON.stringify(el)}
+                        className={dataElementSelect && dataElementSelect === el ? "card-azul" : ""}
+                        sx={{
+                          padding: "10px 15px",
+                          border: "solid 1px #ccc",
+                          borderRadius: "5px",
+                          position: "relative",
+                          zIndex: "100",
+                        }}
+                        >
+                        <span>{el.NOMBRE}</span>
+                      </Stack>
+                      
+                    </TableCell>
+                  </TableRow>
+                )}
               </TableBody>
             </Table>
           </TableContainer>
@@ -159,6 +384,7 @@ const ModalSearchProduct = ({ openModal, setOpenModal }) => {
             <Controls.ButtonComponent
               title="CONFIRMAR"
               className={"button-principal"}
+              onClick={handleClickSelect}
             />
           </Stack>
         </Grid>
@@ -166,10 +392,14 @@ const ModalSearchProduct = ({ openModal, setOpenModal }) => {
 
       {nameInputFocus && (
         <TecladoAlfanumerico
-          nameInputFocus={nameInputFocus}
-          setNameInputFocus={setNameInputFocus}
-          form={form}
-          setForm={setForm}
+        nameInputFocus={nameInputFocus}
+        setNameInputFocus={setNameInputFocus}
+        form={dataForm}
+        setForm={setDataForm}
+        nameElementsScroll={nameElementsScroll}
+        tableOverflow={tableRef}
+        dataElementSelect={dataElementSelect}
+        setDataElementSelect={setDataElementSelect}
         />
       )}
     </Controls.ModalComponent>
@@ -187,11 +417,28 @@ const dataDescuento = [
 ];
 
 const ModalBusqueda = ({ openModal, setOpenModal }) => {
-  const [form, setForm] = useState({ SEARCH_DESCTO: "" }); // STATE DE INPUTS AL ESCRIBIR
-  const [nameInputFocus, setNameInputFocus] = useState(null); // NAME DEL INPUT QUE ESTA EN FOCO
-  const tableOverflow = useRef(null); // SCROLL CON LAS FECHAS DE ARRIBA Y ABAJO - se necesita para calcular el alto de la caja del scroll
-  const [nameElementsScroll] = useState("[data-descuentos]"); // elementos en el que se desplazara
+  const [form, setForm] = useState({ SEARCH_PRODUCTS: "" }); // STATE DE INPUTS AL ESCRIBIR
   
+  const {
+    nameInputFocus, 
+    setNameInputFocus, 
+    resetNameInput, 
+    handleInputTeclado, 
+    dataForm, 
+    setDataForm, 
+    tableRef, 
+    nameElementsScroll,
+    dataElementSelect, 
+    setDataElementSelect
+  } = useFormTeclado(
+    form, 
+    true, 
+    {
+      name: "[data-products]",
+      table: useRef(null)
+    }
+  )
+
   return (
     <Controls.ModalComponent
       handleOpen={openModal}
@@ -203,10 +450,10 @@ const ModalBusqueda = ({ openModal, setOpenModal }) => {
           <h2 style={{ textAlign: "center" }}>BÚSQUEDA DE PRODUCTOS</h2>
           <Controls.InputSearchComponent
             label="Ingresa Texto de Búsqueda"
-            name="SEARCH_DESCTO"
-            value={form.SEARCH_DESCTO}
+            name="SEARCH_PRODUCTS"
+            value={dataForm.SEARCH_PRODUCTS}
             icon={ICON.SEARCH}
-            onClick={() => setNameInputFocus("SEARCH_DESCTO")}
+            onClick={() => handleInputTeclado("SEARCH_PRODUCTS")}
           />
         </Grid>
 
@@ -215,7 +462,7 @@ const ModalBusqueda = ({ openModal, setOpenModal }) => {
         <Grid item xs={12}>
           <TableContainer
             sx={{ height: 200 }}
-            ref={tableOverflow}
+            ref={tableRef}
             className="scrollbar-box"
           >
             <Table>
@@ -231,7 +478,7 @@ const ModalBusqueda = ({ openModal, setOpenModal }) => {
                           justifyContent="space-between"
                           alignItems="center"
                           spacing={3}
-                          data-descuentos={`elemento_desplazable_${index}`}
+                          data-products={JSON.stringify(el)}
                           sx={{
                             padding: "10px 15px",
                             border: "solid 1px #ccc",
@@ -286,12 +533,14 @@ const ModalBusqueda = ({ openModal, setOpenModal }) => {
 
       {nameInputFocus && (
         <TecladoAlfanumerico
-          nameInputFocus={nameInputFocus}
-          setNameInputFocus={setNameInputFocus}
-          form={form}
-          setForm={setForm}
-          nameElementsScroll={nameElementsScroll}
-          tableOverflow={tableOverflow}
+        nameInputFocus={nameInputFocus}
+        setNameInputFocus={setNameInputFocus}
+        form={dataForm}
+        setForm={setDataForm}
+        nameElementsScroll={nameElementsScroll}
+        tableOverflow={tableRef}
+        dataElementSelect={dataElementSelect}
+        setDataElementSelect={setDataElementSelect}
         />
       )}
     </Controls.ModalComponent>
