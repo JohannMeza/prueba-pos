@@ -467,9 +467,10 @@ export default function TecladoAlfanumerico({
 }
 
   const handleMoveElements = () => {
-    const heightElement =
-      document.querySelectorAll(nameElementsScroll)[positionInitial]
-        .scrollHeight;
+    if ((document.querySelectorAll(nameElementsScroll).length === 0)) return;
+    
+    const heightElement = document.querySelectorAll(nameElementsScroll)[positionInitial].scrollHeight
+      
 
     if (document.querySelector(`${selectorElementos}[style]`)) {
       document

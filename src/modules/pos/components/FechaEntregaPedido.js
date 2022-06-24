@@ -322,7 +322,6 @@ const ModalSavePedido = ({ openModalSave, setOpenModalSave }) => {
 
 const ModalSearchCliente = ({ openModal, setOpenModal, setData, data }) => {
   const dataInitial = { SEARCH: "" }
-  const [clienteSelect, setClienteSelect] = useState(null)
   const [openModalDireccion, setOpenModalDireccion] = useState(null);
   const { setLoader } = useContext(Context);
   const [clientes, setClientes] = useState([]);
@@ -362,7 +361,7 @@ const ModalSearchCliente = ({ openModal, setOpenModal, setData, data }) => {
 
   const handleClickSelect = () => {
     setOpenModal(false)
-    let { NOMBRE, DIRECCION } = clienteSelect || dataElementSelect;
+    let { NOMBRE, DIRECCION } = dataElementSelect;
     setData({
       ...data,
       NOMBRE,
@@ -408,7 +407,7 @@ const ModalSearchCliente = ({ openModal, setOpenModal, setData, data }) => {
                       <TableCell
                         sx={{ padding: "10px 0", position: "relative" }}
                         onClick={() => {
-                          setClienteSelect(el)
+                          setDataElementSelect(el)
                           if (document.querySelector(`[data-cliente][style]`)) {
                             document
                               .querySelector(`[data-cliente][style]`)
@@ -419,7 +418,7 @@ const ModalSearchCliente = ({ openModal, setOpenModal, setData, data }) => {
                         <Stack
                           direction="row"
                           justifyContent="space-between"
-                          className={clienteSelect && clienteSelect.ID_CLIENTE === el.ID_CLIENTE ? "card-azul" : ""}
+                          className={dataElementSelect && dataElementSelect.ID_CLIENTE === el.ID_CLIENTE ? "card-azul" : ""}
                           alignItems="center"
                           spacing={3}
                           data-cliente={JSON.stringify(el)}

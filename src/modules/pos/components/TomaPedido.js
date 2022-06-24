@@ -90,7 +90,7 @@ const dataDescuento = [
   { nombre: "Nombre del descuento, Nombre del descuento", dsct: "S/. 0000%" },
 ];
 
-export default function TomaPedido({ isSave, onClick }) {
+export default function TomaPedido({ isSave, onClick, productos, setProductos }) {
   const [openModalDelete, setOpenModalDelete] = useState();
   const [openModal, setOpenModal] = useState();
   const [isSend, setIsSend] = useState(null);
@@ -103,6 +103,11 @@ export default function TomaPedido({ isSave, onClick }) {
     if (onClick) {
       onClick()
     }
+  }
+
+  const handleClickDelete = (product) => {
+    let arrProductos = productos.filter(el => el.ID_PRODUCTO !== product.ID_PRODUCTO)
+    setProductos(arrProductos)
   }
 
   return (
@@ -217,17 +222,11 @@ export default function TomaPedido({ isSave, onClick }) {
                   <TableCell>Productos</TableCell>
                   <TableCell>Subtotal</TableCell>
                   <TableCell>Total</TableCell>
-                  {/* <TableCell>
-                        <Stack direction="column" justifyContent="center">
-                          {ICON.KEY_UP}
-                          {ICON.KEY_DOWN}
-                        </Stack>
-                      </TableCell> */}
                 </TableRow>
               </TableHead>
               <TableBody>
-                {dataInitialObservacion.length > 0 ? (
-                  dataInitialObservacion.map((el, index) => (
+                {productos.length > 0 ? (
+                  productos.map((el, index) => (
                     <TableRow key={index}>
                       <TableCell sx={{ padding: "5px 16px" }}>
                         <span
@@ -237,24 +236,29 @@ export default function TomaPedido({ isSave, onClick }) {
                             borderRadius: "5px",
                           }}
                         >
-                          {el.cant}
+                          000
                         </span>
                       </TableCell>
                       <TableCell sx={{ padding: "5px 16px" }}>
-                        {el.productos}
+                        {el.NOMBRE}
                       </TableCell>
                       <TableCell sx={{ padding: "5px 16px" }}>
-                        S/.{el.subtotal}
+                        S/. 125.00
+                        {/* S/.{el.subtotal} */}
                       </TableCell>
                       <TableCell sx={{ padding: "5px 16px" }}>
                         <Stack direction="row" alignItems="center" spacing={2}>
-                          <span>S/.{el.total}</span>
+                          <span>S/. 125.00</span>
+
+                          {/* <span>S/.{el.total}</span> */}
+                          
                           {isSend ? (
                             <Controls.ButtonIconComponent icon={ICON.CHECK} />
                           ) : (
                             <Controls.ButtonIconComponent
                               icon={ICON.DELETE}
                               title="Eliminar"
+                              onClick={() => handleClickDelete(el)}
                             />
                           )}
                         </Stack>

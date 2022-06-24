@@ -10,6 +10,7 @@ export const ProgramarPedidoPage = memo(() => {
   const [isSave, setIsSave] = useState(null);
   const { push } = useHistory();
 
+
   const handleClickPagar = () => {
     push(`/pos/delivery/delivery-pagos-pedido`);
   }
