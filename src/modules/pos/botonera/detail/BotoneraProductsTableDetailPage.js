@@ -169,11 +169,17 @@ const TableProducts = ({
   const classes = useStyles();
   const [ProductsTable, setProductsTable] = useState([]);
 
-  const handleInputTableChange = (e, index) => {
-    const list = [...products];
-    const { name, value } = e?.target;
-    list[index][name] = value;
-    setProducts(list);
+  const handleInputTableChange = (e, index, idProducto) => {
+    const { value } = e?.target;
+    const newProducts = products.map(product => {
+      if(product.ID_PRODUCTO == idProducto)
+        return { ...product, BOTON: Number(value) };
+      else
+        return { ...product };
+    });
+
+    console.log(newProducts);
+    setProducts(newProducts);
   };
 
   const deleteRow = (row) => {
@@ -221,14 +227,14 @@ const TableProducts = ({
                             min="0"
                             max='9'
                             name="BOTON"
-                            onChange={(e) => handleInputTableChange(e, i, row)}
+                            onChange={(e) => handleInputTableChange(e, i, row?.ID_PRODUCTO)}
                             value={`${row?.BOTON}`}
                           />
                         </div>
                       </TableCell>    
                       <TableCell align="left" style={{ width: '90px' }}>
                         <Stack direction="row" spacing={1} alignItems="center" justifyContent="center">
-                          <Controls.ButtonIconComponent title="Delete" icon={ICON.DELETE} />
+                          <Controls.ButtonIconComponent title="Delete" icon={ICON.DELETE} onClick={() => deleteRow(row)} />
                         </Stack>
                       </TableCell>                    
                     </TableRow>

@@ -240,8 +240,8 @@ const TableSubCategories = ({
     let idSubCAtegoria = new_list[index]['ID_SUB_CATEGORIA'];
 
     if (checked) {
-      if (countSelectedSubCategories === 9)
-        return MessageUtil("warning","Alerta", "No es posible agregar mas subcategorias!");
+      // if (countSelectedSubCategories === 9)
+      //   return MessageUtil("warning","Alerta", "No es posible agregar mas subcategorias!");
 
       setSubCategoriesTemporary([...subCategoriesTemporary, {...row, CHECK_ORDEN: checked}])
       setCountSelectedSubCategories(subCategoriesTemporary.length + 1);
