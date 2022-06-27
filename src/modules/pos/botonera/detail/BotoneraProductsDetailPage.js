@@ -70,24 +70,22 @@ const BotoneraProductsDetailPage = ({
     });  
   }
 
-  const checkOrdenProducts = (products) => {
+  const checkOrdenProducts = (productsFetch) => {
     const idProducts = [];
-    const idProductsTemporary = [];
     
     //Insertamos los IDS de las products a idProducts
     products.forEach(product => idProducts.push(product.ID_PRODUCTO));
 
-    //Insertamos los IDS de las subCategoriesTemporary a idProductsTemporary
-    subCategoriesTemporary.forEach(product => idProductsTemporary.push(product.ID_PRODUCTO));
-
-    // Le colocamos CHECK_ORDEN: true a todas las subcategorias que coincidan con el ID_SUB_CATEGORIA
-    const newProductsTable = products.map(product => {
+    // Le colocamos CHECK_ORDEN: true a todas las subcategorias que coincidan con el ID_PRODUCTO
+    const newProductsTable = productsFetch.map(product => {
       if(idProducts.includes(product.ID_PRODUCTO)){
           return { ...product, CHECK_ORDEN: true }
         } else {
           return { ...product }
         }
     });
+
+    console.log(newProductsTable);
 
     let values = {
       idProducts,
@@ -122,8 +120,8 @@ const BotoneraProductsDetailPage = ({
         //Insertamos los IDS de las subcategorias temporales a idProductsTemporary
         newProductsTemporary.forEach(productTemporary => idProductsTemporary.push(productTemporary.ID_PRODUCTO));
 
-        /* Le colocamos CHECK_ORDEN: true a todas las subcategorias que coincidan con el ID_PRODUCTO del array idProductsTemporary, asi 
-          podemos seguir marcando subcategorias */
+        /* Le colocamos CHECK_ORDEN: true a todas las productos que coincidan con el ID_PRODUCTO del array idProductsTemporary, asi 
+          podemos seguir marcando productos */
         const newSubCategorieTableTemporary = newProductsTable.map(product => {
           if(idProductsTemporary.includes(product.ID_PRODUCTO)){
               return { ...product, CHECK_ORDEN: true }
@@ -161,7 +159,7 @@ const BotoneraProductsDetailPage = ({
     
     // Retiramos las subcategorias de "subCategories"
     products.forEach(product => {
-      if(product?.ID_PRODUCTO !== categorieRow?.ID_PRODUCTO) {
+      if((product.ID_CATEGORIA !== categorieRow.ID_CATEGORIA) && (product.ID_SUB_CATEGORIA !== subCategorieRow.ID_SUB_CATEGORIA)) {
         productsFilter.push({...product});
       }
     });
@@ -174,10 +172,10 @@ const BotoneraProductsDetailPage = ({
       }
     });
 
-    const unionSubCategories = [...productsFilter, ...newCategorieTable ]; 
+    const unionProducts = [...productsFilter, ...newCategorieTable ]; 
 
     setCountSelectedProducts(newCategorieTable?.length);
-    setProducts(unionSubCategories);
+    setProducts(unionProducts);
     handleClose();
     
     // const idSubCategorie = [];
