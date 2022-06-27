@@ -18,7 +18,6 @@ import Controls from '../../../../framework/components/Controls';
 import { ICON } from '../../../../framework/components/form/icons/Icons';
 import { makeStyles } from "@material-ui/core/styles";
 import { BootstrapDialog, BootstrapDialogTitle } from "../../../../framework/components/form/modal/ModalComponent";
-import { MessageUtil } from '../../../../util/MessageUtil';
 import productos from '../../../../assets/img/botones-producto.png'
 import BotoneraProductsDetailPage from './BotoneraProductsDetailPage';
 
@@ -54,6 +53,12 @@ const BotoneraProductsTableDetailPage = ({
   const handleCloseProduct = () => {
     setModalProducts2(false);
   }
+
+  useEffect(() => {
+    let contador = 0;
+    products.forEach(subcategorie => subcategorie.ID_SUB_CATEGORIA == subCategorieRow?.ID_SUB_CATEGORIA ? contador++ : null);
+    setCountSelectedProducts(contador);
+  }, [modalProducts2]);
 
   return (
     <>
@@ -150,7 +155,6 @@ const BotoneraProductsTableDetailPage = ({
         handleClose={handleCloseProduct}
         products={products}
         setProducts={setProducts}
-        countSelectedProducts={countSelectedProducts}
         setCountSelectedProducts={setCountSelectedProducts}
         categorieRow={categorieRow}
         subCategorieRow={subCategorieRow}
@@ -183,9 +187,11 @@ const TableProducts = ({
   };
 
   const deleteRow = (row) => {
-    const list = products.filter(product => product?.ID_PRODUCTO !== row?.ID_PRODUCTO)
-    setProducts(list);
-    setCountSelectedProducts(list.length);
+    let contador = 0;
+    const listProducts = products.filter(product => product?.ID_PRODUCTO !== row?.ID_PRODUCTO);
+    listProducts.forEach(subcategorie => subcategorie.ID_SUB_CATEGORIA == subCategorieRow?.ID_SUB_CATEGORIA ? contador++ : null); //Obtenemos la cantidad de Productos relacionado a la SubCategoria
+    setCountSelectedProducts(contador);
+    setProducts(listProducts);
   }
 
   const HeaderTableProducts = [

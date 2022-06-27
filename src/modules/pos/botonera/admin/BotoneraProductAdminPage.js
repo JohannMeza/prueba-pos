@@ -70,6 +70,8 @@ const BotoneraProductAdminPage = () => {
 
   const save = () => {
 
+
+
     console.log ({
       FECHA_CREACION: `${DateUtil.getDateFormat()} ${moment().format('HH:mm:ss')}`,
       CATEGORIA: categories,
@@ -83,12 +85,11 @@ const BotoneraProductAdminPage = () => {
       params: {
         FECHA_CREACION: `${DateUtil.getDateFormat()} ${moment().format('HH:mm:ss')}`,
         CATEGORIA: categories,
-        CATEGORIA_LENGTH: categories.length,
         SUB_CATEGORIA: subCategories,
         PRODUCTOS: products,
       },
       fnOk: (resp) => {   
-        console.log(resp);
+
       }
     }); 
   }
@@ -137,6 +138,12 @@ const BotoneraProductAdminPage = () => {
   useEffect(() => {
     setCountSelectedCategories(categories.length)
   }, [categories]);
+
+  useEffect(() => {
+    let contador = 0;
+    subCategories.forEach(subcategorie => subcategorie.ID_CATEGORIA == categorieRow?.ID_CATEGORIA ? contador++ : null);
+    setCountSelectedSubCategories(contador);
+  }, [categorieRow?.ID_CATEGORIA, modalSubCategories]);
 
   useEffect(() => {
     loadListBotoneraProductos(340);
@@ -271,17 +278,21 @@ const BotoneraProductAdminPage = () => {
 const TableCategorias = ({ categories, setCategories, subCategories, setSubCategories, products, setProducts, setCountSelectedCategories, setCategorieRow, setViewSubCategories }) => {
   const classes = useStyles();
 
-  const handleInputTableChange = (e, index) => {
-    const list = [...categories];
-    const { name, value } = e?.target;
-    list[index][name] = value
-    setCategories(list)
+  const handleInputTableChange = (e, idCategorie) => {
+    const { value } = e?.target;
+    const newCategorie = categories.map(categorie => {
+      if(categorie.ID_CATEGORIA == idCategorie)
+        return { ...categorie, BOTON: Number(value) };
+      else
+        return { ...categorie };
+    });
+    setCategories(newCategorie);
   };
 
   const deleteRow = (row) => {
-    const listCategories = categories.filter(categorie => categorie?.ID_CATEGORIA !== row?.ID_CATEGORIA)
-    const listSubCategories = subCategories.filter(subcategorie => subcategorie?.ID_CATEGORIA !== row?.ID_CATEGORIA)
-    const listProducts = products.filter(subcategorie => subcategorie?.ID_CATEGORIA !== row?.ID_CATEGORIA)
+    const listCategories = categories.filter(categorie => categorie?.ID_CATEGORIA !== row?.ID_CATEGORIA);
+    const listSubCategories = subCategories.filter(subcategorie => subcategorie?.ID_CATEGORIA !== row?.ID_CATEGORIA);
+    const listProducts = products.filter(subcategorie => subcategorie?.ID_CATEGORIA !== row?.ID_CATEGORIA);
     setCategories(listCategories);
     setSubCategories(listSubCategories);
     setProducts(listProducts);
@@ -317,7 +328,7 @@ const TableCategorias = ({ categories, setCategories, subCategories, setSubCateg
                         min="0"
                         max='9'
                         name="BOTON"
-                        onChange={(e) => handleInputTableChange(e, i)}
+                        onChange={(e) => handleInputTableChange(e, row?.ID_CATEGORIA)}
                         value={`${row?.BOTON}`}
                       />
                     </div>
@@ -365,16 +376,17 @@ const TableSubCategorias = ({ subCategories, setSubCategories, products, setProd
         return { ...subcategorie };
     });
 
-    console.log(newSubCategorie);
     setSubCategories(newSubCategorie);
   };
 
   const deleteRow = (row) => {
-    const listSubCategorie = subCategories.filter(subcategorie => subcategorie?.ID_SUB_CATEGORIA !== row?.ID_SUB_CATEGORIA)
-    const listProducts = products.filter(subcategorie => subcategorie?.ID_SUB_CATEGORIA !== row?.ID_SUB_CATEGORIA)
+    let contador = 0;
+    const listSubCategorie = subCategories.filter(subcategorie => subcategorie?.ID_SUB_CATEGORIA !== row?.ID_SUB_CATEGORIA);
+    const listProducts = products.filter(subcategorie => subcategorie?.ID_SUB_CATEGORIA !== row?.ID_SUB_CATEGORIA);
+    listSubCategorie.forEach(subcategorie => subcategorie.ID_CATEGORIA == categorieRow?.ID_CATEGORIA ? contador++ : null); //Obtenemos la cantidad de Subcategorias relacionado a la Categoria
+    setCountSelectedSubCategories(contador);
     setSubCategories(listSubCategorie);
     setProducts(listProducts)
-    setCountSelectedSubCategories(listSubCategorie.length);
   }
   
   const headTable = [  
