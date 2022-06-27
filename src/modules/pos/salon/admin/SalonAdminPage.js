@@ -26,16 +26,13 @@ export const SalonAdminPage = memo((props) => {
     const { push } = useHistory();
     const [ form, handleInputChange, reset, setData ] = useForm({ID_TIENDA:0, DESDE: DateUtil.getFirstDate, HASTA: DateUtil.getDateFormat(0), ID_TIENDA_AREA_ALMACEN: 0, ID_ESTADO: 1});
     
-    const [ ambiente, setAmbiente ] = useState(1);
-
-    
-    const [ dataTeclado, setDataTeclado ] = useState({ TEXTO_BUSQUEDA: ""}); // STATE DE INPUTS AL ESCRIBIR
-    const [ nameInputFocus, setNameInputFocus ] = useState(null); // NAME DEL INPUT QUE ESTA EN FOCO
+    const [ mesaSelect, setMesaSelect ] = useState({});
     const [ openTeclado, setOpenTeclado ] = useState(false);
 
     const [ listPisos, setListPisos ] = useState([]);
     const [ listAmbientes, setListAmbientes ] = useState([]);
     const [ piso, setPiso ] = useState(null);
+    const [ listAsignacionMesas, setListAsignacionMesas ] = useState([]);
 
     const { window } = props;
     const [open, setOpen] = useState(false);
@@ -79,13 +76,41 @@ export const SalonAdminPage = memo((props) => {
         });  
     }
 
+    const loadAsignacionMesas = () => {
+        LoadUtil.loadByQueryId({
+            url: EnvConstants.GET_FW_FORM_URL_LIST_BASE(),
+            queryId: 349,
+            fnOk: (resp) => {
+                setListAsignacionMesas(resp.dataList || [])
+            }
+        });  
+    }
+
+    const addMesa = (obj) => {
+        LoadUtil.loadByQueryId({
+            url: EnvConstants.GET_FW_FORM_URL_SAVE_BASE(),
+            queryId: 348,
+            params: {...obj},
+            fnOk: (resp) => {
+                loadAsignacionMesas();
+                setOpen(false);
+                setOpenTeclado(false);
+            }
+        });  
+    }
+
     const nuevoPedido = () => {
         push(`/pos/salon/nuevo-pedido`);
     };
 
-    // useEffect(() => {
-    //     loadPisosByTienda();
-    // }, [])
+    const asignarMesa = (param) => {
+        setOpenTeclado(true);
+        setMesaSelect(param)
+    }
+
+    useEffect(() => {
+        loadAsignacionMesas();
+    }, [])
 
     const headerBar = 
     <Stack spacing={2} justifyContent="center" alignItems="center" direction="row">
@@ -114,7 +139,7 @@ export const SalonAdminPage = memo((props) => {
 
 
     return (
-        <IndexLayout headerBar={(open) && headerBar} footerBar={(!open) && footerBar}>
+        <IndexLayout headerBar={(open) && headerBar} footerBar={(listAsignacionMesas.length > 0) && (!open) && footerBar}>
             <Box sx={{mt: -3}}>
                 <CssBaseline />
                 <Global styles={{ ".MuiDrawer-root > .MuiPaper-root": { height: "100%",  overflow: "visible" } }} />
@@ -143,315 +168,44 @@ export const SalonAdminPage = memo((props) => {
                     </Grid>
                 </Grid>
                 <br/>
-                <Grid container spacing={2} sx={{overflowX: 'auto', height: '470px'}}>
-                    <Grid item xs={12} sx={{ width: '100%', p: 1}}>
-                        <Stack direction="row" spacing={1} alignContent="center" alignItems="center">
-                            <Box sx={{ width: '100%', pl: 3, pr: 3}}>
-                                <Box sx={{width: '5%', height: '72px', top: '23px', float: 'left', borderRadius: '15px 0px 0px 15px', border: 1, borderColor: '#C4C4C4', textAlign: 'center', alignItems: 'center'}}>
-                                    <Stack spacing={2} justifyContent="center" alignItems="center" direction="row" sx={{marginTop: '20px'}}>
-                                        000
-                                    </Stack>
-                                </Box>
-                                <Box sx={{width: '95%', height: '72px', float: 'right', color: '#070942', borderRadius: '0px 15px 15px 0px', borderTop: 1, borderBottom: 1, borderRight: 1, borderLeft: 0, borderColor: '#C4C4C4'}}>
-                                    <Grid container spacing={2} sx={{p: 2}}>
-                                        <Grid item xs={3} sm={3} md={3} lg={3} xl={3} xxl={3} sx={{paddingLeft: '5px'}}>
-                                            <Stack spacing={2} justifyContent="flex-start" alignItems="center" direction="row">
-                                                Nº 00000000000
-                                            </Stack>
-                                            <Stack spacing={2} justifyContent="flex-start" alignItems="center" direction="row">
-                                                <PersonIcon sx={{fontSize: '16px', color: '#070942'}}/> Camarero Name
-                                            </Stack>
-                                        </Grid>
-
-                                        <Grid item xs={3} sm={3} md={3} lg={3} xl={3} xxl={3} sx={{paddingLeft: '5px'}}>
-                                            <Stack spacing={2} justifyContent="flex-start" alignItems="center" direction="row">
-                                                <TimerOutlinedIcon sx={{fontSize: '16px', color: '#070942'}}/> 0h 00 min
-                                            </Stack>
-                                            <Stack spacing={2} justifyContent="flex-start" alignItems="center" direction="row">
-                                                <ListAltIcon sx={{fontSize: '16px', color: '#070942'}}/> 00 productos
-                                            </Stack>
-                                        </Grid>
-
-                                        <Grid item xs={3} sm={3} md={3} lg={3} xl={3} xxl={3} sx={{paddingLeft: '5px'}}>
-                                            <Stack spacing={2} justifyContent="flex-start" alignItems="center" direction="row">
-                                                <GroupIcon sx={{fontSize: '16px', color: '#070942'}}/> 000
-                                            </Stack>
-                                        </Grid>
-
-                                        <Grid item xs={3} sm={3} md={3} lg={3} xl={3} xxl={3} sx={{paddingLeft: '5px', marginTop: '5px'}}>
-                                            <Stack spacing={2} justifyContent="center" alignItems="center" direction="row">
-                                                S/ 000.00
-                                            </Stack>
-                                        </Grid>
-                                    </Grid>
-                                </Box>
-                            </Box>
-                        </Stack>
-                    </Grid>
-                    <Grid item xs={12} sx={{ width: '100%', p: 1}}>
-                        <Stack direction="row" spacing={1} alignContent="center" alignItems="center">
-                            <Box sx={{ width: '100%', pl: 3, pr: 3}}>
-                                <Box sx={{width: '5%', height: '72px', top: '23px', float: 'left', borderRadius: '15px 0px 0px 15px', border: 1, borderColor: '#C4C4C4', textAlign: 'center', alignItems: 'center'}}>
-                                    <Stack spacing={2} justifyContent="center" alignItems="center" direction="row" sx={{marginTop: '20px'}}>
-                                        000
-                                    </Stack>
-                                </Box>
-                                <Box sx={{width: '95%', height: '72px', float: 'right', color: '#070942', borderRadius: '0px 15px 15px 0px', borderTop: 1, borderBottom: 1, borderRight: 1, borderLeft: 0, borderColor: '#C4C4C4'}}>
-                                    <Grid container spacing={2} sx={{p: 2}}>
-                                        <Grid item xs={3} sm={3} md={3} lg={3} xl={3} xxl={3} sx={{paddingLeft: '5px'}}>
-                                            <Stack spacing={2} justifyContent="flex-start" alignItems="center" direction="row">
-                                                Nº 00000000000
-                                            </Stack>
-                                            <Stack spacing={2} justifyContent="flex-start" alignItems="center" direction="row">
-                                                <PersonIcon sx={{fontSize: '16px', color: '#070942'}}/> Camarero Name
-                                            </Stack>
-                                        </Grid>
-
-                                        <Grid item xs={3} sm={3} md={3} lg={3} xl={3} xxl={3} sx={{paddingLeft: '5px'}}>
-                                            <Stack spacing={2} justifyContent="flex-start" alignItems="center" direction="row">
-                                                <TimerOutlinedIcon sx={{fontSize: '16px', color: '#070942'}}/> 0h 00 min
-                                            </Stack>
-                                            <Stack spacing={2} justifyContent="flex-start" alignItems="center" direction="row">
-                                                <ListAltIcon sx={{fontSize: '16px', color: '#070942'}}/> 00 productos
-                                            </Stack>
-                                        </Grid>
-
-                                        <Grid item xs={3} sm={3} md={3} lg={3} xl={3} xxl={3} sx={{paddingLeft: '5px'}}>
-                                            <Stack spacing={2} justifyContent="flex-start" alignItems="center" direction="row">
-                                                <GroupIcon sx={{fontSize: '16px', color: '#070942'}}/> 000
-                                            </Stack>
-                                        </Grid>
-
-                                        <Grid item xs={3} sm={3} md={3} lg={3} xl={3} xxl={3} sx={{paddingLeft: '5px', marginTop: '5px'}}>
-                                            <Stack spacing={2} justifyContent="center" alignItems="center" direction="row">
-                                                S/ 000.00
-                                            </Stack>
-                                        </Grid>
-                                    </Grid>
-                                </Box>
-                            </Box>
-                        </Stack>
-                    </Grid>
-                    <Grid item xs={12} sx={{ width: '100%', p: 1}}>
-                        <Stack direction="row" spacing={1} alignContent="center" alignItems="center">
-                            <Box sx={{ width: '100%', pl: 3, pr: 3}}>
-                                <Box sx={{width: '5%', height: '72px', top: '23px', float: 'left', borderRadius: '15px 0px 0px 15px', border: 1, borderColor: '#C4C4C4', textAlign: 'center', alignItems: 'center'}}>
-                                    <Stack spacing={2} justifyContent="center" alignItems="center" direction="row" sx={{marginTop: '20px'}}>
-                                        000
-                                    </Stack>
-                                </Box>
-                                <Box sx={{width: '95%', height: '72px', float: 'right', color: '#070942', borderRadius: '0px 15px 15px 0px', borderTop: 1, borderBottom: 1, borderRight: 1, borderLeft: 0, borderColor: '#C4C4C4'}}>
-                                    <Grid container spacing={2} sx={{p: 2}}>
-                                        <Grid item xs={3} sm={3} md={3} lg={3} xl={3} xxl={3} sx={{paddingLeft: '5px'}}>
-                                            <Stack spacing={2} justifyContent="flex-start" alignItems="center" direction="row">
-                                                Nº 00000000000
-                                            </Stack>
-                                            <Stack spacing={2} justifyContent="flex-start" alignItems="center" direction="row">
-                                                <PersonIcon sx={{fontSize: '16px', color: '#070942'}}/> Camarero Name
-                                            </Stack>
-                                        </Grid>
-
-                                        <Grid item xs={3} sm={3} md={3} lg={3} xl={3} xxl={3} sx={{paddingLeft: '5px'}}>
-                                            <Stack spacing={2} justifyContent="flex-start" alignItems="center" direction="row">
-                                                <TimerOutlinedIcon sx={{fontSize: '16px', color: '#070942'}}/> 0h 00 min
-                                            </Stack>
-                                            <Stack spacing={2} justifyContent="flex-start" alignItems="center" direction="row">
-                                                <ListAltIcon sx={{fontSize: '16px', color: '#070942'}}/> 00 productos
-                                            </Stack>
-                                        </Grid>
-
-                                        <Grid item xs={3} sm={3} md={3} lg={3} xl={3} xxl={3} sx={{paddingLeft: '5px'}}>
-                                            <Stack spacing={2} justifyContent="flex-start" alignItems="center" direction="row">
-                                                <GroupIcon sx={{fontSize: '16px', color: '#070942'}}/> 000
-                                            </Stack>
-                                        </Grid>
-
-                                        <Grid item xs={3} sm={3} md={3} lg={3} xl={3} xxl={3} sx={{paddingLeft: '5px', marginTop: '5px'}}>
-                                            <Stack spacing={2} justifyContent="center" alignItems="center" direction="row">
-                                                S/ 000.00
-                                            </Stack>
-                                        </Grid>
-                                    </Grid>
-                                </Box>
-                            </Box>
-                        </Stack>
-                    </Grid>
-                    <Grid item xs={12} sx={{ width: '100%', p: 1}}>
-                        <Stack direction="row" spacing={1} alignContent="center" alignItems="center">
-                            <Box sx={{ width: '100%', pl: 3, pr: 3}}>
-                                <Box sx={{width: '5%', height: '72px', top: '23px', float: 'left', borderRadius: '15px 0px 0px 15px', border: 1, borderColor: '#C4C4C4', textAlign: 'center', alignItems: 'center'}}>
-                                    <Stack spacing={2} justifyContent="center" alignItems="center" direction="row" sx={{marginTop: '20px'}}>
-                                        000
-                                    </Stack>
-                                </Box>
-                                <Box sx={{width: '95%', height: '72px', float: 'right', color: '#070942', borderRadius: '0px 15px 15px 0px', borderTop: 1, borderBottom: 1, borderRight: 1, borderLeft: 0, borderColor: '#C4C4C4'}}>
-                                    <Grid container spacing={2} sx={{p: 2}}>
-                                        <Grid item xs={3} sm={3} md={3} lg={3} xl={3} xxl={3} sx={{paddingLeft: '5px'}}>
-                                            <Stack spacing={2} justifyContent="flex-start" alignItems="center" direction="row">
-                                                Nº 00000000000
-                                            </Stack>
-                                            <Stack spacing={2} justifyContent="flex-start" alignItems="center" direction="row">
-                                                <PersonIcon sx={{fontSize: '16px', color: '#070942'}}/> Camarero Name
-                                            </Stack>
-                                        </Grid>
-
-                                        <Grid item xs={3} sm={3} md={3} lg={3} xl={3} xxl={3} sx={{paddingLeft: '5px'}}>
-                                            <Stack spacing={2} justifyContent="flex-start" alignItems="center" direction="row">
-                                                <TimerOutlinedIcon sx={{fontSize: '16px', color: '#070942'}}/> 0h 00 min
-                                            </Stack>
-                                            <Stack spacing={2} justifyContent="flex-start" alignItems="center" direction="row">
-                                                <ListAltIcon sx={{fontSize: '16px', color: '#070942'}}/> 00 productos
-                                            </Stack>
-                                        </Grid>
-
-                                        <Grid item xs={3} sm={3} md={3} lg={3} xl={3} xxl={3} sx={{paddingLeft: '5px'}}>
-                                            <Stack spacing={2} justifyContent="flex-start" alignItems="center" direction="row">
-                                                <GroupIcon sx={{fontSize: '16px', color: '#070942'}}/> 000
-                                            </Stack>
-                                        </Grid>
-
-                                        <Grid item xs={3} sm={3} md={3} lg={3} xl={3} xxl={3} sx={{paddingLeft: '5px', marginTop: '5px'}}>
-                                            <Stack spacing={2} justifyContent="center" alignItems="center" direction="row">
-                                                S/ 000.00
-                                            </Stack>
-                                        </Grid>
-                                    </Grid>
-                                </Box>
-                            </Box>
-                        </Stack>
-                    </Grid>
-                    <Grid item xs={12} sx={{ width: '100%', p: 1}}>
-                        <Stack direction="row" spacing={1} alignContent="center" alignItems="center">
-                            <Box sx={{ width: '100%', pl: 3, pr: 3}}>
-                                <Box sx={{width: '5%', height: '72px', top: '23px', float: 'left', borderRadius: '15px 0px 0px 15px', border: 1, borderColor: '#C4C4C4', textAlign: 'center', alignItems: 'center'}}>
-                                    <Stack spacing={2} justifyContent="center" alignItems="center" direction="row" sx={{marginTop: '20px'}}>
-                                        000
-                                    </Stack>
-                                </Box>
-                                <Box sx={{width: '95%', height: '72px', float: 'right', color: '#070942', borderRadius: '0px 15px 15px 0px', borderTop: 1, borderBottom: 1, borderRight: 1, borderLeft: 0, borderColor: '#C4C4C4'}}>
-                                    <Grid container spacing={2} sx={{p: 2}}>
-                                        <Grid item xs={3} sm={3} md={3} lg={3} xl={3} xxl={3} sx={{paddingLeft: '5px'}}>
-                                            <Stack spacing={2} justifyContent="flex-start" alignItems="center" direction="row">
-                                                Nº 00000000000
-                                            </Stack>
-                                            <Stack spacing={2} justifyContent="flex-start" alignItems="center" direction="row">
-                                                <PersonIcon sx={{fontSize: '16px', color: '#070942'}}/> Camarero Name
-                                            </Stack>
-                                        </Grid>
-
-                                        <Grid item xs={3} sm={3} md={3} lg={3} xl={3} xxl={3} sx={{paddingLeft: '5px'}}>
-                                            <Stack spacing={2} justifyContent="flex-start" alignItems="center" direction="row">
-                                                <TimerOutlinedIcon sx={{fontSize: '16px', color: '#070942'}}/> 0h 00 min
-                                            </Stack>
-                                            <Stack spacing={2} justifyContent="flex-start" alignItems="center" direction="row">
-                                                <ListAltIcon sx={{fontSize: '16px', color: '#070942'}}/> 00 productos
-                                            </Stack>
-                                        </Grid>
-
-                                        <Grid item xs={3} sm={3} md={3} lg={3} xl={3} xxl={3} sx={{paddingLeft: '5px'}}>
-                                            <Stack spacing={2} justifyContent="flex-start" alignItems="center" direction="row">
-                                                <GroupIcon sx={{fontSize: '16px', color: '#070942'}}/> 000
-                                            </Stack>
-                                        </Grid>
-
-                                        <Grid item xs={3} sm={3} md={3} lg={3} xl={3} xxl={3} sx={{paddingLeft: '5px', marginTop: '5px'}}>
-                                            <Stack spacing={2} justifyContent="center" alignItems="center" direction="row">
-                                                S/ 000.00
-                                            </Stack>
-                                        </Grid>
-                                    </Grid>
-                                </Box>
-                            </Box>
-                        </Stack>
-                    </Grid>
-                    <Grid item xs={12} sx={{ width: '100%', p: 1}}>
-                        <Stack direction="row" spacing={1} alignContent="center" alignItems="center">
-                            <Box sx={{ width: '100%', pl: 3, pr: 3}}>
-                                <Box sx={{width: '5%', height: '72px', top: '23px', float: 'left', borderRadius: '15px 0px 0px 15px', border: 1, borderColor: '#C4C4C4', textAlign: 'center', alignItems: 'center'}}>
-                                    <Stack spacing={2} justifyContent="center" alignItems="center" direction="row" sx={{marginTop: '20px'}}>
-                                        000
-                                    </Stack>
-                                </Box>
-                                <Box sx={{width: '95%', height: '72px', float: 'right', color: '#070942', borderRadius: '0px 15px 15px 0px', borderTop: 1, borderBottom: 1, borderRight: 1, borderLeft: 0, borderColor: '#C4C4C4'}}>
-                                    <Grid container spacing={2} sx={{p: 2}}>
-                                        <Grid item xs={3} sm={3} md={3} lg={3} xl={3} xxl={3} sx={{paddingLeft: '5px'}}>
-                                            <Stack spacing={2} justifyContent="flex-start" alignItems="center" direction="row">
-                                                Nº 00000000000
-                                            </Stack>
-                                            <Stack spacing={2} justifyContent="flex-start" alignItems="center" direction="row">
-                                                <PersonIcon sx={{fontSize: '16px', color: '#070942'}}/> Camarero Name
-                                            </Stack>
-                                        </Grid>
-
-                                        <Grid item xs={3} sm={3} md={3} lg={3} xl={3} xxl={3} sx={{paddingLeft: '5px'}}>
-                                            <Stack spacing={2} justifyContent="flex-start" alignItems="center" direction="row">
-                                                <TimerOutlinedIcon sx={{fontSize: '16px', color: '#070942'}}/> 0h 00 min
-                                            </Stack>
-                                            <Stack spacing={2} justifyContent="flex-start" alignItems="center" direction="row">
-                                                <ListAltIcon sx={{fontSize: '16px', color: '#070942'}}/> 00 productos
-                                            </Stack>
-                                        </Grid>
-
-                                        <Grid item xs={3} sm={3} md={3} lg={3} xl={3} xxl={3} sx={{paddingLeft: '5px'}}>
-                                            <Stack spacing={2} justifyContent="flex-start" alignItems="center" direction="row">
-                                                <GroupIcon sx={{fontSize: '16px', color: '#070942'}}/> 000
-                                            </Stack>
-                                        </Grid>
-
-                                        <Grid item xs={3} sm={3} md={3} lg={3} xl={3} xxl={3} sx={{paddingLeft: '5px', marginTop: '5px'}}>
-                                            <Stack spacing={2} justifyContent="center" alignItems="center" direction="row">
-                                                S/ 000.00
-                                            </Stack>
-                                        </Grid>
-                                    </Grid>
-                                </Box>
-                            </Box>
-                        </Stack>
-                    </Grid>
-                    <Grid item xs={12} sx={{ width: '100%', p: 1}}>
-                        <Stack direction="row" spacing={1} alignContent="center" alignItems="center">
-                            <Box sx={{ width: '100%', pl: 3, pr: 3}}>
-                                <Box sx={{width: '5%', height: '72px', top: '23px', float: 'left', borderRadius: '15px 0px 0px 15px', border: 1, borderColor: '#C4C4C4', textAlign: 'center', alignItems: 'center'}}>
-                                    <Stack spacing={2} justifyContent="center" alignItems="center" direction="row" sx={{marginTop: '20px'}}>
-                                        000
-                                    </Stack>
-                                </Box>
-                                <Box sx={{width: '95%', height: '72px', float: 'right', color: '#070942', borderRadius: '0px 15px 15px 0px', borderTop: 1, borderBottom: 1, borderRight: 1, borderLeft: 0, borderColor: '#C4C4C4'}}>
-                                    <Grid container spacing={2} sx={{p: 2}}>
-                                        <Grid item xs={3} sm={3} md={3} lg={3} xl={3} xxl={3} sx={{paddingLeft: '5px'}}>
-                                            <Stack spacing={2} justifyContent="flex-start" alignItems="center" direction="row">
-                                                Nº 00000000000
-                                            </Stack>
-                                            <Stack spacing={2} justifyContent="flex-start" alignItems="center" direction="row">
-                                                <PersonIcon sx={{fontSize: '16px', color: '#070942'}}/> Camarero Name
-                                            </Stack>
-                                        </Grid>
-
-                                        <Grid item xs={3} sm={3} md={3} lg={3} xl={3} xxl={3} sx={{paddingLeft: '5px'}}>
-                                            <Stack spacing={2} justifyContent="flex-start" alignItems="center" direction="row">
-                                                <TimerOutlinedIcon sx={{fontSize: '16px', color: '#070942'}}/> 0h 00 min
-                                            </Stack>
-                                            <Stack spacing={2} justifyContent="flex-start" alignItems="center" direction="row">
-                                                <ListAltIcon sx={{fontSize: '16px', color: '#070942'}}/> 00 productos
-                                            </Stack>
-                                        </Grid>
-
-                                        <Grid item xs={3} sm={3} md={3} lg={3} xl={3} xxl={3} sx={{paddingLeft: '5px'}}>
-                                            <Stack spacing={2} justifyContent="flex-start" alignItems="center" direction="row">
-                                                <GroupIcon sx={{fontSize: '16px', color: '#070942'}}/> 000
-                                            </Stack>
-                                        </Grid>
-
-                                        <Grid item xs={3} sm={3} md={3} lg={3} xl={3} xxl={3} sx={{paddingLeft: '5px', marginTop: '5px'}}>
-                                            <Stack spacing={2} justifyContent="center" alignItems="center" direction="row">
-                                                S/ 000.00
-                                            </Stack>
-                                        </Grid>
-                                    </Grid>
-                                </Box>
-                            </Box>
-                        </Stack>
-                    </Grid>
+                <Grid container justifyContent="center" sx={{ padding: "5px", gap: "25px", height: "520px", overflow: "auto" }} className="scrollbar-box">
+                    {
+                        (listAsignacionMesas.length > 0) &&
+                        listAsignacionMesas.map((x,i) => (
+                        <Grid item xs={12} key={i} sx={{ borderRadius: "15px", boxShadow: "0 4px 4px 0 rgba(0,0,0,.25)", border: "1px solid #ccc" }}>
+                            <Grid container sx={{ padding: "5px" }} className="color-principal">
+                            <Grid item xs={6}>
+                                <Grid container>
+                                <Grid item xs={2} sx={{ display: "flex", justifyContent: "center", alignItems: "center", borderRight: "1px solid #ccc" }}>{[i+1]}</Grid>
+                                <Grid item xs={8} sx={{ padding: "10px" }}>
+                                    <Box className="color-principal">{x.CORRELATIVO}</Box>
+                                    <Box className="color-principal" sx={{ display: "flex", alignItems: "center", gap: "5px" }}>{ICON.PERSON}{x.CAMARERO}</Box>
+                                </Grid>
+                                <Grid item xs={2} sx={{ padding: "10px" }}>
+                                    {/* <Controls.ButtonIconComponent icon={ICON.EDIT} title="Editar" onClick={() => setOpenModalCamareros(true)} /> */}
+                                </Grid>
+                                </Grid> 
+                            </Grid> 
+            
+                            <Grid item xs={6}>
+                                <Grid container>
+                                <Grid item xs={5} sx={{ padding: "10px" }}>
+                                    <Box className="color-principal" sx={{ display: "flex", alignItems: "center", gap: "5px" }}>{ICON.TIMER_OUTLINE} {x.HORA}h {x.MINUTOS} min</Box>
+                                    <Box className="color-principal" sx={{ display: "flex", alignItems: "center", gap: "5px" }}>{ICON.PERSON}{x.CANTIDAD_PRODUCTOS}</Box>
+                                </Grid>
+                                <Grid item xs={3} sx={{ display: "flex", padding: "10px", alignItems: "center" }}>
+                                    <Box className="color-principal" sx={{ display: "flex", alignItems: "center", gap: "5px" }}>{ICON.PERSON}{x.CANTIDAD_CLIENTES}</Box>
+                                </Grid>
+                                <Grid item xs={4} sx={{ display: "flex", padding: "10px", alignItems: "center" }}>
+                                    <Box className="color-principal"> S/ {x.TOTAL}</Box>
+                                </Grid>
+                                </Grid> 
+                            </Grid> 
+                            </Grid>
+                        </Grid>
+                        ))
+                    }
+                    
                 </Grid>
 
                 <SwipeableDrawer
@@ -503,7 +257,7 @@ export const SalonAdminPage = memo((props) => {
                                                         (JSON.parse(x?.MESAS).length > 0) &&
                                                         JSON.parse(x?.MESAS).map((m) => (
                                                             <Grid key={UserUtil.getKey()} item xs={12} sm={6} md={3} lg={3} xl={3} xxl={3}>
-                                                                <Box key={UserUtil.newId()} sx={{ width: '100px', height: '60px', border: 1, borderColor: '#C4C4C4', borderRadius: '10px 10px 10px 10px', textAlign: 'center', alignItems: 'center', p: 1 }} onClick={ () => setOpenTeclado(true)}>
+                                                                <Box key={UserUtil.newId()} sx={{ width: '100px', height: '60px', border: 1, borderColor: '#C4C4C4', borderRadius: '10px 10px 10px 10px', textAlign: 'center', alignItems: 'center', p: 1 }} onClick={ () => asignarMesa(m)}>
                                                                     <Box key={UserUtil.newId()} sx={{fontSize: '18px', textAlign: 'center', alignItems: 'center', fontWeight: '500', fontStyle: 'bold', color: '#070942'}}>
                                                                         {m.NOMBRE}
                                                                     </Box>
@@ -546,13 +300,13 @@ export const SalonAdminPage = memo((props) => {
                 </SwipeableDrawer>
             </Box>
 
-            <ModalElegirMesa handleOpen={openTeclado} handleClose={() => setOpenTeclado(false)} />
+            <ModalElegirMesa handleOpen={openTeclado} handleClose={() => setOpenTeclado(false)} params={mesaSelect} addMesa={e => addMesa(e)}/>
         </IndexLayout>
     );
 });
 
-const ModalElegirMesa = ({handleOpen, handleClose, params}) => {
-    const [ data, setData ] = useState({ID_CANAL_VENTA: 0, CANTIDAD: 0});
+const ModalElegirMesa = ({handleOpen, handleClose, params, addMesa}) => {
+    const [ data, setData ] = useState({ID_CANAL_VENTA: 0, CANTIDAD_CLIENTES: 0});
     const [ canalVenta, setCanalVenta ] = useState([]);
 
     const loadCanalVenta = () => {
@@ -566,7 +320,9 @@ const ModalElegirMesa = ({handleOpen, handleClose, params}) => {
     }
 
     const handleEnter = () => {
-        console.log(data);
+        if(addMesa){
+            addMesa({...data, ID_MESA: params.ID_MESA})
+        }
     }
 
     useEffect(() => {
@@ -593,7 +349,7 @@ const ModalElegirMesa = ({handleOpen, handleClose, params}) => {
                         </Grid>
                     </Box>
                     <Box>
-                        <KeyNumeric value={data.CANTIDAD} onChange={(value) => setData({...data, CANTIDAD: value})} onEnter={handleEnter}/>
+                        <KeyNumeric value={data.CANTIDAD_CLIENTES} onChange={(value) => setData({...data, CANTIDAD_CLIENTES: value})} onEnter={handleEnter}/>
                     </Box>
                 </Grid>
             </Grid>
