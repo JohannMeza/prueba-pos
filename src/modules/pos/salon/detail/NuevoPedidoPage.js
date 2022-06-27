@@ -14,6 +14,8 @@ import { List_Filtros } from "../../../../constants/combosConstants";
 import { MessageUtil } from '../../../../util/MessageUtil';
 import TomaPedido  from '../../components/TomaPedido';
 import Modificadores from "../../components/Modificadores";
+import CategorySubcategory from "../../components/CategorySubcategory";
+import TomaPedido from "../../components/TomaPedido";
 
 export const NuevoPedidoPage = memo(() => {
     //Con el context accederemos a los permisos o roles, tambien al loader general para cargas
@@ -21,6 +23,7 @@ export const NuevoPedidoPage = memo(() => {
     const [ list, setList ] = useState([]);
     const [ pagination, setPagination ] = useState( { rowsPerPage: 10, page: 0, total: 0 } );
     const [ ambiente, setAmbiente ] = useState(1);
+    const [productos, setProductos] = useState([])
     const { push } = useHistory();
 
 
@@ -76,73 +79,17 @@ export const NuevoPedidoPage = memo(() => {
         <IndexLayout footerBar={footerBar} headerBar={headerBar}>
             <Grid container spacing={1}>
   
-                <TomaPedido />
+                {/* <TomaPedido /> */}
+                <TomaPedido
+                productos={productos}
+                setProductos={setProductos}
+                />
   
                 
-                <Grid item xs={6}>
-                    <Paper sx={{ display: "flex", flexDirection: "column", justifyContent: "space-between", height: "100%" }}>
-                        <Box>
-                            <Box>
-                                <Controls.InputSearchComponent
-                                label="Ingresa Texto de Búsqueda"
-                                name="TEXTO_BUSQUEDA"
-                                icon={ICON.SEARCH}
-                                />
-                            </Box>
-                            <Box>
-                                <Stack direction="row" sx={{ flexWrap: "wrap" }}>
-                                    <Box sx={{width: '20%', height: '68px', background: '#D6D8F9',  textAlign:'center',  outline: 'solid 1px #ccc', cursor: 'pointer', userSelect: 'none', '&:hover': {background: '#070942', color: '#fff'} }} onClick={onClickGrupo}>GRUPO</Box>
-                                    <Box sx={{width: '20%', height: '68px', background: '#D6D8F9',  textAlign:'center',  outline: 'solid 1px #ccc', cursor: 'pointer', userSelect: 'none', '&:hover': {background: '#070942', color: '#fff'} }} onClick={onClickGrupo}>GRUPO</Box>
-                                    <Box sx={{width: '20%', height: '68px', background: '#D6D8F9',  textAlign:'center',  outline: 'solid 1px #ccc', cursor: 'pointer', userSelect: 'none', '&:hover': {background: '#070942', color: '#fff'} }} onClick={onClickGrupo}>GRUPO</Box>
-                                    <Box sx={{width: '20%', height: '68px', background: '#D6D8F9',  textAlign:'center',  outline: 'solid 1px #ccc', cursor: 'pointer', userSelect: 'none', '&:hover': {background: '#070942', color: '#fff'} }} onClick={onClickGrupo}>GRUPO</Box>
-                                    <Box sx={{width: '20%', height: '68px', background: '#D6D8F9',  textAlign:'center',  outline: 'solid 1px #ccc', cursor: 'pointer', userSelect: 'none', '&:hover': {background: '#070942', color: '#fff'} }} onClick={onClickGrupo}>GRUPO</Box>
-                                    <Box sx={{width: '20%', height: '68px', background: '#D6D8F9',  textAlign:'center',  outline: 'solid 1px #ccc', cursor: 'pointer', userSelect: 'none', '&:hover': {background: '#070942', color: '#fff'} }} onClick={onClickGrupo}>GRUPO</Box>
-                                    <Box sx={{width: '20%', height: '68px', background: '#D6D8F9',  textAlign:'center',  outline: 'solid 1px #ccc', cursor: 'pointer', userSelect: 'none', '&:hover': {background: '#070942', color: '#fff'} }} onClick={onClickGrupo}>GRUPO</Box>
-                                    <Box sx={{width: '20%', height: '68px', background: '#D6D8F9',  textAlign:'center',  outline: 'solid 1px #ccc', cursor: 'pointer', userSelect: 'none', '&:hover': {background: '#070942', color: '#fff'} }} onClick={onClickGrupo}>GRUPO</Box>
-                                    <Box sx={{width: '20%', height: '68px', background: '#D6D8F9',  textAlign:'center',  outline: 'solid 1px #ccc', cursor: 'pointer', userSelect: 'none', '&:hover': {background: '#070942', color: '#fff'} }} onClick={onClickGrupo}>GRUPO</Box>
-                                    <Box sx={{width: '20%', height: '68px', background: '#D6D8F9',  textAlign:'center',  outline: 'solid 1px #ccc', cursor: 'pointer', userSelect: 'none', '&:hover': {background: '#070942', color: '#fff'} }} onClick={onClickGrupo}>VER MÁS</Box>
-                                </Stack>
-                            </Box>
-                            <br/>
-                            <Box sx={(openGrupo) ? {display: 'block'} : {display: 'none'}}>
-                                <Stack direction="row" sx={{ flexWrap: "wrap" }}>
-                                    <Box sx={{width: '20%', padding: '25px 0', background: '#D6D8F9',  textAlign:'center',  outline: 'solid 1px #ccc', cursor: 'pointer', userSelect: 'none', '&:hover': {background: '#FEFAF2', color: '#fff'} }} onClick={onClickSubGrupo}>SUB GRUPOS</Box>
-                                    <Box sx={{width: '20%', padding: '25px 0', background: '#D6D8F9',  textAlign:'center',  outline: 'solid 1px #ccc', cursor: 'pointer', userSelect: 'none', '&:hover': {background: '#FEFAF2', color: '#fff'} }} onClick={onClickSubGrupo}>SUB GRUPOS</Box>
-                                    <Box sx={{width: '20%', padding: '25px 0', background: '#D6D8F9',  textAlign:'center',  outline: 'solid 1px #ccc', cursor: 'pointer', userSelect: 'none', '&:hover': {background: '#FEFAF2', color: '#fff'} }} onClick={onClickSubGrupo}>SUB GRUPOS</Box>
-                                    <Box sx={{width: '20%', padding: '25px 0', background: '#D6D8F9',  textAlign:'center',  outline: 'solid 1px #ccc', cursor: 'pointer', userSelect: 'none', '&:hover': {background: '#FEFAF2', color: '#fff'} }} onClick={onClickSubGrupo}>SUB GRUPOS</Box>
-                                    <Box sx={{width: '20%', padding: '25px 0', background: '#D6D8F9',  textAlign:'center',  outline: 'solid 1px #ccc', cursor: 'pointer', userSelect: 'none', '&:hover': {background: '#FEFAF2', color: '#fff'} }} onClick={onClickSubGrupo}>SUB GRUPOS</Box>
-                                    <Box sx={{width: '20%', padding: '25px 0', background: '#D6D8F9',  textAlign:'center',  outline: 'solid 1px #ccc', cursor: 'pointer', userSelect: 'none', '&:hover': {background: '#FEFAF2', color: '#fff'} }} onClick={onClickSubGrupo}>SUB GRUPOS</Box>
-                                    <Box sx={{width: '20%', padding: '25px 0', background: '#D6D8F9',  textAlign:'center',  outline: 'solid 1px #ccc', cursor: 'pointer', userSelect: 'none', '&:hover': {background: '#FEFAF2', color: '#fff'} }} onClick={onClickSubGrupo}>SUB GRUPOS</Box>
-                                    <Box sx={{width: '20%', padding: '25px 0', background: '#D6D8F9',  textAlign:'center',  outline: 'solid 1px #ccc', cursor: 'pointer', userSelect: 'none', '&:hover': {background: '#FEFAF2', color: '#fff'} }} onClick={onClickSubGrupo}>SUB GRUPOS</Box>
-                                    <Box sx={{width: '20%', padding: '25px 0', background: '#D6D8F9',  textAlign:'center',  outline: 'solid 1px #ccc', cursor: 'pointer', userSelect: 'none', '&:hover': {background: '#FEFAF2', color: '#fff'} }} onClick={onClickSubGrupo}>SUB GRUPOS</Box>
-                                    <Box sx={{width: '20%', padding: '25px 0', background: '#D6D8F9',  textAlign:'center',  outline: 'solid 1px #ccc', cursor: 'pointer', userSelect: 'none', '&:hover': {background: '#FEFAF2', color: '#fff'} }} onClick={onClickSubGrupo}>VER MÁS</Box>
-                                </Stack>
-                            </Box>
-                            <br/>
-                            <Box sx={(openSubGrupo) ? {display: 'block'} : {display: 'none'}}>
-                                <Stack direction="row" sx={{ flexWrap: "wrap" }}>
-                                    <Box sx={{width: '20%', padding: '25px 0',  textAlign:'center',  outline: 'solid 1px #ccc', cursor: 'pointer', userSelect: 'none', '&:hover': {background: '#070942', color: '#fff'} }}>PRODUCTOS</Box>
-                                    <Box sx={{width: '20%', padding: '25px 0',  textAlign:'center',  outline: 'solid 1px #ccc', cursor: 'pointer', userSelect: 'none', '&:hover': {background: '#070942', color: '#fff'} }}>PRODUCTOS</Box>
-                                    <Box sx={{width: '20%', padding: '25px 0',  textAlign:'center',  outline: 'solid 1px #ccc', cursor: 'pointer', userSelect: 'none', '&:hover': {background: '#070942', color: '#fff'} }}>PRODUCTOS</Box>
-                                    <Box sx={{width: '20%', padding: '25px 0',  textAlign:'center',  outline: 'solid 1px #ccc', cursor: 'pointer', userSelect: 'none', '&:hover': {background: '#070942', color: '#fff'} }}>PRODUCTOS</Box>
-                                    <Box sx={{width: '20%', padding: '25px 0',  textAlign:'center',  outline: 'solid 1px #ccc', cursor: 'pointer', userSelect: 'none', '&:hover': {background: '#070942', color: '#fff'} }}>PRODUCTOS</Box>
-                                    <Box sx={{width: '20%', padding: '25px 0',  textAlign:'center',  outline: 'solid 1px #ccc', cursor: 'pointer', userSelect: 'none', '&:hover': {background: '#070942', color: '#fff'} }}>PRODUCTOS</Box>
-                                    <Box sx={{width: '20%', padding: '25px 0',  textAlign:'center',  outline: 'solid 1px #ccc', cursor: 'pointer', userSelect: 'none', '&:hover': {background: '#070942', color: '#fff'} }}>PRODUCTOS</Box>
-                                    <Box sx={{width: '20%', padding: '25px 0',  textAlign:'center',  outline: 'solid 1px #ccc', cursor: 'pointer', userSelect: 'none', '&:hover': {background: '#070942', color: '#fff'} }}>PRODUCTOS</Box>
-                                    <Box sx={{width: '20%', padding: '25px 0',  textAlign:'center',  outline: 'solid 1px #ccc', cursor: 'pointer', userSelect: 'none', '&:hover': {background: '#070942', color: '#fff'} }}>PRODUCTOS</Box>
-                                    <Box sx={{width: '20%', padding: '25px 0',  textAlign:'center',  outline: 'solid 1px #ccc', cursor: 'pointer', userSelect: 'none', '&:hover': {background: '#070942', color: '#fff'} }}>PRODUCTOS</Box>
-                                    <Box sx={{width: '20%', padding: '25px 0',  textAlign:'center',  outline: 'solid 1px #ccc', cursor: 'pointer', userSelect: 'none', '&:hover': {background: '#070942', color: '#fff'} }}>PRODUCTOS</Box>
-                                    <Box sx={{width: '20%', padding: '25px 0',  textAlign:'center',  outline: 'solid 1px #ccc', cursor: 'pointer', userSelect: 'none', '&:hover': {background: '#070942', color: '#fff'} }}>PRODUCTOS</Box>
-                                    <Box sx={{width: '20%', padding: '25px 0',  textAlign:'center',  outline: 'solid 1px #ccc', cursor: 'pointer', userSelect: 'none', '&:hover': {background: '#070942', color: '#fff'} }}>PRODUCTOS</Box>
-                                    <Box sx={{width: '20%', padding: '25px 0',  textAlign:'center',  outline: 'solid 1px #ccc', cursor: 'pointer', userSelect: 'none', '&:hover': {background: '#070942', color: '#fff'} }}>PRODUCTOS</Box>
-                                    <Box sx={{width: '20%', padding: '25px 0',  textAlign:'center',  outline: 'solid 1px #ccc', cursor: 'pointer', userSelect: 'none', '&:hover': {background: '#070942', color: '#fff'} }}>VER MÁS</Box>
-                                </Stack>
-                            </Box>
-                        </Box>
-
-                        
-                    </Paper>
-                    </Grid>
+                <CategorySubcategory
+                productos={productos}
+                setProductos={setProductos}
+                />
             </Grid>            
          </IndexLayout>
     );
