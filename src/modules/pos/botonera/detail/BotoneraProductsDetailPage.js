@@ -50,8 +50,9 @@ const BotoneraProductsDetailPage = ({
   subCategorieRow,
 }) => {
   const [ listSubCategories, setListSubCategories ] = useState([]);
-  const [ listSubCategoriesTable, setListSubCategoriesTable ] = useState([]);
-  const [ subCategoriesTemporary, setSubCategoriesTemporary ] = useState([]);
+  const [ listProductsTable, setListProductsTable ] = useState([]);
+  const [ subProductsTemporary, setProductsTemporary ] = useState([]);
+  const [ idProductsCanceled, setIdProductsCanceled ] = useState([]);
   const [ subCategorieSelected, setSubCategorieSelected ] = useState(0);
   const [countSelectedProductsModal, setCountSelectedProductsModal] = useState(0);
   const [ pagination, setPagination ] = useState( { rowsPerPage: 10, page: 0, total: 0 } );
@@ -74,7 +75,13 @@ const BotoneraProductsDetailPage = ({
     const idProducts = [];
     
     //Insertamos los IDS de las products a idProducts
-    products.forEach(product => idProducts.push(product.ID_PRODUCTO));
+    // products.forEach(product => idProducts.push(product.ID_PRODUCTO));
+
+    //Insertamos los IDS de las products a idProducts
+    products.forEach(subcategorie => {
+      if(!idProductsCanceled.includes(subcategorie.ID_PRODUCTO)) 
+      idProducts.push(subcategorie.ID_PRODUCTO);
+    });
 
     // Le colocamos CHECK_ORDEN: true a todas las subcategorias que coincidan con el ID_PRODUCTO
     const newProductsTable = productsFetch.map(product => {
@@ -115,7 +122,7 @@ const BotoneraProductsDetailPage = ({
 
         const { idProducts, newProductsTable } = checkOrdenProducts(productsFetch);
         const idProductsTemporary = [];
-        const newProductsTemporary = [...subCategoriesTemporary];
+        const newProductsTemporary = [...subProductsTemporary];
 
         //Insertamos los IDS de las subcategorias temporales a idProductsTemporary
         newProductsTemporary.forEach(productTemporary => idProductsTemporary.push(productTemporary.ID_PRODUCTO));
@@ -139,8 +146,8 @@ const BotoneraProductsDetailPage = ({
         });
         
 
-        setListSubCategoriesTable(newSubCategorieTableTemporary);
-        setSubCategoriesTemporary(newProductsTemporary);
+        setListProductsTable(newSubCategorieTableTemporary);
+        setProductsTemporary(newProductsTemporary);
         setPagination({total: resp.total, page, rowsPerPage});
       }
     });
@@ -164,7 +171,7 @@ const BotoneraProductsDetailPage = ({
       }
     });
 
-    const newCategorieTable = subCategoriesTemporary.map(product => {
+    const newCategorieTable = subProductsTemporary.map(product => {
       return {
         ...product,
         BOTON: 0,
@@ -186,7 +193,7 @@ const BotoneraProductsDetailPage = ({
     //   }
     // });
 
-    // const newCategorieTable = subCategoriesTemporary.map(product => {
+    // const newCategorieTable = subProductsTemporary.map(product => {
     //   return {
     //     ...product,
     //     BOTON: 0,
@@ -269,17 +276,19 @@ const BotoneraProductsDetailPage = ({
             </Paper>
           </Grid>
           <TableProducts
-            // list={listSubCategoriesTable}
-            list={listSubCategoriesTable}
-            setList={setListSubCategoriesTable}
+            // list={listProductsTable}
+            list={listProductsTable}
+            setList={setListProductsTable}
             total={pagination.total} 
             rowsPerPage={pagination.rowsPerPage} 
             page={pagination.page}
             onChangePage={onChangePage}
             onChangeRow={onChangeRow}
             setCountSelectedProductsModal={setCountSelectedProductsModal}
-            subCategoriesTemporary={subCategoriesTemporary}
-            setSubCategoriesTemporary={setSubCategoriesTemporary}
+            subProductsTemporary={subProductsTemporary}
+            setProductsTemporary={setProductsTemporary}
+            idProductsCanceled={idProductsCanceled}
+            setIdProductsCanceled={setIdProductsCanceled}
           />
           <Stack spacing={1} justifyContent="flex-start" alignItems="center" direction="row" style={{ margin: 'auto', marginTop: '15px', marginBottom: '40px', width: '97%'}} >
             <span style={{ fontWeight: '500', fontSize: '20px' }}>{`(${countSelectedProductsModal === 0 ? '000' : '0' + countSelectedProductsModal})`}</span>
@@ -316,17 +325,22 @@ const TableProducts = ({
   onChangePage, 
   onChangeRow, 
   setCountSelectedProductsModal, 
-  subCategoriesTemporary,
-  setSubCategoriesTemporary 
+  subProductsTemporary,
+  setProductsTemporary,
+  idProductsCanceled,
+  setIdProductsCanceled
 }) => {
   const [ checkAll, setCheckAll ] = useState(false);
   const classes = useStyles();
 
   const handleInputTableChange = (e, index, row) => {
+    const idProductsCanceledSelected = []; //Guardamos los ID_PRODUCTO para que cuando cambiemos de pagina no se vuelva a seleccionar lo deselecionado.
     const { checked } = e?.target;
     const new_list = list.map(subcategorie => {
-      if (subcategorie.ID_PRODUCTO === row.ID_PRODUCTO) 
+      if (subcategorie.ID_PRODUCTO === row.ID_PRODUCTO) {
+        if(!checked && !idProductsCanceled.includes(subcategorie.ID_PRODUCTO)) idProductsCanceledSelected.push(subcategorie.ID_PRODUCTO);
         return { ...subcategorie, CHECK_ORDEN: checked }
+      }
       else 
         return { ...subcategorie }
     });
@@ -337,15 +351,16 @@ const TableProducts = ({
       // if (setCountSelectedProductsModal === 9)
       //   return MessageUtil("warning","Alerta", "No es posible agregar mas subcategorias!");
 
-      setSubCategoriesTemporary([...subCategoriesTemporary, {...row, CHECK_ORDEN: checked}])
-      setCountSelectedProductsModal(subCategoriesTemporary.length + 1);
+      setProductsTemporary([...subProductsTemporary, {...row, CHECK_ORDEN: checked}])
+      setCountSelectedProductsModal(subProductsTemporary.length + 1);
     }
     else {
-      const subCategoriesSelected = subCategoriesTemporary.filter(categorie => categorie.ID_PRODUCTO != idProducto);
-      setSubCategoriesTemporary(subCategoriesSelected);
+      const subCategoriesSelected = subProductsTemporary.filter(categorie => categorie.ID_PRODUCTO != idProducto);
+      setProductsTemporary(subCategoriesSelected);
       setCountSelectedProductsModal(subCategoriesSelected.length);
     }
 
+    setIdProductsCanceled([...idProductsCanceled, ...idProductsCanceledSelected]);
     setList(new_list);
   };
   
