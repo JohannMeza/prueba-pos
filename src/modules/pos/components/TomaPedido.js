@@ -1,4 +1,4 @@
-import React, { useRef, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import {
   Paper,
   Box,
@@ -17,69 +17,6 @@ import Controls from "../../../framework/components/Controls";
 import TecladoAlfanumerico from "./TecladoAlfanumerico";
 import { useFormTeclado } from "../../../hooks/useFormTeclado";
 
-const dataInitialObservacion = [
-  {
-    cant: "000",
-    productos: "Nombre del producto nombre del producto",
-    subtotal: 125.25,
-    total: 180,
-  },
-  {
-    cant: "000",
-    productos: "Nombre del producto nombre del producto",
-    subtotal: 125.25,
-    total: 180,
-  },
-  {
-    cant: "000",
-    productos: "Nombre del producto nombre del producto",
-    subtotal: 125.25,
-    total: 180,
-  },
-  {
-    cant: "000",
-    productos: "Nombre del producto nombre del producto",
-    subtotal: 125.25,
-    total: 180,
-  },
-  {
-    cant: "000",
-    productos: "Nombre del producto nombre del producto",
-    subtotal: 125.25,
-    total: 180,
-  },
-  {
-    cant: "000",
-    productos: "Nombre del producto nombre del producto",
-    subtotal: 125.25,
-    total: 180,
-  },
-  {
-    cant: "000",
-    productos: "Nombre del producto nombre del producto",
-    subtotal: 125.25,
-    total: 180,
-  },
-  {
-    cant: "000",
-    productos: "Nombre del producto nombre del producto",
-    subtotal: 125.25,
-    total: 180,
-  },
-  {
-    cant: "000",
-    productos: "Nombre del producto nombre del producto",
-    subtotal: 125.25,
-    total: 180,
-  },
-  {
-    cant: "000",
-    productos: "Nombre del producto nombre del producto",
-    subtotal: 125.25,
-    total: 180,
-  },
-];
-
 const dataDescuento = [
   { nombre: "Nombre del descuento, Nombre del descuento", dsct: "0000%" },
   { nombre: "Nombre del descuento, Nombre del descuento", dsct: "0000%" },
@@ -90,7 +27,13 @@ const dataDescuento = [
   { nombre: "Nombre del descuento, Nombre del descuento", dsct: "S/. 0000%" },
 ];
 
-export default function TomaPedido({ isSave, onClick, productos, setProductos }) {
+export default function TomaPedido({
+  isSave,
+  onClick,
+  productos,
+  setProductos,
+  setProductSelect,
+}) {
   const [openModalDelete, setOpenModalDelete] = useState();
   const [openModal, setOpenModal] = useState();
   const [isSend, setIsSend] = useState(null);
@@ -101,14 +44,16 @@ export default function TomaPedido({ isSave, onClick, productos, setProductos })
 
   const handleClickPagar = () => {
     if (onClick) {
-      onClick()
+      onClick();
     }
-  }
+  };
 
   const handleClickDelete = (product) => {
-    let arrProductos = productos.filter(el => el.ID_PRODUCTO !== product.ID_PRODUCTO)
-    setProductos(arrProductos)
-  }
+    let arrProductos = productos.filter(
+      (el) => el.ID_PRODUCTO !== product.ID_PRODUCTO
+    );
+    setProductos(arrProductos);
+  };
 
   return (
     <Grid item xs={6} sx={{ height: "80vh" }}>
@@ -225,9 +170,13 @@ export default function TomaPedido({ isSave, onClick, productos, setProductos })
                 </TableRow>
               </TableHead>
               <TableBody>
-                {productos.length > 0 ? (
+                {productos && productos.length > 0 ? (
                   productos.map((el, index) => (
-                    <TableRow key={index}>
+                    <TableRow
+                      key={index}
+                      sx={{ cursor: "pointer" }}
+                      onClick={() => setProductSelect(el)}
+                    >
                       <TableCell sx={{ padding: "5px 16px" }}>
                         <span
                           style={{
@@ -236,11 +185,25 @@ export default function TomaPedido({ isSave, onClick, productos, setProductos })
                             borderRadius: "5px",
                           }}
                         >
-                          000
+                          {el.CANT || "00"}
                         </span>
                       </TableCell>
                       <TableCell sx={{ padding: "5px 16px" }}>
                         {el.NOMBRE}
+                        {el.MODIFICADORES &&
+                          el.MODIFICADORES.map((modificador, index) => (
+                            <React.Fragment key={index}>
+                              <span key={index}>
+                                {modificador.VARIANTES &&
+                                  modificador.VARIANTES.map((variante, index) => (
+                                    <React.Fragment key={index}>
+                                      <br />
+                                      <span>{modificador.NOMBRE_MODIFI} {variante.NOMBRE} {modificador.CANTIDAD[variante.ID_VARIANTE]}</span>
+                                    </React.Fragment>
+                                  ))}
+                              </span>
+                            </React.Fragment>
+                          ))}
                       </TableCell>
                       <TableCell sx={{ padding: "5px 16px" }}>
                         S/. 125.00
@@ -251,7 +214,7 @@ export default function TomaPedido({ isSave, onClick, productos, setProductos })
                           <span>S/. 125.00</span>
 
                           {/* <span>S/.{el.total}</span> */}
-                          
+
                           {isSend ? (
                             <Controls.ButtonIconComponent icon={ICON.CHECK} />
                           ) : (
@@ -378,26 +341,22 @@ const ModalDSCT = ({ openModal, setOpenModal }) => {
   const ToolTipText =
     "Aquí mostraremos una breve descripción que complemente la idea del descuento, deberá ser muy breve";
 
-  const [form, setForm] = useState({ SEARCH_DESCTO: "" }); 
+  const [form, setForm] = useState({ SEARCH_DESCTO: "" });
   const {
-    nameInputFocus, 
-    setNameInputFocus, 
-    resetNameInput, 
-    handleInputTeclado, 
-    dataForm, 
-    setDataForm, 
-    tableRef, 
+    nameInputFocus,
+    setNameInputFocus,
+    resetNameInput,
+    handleInputTeclado,
+    dataForm,
+    setDataForm,
+    tableRef,
     nameElementsScroll,
-    dataElementSelect, 
-    setDataElementSelect
-  } = useFormTeclado(
-    form, 
-    true, 
-    {
-      name: "[data-dscto]",
-      table: useRef(null)
-    }
-  )
+    dataElementSelect,
+    setDataElementSelect,
+  } = useFormTeclado(form, true, {
+    name: "[data-dscto]",
+    table: useRef(null),
+  });
 
   return (
     <Controls.ModalComponent
