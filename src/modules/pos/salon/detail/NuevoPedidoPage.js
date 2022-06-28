@@ -15,7 +15,7 @@ import { MessageUtil } from '../../../../util/MessageUtil';
 import TomaPedido  from '../../components/TomaPedido';
 import Modificadores from "../../components/Modificadores";
 import CategorySubcategory from "../../components/CategorySubcategory";
-import TomaPedido from "../../components/TomaPedido";
+// import TomaPedido from "../../components/TomaPedido";
 
 export const NuevoPedidoPage = memo(() => {
     //Con el context accederemos a los permisos o roles, tambien al loader general para cargas
@@ -80,11 +80,11 @@ export const NuevoPedidoPage = memo(() => {
             <Grid container spacing={1}>
   
                 {/* <TomaPedido /> */}
-                <TomaPedido
+                {/* <TomaPedido
                 productos={productos}
                 setProductos={setProductos}
                 />
-  
+   */}
                 
                 <CategorySubcategory
                 productos={productos}

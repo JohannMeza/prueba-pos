@@ -18,7 +18,6 @@ export const TomaPedidoPage = memo(() => {
           setProductos={setProductos}
           setProductSelect={setProductSelect}
         />
-
         {productSelect ? (
           <ModificadoresVariantes
             productos={productos}
