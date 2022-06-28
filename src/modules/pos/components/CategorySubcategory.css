@@ -1,11 +1,60 @@
 .styleBox {
   width: 20%;
-  padding: 25px 0; 
+  height: 78px;
   text-align:center; 
   outline: solid 1px #ccc;
   cursor: pointer;
   user-select: none;
 }
+
+.box-content-categorias {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  grid-template-rows: repeat(2, 78px);
+}
+
+.box-content-categorias > div {
+  width: 100%;
+  height: 100%;
+}
+
+
+
+
+.box-content-subcategorias {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  grid-template-rows: repeat(2, 78px);
+}
+
+.box-content-subcategorias .ver-mas {
+  grid-column: 5 / 6;
+  grid-row: 2 / 3;
+}
+
+.box-content-subcategorias > div {
+  width: 100%;
+  height: 100%;
+}
+
+
+
+.box-content-productos {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  grid-template-rows: repeat(3, 78px);
+}
+
+.box-content-productos .ver-mas {
+  grid-column: 5 / 6;
+  grid-row: 3 / 4;
+}
+
+.box-content-productos > div {
+  width: 100%;
+  height: 100%;
+}
+
 
 .styleBoxGrupo { background: #D6D8F9; }
 .styleBoxGrupo:hover { background: #070942; color: #fff }
