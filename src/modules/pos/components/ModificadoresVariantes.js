@@ -71,9 +71,11 @@ export default function ModificadoresVariantes({
   };
 
   const guardarModificadores = (cant) => {
-    let indice = productos.findIndex((el) => el.ID_PRODUCTO === productSelect.ID_PRODUCTO);
-    productos[indice].MODIFICADORES = modificadores
-    productos[indice].CANT = cant
+    // let indice = productos.findIndex((el) => el.ID_PRODUCTO === productSelect.ID_PRODUCTO);
+    // console.log(productSelect)
+    
+    productos[productSelect.index].MODIFICADORES = modificadores
+    productos[productSelect.index].CANT = cant
     const arr = [...productos]
     setProductos(arr)
   };
@@ -327,7 +329,7 @@ const ModificadoresComponent = ({
   };
 
   const cantOperation = (value, isOperation) => {
-    if (cantProduct <= 0 && !isOperation) return
+    if (cantProduct <= 1 && !isOperation) return
     let cant = null;
 
     if (value) {
@@ -337,15 +339,15 @@ const ModificadoresComponent = ({
     
     let longString = cant.toString().length;
     let result = longString === 1 ? `0${cant.toString()}` : cant.toString();
-    setCantProduct(result || "00");
+    setCantProduct(result || "01");
   }
 
   useEffect(() => {
-    setCantProduct(productSelect.CANT || 0)
+    setCantProduct(productSelect.CANT || 1)
   }, [productSelect.CANT])
 
   return (
-    <Box>
+    <Box sx={{ height: "79vh", display: "flex", flexDirection: "column", justifyContent: "space-between" }}>
       <Stack direction="row" sx={{ flexWrap: "wrap" }}>
         {modificadores &&
           modificadores.map((el, index) => (
@@ -364,6 +366,7 @@ const ModificadoresComponent = ({
           ))}
       </Stack>
 
+      <Box>
       {modificadores && productSelect && (
         <Grid container>
           <Grid item xs={12}>
@@ -462,6 +465,7 @@ const ModificadoresComponent = ({
           </Stack>
         </Button>
       </Stack>
+      </Box>
     </Box>
   );
 };
@@ -555,6 +559,19 @@ const VariantesComponent = ({
     setModificadorSelect(null);
   };
 
+  const requiereIngresoCant = (el) => {
+    setVarianteSelect(el)
+    if (!el.INGRESO_CANT) {
+      for (let value in listVarianteSelect) {
+
+        // console.log(el, listVarianteSelect, cantidad)
+        console.log(value)
+      }
+      
+      // handleAddVariante()
+    } 
+  }
+
   useEffect(() => {
     setCantidadIngresada(listVarianteSelect.length);
     sumarDuplicados();
@@ -578,123 +595,129 @@ const VariantesComponent = ({
   }, []);
 
   return (
-    <Box>
-      <Typography
-        variant="body1"
-        component="p"
-        className="css-bg-celeste"
-        sx={{
-          padding: "10px",
-          textAlign: "center",
-        }}
-      >
-        {modificadorSelect.NOMBRE_MODIFI}
-      </Typography>
+    <Box sx={{ height: "79vh", display: "flex", flexDirection: "column", justifyContent: "space-between" }}>
+      <Box>
+        <Typography
+          variant="body1"
+          component="p"
+          className="css-bg-celeste"
+          sx={{
+            padding: "10px",
+            textAlign: "center",
+          }}
+        >
+          {modificadorSelect.NOMBRE_MODIFI}
+        </Typography>
 
-      <Typography variant="body1" component="p">
-        Selecciona Variantes
-      </Typography>
+        <Typography variant="body1" component="p">
+          Selecciona Variantes
+        </Typography>
 
-      <Stack direction="row" sx={{ flexWrap: "wrap" }}>
-        {variantes &&
-          variantes.map((el, index) => (
-            <Box
-              className={
-                varianteSelect && varianteSelect.ID_VARIANTE === el.ID_VARIANTE
-                  ? "styleBox card-azul"
-                  : "styleBox styleBoxGrupo"
-              }
-              key={index}
-              onClick={() => setVarianteSelect(el)}
-            >
-              {el.NOMBRE}
-            </Box>
-          ))}
-      </Stack>
-
-      {varianteSelect && (
-        <Grid container>
-          <Grid item xs={12}>
-            <Stack
-              direction="row"
-              spacing={1}
-              alignItems="center"
-              justifyContent="space-between"
-            >
-              <Typography
-                variant="body2"
-                component="p"
-                className="css-bg-celeste"
-                sx={{
-                  borderRadius: "10px",
-                  padding: "10px",
-                }}
+        <Stack direction="row" sx={{ flexWrap: "wrap" }}>
+          {variantes &&
+            variantes.map((el, index) => (
+              <Box
+                className={
+                  varianteSelect && varianteSelect.ID_VARIANTE === el.ID_VARIANTE
+                    ? "styleBox card-azul"
+                    : "styleBox styleBoxGrupo"
+                }
+                key={index}
+                onClick={() => requiereIngresoCant(el)}
               >
-                ¿Cuántos Incluímos en la receta?
-              </Typography>
+                {el.NOMBRE}
+              </Box>
+            ))}
+        </Stack>
+      </Box>
 
-              <Stack
-                direction="row"
-                alignItems="center"
-                sx={{
-                  height: "40px",
-                  boxShadow: "0 4px 4px 0 #00000035",
-                }}
-              >
-                <Box
-                  className="css-bg-celeste"
-                  sx={styleButton}
-                  onClick={handleLessVariante}
-                >
-                  {ICON.MINUS}
-                </Box>
-                <Box sx={styleButton}>{showCant}</Box>
-                <Box
-                  className="css-bg-celeste"
-                  sx={styleButton}
-                  onClick={handleAddVariante}
-                >
-                  {ICON.ADD}
-                </Box>
-              </Stack>
-            </Stack>
-          </Grid>
-
-          <Grid item xs={12}>
-            <Typography
-              variant="subtitle2"
-              component="b"
-              className="css-font-blue"
-            >
-              Ingresados ({cantidadIngresada}) de{" "}
-              {modificadorSelect.NUMERO_VARIANTES}
-            </Typography>
-          </Grid>
-        </Grid>
-      )}
-      <br />
-
-      <Stack
-        spacing={2}
-        direction="row"
-        justifyContent="center"
-        alignItems="center"
-      >
-        <Controls.ButtonComponent
-          title="VOLVER"
-          icon={ICON.BACK}
-          className={"button-secondary"}
-          onClick={() => setModificadorSelect(null)}
-        />
+      <Box>
         {varianteSelect && (
-          <Controls.ButtonComponent
-            title="LISTO"
-            icon={ICON.CHECK}
-            className={"button-principal"}
-            onClick={handleClickListo}
-          />
+          <Grid container>
+            {varianteSelect.INGRESO_CANT && 
+              <Grid item xs={12}>
+                <Stack
+                  direction="row"
+                  spacing={1}
+                  alignItems="center"
+                  justifyContent="space-between"
+                >
+                  <Typography
+                    variant="body2"
+                    component="p"
+                    className="css-bg-celeste"
+                    sx={{
+                      borderRadius: "10px",
+                      padding: "10px",
+                    }}
+                  >
+                    ¿Cuántos Incluímos en la receta?
+                  </Typography>
+
+                  <Stack
+                    direction="row"
+                    alignItems="center"
+                    sx={{
+                      height: "40px",
+                      boxShadow: "0 4px 4px 0 #00000035",
+                    }}
+                  >
+                    <Box
+                      className="css-bg-celeste"
+                      sx={styleButton}
+                      onClick={handleLessVariante}
+                    >
+                      {ICON.MINUS}
+                    </Box>
+                    <Box sx={styleButton}>{showCant}</Box>
+                    <Box
+                      className="css-bg-celeste"
+                      sx={styleButton}
+                      onClick={handleAddVariante}
+                    >
+                      {ICON.ADD}
+                    </Box>
+                  </Stack>
+                </Stack>
+              </Grid>
+            }
+
+            <Grid item xs={12}>
+              <Typography
+                variant="subtitle2"
+                component="b"
+                className="css-font-blue"
+              >
+                Ingresados ({cantidadIngresada}) de{" "}
+                {modificadorSelect.NUMERO_VARIANTES}
+              </Typography>
+            </Grid>
+          </Grid>
         )}
-      </Stack>
+        <br />
+
+        <Stack
+          spacing={2}
+          direction="row"
+          justifyContent="center"
+          alignItems="center"
+        >
+          <Controls.ButtonComponent
+            title="VOLVER"
+            icon={ICON.BACK}
+            className={"button-secondary"}
+            onClick={() => setModificadorSelect(null)}
+          />
+          {varianteSelect && (
+            <Controls.ButtonComponent
+              title="LISTO"
+              icon={ICON.CHECK}
+              className={"button-principal"}
+              onClick={handleClickListo}
+            />
+          )}
+        </Stack>
+      </Box>
     </Box>
   );
 };

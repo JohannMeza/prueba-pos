@@ -163,10 +163,10 @@ export default function TomaPedido({
             <Table>
               <TableHead>
                 <TableRow>
-                  <TableCell>Cant.</TableCell>
-                  <TableCell>Productos</TableCell>
-                  <TableCell>Subtotal</TableCell>
-                  <TableCell>Total</TableCell>
+                  <TableCell sx={{ padding: "5px 16px" }}>Cant.</TableCell>
+                  <TableCell sx={{ padding: "5px 16px" }}>Productos</TableCell>
+                  <TableCell sx={{ padding: "5px 16px" }}>Subtotal</TableCell>
+                  <TableCell sx={{ padding: "5px 16px" }}>Total</TableCell>
                 </TableRow>
               </TableHead>
               <TableBody>
@@ -175,7 +175,7 @@ export default function TomaPedido({
                     <TableRow
                       key={index}
                       sx={{ cursor: "pointer" }}
-                      onClick={() => setProductSelect(el)}
+                      onClick={() => setProductSelect({...el, index})}
                     >
                       <TableCell sx={{ padding: "5px 16px" }}>
                         <span
@@ -185,10 +185,10 @@ export default function TomaPedido({
                             borderRadius: "5px",
                           }}
                         >
-                          {el.CANT || "00"}
+                          {el.CANT || "01"}
                         </span>
                       </TableCell>
-                      <TableCell sx={{ padding: "5px 16px" }}>
+                      <TableCell sx={{ padding: "5px 16px", width: "120px" }}>
                         {el.NOMBRE}
                         {el.MODIFICADORES &&
                           el.MODIFICADORES.map((modificador, index) => (
@@ -205,10 +205,7 @@ export default function TomaPedido({
                             </React.Fragment>
                           ))}
                       </TableCell>
-                      <TableCell sx={{ padding: "5px 16px" }}>
-                        S/. 125.00
-                        {/* S/.{el.subtotal} */}
-                      </TableCell>
+                      <TableCell sx={{ padding: "5px 16px" }}>S/ 125.00</TableCell>
                       <TableCell sx={{ padding: "5px 16px" }}>
                         <Stack direction="row" alignItems="center" spacing={2}>
                           <span>S/. 125.00</span>
