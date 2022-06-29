@@ -87,7 +87,6 @@ export default function CategorySubcategory({ productos, setProductos }) {
       StartRow: startRow,
       params: { ID_SUB_CATEGORIA: idSubCategoria },
       fnOk: (resp) => {
-        console.log(resp)
         setLoader(false);
         setListProductos(resp.dataList || [])
       },

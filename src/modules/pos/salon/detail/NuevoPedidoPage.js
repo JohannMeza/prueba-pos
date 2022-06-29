@@ -80,10 +80,10 @@ export const NuevoPedidoPage = memo(() => {
             <Grid container spacing={1}>
   
                 {/* <TomaPedido /> */}
-                {/* <TomaPedido
+                <TomaPedido
                 productos={productos}
                 setProductos={setProductos}
-                /> */}
+                />
   
                 
                 <CategorySubcategory

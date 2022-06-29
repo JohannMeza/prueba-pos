@@ -33,6 +33,7 @@ export default function TomaPedido({
   productos,
   setProductos,
   setProductSelect,
+  productSelect
 }) {
   const [openModalDelete, setOpenModalDelete] = useState();
   const [openModal, setOpenModal] = useState();
@@ -48,12 +49,17 @@ export default function TomaPedido({
     }
   };
 
-  const handleClickDelete = (product) => {
-    let arrProductos = productos.filter(
-      (el) => el.ID_PRODUCTO !== product.ID_PRODUCTO
-    );
+  const handleClickDelete = (e, index) => {
+    e.stopPropagation()
+    let arrProductos = productos.filter((el, i) => i !== index);
     setProductos(arrProductos);
+    setProductSelect(null)
   };
+
+  const handleSelectProduct = (el, index) => {
+    setProductSelect({...el, index})
+    // console.log("pedidos",productSelect)
+  }
 
   return (
     <Grid item xs={6} sx={{ height: "80vh" }}>
@@ -163,8 +169,8 @@ export default function TomaPedido({
             <Table>
               <TableHead>
                 <TableRow>
-                  <TableCell sx={{ padding: "5px 16px" }}>Cant.</TableCell>
-                  <TableCell sx={{ padding: "5px 16px" }}>Productos</TableCell>
+                  <TableCell sx={{ padding: "5px 16px", width: "20px" }}>Cant.</TableCell>
+                  <TableCell sx={{ padding: "5px 16px", width: "160px" }}>Productos</TableCell>
                   <TableCell sx={{ padding: "5px 16px" }}>Subtotal</TableCell>
                   <TableCell sx={{ padding: "5px 16px" }}>Total</TableCell>
                 </TableRow>
@@ -175,7 +181,7 @@ export default function TomaPedido({
                     <TableRow
                       key={index}
                       sx={{ cursor: "pointer" }}
-                      onClick={() => setProductSelect({...el, index})}
+                      onClick={() => handleSelectProduct(el, index)}
                     >
                       <TableCell sx={{ padding: "5px 16px" }}>
                         <span
@@ -188,7 +194,7 @@ export default function TomaPedido({
                           {el.CANT || "01"}
                         </span>
                       </TableCell>
-                      <TableCell sx={{ padding: "5px 16px", width: "120px" }}>
+                      <TableCell sx={{ padding: "5px 16px" }}>
                         {el.NOMBRE}
                         {el.MODIFICADORES &&
                           el.MODIFICADORES.map((modificador, index) => (
@@ -218,7 +224,7 @@ export default function TomaPedido({
                             <Controls.ButtonIconComponent
                               icon={ICON.DELETE}
                               title="Eliminar"
-                              onClick={() => handleClickDelete(el)}
+                              onClick={(e) => handleClickDelete(e, index)}
                             />
                           )}
                         </Stack>
