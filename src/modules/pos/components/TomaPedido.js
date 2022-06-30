@@ -11,11 +11,17 @@ import {
   TableRow,
   TableCell,
   Button,
+  DialogContent, 
+  DialogActions, 
+  Typography, 
 } from "@mui/material";
 import { ICON } from "../../../framework/components/form/icons/Icons";
 import Controls from "../../../framework/components/Controls";
 import TecladoAlfanumerico from "./TecladoAlfanumerico";
 import { useFormTeclado } from "../../../hooks/useFormTeclado";
+import TecladoNumerico from "../components/TecladoNumerico";
+import {  BootstrapDialog } from "../../../framework/components/form/modal/ModalComponent";
+import IconButton from '@mui/material/IconButton';
 
 const dataDescuento = [
   { nombre: "Nombre del descuento, Nombre del descuento", dsct: "0000%" },
@@ -33,11 +39,15 @@ export default function TomaPedido({
   productos,
   setProductos,
   setProductSelect,
-  productSelect
+  productSelect,
 }) {
   const [openModalDelete, setOpenModalDelete] = useState();
   const [openModal, setOpenModal] = useState();
   const [isSend, setIsSend] = useState(null);
+  const [openTeclado, setOpenTeclado] = useState(false);
+  const [nameInputNumeric, setNameInputNumeric] = useState('cantidad');
+  const [form, setForm] = useState({ cantidad: 0}); 
+  const [confirmUngroup, setConfirmUngroup] = useState(false);
 
   const send = () => {
     setIsSend(true);
@@ -58,8 +68,33 @@ export default function TomaPedido({
 
   const handleSelectProduct = (el, index) => {
     setProductSelect({...el, index})
-    // console.log("pedidos",productSelect)
   }
+
+  const addQuantity = () => {
+    setOpenTeclado(true);
+    setNameInputNumeric("cantidad")
+  }
+
+  const handleClose = () => {
+    setConfirmUngroup(false);
+  }
+
+  useEffect(() => {
+    if (form.cantidad === 0 || form.cantidad === '0') return 
+    let newCant = form.cantidad;
+
+    const productsAddQuantity = productos.map((product, index) => {
+      if(index === productSelect.index) 
+        return { ...product, CANT: newCant }
+       else 
+        return { ...product }
+    })
+
+    setProductos(productsAddQuantity);
+    setProductSelect({ ...productSelect, CANT: newCant })
+    setForm({ cantidad: 0 })
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [form.cantidad]); 
 
   return (
     <Grid item xs={6} sx={{ height: "80vh" }}>
@@ -178,58 +213,65 @@ export default function TomaPedido({
               <TableBody>
                 {productos && productos.length > 0 ? (
                   productos.map((el, index) => (
-                    <TableRow
-                      key={index}
-                      sx={{ cursor: "pointer" }}
-                      onClick={() => handleSelectProduct(el, index)}
-                    >
-                      <TableCell sx={{ padding: "5px 16px" }}>
-                        <span
-                          style={{
-                            background: "#EBECFF",
-                            padding: "8px 10px",
-                            borderRadius: "5px",
-                          }}
-                        >
-                          {el.CANT || "01"}
-                        </span>
-                      </TableCell>
-                      <TableCell sx={{ padding: "5px 16px" }}>
-                        {el.NOMBRE}
-                        {el.MODIFICADORES &&
-                          el.MODIFICADORES.map((modificador, index) => (
-                            <React.Fragment key={index}>
-                              <span key={index}>
-                                {modificador.VARIANTES &&
-                                  modificador.VARIANTES.map((variante, index) => (
-                                    <React.Fragment key={index}>
-                                      <br />
-                                      <span>{modificador.NOMBRE_MODIFI} {variante.NOMBRE} {modificador.CANTIDAD[variante.ID_VARIANTE]}</span>
-                                    </React.Fragment>
-                                  ))}
-                              </span>
-                            </React.Fragment>
-                          ))}
-                      </TableCell>
-                      <TableCell sx={{ padding: "5px 16px" }}>S/ 125.00</TableCell>
-                      <TableCell sx={{ padding: "5px 16px" }}>
-                        <Stack direction="row" alignItems="center" spacing={2}>
-                          <span>S/. 125.00</span>
+                    <React.Fragment key={index}>
+                      <TableRow
+                        sx={{ cursor: "pointer" }}
+                        onClick={() => setProductSelect({...el, index})}
+                      >
+                        <TableCell sx={{ padding: "5px 16px" }}>
+                          <span
+                            style={{
+                              background: "#EBECFF",
+                              padding: "8px 10px",
+                              borderRadius: "5px",
+                            }}
+                            onClick={addQuantity}
+                          >
+                            {el.CANT || "01"}
+                          </span>
+                        </TableCell>
+                        <TableCell sx={{ padding: "5px 16px", width: "120px" }}>
+                          {el.NOMBRE}
+                          {el.MODIFICADORES &&
+                            el.MODIFICADORES.map((modificador, index) => (
+                              <React.Fragment key={index}>
+                                <span key={index}>
+                                  {modificador.VARIANTES &&
+                                    modificador.VARIANTES.map((variante, index) => (
+                                      <React.Fragment key={index}>
+                                        <br />
+                                        <span>{modificador.NOMBRE_MODIFI} {variante.NOMBRE} {modificador.CANTIDAD[variante.ID_VARIANTE]}</span>
+                                      </React.Fragment>
+                                    ))}
+                                </span>
+                              </React.Fragment>
+                            ))}
+                        </TableCell>
+                        <TableCell sx={{ padding: "5px 16px" }}>S/ 125.00</TableCell>
+                        <TableCell sx={{ padding: "5px 16px" }}>
+                          <Stack direction="row" alignItems="center" spacing={2}>
+                            <span >S/. 125.00</span>
 
-                          {/* <span>S/.{el.total}</span> */}
+                            {/* <span>S/.{el.total}</span> */}
 
-                          {isSend ? (
-                            <Controls.ButtonIconComponent icon={ICON.CHECK} />
-                          ) : (
-                            <Controls.ButtonIconComponent
-                              icon={ICON.DELETE}
-                              title="Eliminar"
-                              onClick={(e) => handleClickDelete(e, index)}
-                            />
-                          )}
-                        </Stack>
-                      </TableCell>
-                    </TableRow>
+                            {isSend ? (
+                              <Controls.ButtonIconComponent icon={ICON.CHECK} />
+                            ) : (
+                              <Controls.ButtonIconComponent
+                                icon={ICON.DELETE}
+                                title="Eliminar"
+                                onClick={(e) => handleClickDelete(e, index)}
+                              />
+                            )}
+                          </Stack>
+                        </TableCell>
+                      </TableRow>
+                      {el.CANT > 1 && 
+                        <tr>
+                          <td colSpan={4} className={"table-btn-desagrupar"} onClick={() => setConfirmUngroup(true)} >DESAGRUPAR</td>
+                        </tr>
+                      } 
+                    </React.Fragment>
                   ))
                 ) : (
                   <TableRow>
@@ -336,9 +378,94 @@ export default function TomaPedido({
           )}
         </React.Fragment>
       </Paper>
+
+      {openTeclado &&
+      <TecladoNumerico 
+        openModalTecladoNumerico={openTeclado}
+        setOpenModalTecladoNumerico={setOpenTeclado}
+        formNumeric={form}
+        setFormNumeric={setForm}
+        nameInputNumeric={nameInputNumeric}
+        setNameInputNumeric={setNameInputNumeric}
+      />}
+
+      {confirmUngroup &&
+        <ConfirmUngroup 
+          handleOpen={confirmUngroup}
+          handleClose={handleClose}
+      />}
     </Grid>
   );
 }
+
+const ConfirmUngroup = ({ handleClose, handleOpen }) => {
+  return (
+    <>
+      <BootstrapDialog
+        onClose={handleClose}
+        aria-labelledby="customized-dialog-title"
+        open={handleOpen}
+        fullWidth={true}
+        maxWidth={"sm"}
+      >
+        <Box style={{ width: '95%', height: '20px', margin: '10px auto', position: 'relative' }} >
+          <IconButton
+            aria-label="close"
+            onClick={handleClose}
+            sx={{
+              position: 'absolute',
+              right: '-10px',
+              top: '-10px',
+              color: "#070942",
+            }}
+          >
+            {ICON.CLOSE}
+          </IconButton>
+        </Box>
+        <DialogContent>
+          <Grid item xs={12} sm={12} md={12} lg={12} xl={12} xxl={12}>
+            <React.Fragment>
+              <Box style={{ textAlign: 'center', margin: 'auto', marginBottom: '20px', width: '434px' }}>
+                <Typography style={{ fontSize: '32px', marginBottom: '20px' }} color="initial">¿Deseas desagrupar?</Typography>
+                <Typography style={{ fontSize: '24px' }} color="initial">Se crearán tarjetas independientes de cada uno</Typography>
+              </Box>
+            </React.Fragment>
+          </Grid>
+          <DialogActions>
+            <Stack
+              p={1}
+              spacing={2}
+              width="100%"
+              direction="row"
+              justifyContent="center"
+              alignItems="center"
+            >
+              <Button
+                className={"button-secondary"}
+                variant="contained"
+                onClick={() => {
+                  handleClose();
+                }}
+              >
+                CANCELAR
+              </Button>
+              <Button
+                className={"button-blue"}
+                style= {{ color: '#070942' }}
+                variant="contained"
+                onClick={() => {
+                  alert("confirmado");
+                }}
+              >
+                Confirmar
+              </Button>
+            </Stack>
+          </DialogActions>
+        </DialogContent>  
+      </BootstrapDialog>
+    </>
+  )
+};
 
 const ModalDSCT = ({ openModal, setOpenModal }) => {
   const ToolTipText =

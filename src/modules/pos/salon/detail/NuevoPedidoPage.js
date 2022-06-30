@@ -93,6 +93,11 @@ export const NuevoPedidoPage = memo(() => {
             <Grid container spacing={1}>
   
                 {/* <TomaPedido /> */}
+                {/* <TomaPedido
+                productos={productos}
+                setProductos={setProductos}
+                />
+   */}
                 
                 <Grid item xs={6} sx={{ height: "80vh" }}>
                     <Paper sx={{ display: "flex", flexDirection: "column" }}>

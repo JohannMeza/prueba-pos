@@ -11,8 +11,8 @@ import { useHistory } from "react-router";
 export const TomaPedidoPage = memo(() => {
   const [productos, setProductos] = useState([]);
   const [productSelect, setProductSelect] = useState(null);
-  const { push } = useHistory()
-
+  const {push} = useHistory()
+  
   const toggleDrawer = (newOpen) => () => {
     push("/pos/delivery/delivery-admin")
   };
@@ -23,6 +23,7 @@ export const TomaPedidoPage = memo(() => {
       <Box>  DELIVERY </Box>
   </Stack>;
 
+
   return (
     <IndexLayout footerBar={<FooterComponent />} headerBar={headerBar}>
       <Grid container spacing={1}>
@@ -32,7 +33,6 @@ export const TomaPedidoPage = memo(() => {
           setProductSelect={setProductSelect}
           productSelect={productSelect}
         />
-
         {productSelect ? (
           <ModificadoresVariantes
             productos={productos}
@@ -47,6 +47,8 @@ export const TomaPedidoPage = memo(() => {
           />
         )}
       </Grid>
+  
     </IndexLayout>
   );
 });
+

@@ -52,12 +52,13 @@
     z-index: 10;
   }
 
-.teclado__numeros {
-  display: grid;
-  grid-template-columns: 80px 80px 80px;
-  grid-gap: 10px;
-  grid-row: 1 / 2 span;
-}
+
+  .teclado__numeros-proceso-pago {
+    display: grid;
+    grid-template-columns: 80px 80px 80px;
+    grid-gap: 10px;
+    grid-row: 1 / 2 span;
+  }
 
   .teclado__numeros > div {
     width: 100%;
