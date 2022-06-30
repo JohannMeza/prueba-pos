@@ -129,7 +129,7 @@ export default function CategorySubcategory({ productos, setProductos }) {
           </Box>
           {/* CATEGORIA */}
           <Box>
-            <Stack direction="row" sx={{ flexWrap: "wrap" }}>
+            <Box className="box-content-categorias">
               { 
                 listCategoria && listCategoria.map((el, index) => 
                   <Box 
@@ -141,18 +141,47 @@ export default function CategorySubcategory({ productos, setProductos }) {
                   </Box>    
                 ) 
               }
-            </Stack>
+            </Box>
           </Box>
-          <hr />
+          <hr style={{ width: "100%" }} />
           {/* SUBCATEGORIA */}
           <Box>
-            <Stack direction="row" sx={{ flexWrap: "wrap" }}>
+            <Box className="box-content-subcategorias">
               {
                 listSubCategoria && listSubCategoria.map((el, index) => 
                   <Box 
                   className={el.ID_SUB_CATEGORIA === idSubCategoriaSelect ? "styleBox card-celeste" : "styleBox styleBoxSubGrupo" }
                   key={index}
                   onClick={() => setIdSubCategoriaSelect(el.ID_SUB_CATEGORIA)}
+                  data-id={`${el.BOTON}`}
+                  data-column={`${
+                    el.BOTON % 6 === 0
+                    ? "1/2"
+                    : el.BOTON > 0 && el.BOTON <= 5
+                      ? parseInt(el.BOTON)+"/"+parseInt(el.BOTON + 1)
+                      : parseInt(el.BOTON - 5)+"/"+parseInt(el.BOTON + 1 - 5)
+                  }`}
+                  data-row={`${
+                    el.BOTON >= 6 && el.BOTON <= 8
+                    ? "2/3" 
+                    : el.BOTON >= 9 && el.BOTON < 15 
+                      ? "3/4"
+                      : "1/2"
+                  }`}
+                  sx={{
+                    gridColumn: `${
+                      el.BOTON % 6 === 0
+                      ? "1/2"
+                      : el.BOTON > 0 && el.BOTON <= 5
+                        ? parseInt(el.BOTON)+"/"+parseInt(el.BOTON + 1)
+                        : parseInt(el.BOTON - 5)+"/"+parseInt(el.BOTON + 1 - 5)
+                    }`,
+                    gridRow: `${
+                      el.BOTON >= 6 && el.BOTON <= 9
+                      ? "2/3" 
+                      : "1/2"
+                    }`
+                  }}
                   >
                     {el.DESCRIPCION_CORTA}
                   </Box>
@@ -162,7 +191,7 @@ export default function CategorySubcategory({ productos, setProductos }) {
               {
                 idCategoriaSelect && 
                 <Box 
-                  className="styleBox styleBoxSubGrupo" 
+                  className="styleBox styleBoxSubGrupo ver-mas" 
                   onClick={() => {
                     setOpenModal(true)
                     handleClickModal({ 
@@ -176,16 +205,34 @@ export default function CategorySubcategory({ productos, setProductos }) {
                 </Box>
               }
               
-            </Stack>
+            </Box>
           </Box>
-          <hr />
+          <hr style={{ width: "100%" }} />
           {/* PRODUCTO */}
           <Box>
-            <Stack direction="row" sx={{ flexWrap: "wrap" }}>
+            <Box className="box-content-productos">
               {
                 listProductos && listProductos.map((el, index) => 
                   <Box 
                   className={el.ID_PRODUCTO === idProducto ? "styleBox card-gray" : "styleBox styleBoxProducto" }
+                  sx={{ 
+                    gridColumn: `${
+                      (el.BOTON % 6 === 0)  && (el.BOTON !== 12) || (el.BOTON % 11 === 0)
+                      ? "1/2"
+                      : el.BOTON > 0 && el.BOTON <= 5
+                        ? parseInt(el.BOTON)+"/"+parseInt(el.BOTON + 1)
+                        : el.BOTON > 10 && el.BOTON <= 14
+                          ? parseInt(el.BOTON - 10)+"/"+parseInt(el.BOTON + 1 - 10)
+                          : parseInt(el.BOTON - 5)+"/"+parseInt(el.BOTON + 1 - 5)
+                    }`, 
+                    gridRow: `${
+                      el.BOTON >= 6 && el.BOTON <= 10
+                      ? "2/3" 
+                      : el.BOTON >= 9 && el.BOTON < 15 
+                        ? "3/4"
+                        : "1/2"
+                    }`
+                  }}
                   key={index}
                   onClick={() => {
                     setIdProducto(el.ID_PRODUCTO)
@@ -195,7 +242,7 @@ export default function CategorySubcategory({ productos, setProductos }) {
                     ])
                   }}
                   >
-                    {el.NOMBRE.substring(0,25)}
+                    {el.NOMBRE.substring(0,20)}
                   </Box>
                 )
               }
@@ -203,7 +250,7 @@ export default function CategorySubcategory({ productos, setProductos }) {
               {
                 idSubCategoriaSelect && 
                 <Box 
-                className="styleBox styleBoxProducto" 
+                className="styleBox styleBoxProducto ver-mas" 
                 onClick={() => {
                   setOpenModal(true)
                   handleClickModal({ 
@@ -217,7 +264,7 @@ export default function CategorySubcategory({ productos, setProductos }) {
                 </Box>
               }
 
-            </Stack>
+            </Box>
           </Box>
         </React.Fragment>
 
@@ -308,11 +355,13 @@ const ModalSearchProduct = ({ openModal, setOpenModal, config, productos, setPro
     <Controls.ModalComponent
       handleOpen={openModal}
       handleClose={() => setOpenModal(false)}
+      full
       maxWidth="lg"
     >
       <Grid container spacing={2} direction="row" justifyContent="center">
         <Grid item xs={6}>
-          <h2 style={{ textAlign: "center" }}>INGRESA PRODUCTO A BUSCAR</h2>
+          <Typography variant="subtitle1" sx={{ textAlign: "center" }} component="div">INGRESA PRODUCTO A BUSCAR</Typography>
+          {/* <h2 style={{ textAlign: "center" }}>INGRESA PRODUCTO A BUSCAR</h2> */}
           <Controls.InputSearchComponent
             label="Ingresa el texto aquí"
             name="SEARCH"
@@ -327,13 +376,13 @@ const ModalSearchProduct = ({ openModal, setOpenModal, config, productos, setPro
         <br />
 
         <Grid item xs={12}>
-          <TableContainer ref={tableRef} sx={{ height: 190 }} className="scrollbar-box">
+          <TableContainer ref={tableRef} sx={{ height: 280 }} className="scrollbar-box">
             <Table>
               <TableBody>
                 {listData && listData.map((el, index) => 
                   <TableRow key={index}>
                     <TableCell 
-                    sx={{ padding: "10px", position: "relative" }}
+                    sx={{ padding: "2px", position: "relative" }}
                     onClick={() => {
                       setDataElementSelect(el)
                       if (document.querySelector(`[data-products][style]`)) {

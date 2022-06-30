@@ -32,9 +32,9 @@ export default function ModificadoresVariantes({
   const {setLoader} = useContext(Context);
   const [modificadores, setModificadores] = useState(productSelect.MODIFICADORES || []);
   const [variantes, setVariantes] = useState([]);
-
   const [modificadorSelect, setModificadorSelect] = useState(null);
-  const [listModificadoresSelect, setListModificadoresSelect] = useState([]);
+
+  // ### REQUESTS
 
   const getModificadores = () => {
     if (!productSelect.MODIFICADORES) {
@@ -70,18 +70,40 @@ export default function ModificadoresVariantes({
     });
   };
 
+  /**
+   * 
+   * @param {*} cant 
+   * cant: cantidad de productos
+   * @returns Agrega productos al componente TomaPedidos
+   */
+
   const guardarModificadores = (cant) => {
-    let indice = productos.findIndex((el) => el.ID_PRODUCTO === productSelect.ID_PRODUCTO);
-    productos[indice].MODIFICADORES = modificadores
-    productos[indice].CANT = cant
+    let isVariantesObligatorias = modificadores.find(el => (el.VARIANTES_OBLIGATORIAS) && (!el.VARIANTES || el.VARIANTES.length === 0))
+    if (isVariantesObligatorias) return alert(`${isVariantesObligatorias.NOMBRE_MODIFI} tiene variantes obligatorias`)
+    
+    productos[productSelect.index].MODIFICADORES = modificadores
+    productos[productSelect.index].CANT = cant
     const arr = [...productos]
     setProductos(arr)
   };
+
+  /**
+   * Al detectar cambio en el producto seleccionado (click en el producto)
+   * vuelve a llamar a getModificadores y vuelve a renderizar modificadores
+   * y el setModificadorSelect para cuando la pantalla de 
+   * variantes se encuentra activa vuelva a la pantalla de modificadores
+   */
   
   useEffect(() => {
     getModificadores();
     setModificadorSelect(null)
   }, [productSelect]);
+
+  /**
+   * Este efecto se activa cuando un modificador es seleecionado 
+   * llamando al request de variantes, la condicional es cuando se selecciona
+   * un producto no salga error al activar el componente de variantes
+   */
 
   useEffect(() => {
     if (modificadorSelect) {
@@ -107,22 +129,17 @@ export default function ModificadoresVariantes({
         {modificadorSelect ? (
           <VariantesComponent
             variantes={variantes}
-            setModificadorSelect={setModificadorSelect}
             modificadorSelect={modificadorSelect}
-            listModificadoresSelect={listModificadoresSelect}
-            setListModificadoresSelect={setListModificadoresSelect}
+            setModificadorSelect={setModificadorSelect}
             modificadores={modificadores}
           />
         ) : (
           <ModificadoresComponent
             modificadores={modificadores}
-            modificadorSelect={modificadorSelect}
             setModificadorSelect={setModificadorSelect}
-            listModificadoresSelect={listModificadoresSelect}
             guardarModificadores={guardarModificadores}
             productSelect={productSelect}
             setProductSelect={setProductSelect}
-            productos={productos}
           />
         )}
       </Paper>
@@ -304,7 +321,6 @@ const ModalSearchProduct = ({
 const ModificadoresComponent = ({
   modificadores,
   setModificadorSelect,
-  listModificadoresSelect,
   guardarModificadores,
   productSelect,
   setProductSelect,
@@ -322,12 +338,19 @@ const ModificadoresComponent = ({
   };
   const [cantProduct, setCantProduct] = useState(0) 
 
-  const handleClickModificador = (el) => {
-    setModificadorSelect(el);
-  };
+  /**
+   * 
+   * @param {*} value 
+   * recibe el valor a operar 1 o -1
+   * @param {*} isOperation 
+   * es un boolean para que cuando la operacion
+   * se resta y llegue a la cantidad minima no 
+   * se reste de más llegando a 0
+   * @returns 
+   */
 
   const cantOperation = (value, isOperation) => {
-    if (cantProduct <= 0 && !isOperation) return
+    if (cantProduct <= 1 && !isOperation) return
     let cant = null;
 
     if (value) {
@@ -337,33 +360,41 @@ const ModificadoresComponent = ({
     
     let longString = cant.toString().length;
     let result = longString === 1 ? `0${cant.toString()}` : cant.toString();
-    setCantProduct(result || "00");
+    setCantProduct(result || "01");
   }
 
+  /**
+   * Este efffect se activa cuando detecta un cambio de la cantidad 
+   * al cambiar de un componente a otro (modificador o variante)
+   * y no inicie de 0 sino de lo que ya tiene guardado
+   */
+
   useEffect(() => {
-    setCantProduct(productSelect.CANT || 0)
+    setCantProduct(productSelect.CANT || "01")
   }, [productSelect.CANT])
 
   return (
-    <Box>
+    <Box sx={{ height: "79vh", display: "flex", flexDirection: "column", justifyContent: "space-between" }}>
       <Stack direction="row" sx={{ flexWrap: "wrap" }}>
         {modificadores &&
           modificadores.map((el, index) => (
             <Box
+            // productSelect.modificadores && productSelect.modificadores.find(product => product.ID_MODIFICADOR === el.ID_MODIFICADOR)
               className={
-                listModificadoresSelect[`${el.ID_MODIFICADOR}`] && 
-                listModificadoresSelect[`${el.ID_MODIFICADOR}`].length > 0
+                el.VARIANTES &&
+                el.VARIANTES.length > 0
                   ? "styleBox card-azul"
                   : "styleBox styleBoxGrupo"
               }
               key={index}
-              onClick={() => handleClickModificador(el)}
+              onClick={() => setModificadorSelect(el)}
             >
               {el.NOMBRE_MODIFI}
             </Box>
           ))}
       </Stack>
 
+      <Box>
       {modificadores && productSelect && (
         <Grid container>
           <Grid item xs={12}>
@@ -462,6 +493,7 @@ const ModificadoresComponent = ({
           </Stack>
         </Button>
       </Stack>
+      </Box>
     </Box>
   );
 };
@@ -470,8 +502,6 @@ const VariantesComponent = ({
   variantes,
   modificadorSelect,
   setModificadorSelect,
-  listModificadoresSelect,
-  setListModificadoresSelect,
   modificadores,
 }) => {
   const styleButton = {
@@ -487,22 +517,37 @@ const VariantesComponent = ({
   };
 
   const [varianteSelect, setVarianteSelect] = useState(null);
-  const [listVarianteSelect, setListVariantesSelect] = useState(
-    listModificadoresSelect[`${modificadorSelect.ID_MODIFICADOR}`] || []
-  );
+  const [listVarianteSelect, setListVariantesSelect] = useState(modificadorSelect.ALL_VARIANTES || []);
   const [cantidadIngresada, setCantidadIngresada] = useState(0);
   const [showCant, setShowCant] = useState("00");
-  const [cantidad, setCantidad] = useState([]);
-
+  const [cantidad, setCantidad] = useState(modificadorSelect.CANTIDAD || []);
   let listVariantes = [];
+
+  /**
+   * 
+   * @param {*} obj 
+   * obj: recibe un objeto a la que suma todas sus propiedades
+   * @returns 
+   * suma total de sus propiedades
+   */
 
   const sumValues = (obj) => Object.values(obj).reduce((a, b) => a + b) || 0;
 
+  /**
+   * 
+   * @returns esta funcion expresada agrega una nueva variantes a la lista de variantes
+   * que se han seleccionado
+   */
+
   const handleAddVariante = () => {
     if (modificadorSelect.NUMERO_VARIANTES <= listVarianteSelect.length) return;
-
     setListVariantesSelect([...listVarianteSelect, varianteSelect]);
   };
+
+  /**
+   * 
+   * @returns esta funcion expresada quita una variante de la lista de variante seleccionadas
+   */
 
   const handleLessVariante = () => {
     if (listVarianteSelect.length <= 0) return;
@@ -517,14 +562,23 @@ const VariantesComponent = ({
     setListVariantesSelect([...arrVariantesRestantes, ...arrVariantesQuitar]);
   };
 
-  const sumarDuplicados = () => {
+  /**
+   * 
+   * @returns esta funcion expresada retorna la 
+   * cantidad de variantes seleccionados sumandolos si son iguales
+   */
+
+  const sumarDuplicados = () => {    
     listVariantes = Array.from(listVarianteSelect, (el) => el.ID_VARIANTE);
-    let cant = listVariantes.reduce(
-      (prev, cur) => ((prev[cur] = prev[cur] + 1 || 1), prev),
-      {}
-    );
+    let cant = listVariantes.reduce((prev, cur) => ((prev[cur] = prev[cur] + 1 || 1), prev),{});
     setCantidad(cant);
   };
+
+    /**
+   * 
+   * @returns esta funciona agrega un cero si el digito es de longitud 1
+   * si es cero agregado dos ceros
+   */
 
   const returnCantidad = () => {
     if (cantidad && varianteSelect) {
@@ -539,126 +593,173 @@ const VariantesComponent = ({
     }
   };
 
-  const handleClickListo = () => {
-    setListModificadoresSelect({
-      ...listModificadoresSelect,
-      [modificadorSelect.ID_MODIFICADOR]: listVarianteSelect,
-    });
+  /**
+   * Al pulsar el boton de listo llama esta funcion donde guarda
+   * VARIANTES:           las variantes unicas seleccionadas, 
+   * CANTIDAD:            La cantidad de variantes separados por el ID variante
+   * ALL_VARIANTES:       Todas las variantes sin importar si son iguales
+   * CANTIDAD_INGRESADA:  la cantidad de variantes ingresadas
+   */
 
+  const handleClickListo = () => {
     let hash = {};
     let arrVariantesUnique = listVarianteSelect.filter(el => hash[el.ID_VARIANTE] ? false : hash[el.ID_VARIANTE] = true);
     let indice = modificadores.findIndex((el) => el.ID_MODIFICADOR === modificadorSelect.ID_MODIFICADOR);
-    
     modificadores[indice].VARIANTES = arrVariantesUnique;
     modificadores[indice].CANTIDAD = cantidad;
+    modificadores[indice].ALL_VARIANTES = listVarianteSelect;
     modificadores[indice].CANT_INGRESADA = Object.entries(cantidad).length !== 0 ? sumValues(cantidad) : 0;
-    setModificadorSelect(null);
+
+    limpiarStateSalir()
+    setCantidad(null)
   };
+
+  /**
+   * Esta funcion valida si la variante require un ingreso de cantidad
+   * IF = true:   se activa el boton de agregar y quitar variante
+   * IF = FALSE:  Solo permite agregar una variante
+   */
+
+  const requiereIngresoCant = () => {
+    if (varianteSelect && !varianteSelect.INGRESO_CANT) {
+      if (listVarianteSelect.findIndex(el => el.ID_VARIANTE === varianteSelect.ID_VARIANTE) === -1) {
+        handleAddVariante()
+      } else {
+        let arrVariantes = listVarianteSelect.filter(el => el.ID_VARIANTE !== varianteSelect.ID_VARIANTE)
+        setListVariantesSelect(arrVariantes)
+      }
+    } 
+  }
+
+  /**
+   * Limpia el state de los modifidores select y variantes
+   */
+
+  const limpiarStateSalir = () => {
+    setModificadorSelect(null) 
+    setVarianteSelect(null) 
+  }
+
+  /**
+   * Al detectar un cambio de las variantes selecionadas
+   * se calcula cantidad de variantes y suma las variantes que 
+   * se repiten
+   */
 
   useEffect(() => {
     setCantidadIngresada(listVarianteSelect.length);
     sumarDuplicados();
   }, [listVarianteSelect]);
 
+  /**
+   * Al detectar un cambio en la cantidad 
+   * llama a la funcion validar si la longitud es de 1
+   * o si es cero o si sobrepasa de 10
+   */
+
   useEffect(() => {
     returnCantidad();
   }, [cantidad]);
 
+  /**
+   * Al moverme de una variante seleccionada a otra para que muestre
+   * la cantidad de la variante selecionda como tambien 
+   * si es una variante que require ingreso automaticamente lo suma
+   * sin la necesidad de agregar con los botones de + o -
+   */
+
   useEffect(() => {
     sumarDuplicados();
     returnCantidad();
+    requiereIngresoCant()
   }, [varianteSelect]);
 
-  useEffect(() => {
-    setVarianteSelect(
-      listModificadoresSelect[`${modificadorSelect.ID_MODIFICADOR}`]
-        ? listModificadoresSelect[`${modificadorSelect.ID_MODIFICADOR}`][0]
-        : null
-    );
-  }, []);
-
   return (
-    <Box>
-      <Typography
-        variant="body1"
-        component="p"
-        className="css-bg-celeste"
-        sx={{
-          padding: "10px",
-          textAlign: "center",
-        }}
-      >
-        {modificadorSelect.NOMBRE_MODIFI}
-      </Typography>
+    <Box sx={{ height: "79vh", display: "flex", flexDirection: "column", justifyContent: "space-between" }}>
+      <Box>
+        <Typography
+          variant="body1"
+          component="p"
+          className="css-bg-celeste"
+          sx={{
+            padding: "10px",
+            textAlign: "center",
+          }}
+        >
+          {modificadorSelect.NOMBRE_MODIFI}
+        </Typography>
 
-      <Typography variant="body1" component="p">
-        Selecciona Variantes
-      </Typography>
+        <Typography variant="body1" component="p">
+          Selecciona Variantes
+        </Typography>
 
-      <Stack direction="row" sx={{ flexWrap: "wrap" }}>
-        {variantes &&
-          variantes.map((el, index) => (
-            <Box
-              className={
-                varianteSelect && varianteSelect.ID_VARIANTE === el.ID_VARIANTE
-                  ? "styleBox card-azul"
-                  : "styleBox styleBoxGrupo"
-              }
-              key={index}
-              onClick={() => setVarianteSelect(el)}
-            >
-              {el.NOMBRE}
-            </Box>
-          ))}
-      </Stack>
-
-      {varianteSelect && (
-        <Grid container>
-          <Grid item xs={12}>
-            <Stack
-              direction="row"
-              spacing={1}
-              alignItems="center"
-              justifyContent="space-between"
-            >
-              <Typography
-                variant="body2"
-                component="p"
-                className="css-bg-celeste"
-                sx={{
-                  borderRadius: "10px",
-                  padding: "10px",
-                }}
+        <Stack direction="row" sx={{ flexWrap: "wrap" }}>
+          {variantes &&
+            variantes.map((el, index) => (
+              <Box
+                className={
+                  cantidad && cantidad[el.ID_VARIANTE]
+                    ? "styleBox card-azul"
+                    : "styleBox styleBoxGrupo"
+                }
+                key={index}
+                onClick={() => setVarianteSelect({...el})}
               >
-                ¿Cuántos Incluímos en la receta?
-              </Typography>
+                {el.NOMBRE}
+              </Box>
+            ))}
+        </Stack>
+      </Box>
 
+      <Box>
+        <Grid container>
+          {varianteSelect && varianteSelect.INGRESO_CANT && 
+            <Grid item xs={12}>
               <Stack
                 direction="row"
+                spacing={1}
                 alignItems="center"
-                sx={{
-                  height: "40px",
-                  boxShadow: "0 4px 4px 0 #00000035",
-                }}
+                justifyContent="space-between"
               >
-                <Box
+                <Typography
+                  variant="body2"
+                  component="p"
                   className="css-bg-celeste"
-                  sx={styleButton}
-                  onClick={handleLessVariante}
+                  sx={{
+                    borderRadius: "10px",
+                    padding: "10px",
+                  }}
                 >
-                  {ICON.MINUS}
-                </Box>
-                <Box sx={styleButton}>{showCant}</Box>
-                <Box
-                  className="css-bg-celeste"
-                  sx={styleButton}
-                  onClick={handleAddVariante}
+                  ¿Cuántos Incluímos en la receta?
+                </Typography>
+
+                <Stack
+                  direction="row"
+                  alignItems="center"
+                  sx={{
+                    height: "40px",
+                    boxShadow: "0 4px 4px 0 #00000035",
+                  }}
                 >
-                  {ICON.ADD}
-                </Box>
+                  <Box
+                    className="css-bg-celeste"
+                    sx={styleButton}
+                    onClick={handleLessVariante}
+                  >
+                    {ICON.MINUS}
+                  </Box>
+                  <Box sx={styleButton}>{showCant}</Box>
+                  <Box
+                    className="css-bg-celeste"
+                    sx={styleButton}
+                    onClick={handleAddVariante}
+                  >
+                    {ICON.ADD}
+                  </Box>
+                </Stack>
               </Stack>
-            </Stack>
-          </Grid>
+            </Grid>
+          }
 
           <Grid item xs={12}>
             <Typography
@@ -671,30 +772,30 @@ const VariantesComponent = ({
             </Typography>
           </Grid>
         </Grid>
-      )}
-      <br />
+        <br />
 
-      <Stack
-        spacing={2}
-        direction="row"
-        justifyContent="center"
-        alignItems="center"
-      >
-        <Controls.ButtonComponent
-          title="VOLVER"
-          icon={ICON.BACK}
-          className={"button-secondary"}
-          onClick={() => setModificadorSelect(null)}
-        />
-        {varianteSelect && (
+        <Stack
+          spacing={2}
+          direction="row"
+          justifyContent="center"
+          alignItems="center"
+        >
           <Controls.ButtonComponent
-            title="LISTO"
-            icon={ICON.CHECK}
-            className={"button-principal"}
-            onClick={handleClickListo}
+            title="VOLVER"
+            icon={ICON.BACK}
+            className={"button-secondary"}
+            onClick={limpiarStateSalir}
           />
-        )}
-      </Stack>
+          {varianteSelect && (
+            <Controls.ButtonComponent
+              title="LISTO"
+              icon={ICON.CHECK}
+              className={"button-principal"}
+              onClick={handleClickListo}
+            />
+          )}
+        </Stack>
+      </Box>
     </Box>
   );
 };
