@@ -11,11 +11,17 @@ import {
   TableRow,
   TableCell,
   Button,
+  DialogContent, 
+  DialogActions, 
+  Typography, 
 } from "@mui/material";
 import { ICON } from "../../../framework/components/form/icons/Icons";
 import Controls from "../../../framework/components/Controls";
 import TecladoAlfanumerico from "./TecladoAlfanumerico";
 import { useFormTeclado } from "../../../hooks/useFormTeclado";
+import TecladoNumerico from "../components/TecladoNumerico";
+import {  BootstrapDialog } from "../../../framework/components/form/modal/ModalComponent";
+import IconButton from '@mui/material/IconButton';
 
 const dataDescuento = [
   { nombre: "Nombre del descuento, Nombre del descuento", dsct: "0000%" },
@@ -33,12 +39,15 @@ export default function TomaPedido({
   productos,
   setProductos,
   setProductSelect,
-  setOpenTeclado,
-  setConfirmUngroup
+  productSelect,
 }) {
   const [openModalDelete, setOpenModalDelete] = useState();
   const [openModal, setOpenModal] = useState();
   const [isSend, setIsSend] = useState(null);
+  const [openTeclado, setOpenTeclado] = useState(false);
+  const [nameInputNumeric, setNameInputNumeric] = useState('cantidad');
+  const [form, setForm] = useState({ cantidad: 0}); 
+  const [confirmUngroup, setConfirmUngroup] = useState(false);
 
   const send = () => {
     setIsSend(true);
@@ -50,16 +59,42 @@ export default function TomaPedido({
     }
   };
 
-  const handleClickDelete = (product) => {
-    let arrProductos = productos.filter(
-      (el) => el.ID_PRODUCTO !== product.ID_PRODUCTO
-    );
+  const handleClickDelete = (e, index) => {
+    e.stopPropagation()
+    let arrProductos = productos.filter((el, i) => i !== index);
     setProductos(arrProductos);
+    setProductSelect(null)
   };
+
+  const handleSelectProduct = (el, index) => {
+    setProductSelect({...el, index})
+  }
 
   const addQuantity = () => {
     setOpenTeclado(true);
+    setNameInputNumeric("cantidad")
   }
+
+  const handleClose = () => {
+    setConfirmUngroup(false);
+  }
+
+  useEffect(() => {
+    if (form.cantidad === 0 || form.cantidad === '0') return 
+    let newCant = form.cantidad;
+
+    const productsAddQuantity = productos.map((product, index) => {
+      if(index === productSelect.index) 
+        return { ...product, CANT: newCant }
+       else 
+        return { ...product }
+    })
+
+    setProductos(productsAddQuantity);
+    setProductSelect({ ...productSelect, CANT: newCant })
+    setForm({ cantidad: 0 })
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [form.cantidad]); 
 
   return (
     <Grid item xs={6} sx={{ height: "80vh" }}>
@@ -169,8 +204,8 @@ export default function TomaPedido({
             <Table>
               <TableHead>
                 <TableRow>
-                  <TableCell sx={{ padding: "5px 16px" }}>Cant.</TableCell>
-                  <TableCell sx={{ padding: "5px 16px" }}>Productos</TableCell>
+                  <TableCell sx={{ padding: "5px 16px", width: "20px" }}>Cant.</TableCell>
+                  <TableCell sx={{ padding: "5px 16px", width: "160px" }}>Productos</TableCell>
                   <TableCell sx={{ padding: "5px 16px" }}>Subtotal</TableCell>
                   <TableCell sx={{ padding: "5px 16px" }}>Total</TableCell>
                 </TableRow>
@@ -178,9 +213,8 @@ export default function TomaPedido({
               <TableBody>
                 {productos && productos.length > 0 ? (
                   productos.map((el, index) => (
-                    <>
+                    <React.Fragment key={index}>
                       <TableRow
-                        key={index}
                         sx={{ cursor: "pointer" }}
                         onClick={() => setProductSelect({...el, index})}
                       >
@@ -226,14 +260,18 @@ export default function TomaPedido({
                               <Controls.ButtonIconComponent
                                 icon={ICON.DELETE}
                                 title="Eliminar"
-                                onClick={() => handleClickDelete(el)}
+                                onClick={(e) => handleClickDelete(e, index)}
                               />
                             )}
                           </Stack>
                         </TableCell>
                       </TableRow>
-                      {el.CANT > 1 && <td colspan={4} className={"table-btn-desagrupar"} onClick={() => setConfirmUngroup(true)} >DESAGRUPAR</td>} 
-                    </>
+                      {el.CANT > 1 && 
+                        <tr>
+                          <td colSpan={4} className={"table-btn-desagrupar"} onClick={() => setConfirmUngroup(true)} >DESAGRUPAR</td>
+                        </tr>
+                      } 
+                    </React.Fragment>
                   ))
                 ) : (
                   <TableRow>
@@ -340,9 +378,94 @@ export default function TomaPedido({
           )}
         </React.Fragment>
       </Paper>
+
+      {openTeclado &&
+      <TecladoNumerico 
+        openModalTecladoNumerico={openTeclado}
+        setOpenModalTecladoNumerico={setOpenTeclado}
+        formNumeric={form}
+        setFormNumeric={setForm}
+        nameInputNumeric={nameInputNumeric}
+        setNameInputNumeric={setNameInputNumeric}
+      />}
+
+      {confirmUngroup &&
+        <ConfirmUngroup 
+          handleOpen={confirmUngroup}
+          handleClose={handleClose}
+      />}
     </Grid>
   );
 }
+
+const ConfirmUngroup = ({ handleClose, handleOpen }) => {
+  return (
+    <>
+      <BootstrapDialog
+        onClose={handleClose}
+        aria-labelledby="customized-dialog-title"
+        open={handleOpen}
+        fullWidth={true}
+        maxWidth={"sm"}
+      >
+        <Box style={{ width: '95%', height: '20px', margin: '10px auto', position: 'relative' }} >
+          <IconButton
+            aria-label="close"
+            onClick={handleClose}
+            sx={{
+              position: 'absolute',
+              right: '-10px',
+              top: '-10px',
+              color: "#070942",
+            }}
+          >
+            {ICON.CLOSE}
+          </IconButton>
+        </Box>
+        <DialogContent>
+          <Grid item xs={12} sm={12} md={12} lg={12} xl={12} xxl={12}>
+            <React.Fragment>
+              <Box style={{ textAlign: 'center', margin: 'auto', marginBottom: '20px', width: '434px' }}>
+                <Typography style={{ fontSize: '32px', marginBottom: '20px' }} color="initial">¿Deseas desagrupar?</Typography>
+                <Typography style={{ fontSize: '24px' }} color="initial">Se crearán tarjetas independientes de cada uno</Typography>
+              </Box>
+            </React.Fragment>
+          </Grid>
+          <DialogActions>
+            <Stack
+              p={1}
+              spacing={2}
+              width="100%"
+              direction="row"
+              justifyContent="center"
+              alignItems="center"
+            >
+              <Button
+                className={"button-secondary"}
+                variant="contained"
+                onClick={() => {
+                  handleClose();
+                }}
+              >
+                CANCELAR
+              </Button>
+              <Button
+                className={"button-blue"}
+                style= {{ color: '#070942' }}
+                variant="contained"
+                onClick={() => {
+                  alert("confirmado");
+                }}
+              >
+                Confirmar
+              </Button>
+            </Stack>
+          </DialogActions>
+        </DialogContent>  
+      </BootstrapDialog>
+    </>
+  )
+};
 
 const ModalDSCT = ({ openModal, setOpenModal }) => {
   const ToolTipText =

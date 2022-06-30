@@ -878,7 +878,7 @@ const ModalTarjeta = ({ openModal, setOpenModal, type = "decimal" }) => {
       <div className='tecladoNumerico'>
         <div className="teclado__delete tecladoNumerico__button" onClick={handleDelete}><span>{ICON.BACKSPACE}</span></div>
         
-        <div className="teclado__numeros">
+        <div className=".teclado__numeros-proceso-pago">
           { numbers && 
             numbers.map(el => 
             <div key={`number_${el.value}`} onClick={() => actionTeclas(el.id, el.value)} className="tecladoNumerico__button" >
