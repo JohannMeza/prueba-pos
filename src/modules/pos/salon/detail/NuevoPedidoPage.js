@@ -83,13 +83,8 @@ export const NuevoPedidoPage = memo(() => {
                 {/* <TomaPedido
                 productos={productos}
                 setProductos={setProductos}
-<<<<<<< HEAD
                 />
    */}
-=======
-                /> */}
-  
->>>>>>> origin/master
                 
                 <CategorySubcategory
                 productos={productos}

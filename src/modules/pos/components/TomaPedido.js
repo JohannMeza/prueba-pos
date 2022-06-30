@@ -33,6 +33,7 @@ export default function TomaPedido({
   productos,
   setProductos,
   setProductSelect,
+  setOpenTeclado,
   setConfirmUngroup
 }) {
   const [openModalDelete, setOpenModalDelete] = useState();
@@ -57,7 +58,7 @@ export default function TomaPedido({
   };
 
   const addQuantity = () => {
-    setConfirmUngroup(true);
+    setOpenTeclado(true);
   }
 
   return (
@@ -177,59 +178,62 @@ export default function TomaPedido({
               <TableBody>
                 {productos && productos.length > 0 ? (
                   productos.map((el, index) => (
-                    <TableRow
-                      key={index}
-                      sx={{ cursor: "pointer" }}
-                      onClick={() => setProductSelect({...el, index})}
-                    >
-                      <TableCell sx={{ padding: "5px 16px" }}>
-                        <span
-                          style={{
-                            background: "#EBECFF",
-                            padding: "8px 10px",
-                            borderRadius: "5px",
-                          }}
-                          onClick={addQuantity}
-                        >
-                          {el.CANT || "01"}
-                        </span>
-                      </TableCell>
-                      <TableCell sx={{ padding: "5px 16px", width: "120px" }}>
-                        {el.NOMBRE}
-                        {el.MODIFICADORES &&
-                          el.MODIFICADORES.map((modificador, index) => (
-                            <React.Fragment key={index}>
-                              <span key={index}>
-                                {modificador.VARIANTES &&
-                                  modificador.VARIANTES.map((variante, index) => (
-                                    <React.Fragment key={index}>
-                                      <br />
-                                      <span>{modificador.NOMBRE_MODIFI} {variante.NOMBRE} {modificador.CANTIDAD[variante.ID_VARIANTE]}</span>
-                                    </React.Fragment>
-                                  ))}
-                              </span>
-                            </React.Fragment>
-                          ))}
-                      </TableCell>
-                      <TableCell sx={{ padding: "5px 16px" }}>S/ 125.00</TableCell>
-                      <TableCell sx={{ padding: "5px 16px" }}>
-                        <Stack direction="row" alignItems="center" spacing={2}>
-                          <span>S/. 125.00</span>
+                    <>
+                      <TableRow
+                        key={index}
+                        sx={{ cursor: "pointer" }}
+                        onClick={() => setProductSelect({...el, index})}
+                      >
+                        <TableCell sx={{ padding: "5px 16px" }}>
+                          <span
+                            style={{
+                              background: "#EBECFF",
+                              padding: "8px 10px",
+                              borderRadius: "5px",
+                            }}
+                            onClick={addQuantity}
+                          >
+                            {el.CANT || "01"}
+                          </span>
+                        </TableCell>
+                        <TableCell sx={{ padding: "5px 16px", width: "120px" }}>
+                          {el.NOMBRE}
+                          {el.MODIFICADORES &&
+                            el.MODIFICADORES.map((modificador, index) => (
+                              <React.Fragment key={index}>
+                                <span key={index}>
+                                  {modificador.VARIANTES &&
+                                    modificador.VARIANTES.map((variante, index) => (
+                                      <React.Fragment key={index}>
+                                        <br />
+                                        <span>{modificador.NOMBRE_MODIFI} {variante.NOMBRE} {modificador.CANTIDAD[variante.ID_VARIANTE]}</span>
+                                      </React.Fragment>
+                                    ))}
+                                </span>
+                              </React.Fragment>
+                            ))}
+                        </TableCell>
+                        <TableCell sx={{ padding: "5px 16px" }}>S/ 125.00</TableCell>
+                        <TableCell sx={{ padding: "5px 16px" }}>
+                          <Stack direction="row" alignItems="center" spacing={2}>
+                            <span >S/. 125.00</span>
 
-                          {/* <span>S/.{el.total}</span> */}
+                            {/* <span>S/.{el.total}</span> */}
 
-                          {isSend ? (
-                            <Controls.ButtonIconComponent icon={ICON.CHECK} />
-                          ) : (
-                            <Controls.ButtonIconComponent
-                              icon={ICON.DELETE}
-                              title="Eliminar"
-                              onClick={() => handleClickDelete(el)}
-                            />
-                          )}
-                        </Stack>
-                      </TableCell>
-                    </TableRow>
+                            {isSend ? (
+                              <Controls.ButtonIconComponent icon={ICON.CHECK} />
+                            ) : (
+                              <Controls.ButtonIconComponent
+                                icon={ICON.DELETE}
+                                title="Eliminar"
+                                onClick={() => handleClickDelete(el)}
+                              />
+                            )}
+                          </Stack>
+                        </TableCell>
+                      </TableRow>
+                      {el.CANT > 1 && <td colspan={4} className={"table-btn-desagrupar"} onClick={() => setConfirmUngroup(true)} >DESAGRUPAR</td>} 
+                    </>
                   ))
                 ) : (
                   <TableRow>
