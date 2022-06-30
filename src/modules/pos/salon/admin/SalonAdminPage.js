@@ -168,39 +168,39 @@ export const SalonAdminPage = memo((props) => {
                     </Grid>
                 </Grid>
                 <br/>
-                <Grid container justifyContent="center" sx={{ padding: "5px", gap: "25px", height: "520px", overflow: "auto" }} className="scrollbar-box">
+                <Grid container justifyContent="center" sx={{ padding: "5px", gap: "25px", maxHeight: "520px", overflow: "auto" }} className="scrollbar-box">
                     {
                         (listAsignacionMesas.length > 0) &&
                         listAsignacionMesas.map((x,i) => (
-                        <Grid item xs={12} key={i} sx={{ borderRadius: "15px", boxShadow: "0 4px 4px 0 rgba(0,0,0,.25)", border: "1px solid #ccc" }}>
-                            <Grid container sx={{ padding: "5px" }} className="color-principal">
-                            <Grid item xs={6}>
-                                <Grid container>
-                                <Grid item xs={2} sx={{ display: "flex", justifyContent: "center", alignItems: "center", borderRight: "1px solid #ccc" }}>{[i+1]}</Grid>
-                                <Grid item xs={8} sx={{ padding: "10px" }}>
-                                    <Box className="color-principal">{x.CORRELATIVO}</Box>
-                                    <Box className="color-principal" sx={{ display: "flex", alignItems: "center", gap: "5px" }}>{ICON.PERSON}{x.CAMARERO}</Box>
-                                </Grid>
-                                <Grid item xs={2} sx={{ padding: "10px" }}>
-                                    {/* <Controls.ButtonIconComponent icon={ICON.EDIT} title="Editar" onClick={() => setOpenModalCamareros(true)} /> */}
-                                </Grid>
+                        <Grid item xs={12} key={i} sx={{ height: '90px', borderRadius: "15px", boxShadow: "0 4px 4px 0 rgba(0,0,0,.25)", border: "1px solid #ccc" }}>
+                            <Grid container className="color-principal">
+                                <Grid item xs={6}>
+                                    <Grid container>
+                                    <Grid item xs={2} sx={{ display: "flex", justifyContent: "center", alignItems: "center", borderRight: "1px solid #ccc" }}>{[i+1]}</Grid>
+                                    <Grid item xs={8} sx={{ padding: "10px" }}>
+                                        <Box className="color-principal">{x.CORRELATIVO}</Box>
+                                        <Box className="color-principal" sx={{ display: "flex", alignItems: "center", gap: "5px" }}>{ICON.PERSON}{x.CAMARERO}</Box>
+                                    </Grid>
+                                    <Grid item xs={2} sx={{ padding: "10px" }}>
+                                        {/* <Controls.ButtonIconComponent icon={ICON.EDIT} title="Editar" onClick={() => setOpenModalCamareros(true)} /> */}
+                                    </Grid>
+                                    </Grid> 
                                 </Grid> 
-                            </Grid> 
-            
-                            <Grid item xs={6}>
-                                <Grid container>
-                                <Grid item xs={5} sx={{ padding: "10px" }}>
-                                    <Box className="color-principal" sx={{ display: "flex", alignItems: "center", gap: "5px" }}>{ICON.TIMER_OUTLINE} {x.HORA}h {x.MINUTOS} min</Box>
-                                    <Box className="color-principal" sx={{ display: "flex", alignItems: "center", gap: "5px" }}>{ICON.PERSON}{x.CANTIDAD_PRODUCTOS}</Box>
-                                </Grid>
-                                <Grid item xs={3} sx={{ display: "flex", padding: "10px", alignItems: "center" }}>
-                                    <Box className="color-principal" sx={{ display: "flex", alignItems: "center", gap: "5px" }}>{ICON.PERSON}{x.CANTIDAD_CLIENTES}</Box>
-                                </Grid>
-                                <Grid item xs={4} sx={{ display: "flex", padding: "10px", alignItems: "center" }}>
-                                    <Box className="color-principal"> S/ {x.TOTAL}</Box>
-                                </Grid>
+                
+                                <Grid item xs={6}>
+                                    <Grid container>
+                                    <Grid item xs={5} sx={{ padding: "10px" }}>
+                                        <Box className="color-principal" sx={{ display: "flex", alignItems: "center", gap: "5px" }}>{ICON.TIMER_OUTLINE} {x.HORA}h {x.MINUTOS} min</Box>
+                                        <Box className="color-principal" sx={{ display: "flex", alignItems: "center", gap: "5px" }}>{ICON.PERSON}{x.CANTIDAD_PRODUCTOS}</Box>
+                                    </Grid>
+                                    <Grid item xs={3} sx={{ display: "flex", padding: "10px", alignItems: "center" }}>
+                                        <Box className="color-principal" sx={{ display: "flex", alignItems: "center", gap: "5px" }}>{ICON.PERSON}{x.CANTIDAD_CLIENTES}</Box>
+                                    </Grid>
+                                    <Grid item xs={4} sx={{ display: "flex", padding: "10px", alignItems: "center" }}>
+                                        <Box className="color-principal"> S/ {x.TOTAL}</Box>
+                                    </Grid>
+                                    </Grid> 
                                 </Grid> 
-                            </Grid> 
                             </Grid>
                         </Grid>
                         ))
