@@ -455,7 +455,7 @@ const ModalDeleteMotivo = ({
       handleClose={() => setOpenModalMotivo(false)}
       maxWidth="lg"
     >
-      <Grid container spacing={2} direction="row" justifyContent="center">
+      <Grid container spacing={2} direction="row" justifyContent="center">|1111111111111
         <Grid item xs={6}>
           <h2 style={{ textAlign: "center" }}>INGRESA MOTIVO DE ELIMINACIÓN</h2>
           <Controls.InputSearchComponent
@@ -535,3 +535,4 @@ const ModalDeleteMotivo = ({
     </Controls.ModalComponent>
   );
 };
+

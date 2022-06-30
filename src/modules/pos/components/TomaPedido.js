@@ -45,8 +45,8 @@ export default function TomaPedido({
   const [openModal, setOpenModal] = useState();
   const [isSend, setIsSend] = useState(null);
   const [openTeclado, setOpenTeclado] = useState(false);
-  const [nameInputNumeric, setNameInputNumeric] = useState('cantidad');
-  const [form, setForm] = useState({ cantidad: 0}); 
+  const [nameInputNumeric, setNameInputNumeric] = useState('');
+  const [form, setForm] = useState({ cantidad: 0, desagrupar: 0}); 
   const [confirmUngroup, setConfirmUngroup] = useState(false);
 
   const send = () => {
@@ -79,6 +79,23 @@ export default function TomaPedido({
     setConfirmUngroup(false);
   }
 
+  const productUngroup = () => {
+    let cantOrigen = productSelect.CANT;
+    let i = 0;
+    const newProducts = [];
+
+    while(i < cantOrigen) {
+      newProducts.push({ ...productSelect, CANT: 1 });
+      i++;
+    }
+
+    const productsUngroup = productos.filter((product, index) => index != productSelect.index);
+
+    setProductos([...productsUngroup, ...newProducts]);
+    // setProductSelect({ ...productSelect, CANT: newCant })
+    setForm({ cantidad: 0, desagrupar: 0})
+  };
+
   useEffect(() => {
     if (form.cantidad === 0 || form.cantidad === '0') return 
     let newCant = form.cantidad;
@@ -92,9 +109,10 @@ export default function TomaPedido({
 
     setProductos(productsAddQuantity);
     setProductSelect({ ...productSelect, CANT: newCant })
-    setForm({ cantidad: 0 })
+    setForm({ cantidad: 0, desagrupar: 0})
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [form.cantidad]); 
+
 
   return (
     <Grid item xs={6} sx={{ height: "80vh" }}>
@@ -268,7 +286,16 @@ export default function TomaPedido({
                       </TableRow>
                       {el.CANT > 1 && 
                         <tr>
-                          <td colSpan={4} className={"table-btn-desagrupar"} onClick={() => setConfirmUngroup(true)} >DESAGRUPAR</td>
+                          <td 
+                            colSpan={4} 
+                            className={"table-btn-desagrupar"} 
+                            onClick={() => {
+                              setConfirmUngroup(true);
+                              setProductSelect({...el, index});
+                            }}
+                          >
+                            DESAGRUPAR
+                          </td>
                         </tr>
                       } 
                     </React.Fragment>
@@ -393,12 +420,13 @@ export default function TomaPedido({
         <ConfirmUngroup 
           handleOpen={confirmUngroup}
           handleClose={handleClose}
-      />}
+          productUngroup={productUngroup}
+        />}
     </Grid>
   );
 }
 
-const ConfirmUngroup = ({ handleClose, handleOpen }) => {
+const ConfirmUngroup = ({ handleClose, handleOpen, productUngroup }) => {
   return (
     <>
       <BootstrapDialog
@@ -454,7 +482,8 @@ const ConfirmUngroup = ({ handleClose, handleOpen }) => {
                 style= {{ color: '#070942' }}
                 variant="contained"
                 onClick={() => {
-                  alert("confirmado");
+                  handleClose();
+                  productUngroup();
                 }}
               >
                 Confirmar
@@ -750,3 +779,4 @@ const ModalDeleteMotivo = ({
     </Controls.ModalComponent>
   );
 };
+
