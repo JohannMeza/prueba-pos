@@ -7,15 +7,22 @@ import ModificadoresVariantes from "../../components/ModificadoresVariantes";
 import FooterComponent from "../admin/FooterComponent";
 import { ICON } from "../../../../framework/components/form/icons/Icons";
 import { useHistory } from "react-router";
+import { ConfirmUngroup } from "../../components/ConfirmUngroup";
+import TecladoNumerico from "../../components/TecladoNumerico";
 
 export const TomaPedidoPage = memo(() => {
   const [productos, setProductos] = useState([]);
   const [productSelect, setProductSelect] = useState(null);
+  const [ confirmUngroup, setConfirmUngroup] = useState(false);
   const { push } = useHistory()
 
+  const handleClose = () => {
+    setConfirmUngroup(false);
+  }
+  
   const toggleDrawer = (newOpen) => () => {
     push("/pos/delivery/delivery-admin")
-};
+  };
 
   const validarProductosDuplicados = () => {
     console.log(productos)
@@ -38,6 +45,7 @@ export const TomaPedidoPage = memo(() => {
           productos={productos}
           setProductos={setProductos}
           setProductSelect={setProductSelect}
+          setConfirmUngroup={setConfirmUngroup}
         />
         {productSelect ? (
           <ModificadoresVariantes
@@ -53,6 +61,11 @@ export const TomaPedidoPage = memo(() => {
           />
         )}
       </Grid>
+      {confirmUngroup &&
+        <ConfirmUngroup 
+          handleOpen={confirmUngroup}
+          handleClose={handleClose}
+        />}
     </IndexLayout>
   );
 });

@@ -33,6 +33,7 @@ export default function TomaPedido({
   productos,
   setProductos,
   setProductSelect,
+  setConfirmUngroup
 }) {
   const [openModalDelete, setOpenModalDelete] = useState();
   const [openModal, setOpenModal] = useState();
@@ -54,6 +55,10 @@ export default function TomaPedido({
     );
     setProductos(arrProductos);
   };
+
+  const addQuantity = () => {
+    setConfirmUngroup(true);
+  }
 
   return (
     <Grid item xs={6} sx={{ height: "80vh" }}>
@@ -184,6 +189,7 @@ export default function TomaPedido({
                             padding: "8px 10px",
                             borderRadius: "5px",
                           }}
+                          onClick={addQuantity}
                         >
                           {el.CANT || "01"}
                         </span>
