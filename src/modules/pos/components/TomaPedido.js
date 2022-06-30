@@ -22,6 +22,7 @@ import { useFormTeclado } from "../../../hooks/useFormTeclado";
 import TecladoNumerico from "../components/TecladoNumerico";
 import {  BootstrapDialog } from "../../../framework/components/form/modal/ModalComponent";
 import IconButton from '@mui/material/IconButton';
+import { useFormValidation } from "../../../hooks/useFormValidation";
 
 const dataDescuento = [
   { nombre: "Nombre del descuento, Nombre del descuento", dsct: "0000%" },
@@ -48,6 +49,9 @@ export default function TomaPedido({
   const [nameInputNumeric, setNameInputNumeric] = useState('cantidad');
   const [form, setForm] = useState({ cantidad: 0}); 
   const [confirmUngroup, setConfirmUngroup] = useState(false);
+  
+  const [modalObservaciones, setModalObservaciones] = useState(false);
+  const {data, setData, handleInputFormChange, resetForm} = useFormValidation({ OBSERVACION: "" }); 
 
   const send = () => {
     setIsSend(true);
@@ -195,9 +199,10 @@ export default function TomaPedido({
           </Stack>
 
           <Controls.ButtonComponent
-            icon={ICON.ADD}
-            title="AÑADIR OBSERVACIÓN"
-            className="button-blue"
+            icon={data.OBSERVACION ? ICON.ASSIGNMENT : ICON.ADD}
+            title={data.OBSERVACION ? "OBSERVACIÓN" : "AÑADIR OBSERVACIÓN"}
+            className={data.OBSERVACION ? "button-secondary" : "button-blue"}
+            onClick={() => setModalObservaciones(true)}
           />
 
           <TableContainer sx={{ height: 450 }} className="scrollbar-box">
@@ -394,9 +399,110 @@ export default function TomaPedido({
           handleOpen={confirmUngroup}
           handleClose={handleClose}
       />}
+
+      {modalObservaciones && 
+        <ModalObservacion 
+          openModal={modalObservaciones}
+          setOpenModal={setModalObservaciones} 
+          productSelect={productSelect}
+          setProductSelect={setProductSelect}
+          data={data}
+          setData={setData}
+          handleInputFormChange={handleInputFormChange}
+        />
+      }
     </Grid>
   );
 }
+
+const ModalObservacion = ({
+  openModal,
+  setOpenModal,
+  productSelect,
+  setProductSelect,
+  data,
+  setData,
+  handleInputFormChange,
+}) => {
+  const {
+    nameInputFocus,
+    setNameInputFocus,
+    handleInputTeclado,
+    dataForm,
+    setDataForm,
+  } = useFormTeclado(data, true, {
+    name: "[data-products]",
+    table: useRef(null),
+  });
+
+  const textarea = {
+    background: "#EBECFF",
+    border: "none",
+    outline: "none",
+    width: "100%",
+    padding: "15px",
+    fontSize: "18px",
+    fontFamily: "'Roboto', 'Helvetica', 'Arial' sans-serif",
+  }
+
+  const guardarObservacion = () => {
+    setData(dataForm)
+    setOpenModal(false)
+  }
+
+  return (
+    <Controls.ModalComponent
+      handleOpen={openModal}
+      handleClose={() => setOpenModal(false)}
+      maxWidth="xl"
+    >
+      <Grid container>
+        <Grid item xs={12}>
+          <h2 style={{ textAlign: "center" }}>OBSERVACIÓN DE LA ORDEN</h2>
+          <textarea 
+            placeholder="Ingresa aquí alguna observación para la Orden"
+            name="OBSERVACION"
+            value={dataForm.OBSERVACION}
+            onChange={handleInputFormChange}
+            onClick={() => handleInputTeclado("OBSERVACION")}
+            style={textarea}
+          />
+        </Grid>
+
+        <Grid item xs={12}>
+          <Stack
+            spacing={2}
+            direction="row"
+            justifyContent="center"
+            alignItems="center"
+          >
+            <Controls.ButtonComponent
+              title="CANCELAR"
+              className={"button-secondary"}
+              onClick={() => setOpenModal(false)}
+            />
+            <Controls.ButtonComponent
+              title="CONFIRMAR"
+              className={"button-principal"}
+              onClick={guardarObservacion}
+            />
+          </Stack>
+        </Grid>
+      </Grid>
+
+      <br />
+
+      {nameInputFocus && (
+        <TecladoAlfanumerico
+          nameInputFocus={nameInputFocus}
+          setNameInputFocus={setNameInputFocus}
+          form={dataForm}
+          setForm={setDataForm}
+        />
+      )}
+    </Controls.ModalComponent>
+  );
+};
 
 const ConfirmUngroup = ({ handleClose, handleOpen }) => {
   return (

@@ -20,6 +20,9 @@ import { useFormTeclado } from "../../../hooks/useFormTeclado";
 import { Context } from "../../../framework/layout/ContainerLayout";
 import { LoadUtil } from "../../../framework/util/LoadUtil";
 import { EnvConstants } from "../../../EnvConstants";
+import { MessageUtil } from "../../../util/MessageUtil";
+import { InputUnstyled } from "@mui/base";
+import { useFormValidation } from "../../../hooks/useFormValidation";
 
 export default function ModificadoresVariantes({
   productos,
@@ -79,10 +82,12 @@ export default function ModificadoresVariantes({
 
   const guardarModificadores = (cant) => {
     let isVariantesObligatorias = modificadores.find(el => (el.VARIANTES_OBLIGATORIAS) && (!el.VARIANTES || el.VARIANTES.length === 0))
-    if (isVariantesObligatorias) return alert(`${isVariantesObligatorias.NOMBRE_MODIFI} tiene variantes obligatorias`)
+    if (isVariantesObligatorias) return MessageUtil("warning", "Recuerda", `${isVariantesObligatorias.NOMBRE_MODIFI} tiene variantes obligatorias`)
     
     productos[productSelect.index].MODIFICADORES = modificadores
     productos[productSelect.index].CANT = cant
+    productos[productSelect.index].OBSERVACION = productSelect.OBSERVACION
+
     const arr = [...productos]
     setProductos(arr)
   };
@@ -337,6 +342,7 @@ const ModificadoresComponent = ({
     },
   };
   const [cantProduct, setCantProduct] = useState(0) 
+  const [modalObservaciones, setModalObservaciones] = useState(false);
 
   /**
    * 
@@ -435,9 +441,9 @@ const ModificadoresComponent = ({
                     padding: "10px",
                   }}
                 >
-                  {productSelect.NOMBRE} {modificadores.map((el, index) => 
+                  {productSelect.NOMBRE} {modificadores.map((modificador, index) => 
                     <span key={index}>
-                      <br />{el.NOMBRE_MODIFI} - {el.VARIANTES && el.VARIANTES.map((el, index) => <span key={index}>{el.NOMBRE}, </span>)}
+                      <br />{modificador.VARIANTES && modificador.VARIANTES.map((el, index) => <span key={index}>{modificador.NOMBRE_MODIFI} {el.NOMBRE}, </span>)}
                     </span>
                   )}
                 </Typography>
@@ -463,12 +469,13 @@ const ModificadoresComponent = ({
               variant="body1"
               component="p"
               className="css-bg-celeste"
+              onClick={() => setModalObservaciones(true)}
               sx={{
                 padding: "10px",
                 textAlign: "center",
               }}
             >
-              Estas Observaciones no debe alterar la receta
+              {productSelect.OBSERVACION || "Sin Observaciones"}
             </Typography>
           </Grid>
         </Grid>
@@ -494,7 +501,107 @@ const ModificadoresComponent = ({
         </Button>
       </Stack>
       </Box>
+
+      {modalObservaciones && 
+        <ModalObservacion 
+          openModal={modalObservaciones}
+          setOpenModal={setModalObservaciones} 
+          productSelect={productSelect}
+          setProductSelect={setProductSelect}
+        />
+      }
     </Box>
+  );
+};
+
+const ModalObservacion = ({
+  openModal,
+  setOpenModal,
+  productSelect,
+  setProductSelect
+}) => {
+  const {data, handleInputFormChange, resetForm} = useFormValidation({ OBSERVACION: productSelect.OBSERVACION || ""}); // STATE DE INPUTS AL ESCRIBIR
+  const {
+    nameInputFocus,
+    setNameInputFocus,
+    handleInputTeclado,
+    dataForm,
+    setDataForm,
+  } = useFormTeclado(data, true, {
+    name: "[data-products]",
+    table: useRef(null),
+  });
+
+  const textarea = {
+    background: "#EBECFF",
+    border: "none",
+    outline: "none",
+    width: "100%",
+    padding: "15px",
+    fontSize: "18px",
+    fontFamily: "'Roboto', 'Helvetica', 'Arial' sans-serif",
+  }
+
+  const guardarObservacion = () => {
+    setProductSelect({ 
+      ...productSelect,
+      ...dataForm
+    })
+    resetForm()
+    setOpenModal(false)
+  }
+
+  return (
+    <Controls.ModalComponent
+      handleOpen={openModal}
+      handleClose={() => setOpenModal(false)}
+      maxWidth="xl"
+    >
+      <Grid container>
+        <Grid item xs={12}>
+          <h2 style={{ textAlign: "center" }}>OBSERVACIÓN DE LA ORDEN</h2>
+          <textarea 
+            placeholder="Ingresa aquí alguna observación para la Orden"
+            name="OBSERVACION"
+            value={dataForm.OBSERVACION}
+            onChange={handleInputFormChange}
+            onClick={() => handleInputTeclado("OBSERVACION")}
+            style={textarea}
+          />
+        </Grid>
+
+        <Grid item xs={12}>
+          <Stack
+            spacing={2}
+            direction="row"
+            justifyContent="center"
+            alignItems="center"
+          >
+            <Controls.ButtonComponent
+              title="CANCELAR"
+              className={"button-secondary"}
+              onClick={() => setOpenModal(false)}
+            />
+            <Controls.ButtonComponent
+              title="CONFIRMAR"
+              className={"button-principal"}
+              onClick={guardarObservacion}
+            />
+          </Stack>
+        </Grid>
+      </Grid>
+
+      <br />
+
+      {nameInputFocus && (
+        <TecladoAlfanumerico
+          nameInputFocus={nameInputFocus}
+          setNameInputFocus={setNameInputFocus}
+          form={dataForm}
+          setForm={setDataForm}
+        />
+      )}
+    </Controls.ModalComponent>
   );
 };
 
