@@ -90,6 +90,7 @@ export default function ModificadoresVariantes({
 
     const arr = [...productos]
     setProductos(arr)
+    MessageUtil("success", "En hora buena!!", `Se guardó las modificaciones`)
   };
 
   /**
