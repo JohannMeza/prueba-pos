@@ -36,6 +36,7 @@ export default function ModificadoresVariantes({
   const [modificadores, setModificadores] = useState(productSelect.MODIFICADORES || []);
   const [variantes, setVariantes] = useState([]);
   const [modificadorSelect, setModificadorSelect] = useState(null);
+  const [observacionProducto, setObservacionProducto] = useState({ OBSERVACION: productSelect.OBSERVACION || "" })
 
   // ### REQUESTS
 
@@ -51,10 +52,11 @@ export default function ModificadoresVariantes({
         fnOk: (resp) => {
           setLoader(false);
           setModificadores(resp.dataList);
+          setObservacionProducto({ OBSERVACION: "" })
         },
       });
     } else {
-      setModificadores(productSelect.MODIFICADORES);
+      setModificadores(JSON.parse(JSON.stringify(productSelect.MODIFICADORES)));
     }
   };
 
@@ -83,10 +85,15 @@ export default function ModificadoresVariantes({
   const guardarModificadores = (cant) => {
     let isVariantesObligatorias = modificadores.find(el => (el.VARIANTES_OBLIGATORIAS) && (!el.VARIANTES || el.VARIANTES.length === 0))
     if (isVariantesObligatorias) return MessageUtil("warning", "Recuerda", `${isVariantesObligatorias.NOMBRE_MODIFI} tiene variantes obligatorias`)
-    
+
     productos[productSelect.index].MODIFICADORES = modificadores
     productos[productSelect.index].CANT = cant
-    productos[productSelect.index].OBSERVACION = productSelect.OBSERVACION
+    productos[productSelect.index].OBSERVACION = observacionProducto.OBSERVACION
+    console.log(productSelect)
+    setProductSelect({
+      ...productSelect,
+      OBSERVACION: observacionProducto.OBSERVACION
+    })
 
     const arr = [...productos]
     setProductos(arr)
@@ -138,6 +145,7 @@ export default function ModificadoresVariantes({
             modificadorSelect={modificadorSelect}
             setModificadorSelect={setModificadorSelect}
             modificadores={modificadores}
+            setModificadores={setModificadores}
           />
         ) : (
           <ModificadoresComponent
@@ -146,6 +154,8 @@ export default function ModificadoresVariantes({
             guardarModificadores={guardarModificadores}
             productSelect={productSelect}
             setProductSelect={setProductSelect}
+            observacionProducto={observacionProducto}
+            setObservacionProducto={setObservacionProducto}
           />
         )}
       </Paper>
@@ -330,6 +340,8 @@ const ModificadoresComponent = ({
   guardarModificadores,
   productSelect,
   setProductSelect,
+  observacionProducto,
+  setObservacionProducto
 }) => {
   const styleButton = {
     width: "40px",
@@ -344,7 +356,6 @@ const ModificadoresComponent = ({
   };
   const [cantProduct, setCantProduct] = useState(0) 
   const [modalObservaciones, setModalObservaciones] = useState(false);
-
   /**
    * 
    * @param {*} value 
@@ -476,7 +487,7 @@ const ModificadoresComponent = ({
                 textAlign: "center",
               }}
             >
-              {productSelect.OBSERVACION || "Sin Observaciones"}
+              {observacionProducto.OBSERVACION || productSelect.OBSERVACION || "Sin Observaciones"}
             </Typography>
           </Grid>
         </Grid>
@@ -509,6 +520,9 @@ const ModificadoresComponent = ({
           setOpenModal={setModalObservaciones} 
           productSelect={productSelect}
           setProductSelect={setProductSelect}
+          modificadores={modificadores}
+          observacionProducto={observacionProducto}
+          setObservacionProducto={setObservacionProducto}
         />
       }
     </Box>
@@ -519,9 +533,12 @@ const ModalObservacion = ({
   openModal,
   setOpenModal,
   productSelect,
-  setProductSelect
+  setProductSelect,
+  modificadores,
+  observacionProducto,
+  setObservacionProducto
 }) => {
-  const {data, handleInputFormChange, resetForm} = useFormValidation({ OBSERVACION: productSelect.OBSERVACION || ""}); // STATE DE INPUTS AL ESCRIBIR
+  const {data, handleInputFormChange, resetForm} = useFormValidation({ OBSERVACION: observacionProducto.OBSERVACION || productSelect.OBSERVACION || ""}); // STATE DE INPUTS AL ESCRIBIR
   const {
     nameInputFocus,
     setNameInputFocus,
@@ -544,10 +561,9 @@ const ModalObservacion = ({
   }
 
   const guardarObservacion = () => {
-    setProductSelect({ 
-      ...productSelect,
-      ...dataForm
-    })
+    
+    setObservacionProducto(dataForm)
+    productSelect.observacion = dataForm.OBSERVACION
     resetForm()
     setOpenModal(false)
   }
@@ -611,6 +627,7 @@ const VariantesComponent = ({
   modificadorSelect,
   setModificadorSelect,
   modificadores,
+  setModificadores
 }) => {
   const styleButton = {
     width: "40px",
@@ -713,6 +730,7 @@ const VariantesComponent = ({
     let hash = {};
     let arrVariantesUnique = listVarianteSelect.filter(el => hash[el.ID_VARIANTE] ? false : hash[el.ID_VARIANTE] = true);
     let indice = modificadores.findIndex((el) => el.ID_MODIFICADOR === modificadorSelect.ID_MODIFICADOR);
+    
     modificadores[indice].VARIANTES = arrVariantesUnique;
     modificadores[indice].CANTIDAD = cantidad;
     modificadores[indice].ALL_VARIANTES = listVarianteSelect;

@@ -89,12 +89,15 @@ export default function TomaPedido({
     const newProducts = [];
 
     while(i < cantOrigen) {
+      let newM = productSelect.MODIFICADORES 
+        ? JSON.parse(JSON.stringify(productSelect?.MODIFICADORES))
+        : null;
       newProducts.push(
         { 
           ID_PRODUCTO: productSelect.ID_PRODUCTO, 
           ID_SUB_CATEGORIA: productSelect.ID_SUB_CATEGORIA,
           NOMBRE: productSelect.NOMBRE,
-          MODIFICADORES: productSelect?.MODIFICADORES,
+          MODIFICADORES: newM,
           CANT: 1 
         }
       );
