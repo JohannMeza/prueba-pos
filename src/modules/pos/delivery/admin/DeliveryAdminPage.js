@@ -116,7 +116,11 @@ const TableListaPedidos = ({title, rowsPerPage, page, total, onChangePage, onCha
         {ID: 1, CORRELATIVO: 'N° 00000000001',COLABORADOR: 'Jhon Molina Gonzales', TIEMPO: '0h 59 min', CANTIDAD_PRODUCTO:'00 Prod.',COMENSALES:'002',MONTO:'S/ 000.00', ID_ESTADO:1},
         {ID: 2, CORRELATIVO: 'N° 00000000002',COLABORADOR: 'Luis Espino E.', TIEMPO: '2h 00 min', CANTIDAD_PRODUCTO:'02 Prod.',COMENSALES:'010',MONTO:'S/ 250.00',ID_ESTADO:2},
         {ID: 3, CORRELATIVO: 'N° 00000000003',COLABORADOR: 'Kevin Kevin Kevin', TIEMPO: '0h 30 min', CANTIDAD_PRODUCTO:'03 Prod.',COMENSALES:'001',MONTO:'S/ 105.00',ID_ESTADO:3},
-        {ID: 4, CORRELATIVO: 'N° 00000000004',COLABORADOR: 'Gerson Ocrospoma C.', TIEMPO: '0h 00 min', CANTIDAD_PRODUCTO:'06 Prod.',COMENSALES:'000',MONTO:'S/ 90.00',ID_ESTADO:4}
+        {ID: 4, CORRELATIVO: 'N° 00000000004',COLABORADOR: 'Gerson Ocrospoma C.', TIEMPO: '0h 00 min', CANTIDAD_PRODUCTO:'06 Prod.',COMENSALES:'000',MONTO:'S/ 90.00',ID_ESTADO:4},
+        {ID: 4, CORRELATIVO: 'N° 00000000004',COLABORADOR: 'Gerson Ocrospoma C.', TIEMPO: '0h 00 min', CANTIDAD_PRODUCTO:'06 Prod.',COMENSALES:'000',MONTO:'S/ 90.00',ID_ESTADO:4},
+        {ID: 4, CORRELATIVO: 'N° 00000000004',COLABORADOR: 'Gerson Ocrospoma C.', TIEMPO: '0h 00 min', CANTIDAD_PRODUCTO:'06 Prod.',COMENSALES:'000',MONTO:'S/ 90.00',ID_ESTADO:4},
+        {ID: 4, CORRELATIVO: 'N° 00000000004',COLABORADOR: 'Gerson Ocrospoma C.', TIEMPO: '0h 00 min', CANTIDAD_PRODUCTO:'06 Prod.',COMENSALES:'000',MONTO:'S/ 90.00',ID_ESTADO:4},
+        {ID: 4, CORRELATIVO: 'N° 00000000004',COLABORADOR: 'Gerson Ocrospoma C.', TIEMPO: '0h 00 min', CANTIDAD_PRODUCTO:'06 Prod.',COMENSALES:'000',MONTO:'S/ 90.00',ID_ESTADO:4},
     ]
     
 
@@ -132,42 +136,18 @@ const TableListaPedidos = ({title, rowsPerPage, page, total, onChangePage, onCha
 
 
     return (
-    <Grid container justifyContent="center" sx={{ padding: "5px", gap: "25px", height: "520px", overflow: "auto" }} className="scrollbar-box">
-        { dataPedidos && 
-          dataPedidos.map((el, index) => 
-            <Grid item xs={12} key={index} sx={{ borderRadius: "15px", boxShadow: "0 4px 4px 0 rgba(0,0,0,.25)", border: "1px solid #ccc" }}>
-              <Grid container sx={{ padding: "5px" }} className="color-principal">
-                <Grid item xs={6}>
-                  <Grid container>
-                    <Grid item xs={2} sx={{ display: "flex", justifyContent: "center", alignItems: "center", borderRight: "1px solid #ccc" }}>{el.id}</Grid>
-                    <Grid item xs={8} sx={{ padding: "10px" }}>
-                      <Box className="color-principal">{el.numero_cuenta}</Box>
-                      <Box className="color-principal" sx={{ display: "flex", alignItems: "center", gap: "5px" }}>{ICON.PERSON}{el.name}</Box>
-                    </Grid>
-                    <Grid item xs={2} sx={{ padding: "10px" }}>
-                      {/* <Controls.ButtonIconComponent icon={ICON.EDIT} title="Editar" onClick={() => setOpenModalCamareros(true)} /> */}
-                    </Grid>
-                  </Grid> 
-                </Grid> 
-
-                <Grid item xs={6}>
-                  <Grid container>
-                    <Grid item xs={5} sx={{ padding: "10px" }}>
-                      <Box className="color-principal" sx={{ display: "flex", alignItems: "center", gap: "5px" }}>{ICON.TIMER_OUTLINE}{el.time}</Box>
-                      <Box className="color-principal" sx={{ display: "flex", alignItems: "center", gap: "5px" }}>{ICON.PERSON}{el.cant_productos}</Box>
-                    </Grid>
-                    <Grid item xs={3} sx={{ display: "flex", padding: "10px", alignItems: "center" }}>
-                      <Box className="color-principal" sx={{ display: "flex", alignItems: "center", gap: "5px" }}>{ICON.PERSON}{el.cant}</Box>
-                    </Grid>
-                    <Grid item xs={4} sx={{ display: "flex", padding: "10px", alignItems: "center" }}>
-                      <Box className="color-principal">{el.precio}</Box>
-                    </Grid>
-                  </Grid> 
-                </Grid> 
-              </Grid>
-            </Grid>
-          )
-        }
-    </Grid>
+        <Box sx={{ width: '100%', overflow: "auto", height: "520px" }} className="scrollbar-box">
+        {(data?.length > 0) ? data.map((row,i) => (
+            <Box sx={{ padding: "5px",paddingBottom: 1}} key={i}>
+                <CardPedidoComponent idx={i} row={row}/>
+            </Box>                                       
+        )) : (
+            <TableRow>
+                <TableCell p={10} colSpan={12} align="center">
+                No existen resultados en la búsqueda realizada
+                </TableCell>
+            </TableRow>
+            )}
+        </Box>
     )
 }

@@ -34,6 +34,7 @@ const dataDescuento = [
   { nombre: "Nombre del descuento, Nombre del descuento", dsct: "S/. 0000%" },
 ];
 
+
 export default function TomaPedido({
   isSave,
   onClick,
@@ -41,6 +42,7 @@ export default function TomaPedido({
   setProductos,
   setProductSelect,
   productSelect,
+  actualizarProducto
 }) {
   const [openModalDelete, setOpenModalDelete] = useState();
   const [openModal, setOpenModal] = useState();
@@ -125,6 +127,7 @@ export default function TomaPedido({
     setProductos(productsAddQuantity);
     setProductSelect({ ...productSelect, CANT: newCant })
     setForm({ cantidad: 0, desagrupar: 0})
+    actualizarProducto(productSelect, newCant)
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [form.cantidad]); 
 
@@ -437,6 +440,7 @@ export default function TomaPedido({
           handleOpen={confirmUngroup}
           handleClose={handleClose}
           productUngroup={productUngroup}
+          actualizarProducto={actualizarProducto}
       />}
 
       {modalObservaciones && 
@@ -544,7 +548,7 @@ const ModalObservacion = ({
 };
 
 
-const ConfirmUngroup = ({ handleClose, handleOpen, productUngroup }) => {
+const ConfirmUngroup = ({ handleClose, handleOpen, productUngroup, actualizarProducto }) => {
   return (
     <>
       <BootstrapDialog

@@ -1,11 +1,26 @@
-import React from 'react';
+import React, { useContext } from 'react';
 import { Stack, Box, Typography } from '@mui/material'
 import { MessageUtil } from '../../../../util/MessageUtil';
 import { useHistory  } from 'react-router-dom';
+import { LoadUtil } from '../../../../framework/util/LoadUtil';
+import { EnvConstants } from '../../../../EnvConstants';
+import { Context } from "../../../../framework/layout/ContainerLayout";
 
 export default function FooterComponent() {
   const { push } = useHistory();
+  const { setLoader } = useContext(Context);
   
+  const nuevoPedido = () => {
+    push(`/pos/delivery/delivery-toma-pedido`)
+    // LoadUtil.loadByQueryId({
+    //   url: EnvConstants.GET_FW_FORM_URL_LIST_BASE(),
+    //   queryId: 0,
+    //   fnOk: (resp) => {
+          
+    //   }
+    // });  
+  }
+
   return (
     <Stack
       spacing={1}
@@ -100,7 +115,7 @@ export default function FooterComponent() {
               textAlign: "center",
               alignItems: "center",
             }}
-            onClick={() => push(`/pos/delivery/delivery-toma-pedido`)}
+            onClick={nuevoPedido}
           >
             <Typography sx={{ marginTop: "5px" }}> NUEVO PEDIDO </Typography>
           </Box>

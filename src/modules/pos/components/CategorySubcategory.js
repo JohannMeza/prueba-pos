@@ -20,7 +20,7 @@ import { Context } from "../../../framework/layout/ContainerLayout";
 import { LoadUtil } from "../../../framework/util/LoadUtil";
 import { EnvConstants } from "../../../EnvConstants";
 
-export default function CategorySubcategory({ productos, setProductos }) {
+export default function CategorySubcategory({ productos, setProductos, guardarProducto }) {
   const [form, setForm] = useState({ SEARCH_CATEGORY: "" }); // STATE DE INPUTS AL ESCRIBIR
   const [nameInputFocus, setNameInputFocus] = useState(null); // NAME DEL INPUT QUE ESTA EN FOCO
   const [openModal, setOpenModal] = useState(null)
@@ -240,6 +240,7 @@ export default function CategorySubcategory({ productos, setProductos }) {
                       ...productos,
                       el
                     ])
+                    guardarProducto(el)
                   }}
                   >
                     {el.NOMBRE.substring(0,20)}
@@ -276,6 +277,7 @@ export default function CategorySubcategory({ productos, setProductos }) {
             config={config}
             productos={productos}
             setProductos={setProductos}
+            guardarProducto={guardarProducto}
           />
         }
 
@@ -291,7 +293,7 @@ export default function CategorySubcategory({ productos, setProductos }) {
   );
 }
 
-const ModalSearchProduct = ({ openModal, setOpenModal, config, productos, setProductos }) => {
+const ModalSearchProduct = ({ openModal, setOpenModal, config, productos, setProductos, guardarProducto }) => {
   const [form, setForm] = useState({ SEARCH: "" }); // STATE DE INPUTS AL ESCRIBIR
   const { setLoader } = useContext(Context);
   const [listData, setListData] = useState([])
@@ -338,6 +340,7 @@ const ModalSearchProduct = ({ openModal, setOpenModal, config, productos, setPro
         ...productos,
         dataElementSelect
       ])
+      guardarProducto(dataElementSelect)
     }
 
     if (type === "subcategoria") {
