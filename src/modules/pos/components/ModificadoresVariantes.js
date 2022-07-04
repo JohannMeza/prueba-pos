@@ -30,7 +30,8 @@ export default function ModificadoresVariantes({
   productSelect,
   setProductSelect,
   guardarProducto,
-  actualizarProducto
+  actualizarProducto,
+  idCanalVenta
 }) {
   const [form] = useState({ SEARCH_CATEGORY: "" });
   const [openModal, setOpenModal] = useState(null);
@@ -42,8 +43,12 @@ export default function ModificadoresVariantes({
 
   // ### REQUESTS
 
+  const getProductos = () => {
+
+  }
+
   const getModificadores = () => {
-    if (!productSelect.MODIFICADORES) {
+    if (!productSelect.MODIFICADORES || productSelect.MODIFICADORES.length === 0) {
       setLoader(true);
       LoadUtil.loadByQueryId({
         url: EnvConstants.GET_FW_FORM_URL_LIST_BASE(),
@@ -165,6 +170,7 @@ export default function ModificadoresVariantes({
           productos={productos}
           setProductos={setProductos}
           guardarProducto={guardarProducto}
+          idCanalVenta={idCanalVenta}
         />
       )}
     </Grid>
@@ -176,7 +182,8 @@ const ModalSearchProduct = ({
   setOpenModal,
   productos,
   setProductos,
-  guardarProducto
+  guardarProducto,
+  idCanalVenta
 }) => {
   const [form, setForm] = useState({ SEARCH: "" }); // STATE DE INPUTS AL ESCRIBIR
   const { setLoader } = useContext(Context);
@@ -204,7 +211,7 @@ const ModalSearchProduct = ({
       queryId: 345,
       EndRow: 0,
       StartRow: 0,
-      params: { ...dataForm, ID_SUB_CATEGORIA: "0" },
+      params: { ...dataForm, ID_SUB_CATEGORIA: "0", ID_CANAL_VENTA: idCanalVenta },
       fnOk: (resp) => {
         setLoader(false);
         setListData(resp.dataList);
@@ -389,7 +396,7 @@ const ModificadoresComponent = ({
 
   useEffect(() => {
     setCantProduct(productSelect.CANT || "01")
-  }, [productSelect.CANT])
+  }, [productSelect])
 
   return (
     <Box sx={{ height: "79vh", display: "flex", flexDirection: "column", justifyContent: "space-between" }}>
@@ -432,7 +439,7 @@ const ModificadoresComponent = ({
                 >
                   {ICON.MINUS}
                 </Box>
-                <Box sx={styleButton}>{cantProduct}</Box>
+                <Box sx={styleButton}>{productSelect.CANTIDAD}</Box>
                 <Box
                   className="css-bg-celeste"
                   sx={styleButton}
@@ -647,6 +654,20 @@ const VariantesComponent = ({
   const [showCant, setShowCant] = useState("00");
   const [cantidad, setCantidad] = useState(modificadorSelect.CANTIDAD || []);
   let listVariantes = [];
+  useEffect(() => {
+    if (modificadorSelect.ALL_VARIANTES) return
+    let arrVariantes = []
+    
+    modificadorSelect.VARIANTES && modificadorSelect.VARIANTES.forEach(el => {
+      let i = 0;
+      while (i < el.CANTIDAD) {
+        arrVariantes.push(el)
+        i++
+      }
+    })
+    
+    setListVariantesSelect(arrVariantes)
+  }, [])
 
   /**
    * 
@@ -735,6 +756,8 @@ const VariantesComponent = ({
     modificadores[indice].CANTIDAD = cantidad;
     modificadores[indice].ALL_VARIANTES = listVarianteSelect;
     modificadores[indice].CANT_INGRESADA = Object.entries(cantidad).length !== 0 ? sumValues(cantidad) : 0;
+
+    console.log(modificadores)
 
     limpiarStateSalir()
     setCantidad(null)

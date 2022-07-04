@@ -1,4 +1,4 @@
-import React, { useState, memo } from 'react';
+import React, { useState, memo, useContext, useEffect } from 'react';
 import { TableCell, Stack, TableRow, Box, Grid, ButtonGroup, Typography } from '@mui/material';
 import { useForm } from '../../../../hooks/useForm';
 import { DateUtil } from '../../../../util/DateUtil';
@@ -10,7 +10,10 @@ import CardPedidoComponent from "../../../../framework/components/form/card/Card
 import FooterComponent from './FooterComponent';
 import { useHistory  } from 'react-router-dom';
 import { TabContext, TabList, TabPanel } from '@mui/lab';
-
+import { LoadUtil } from '../../../../framework/util/LoadUtil';
+import { MessageUtil } from '../../../../util/MessageUtil';
+import { EnvConstants } from '../../../../EnvConstants';
+import { Context } from "../../../../framework/layout/ContainerLayout";
 
 export const DeliveryAdminPage = memo(() => {
     //Con el context accederemos a los permisos o roles, tambien al loader general para cargas
@@ -111,6 +114,21 @@ const dataPedidos = [
 
 const TableListaPedidos = ({title, rowsPerPage, page, total, onChangePage, onChangeRow, filter}) => {
     const { push } = useHistory();
+    const { setLoader } = useContext(Context);
+
+    const getPedidos = () => {
+        LoadUtil.loadByQueryId({
+            url: EnvConstants.GET_FW_FORM_URL_LIST_BASE(),
+            queryId: 0,
+            params: {},
+            fnOk: (resp) => {
+              setLoader(false)
+            //   MessageUtil("success", "En hora buena!!", resp.message)
+            //   push(`/pos/delivery/delivery-toma-pedido/${resp.dataObject.ID_PEDIDO}`)
+            }
+        });  
+    }
+
 
     const data = [
         {ID: 1, CORRELATIVO: 'N° 00000000001',COLABORADOR: 'Jhon Molina Gonzales', TIEMPO: '0h 59 min', CANTIDAD_PRODUCTO:'00 Prod.',COMENSALES:'002',MONTO:'S/ 000.00', ID_ESTADO:1},
@@ -134,6 +152,9 @@ const TableListaPedidos = ({title, rowsPerPage, page, total, onChangePage, onCha
         push(`/almacen/ajuste-diario/ajuste-diario/${id}`);
     };
 
+    useEffect(() => {
+        getPedidos()
+    }, [])
 
     return (
         <Box sx={{ width: '100%', overflow: "auto", height: "520px" }} className="scrollbar-box">

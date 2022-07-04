@@ -10,7 +10,7 @@ const SalonRoutes = () => {
     return (
         <Switch>
             <Route exact path="/pos/delivery/delivery-admin" component={DeliveryAdminPage} />
-            <Route path="/pos/delivery/delivery-toma-pedido" component={TomaPedidoPage} />
+            <Route path="/pos/delivery/delivery-toma-pedido/:id" component={TomaPedidoPage} />
             <Route path="/pos/delivery/delivery-programar-pedido" component={ProgramarPedidoPage} />
             <Route path="/pos/delivery/delivery-pagos-pedido" component={PagosPedidoPage} />
         </Switch>

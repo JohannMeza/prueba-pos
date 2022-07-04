@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useRef, useState, useContext } from "react";
 import {
   Paper,
   Box,
@@ -23,6 +23,10 @@ import TecladoNumerico from "../components/TecladoNumerico";
 import {  BootstrapDialog } from "../../../framework/components/form/modal/ModalComponent";
 import IconButton from '@mui/material/IconButton';
 import { useFormValidation } from "../../../hooks/useFormValidation";
+import { useParams } from "react-router";
+import { LoadUtil } from "../../../framework/util/LoadUtil";
+import { EnvConstants } from "../../../EnvConstants";
+import { Context } from "../../../framework/layout/ContainerLayout";
 
 const dataDescuento = [
   { nombre: "Nombre del descuento, Nombre del descuento", dsct: "0000%" },
@@ -42,7 +46,9 @@ export default function TomaPedido({
   setProductos,
   setProductSelect,
   productSelect,
-  actualizarProducto
+  actualizarProducto,
+  deleteProducto,
+  dataCabecera
 }) {
   const [openModalDelete, setOpenModalDelete] = useState();
   const [openModal, setOpenModal] = useState();
@@ -54,6 +60,9 @@ export default function TomaPedido({
   
   const [modalObservaciones, setModalObservaciones] = useState(false);
   const {data, setData, handleInputFormChange, resetForm} = useFormValidation({ OBSERVACION: "" }); 
+
+  const {setLoader} = useContext(Context);
+  const { id } = useParams();
 
   const send = () => {
     setIsSend(true);
@@ -131,7 +140,6 @@ export default function TomaPedido({
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [form.cantidad]); 
 
-
   return (
     <Grid item xs={6} sx={{ height: "80vh" }}>
       <Paper sx={{ display: "flex", flexDirection: "column" }}>
@@ -150,7 +158,7 @@ export default function TomaPedido({
                 width: "20%",
               }}
             >
-              000
+              {dataCabecera.ID_PEDIDO}
             </Box>
             <Box
               sx={{
@@ -172,7 +180,7 @@ export default function TomaPedido({
                 width: "70%",
               }}
             >
-              N° 1025551154
+              {dataCabecera.CORRELATIVO}
             </Box>
             <Box
               sx={{
@@ -183,7 +191,7 @@ export default function TomaPedido({
                 width: "50%",
               }}
             >
-              DD/MM/AA
+              {new Date(dataCabecera.FECHA_REGISTRO).toLocaleTimeString('es-US', { hour: 'numeric', minute: 'numeric', hour12: true })}
             </Box>
           </Stack>
 
@@ -277,7 +285,7 @@ export default function TomaPedido({
                                     modificador.VARIANTES.map((variante, index) => (
                                       <React.Fragment key={index}>
                                         <br />
-                                        <span>{modificador.NOMBRE_MODIFI} {variante.NOMBRE} {modificador.CANTIDAD[variante.ID_VARIANTE]}</span>
+                                        <span>{modificador.NOMBRE_MODIFI} {variante.NOMBRE} {variante.CANTIDAD}</span>
                                       </React.Fragment>
                                     ))}
                                 </span>
@@ -297,7 +305,7 @@ export default function TomaPedido({
                               <Controls.ButtonIconComponent
                                 icon={ICON.DELETE}
                                 title="Eliminar"
-                                onClick={(e) => handleClickDelete(e, index)}
+                                onClick={(e) => deleteProducto(el)}
                               />
                             )}
                           </Stack>
