@@ -1,29 +1,49 @@
-import React, { useState, memo, useContext, useEffect } from 'react';
+import React, { useEffect,useState,useContext, memo } from 'react';
+import { useHistory  } from 'react-router-dom';
 import { TableCell, Stack, TableRow, Box, Grid, ButtonGroup, Typography } from '@mui/material';
 import { useForm } from '../../../../hooks/useForm';
-import { DateUtil } from '../../../../util/DateUtil';
+import { Context } from '../../../../framework/layout/ContainerLayout';
+import { LoadUtil } from '../../../../framework/util/LoadUtil';
+import { EnvConstants } from '../../../../EnvConstants';
 import Controls from '../../../../framework/components/Controls';
 import { ICON } from '../../../../framework/components/form/icons/Icons';
 import IndexLayout from '../../../../framework/layout/dashboard-layout/IndexLayout';
 import { List_Filtros } from "../../../../constants/combosConstants";
 import CardPedidoComponent from "../../../../framework/components/form/card/CardPedidoComponent";
 import FooterComponent from './FooterComponent';
-import { useHistory  } from 'react-router-dom';
-import { TabContext, TabList, TabPanel } from '@mui/lab';
-import { LoadUtil } from '../../../../framework/util/LoadUtil';
-import { MessageUtil } from '../../../../util/MessageUtil';
-import { EnvConstants } from '../../../../EnvConstants';
-import { Context } from "../../../../framework/layout/ContainerLayout";
 
 export const DeliveryAdminPage = memo(() => {
     //Con el context accederemos a los permisos o roles, tambien al loader general para cargas
-    const [ form, handleInputChange, reset,setData ] = useForm({ID_TIENDA:0, DESDE: DateUtil.getFirstDate, HASTA: DateUtil.getDateFormat(0), ID_TIENDA_AREA_ALMACEN: 0, ID_ESTADO: 1});
-    const [ tienda, setTiendas] = useState([]);
-    const [ areas, setAreas] = useState([]);
-    const [ estados, setEstados] = useState([]);
+    const { setLoader } = useContext(Context);
+    const [ form, handleInputChange, reset,setData ] = useForm({ID_TIPO_LISTADO:1, ID_TIPO_FILTRO: 1, DESCRIPCION: ''});
     const [ list, setList ] = useState([]);
-    const [ pagination, setPagination ] = useState( { rowsPerPage: 10, page: 0, total: 0 } );
-    const [ ambiente, setAmbiente ] = useState(1);
+    const [ pedido, setPedidos] = useState([]);
+
+    const changeTipoListado = (ID_TIPO_LISTADO) => {
+        setData({...form, ID_TIPO_LISTADO: ID_TIPO_LISTADO});
+    }; 
+
+    const searchPedidos = () => {
+        
+        setLoader(true);
+        LoadUtil.loadByQueryId({
+            url: EnvConstants.GET_FW_FORM_URL_LIST_BASE(),
+            queryId: 352,
+            params: {...form},
+            fnOk: (resp) => {                
+                setPedidos(resp.dataList);
+                setLoader(false);
+            }
+        });
+    };
+
+    useEffect(() => {           
+        searchPedidos();
+    }, []);
+
+    useEffect(() => {       
+        searchPedidos();
+    }, [form.ID_TIPO_LISTADO]);
 
     return (
         <IndexLayout footerBar={<FooterComponent />}>
@@ -35,16 +55,16 @@ export const DeliveryAdminPage = memo(() => {
                             <Grid item xs={12} sm={6} md={4} lg={3} xl={3} xxl={3} >                                
                                 <ButtonGroup variant="contained" aria-label="outlined primary button group" sx={{ width: '100%',textAlign: 'center',display: 'flex',flexDirection: 'row',}}>
                                     <Grid item xs={12} sm={6} md={4} lg={4} xl={4} xxl={4} >
-                                        <Controls.ButtonComponent title="PEDIDOS" className={(ambiente == 1 ? "button-secondary" : "button-light-blue")} size={"medium"} sx={{ width: '100%'}}
-                                        onClick={() => setAmbiente(1)}/>
+                                        <Controls.ButtonComponent title="PEDIDOS" className={(form.ID_TIPO_LISTADO == 1 ? "button-secondary" : "button-light-blue")} size={"medium"} sx={{ width: '100%'}}
+                                        onClick={() => changeTipoListado(1)}/>
                                     </Grid>
                                     <Grid item xs={12} sm={6} md={4} lg={4} xl={4} xxl={4}>
-                                        <Controls.ButtonComponent title="SALÓN" className={(ambiente == 2 ? "button-secondary" : "button-light-blue")} size={"medium"} sx={{ width: '100%'}}
-                                        onClick={() => setAmbiente(2)}/>
+                                        <Controls.ButtonComponent title="SALÓN" className={(form.ID_TIPO_LISTADO == 2 ? "button-secondary" : "button-light-blue")} size={"medium"} sx={{ width: '100%'}}
+                                        onClick={() => changeTipoListado(2)}/>
                                     </Grid>
                                     <Grid item xs={12} sm={6} md={4} lg={4} xl={4} xxl={4}>
-                                        <Controls.ButtonComponent title="DIFERIDOS" className={(ambiente == 3 ? "button-secondary" : "button-light-blue")} size={"medium"} sx={{ width: '100%'}}
-                                        onClick={() => setAmbiente(3)}/>
+                                        <Controls.ButtonComponent title="DIFERIDOS" className={(form.ID_TIPO_LISTADO == 3 ? "button-secondary" : "button-light-blue")} size={"medium"} sx={{ width: '100%'}}
+                                        onClick={() => changeTipoListado(3)}/>
                                     </Grid>
                                 </ButtonGroup>
                             </Grid>                                                                                  
@@ -83,7 +103,7 @@ export const DeliveryAdminPage = memo(() => {
                 <Grid item xs={12}>
                     <TableListaPedidos                
                         title = "Ajuste Diario"
-                        data = {list}
+                        data = {pedido}
                     />
                 </Grid>
             </Grid>
@@ -140,7 +160,6 @@ const TableListaPedidos = ({title, rowsPerPage, page, total, onChangePage, onCha
         {ID: 4, CORRELATIVO: 'N° 00000000004',COLABORADOR: 'Gerson Ocrospoma C.', TIEMPO: '0h 00 min', CANTIDAD_PRODUCTO:'06 Prod.',COMENSALES:'000',MONTO:'S/ 90.00',ID_ESTADO:4},
         {ID: 4, CORRELATIVO: 'N° 00000000004',COLABORADOR: 'Gerson Ocrospoma C.', TIEMPO: '0h 00 min', CANTIDAD_PRODUCTO:'06 Prod.',COMENSALES:'000',MONTO:'S/ 90.00',ID_ESTADO:4},
     ]
-    
 
     const _new = () => {
         localStorage.setItem('id', '');

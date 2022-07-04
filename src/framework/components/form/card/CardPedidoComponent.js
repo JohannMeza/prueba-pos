@@ -25,7 +25,7 @@ const CardPedidoComponent = memo(({idx,row}) => {
         
         <Grid item xs={1} sm={1} md={1} lg={1} xl={1} xxl={1} alignSelf="center" textAlign="center"
         sx={{paddingTop:6,paddingBottom:4,marginBottom:'-2rem'}}
-        className={(row.ID_ESTADO == 2 ? 'card-azul' : row.ID_ESTADO == 3 ? 'card-gray' : row.ID_ESTADO == 4 ? 'card-anaranjado' : '')}>        
+        className={(row.ID_ESTADO == 2 ? 'card-azul' : row.ID_ESTADO == 3 ? 'card-gray' : row.ID_ESTADO == 8 ? 'card-anaranjado' : '')}>        
           <Typography           
           sx={{
             height:'100%', 
@@ -34,7 +34,7 @@ const CardPedidoComponent = memo(({idx,row}) => {
           variant="subtitle2" 
           gutterBottom  
           component="div">
-            {row.ID}
+            {idx + 1}
             </Typography>          
         </Grid>
 
