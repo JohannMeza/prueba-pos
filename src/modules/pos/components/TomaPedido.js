@@ -23,6 +23,7 @@ import TecladoNumerico from "../components/TecladoNumerico";
 import {  BootstrapDialog } from "../../../framework/components/form/modal/ModalComponent";
 import IconButton from '@mui/material/IconButton';
 import { useFormValidation } from "../../../hooks/useFormValidation";
+import TecladoNumericoClientes from "./TecladoNumericoClientes";
 
 const dataDescuento = [
   { nombre: "Nombre del descuento, Nombre del descuento", dsct: "0000%" },
@@ -49,6 +50,8 @@ export default function TomaPedido({
   const [nameInputNumeric, setNameInputNumeric] = useState('');
   const [form, setForm] = useState({ cantidad: 0, desagrupar: 0}); 
   const [confirmUngroup, setConfirmUngroup] = useState(false);
+  const [openEditClient, setOpenEditClient] = useState(false);
+  const [formClient, setFormClient] = useState({ clientQuantity: 0}); 
   
   const [modalObservaciones, setModalObservaciones] = useState(false);
   const {data, setData, handleInputFormChange, resetForm} = useFormValidation({ OBSERVACION: "" }); 
@@ -89,12 +92,13 @@ export default function TomaPedido({
     const newProducts = [];
 
     while(i < cantOrigen) {
+      let newM = JSON.stringify(productSelect?.MODIFICADORES);
       newProducts.push(
         { 
           ID_PRODUCTO: productSelect.ID_PRODUCTO, 
           ID_SUB_CATEGORIA: productSelect.ID_SUB_CATEGORIA,
           NOMBRE: productSelect.NOMBRE,
-          MODIFICADORES: productSelect?.MODIFICADORES,
+          MODIFICADORES: JSON.parse(newM),
           CANT: 1 
         }
       );
@@ -106,6 +110,10 @@ export default function TomaPedido({
     setProductos([...productsUngroup, ...newProducts]);
     // setProductSelect({ ...productSelect, CANT: newCant })
     setForm({ cantidad: 0, desagrupar: 0})
+  };
+
+  const editClient = () => {
+    setOpenEditClient(true);
   };
 
   useEffect(() => {
@@ -220,7 +228,7 @@ export default function TomaPedido({
                 width: "auto",
               }}
             >
-              <Controls.ButtonComponent title="Editar" icon={ICON.EDIT} />
+              <Controls.ButtonComponent title="Editar" icon={ICON.EDIT} onClick={editClient} />
             </Box>
           </Stack>
 
@@ -418,7 +426,6 @@ export default function TomaPedido({
           )}
         </React.Fragment>
       </Paper>
-
       {openTeclado &&
       <TecladoNumerico 
         openModalTecladoNumerico={openTeclado}
@@ -435,6 +442,17 @@ export default function TomaPedido({
           handleClose={handleClose}
           productUngroup={productUngroup}
       />}
+
+      {openEditClient &&
+        <TecladoNumericoClientes
+          openModalTecladoNumerico={openEditClient}
+          setOpenModalTecladoNumerico={setOpenEditClient}
+          formNumeric={form}
+          setFormNumeric={setForm}
+          nameInputNumeric={nameInputNumeric}
+          setNameInputNumeric={setNameInputNumeric}
+        />
+      }
 
       {modalObservaciones && 
         <ModalObservacion 
