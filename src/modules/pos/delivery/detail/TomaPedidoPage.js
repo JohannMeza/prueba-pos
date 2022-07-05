@@ -200,14 +200,14 @@ export const TomaPedidoPage = memo(() => {
             setProductSelect={setProductSelect}
             guardarProducto={guardarProducto}
             actualizarProducto={actualizarProducto}
-            idCanalVenta={dataCabecera.ID_CANAL_VENTA}
+            dataCabecera={dataCabecera}
           />
         ) : (
           <CategorySubcategory
             productos={productos}
             setProductos={setProductos}
             guardarProducto={guardarProducto}
-            idCanalVenta={dataCabecera.ID_CANAL_VENTA}
+            dataCabecera={dataCabecera}
           />
         )}
       </Grid>

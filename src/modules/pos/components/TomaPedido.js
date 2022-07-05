@@ -27,6 +27,7 @@ import { useParams } from "react-router";
 import { LoadUtil } from "../../../framework/util/LoadUtil";
 import { EnvConstants } from "../../../EnvConstants";
 import { Context } from "../../../framework/layout/ContainerLayout";
+import TecladoNumericoClientes from "./TecladoNumericoClientes";
 
 const dataDescuento = [
   { nombre: "Nombre del descuento, Nombre del descuento", dsct: "0000%" },
@@ -57,7 +58,9 @@ export default function TomaPedido({
   const [nameInputNumeric, setNameInputNumeric] = useState('');
   const [form, setForm] = useState({ cantidad: 0, desagrupar: 0}); 
   const [confirmUngroup, setConfirmUngroup] = useState(false);
+  const [formClient, setFormClient] = useState({ clientQuantity: 0}); 
   
+  const [modalEditClient, setModalEditClient] = useState(false);
   const [modalObservaciones, setModalObservaciones] = useState(false);
   const {data, setData, handleInputFormChange, resetForm} = useFormValidation({ OBSERVACION: "" }); 
 
@@ -103,6 +106,7 @@ export default function TomaPedido({
       let newM = productSelect.MODIFICADORES 
         ? JSON.parse(JSON.stringify(productSelect?.MODIFICADORES))
         : null;
+
       newProducts.push(
         { 
           ID_PRODUCTO: productSelect.ID_PRODUCTO, 
@@ -120,6 +124,10 @@ export default function TomaPedido({
     setProductos([...productsUngroup, ...newProducts]);
     // setProductSelect({ ...productSelect, CANT: newCant })
     setForm({ cantidad: 0, desagrupar: 0})
+  };
+
+  const editClient = () => {
+    setModalEditClient(true);
   };
 
   useEffect(() => {
@@ -234,7 +242,7 @@ export default function TomaPedido({
                 width: "auto",
               }}
             >
-              <Controls.ButtonComponent title="Editar" icon={ICON.EDIT} />
+              <Controls.ButtonComponent title="Editar" icon={ICON.EDIT} onClick={editClient} />
             </Box>
           </Stack>
 
@@ -432,7 +440,6 @@ export default function TomaPedido({
           )}
         </React.Fragment>
       </Paper>
-
       {openTeclado &&
       <TecladoNumerico 
         openModalTecladoNumerico={openTeclado}
@@ -450,6 +457,13 @@ export default function TomaPedido({
           productUngroup={productUngroup}
           actualizarProducto={actualizarProducto}
       />}
+
+      {modalEditClient &&
+        <ModalEditClientes
+          modalEditClient={modalEditClient}
+          setModalEditClient={setModalEditClient}
+        />
+      }
 
       {modalObservaciones && 
         <ModalObservacion 
@@ -554,7 +568,6 @@ const ModalObservacion = ({
     </Controls.ModalComponent>
   );
 };
-
 
 const ConfirmUngroup = ({ handleClose, handleOpen, productUngroup, actualizarProducto }) => {
   return (
@@ -909,4 +922,66 @@ const ModalDeleteMotivo = ({
     </Controls.ModalComponent>
   );
 };
+
+const ModalEditClientes = ({ modalEditClient, setModalEditClient }) => {
+  const [canal, setCanal] = useState();
+  
+  const currencies = [
+    {
+      value: 'USD',
+      label: 'Delivery',
+    },
+    {
+      value: 'EUR',
+      label: 'Rappi',
+    },
+    {
+      value: 'BTC',
+      label: 'Vitrina',
+    },
+  ];
+
+  const handleChange = ({target}) => {
+    setCanal(target.value);
+  };
+  
+  return(
+    <Controls.ModalComponent
+      handleOpen={modalEditClient}
+      handleClose={() => setModalEditClient(false)}
+      maxWidth="xs"
+      addClass={"tecladoTitle"}
+    >
+      <Grid container spacing={2}>
+        <Grid item xs={12}>
+          <Typography variant="subtitle1" component="b">Selecciona Canal de Venta</Typography>
+        </Grid>
+
+        <Grid item xs={12}>
+          <Controls.SelectComponent label="Selecione" list={currencies} onChange={handleChange} value={canal} />
+        </Grid>
+        
+        <Grid item xs={12}>
+          <Stack
+            spacing={2}
+            direction="row"
+            justifyContent="center"
+            alignItems="center"
+          >
+            <Controls.ButtonComponent
+              title="Cancelar"
+              className={"button-secondary"}
+              onClick={() => setModalEditClient(false)}
+            />
+            <Controls.ButtonComponent
+              title="Confirmar"
+              className={"button-principal"}
+            />
+          </Stack>
+        </Grid>
+      </Grid>
+      <br />
+    </Controls.ModalComponent>
+  )
+}
 

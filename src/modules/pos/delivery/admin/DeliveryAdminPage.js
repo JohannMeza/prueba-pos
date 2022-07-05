@@ -132,35 +132,9 @@ const dataPedidos = [
   { id: "001", numero_cuenta: "Nº 00000000000", name: "Camarero’s name", time: "05 min", cant_productos: "14 productos", cant: "04", precio: "S/. 140.00" },
 ]
 
-const TableListaPedidos = ({title, rowsPerPage, page, total, onChangePage, onChangeRow, filter}) => {
+const TableListaPedidos = ({title, rowsPerPage, page, total, onChangePage, onChangeRow, filter, data}) => {
     const { push } = useHistory();
     const { setLoader } = useContext(Context);
-
-    const getPedidos = () => {
-        LoadUtil.loadByQueryId({
-            url: EnvConstants.GET_FW_FORM_URL_LIST_BASE(),
-            queryId: 0,
-            params: {},
-            fnOk: (resp) => {
-              setLoader(false)
-            //   MessageUtil("success", "En hora buena!!", resp.message)
-            //   push(`/pos/delivery/delivery-toma-pedido/${resp.dataObject.ID_PEDIDO}`)
-            }
-        });  
-    }
-
-
-    const data = [
-        {ID: 1, CORRELATIVO: 'N° 00000000001',COLABORADOR: 'Jhon Molina Gonzales', TIEMPO: '0h 59 min', CANTIDAD_PRODUCTO:'00 Prod.',COMENSALES:'002',MONTO:'S/ 000.00', ID_ESTADO:1},
-        {ID: 2, CORRELATIVO: 'N° 00000000002',COLABORADOR: 'Luis Espino E.', TIEMPO: '2h 00 min', CANTIDAD_PRODUCTO:'02 Prod.',COMENSALES:'010',MONTO:'S/ 250.00',ID_ESTADO:2},
-        {ID: 3, CORRELATIVO: 'N° 00000000003',COLABORADOR: 'Kevin Kevin Kevin', TIEMPO: '0h 30 min', CANTIDAD_PRODUCTO:'03 Prod.',COMENSALES:'001',MONTO:'S/ 105.00',ID_ESTADO:3},
-        {ID: 4, CORRELATIVO: 'N° 00000000004',COLABORADOR: 'Gerson Ocrospoma C.', TIEMPO: '0h 00 min', CANTIDAD_PRODUCTO:'06 Prod.',COMENSALES:'000',MONTO:'S/ 90.00',ID_ESTADO:4},
-        {ID: 4, CORRELATIVO: 'N° 00000000004',COLABORADOR: 'Gerson Ocrospoma C.', TIEMPO: '0h 00 min', CANTIDAD_PRODUCTO:'06 Prod.',COMENSALES:'000',MONTO:'S/ 90.00',ID_ESTADO:4},
-        {ID: 4, CORRELATIVO: 'N° 00000000004',COLABORADOR: 'Gerson Ocrospoma C.', TIEMPO: '0h 00 min', CANTIDAD_PRODUCTO:'06 Prod.',COMENSALES:'000',MONTO:'S/ 90.00',ID_ESTADO:4},
-        {ID: 4, CORRELATIVO: 'N° 00000000004',COLABORADOR: 'Gerson Ocrospoma C.', TIEMPO: '0h 00 min', CANTIDAD_PRODUCTO:'06 Prod.',COMENSALES:'000',MONTO:'S/ 90.00',ID_ESTADO:4},
-        {ID: 4, CORRELATIVO: 'N° 00000000004',COLABORADOR: 'Gerson Ocrospoma C.', TIEMPO: '0h 00 min', CANTIDAD_PRODUCTO:'06 Prod.',COMENSALES:'000',MONTO:'S/ 90.00',ID_ESTADO:4},
-    ]
-
     const _new = () => {
         localStorage.setItem('id', '');
         push(`/almacen/ajuste-diario/ajuste-diario`);
@@ -171,14 +145,14 @@ const TableListaPedidos = ({title, rowsPerPage, page, total, onChangePage, onCha
         push(`/almacen/ajuste-diario/ajuste-diario/${id}`);
     };
 
-    useEffect(() => {
-        getPedidos()
-    }, [])
+    const dirigirPedidos = (id) => {
+        push(`/pos/delivery/delivery-toma-pedido/${id}`);
+    }
 
     return (
         <Box sx={{ width: '100%', overflow: "auto", height: "520px" }} className="scrollbar-box">
         {(data?.length > 0) ? data.map((row,i) => (
-            <Box sx={{ padding: "5px",paddingBottom: 1}} key={i}>
+            <Box sx={{ padding: "5px",paddingBottom: 1}} key={i} onClick={() => dirigirPedidos(row.ID_PEDIDO)}>
                 <CardPedidoComponent idx={i} row={row}/>
             </Box>                                       
         )) : (

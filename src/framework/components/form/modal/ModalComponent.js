@@ -48,7 +48,7 @@ BootstrapDialogTitle.propTypes = {
 };
 
 
-export const ModalComponent = ({handleOpen, handleClose, children, title, reset, backDrop, maxWidth}) => {
+export const ModalComponent = ({handleOpen, handleClose, children, title, reset, backDrop, maxWidth, addClass}) => {
 
   return (
     <>
@@ -61,7 +61,7 @@ export const ModalComponent = ({handleOpen, handleClose, children, title, reset,
         open={handleOpen}   
         maxWidth={maxWidth || "md"}     
       >
-        <BootstrapDialogTitle className={"css-font-blue-light"} onClose={handleClose} reset={reset}>
+        <BootstrapDialogTitle className={`css-font-blue-light ${addClass}`} onClose={handleClose} reset={reset}>
           {title}
         </BootstrapDialogTitle>
         <DialogContent dividers>

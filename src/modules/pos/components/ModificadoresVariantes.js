@@ -31,7 +31,7 @@ export default function ModificadoresVariantes({
   setProductSelect,
   guardarProducto,
   actualizarProducto,
-  idCanalVenta
+  dataCabecera
 }) {
   const [form] = useState({ SEARCH_CATEGORY: "" });
   const [openModal, setOpenModal] = useState(null);
@@ -42,11 +42,6 @@ export default function ModificadoresVariantes({
   const [observacionProducto, setObservacionProducto] = useState({ OBSERVACION: productSelect.OBSERVACION || "" })
 
   // ### REQUESTS
-
-  const getProductos = () => {
-
-  }
-
   const getModificadores = () => {
     if (!productSelect.MODIFICADORES || productSelect.MODIFICADORES.length === 0) {
       setLoader(true);
@@ -58,7 +53,15 @@ export default function ModificadoresVariantes({
         params: { ID_PRODUCTO: productSelect.ID_PRODUCTO },
         fnOk: (resp) => {
           setLoader(false);
-          setModificadores(resp.dataList);
+
+          let modificadorSin = {
+            DESCRIPCION_MODIFI: "SIN",
+            ID_MODIFICADOR: 29,
+            INCRE_DISM: "1",
+            NOMBRE_MODIFI: "SIN",
+          }
+
+          setModificadores([modificadorSin, ...resp.dataList]);
           setObservacionProducto({ OBSERVACION: "" })
         },
       });
@@ -66,6 +69,22 @@ export default function ModificadoresVariantes({
       setModificadores(JSON.parse(JSON.stringify(productSelect.MODIFICADORES)));
     }
   };
+
+  const getProductosSin = () => {
+    setLoader(true);
+    LoadUtil.loadByQueryId({
+      url: EnvConstants.GET_FW_FORM_URL_LIST_BASE(),
+      queryId: 356,
+      params: { 
+        ID_CANAL_VENTA: dataCabecera.ID_CANAL_VENTA,
+        ID_PRODUCTO: productSelect.ID_PRODUCTO
+      },
+      fnOk: (resp) => {
+        setLoader(false);
+        setVariantes(resp.dataList);
+      },
+    });
+  }
 
   const getVariantes = () => {
     setLoader(true);
@@ -123,7 +142,8 @@ export default function ModificadoresVariantes({
 
   useEffect(() => {
     if (modificadorSelect) {
-      getVariantes();
+      if (modificadorSelect.INCRE_DISM === "1") getProductosSin(); // DISMINUYE
+      if (modificadorSelect.INCRE_DISM === "2") getVariantes(); // AUNMENTA
     }
   }, [modificadorSelect]);
 
@@ -159,6 +179,7 @@ export default function ModificadoresVariantes({
             setProductSelect={setProductSelect}
             observacionProducto={observacionProducto}
             setObservacionProducto={setObservacionProducto}
+            getProductosSin={getProductosSin}
           />
         )}
       </Paper>
@@ -170,7 +191,7 @@ export default function ModificadoresVariantes({
           productos={productos}
           setProductos={setProductos}
           guardarProducto={guardarProducto}
-          idCanalVenta={idCanalVenta}
+          dataCabecera={dataCabecera}
         />
       )}
     </Grid>
@@ -183,7 +204,7 @@ const ModalSearchProduct = ({
   productos,
   setProductos,
   guardarProducto,
-  idCanalVenta
+  dataCabecera
 }) => {
   const [form, setForm] = useState({ SEARCH: "" }); // STATE DE INPUTS AL ESCRIBIR
   const { setLoader } = useContext(Context);
@@ -211,7 +232,7 @@ const ModalSearchProduct = ({
       queryId: 345,
       EndRow: 0,
       StartRow: 0,
-      params: { ...dataForm, ID_SUB_CATEGORIA: "0", ID_CANAL_VENTA: idCanalVenta },
+      params: { ...dataForm, ID_SUB_CATEGORIA: "0", ID_CANAL_VENTA: dataCabecera.ID_CANAL_VENTA },
       fnOk: (resp) => {
         setLoader(false);
         setListData(resp.dataList);
@@ -348,7 +369,8 @@ const ModificadoresComponent = ({
   productSelect,
   setProductSelect,
   observacionProducto,
-  setObservacionProducto
+  setObservacionProducto,
+  getProductosSin
 }) => {
   const styleButton = {
     width: "40px",
@@ -420,105 +442,105 @@ const ModificadoresComponent = ({
       </Stack>
 
       <Box>
-      {modificadores && productSelect && (
-        <Grid container>
-          <Grid item xs={12}>
-            <Stack direction="row" spacing={1} alignItems="center">
-              <Stack
-                direction="row"
-                alignItems="center"
-                sx={{
-                  height: "40px",
-                  boxShadow: "0 4px 4px 0 #00000035",
-                }}
-              >
-                <Box
-                  className="css-bg-celeste"
-                  sx={styleButton}
-                  onClick={() => cantOperation(-1, false)}
-                >
-                  {ICON.MINUS}
-                </Box>
-                <Box sx={styleButton}>{productSelect.CANTIDAD}</Box>
-                <Box
-                  className="css-bg-celeste"
-                  sx={styleButton}
-                  onClick={() => cantOperation(1, true)}
-                >
-                  {ICON.ADD}
-                </Box>
-              </Stack>
-
-              <Box>
-                <Typography
-                  variant="body2"
-                  component="div"
-                  className="css-bg-celeste"
+        {modificadores && productSelect && (
+          <Grid container>
+            <Grid item xs={12}>
+              <Stack direction="row" spacing={1} alignItems="center">
+                <Stack
+                  direction="row"
+                  alignItems="center"
                   sx={{
-                    width: "100%",
-                    borderRadius: "10px",
-                    padding: "10px",
+                    height: "40px",
+                    boxShadow: "0 4px 4px 0 #00000035",
                   }}
                 >
-                  {productSelect.NOMBRE} {modificadores.map((modificador, index) => 
-                    <span key={index}>
-                      <br />{modificador.VARIANTES && modificador.VARIANTES.map((el, index) => <span key={index}>{modificador.NOMBRE_MODIFI} {el.NOMBRE}, </span>)}
-                    </span>
-                  )}
-                </Typography>
-              </Box>
-            </Stack>
-          </Grid>
+                  <Box
+                    className="css-bg-celeste"
+                    sx={styleButton}
+                    onClick={() => cantOperation(-1, false)}
+                  >
+                    {ICON.MINUS}
+                  </Box>
+                  <Box sx={styleButton}>{productSelect.CANT ||productSelect.CANTIDAD}</Box>
+                  <Box
+                    className="css-bg-celeste"
+                    sx={styleButton}
+                    onClick={() => cantOperation(1, true)}
+                  >
+                    {ICON.ADD}
+                  </Box>
+                </Stack>
 
-          <Grid item xs={12}>
-            <Stack direction="row" alignItems="center" spacing={1}>
-              {ICON.INFO}
+                <Box>
+                  <Typography
+                    variant="body2"
+                    component="div"
+                    className="css-bg-celeste"
+                    sx={{
+                      width: "100%",
+                      borderRadius: "10px",
+                      padding: "10px",
+                    }}
+                  >
+                    {productSelect.NOMBRE} {modificadores.map((modificador, index) => 
+                      <span key={index}>
+                        <br />{modificador.VARIANTES && modificador.VARIANTES.map((el, index) => <span key={index}>{modificador.NOMBRE_MODIFI} {el.NOMBRE}, </span>)}
+                      </span>
+                    )}
+                  </Typography>
+                </Box>
+              </Stack>
+            </Grid>
+
+            <Grid item xs={12}>
+              <Stack direction="row" alignItems="center" spacing={1}>
+                {ICON.INFO}
+                <Typography
+                  variant="body1"
+                  component="span"
+                  className="css-font-blue"
+                >
+                  Observaciones de Pedido
+                </Typography>
+              </Stack>
+            </Grid>
+
+            <Grid item xs={12}>
               <Typography
                 variant="body1"
-                component="span"
-                className="css-font-blue"
+                component="p"
+                className="css-bg-celeste"
+                onClick={() => setModalObservaciones(true)}
+                sx={{
+                  padding: "10px",
+                  textAlign: "center",
+                }}
               >
-                Observaciones de Pedido
+                {observacionProducto.OBSERVACION || productSelect.OBSERVACION || "Sin Observaciones"}
               </Typography>
+            </Grid>
+          </Grid>
+        )}
+        <br />
+        <Stack direction="row" spacing={2} justifyContent="center">
+          <Button variant="outlined" className="button-danger" onClick={() => setProductSelect(null)}>
+            <Stack direction="column" spacing={0}>
+              <span>{ICON.CLOSE}</span>
+              <span>Descartar</span>
             </Stack>
-          </Grid>
+          </Button>
 
-          <Grid item xs={12}>
-            <Typography
-              variant="body1"
-              component="p"
-              className="css-bg-celeste"
-              onClick={() => setModalObservaciones(true)}
-              sx={{
-                padding: "10px",
-                textAlign: "center",
-              }}
-            >
-              {observacionProducto.OBSERVACION || productSelect.OBSERVACION || "Sin Observaciones"}
-            </Typography>
-          </Grid>
-        </Grid>
-      )}
-      <br />
-      <Stack direction="row" spacing={2} justifyContent="center">
-        <Button variant="outlined" className="button-danger" onClick={() => setProductSelect(null)}>
-          <Stack direction="column" spacing={0}>
-            <span>{ICON.CLOSE}</span>
-            <span>Descartar</span>
-          </Stack>
-        </Button>
-
-        <Button
-          variant="outlined"
-          className="button-principal"
-          onClick={() => guardarModificadores(cantProduct)}
-        >
-          <Stack direction="column" spacing={0}>
-            <span>{ICON.CHECK}</span>
-            <span>Guardar</span>
-          </Stack>
-        </Button>
-      </Stack>
+          <Button
+            variant="outlined"
+            className="button-principal"
+            onClick={() => guardarModificadores(cantProduct)}
+          >
+            <Stack direction="column" spacing={0}>
+              <span>{ICON.CHECK}</span>
+              <span>Guardar</span>
+            </Stack>
+          </Button>
+        </Stack>
       </Box>
 
       {modalObservaciones && 
@@ -629,6 +651,16 @@ const ModalObservacion = ({
   );
 };
 
+/**
+ * 
+ * @param {TIPO} 
+ * VARIANTES || PRODUCTO 
+ * este componente toma tanto de variantes o
+ * de productos depende del boton de la botonera 
+ * que se escoja
+ * @returns 
+ */
+
 const VariantesComponent = ({
   variantes,
   modificadorSelect,
@@ -654,20 +686,16 @@ const VariantesComponent = ({
   const [showCant, setShowCant] = useState("00");
   const [cantidad, setCantidad] = useState(modificadorSelect.CANTIDAD || []);
   let listVariantes = [];
-  useEffect(() => {
-    if (modificadorSelect.ALL_VARIANTES) return
-    let arrVariantes = []
-    
-    modificadorSelect.VARIANTES && modificadorSelect.VARIANTES.forEach(el => {
-      let i = 0;
-      while (i < el.CANTIDAD) {
-        arrVariantes.push(el)
-        i++
-      }
-    })
-    
-    setListVariantesSelect(arrVariantes)
-  }, [])
+
+  /**
+   * 
+   * @param {obj} variante 
+   * returna el ID variante o el ID producto
+   * depende de lo seleccionado en la botonera 
+   * @returns ID
+   */
+  
+  const returnIdBoton = (el = varianteSelect) => el.ID_VARIANTE || el.ID_PRODUCTO;
 
   /**
    * 
@@ -698,10 +726,10 @@ const VariantesComponent = ({
   const handleLessVariante = () => {
     if (listVarianteSelect.length <= 0) return;
     const arrVariantesRestantes = listVarianteSelect.filter(
-      (el) => varianteSelect.ID_VARIANTE !== el.ID_VARIANTE
+      (el) => varianteSelect[returnIdBoton()] !== returnIdBoton(el)
     );
     const arrVariantesQuitar = listVarianteSelect.filter(
-      (el) => varianteSelect.ID_VARIANTE === el.ID_VARIANTE
+      (el) => varianteSelect[returnIdBoton()] === returnIdBoton(el)
     );
     arrVariantesQuitar.splice(0, 1);
 
@@ -715,7 +743,7 @@ const VariantesComponent = ({
    */
 
   const sumarDuplicados = () => {    
-    listVariantes = Array.from(listVarianteSelect, (el) => el.ID_VARIANTE);
+    listVariantes = Array.from(listVarianteSelect, (el) => returnIdBoton(el));
     let cant = listVariantes.reduce((prev, cur) => ((prev[cur] = prev[cur] + 1 || 1), prev),{});
     setCantidad(cant);
   };
@@ -728,7 +756,7 @@ const VariantesComponent = ({
 
   const returnCantidad = () => {
     if (cantidad && varianteSelect) {
-      let result = cantidad[`${varianteSelect.ID_VARIANTE}`];
+      let result = cantidad[`${returnIdBoton()}`];
       if (result) {
         let longString = result.toString().length;
         result = longString === 1 ? `0${result.toString()}` : result.toString();
@@ -749,15 +777,13 @@ const VariantesComponent = ({
 
   const handleClickListo = () => {
     let hash = {};
-    let arrVariantesUnique = listVarianteSelect.filter(el => hash[el.ID_VARIANTE] ? false : hash[el.ID_VARIANTE] = true);
+    let arrVariantesUnique = listVarianteSelect.filter(el => hash[returnIdBoton(el)] ? false : hash[returnIdBoton(el)] = true);
     let indice = modificadores.findIndex((el) => el.ID_MODIFICADOR === modificadorSelect.ID_MODIFICADOR);
-    
+
     modificadores[indice].VARIANTES = arrVariantesUnique;
     modificadores[indice].CANTIDAD = cantidad;
     modificadores[indice].ALL_VARIANTES = listVarianteSelect;
     modificadores[indice].CANT_INGRESADA = Object.entries(cantidad).length !== 0 ? sumValues(cantidad) : 0;
-
-    console.log(modificadores)
 
     limpiarStateSalir()
     setCantidad(null)
@@ -771,10 +797,10 @@ const VariantesComponent = ({
 
   const requiereIngresoCant = () => {
     if (varianteSelect && !varianteSelect.INGRESO_CANT) {
-      if (listVarianteSelect.findIndex(el => el.ID_VARIANTE === varianteSelect.ID_VARIANTE) === -1) {
+      if (listVarianteSelect.findIndex(el => returnIdBoton(el) === returnIdBoton()) === -1) {
         handleAddVariante()
       } else {
-        let arrVariantes = listVarianteSelect.filter(el => el.ID_VARIANTE !== varianteSelect.ID_VARIANTE)
+        let arrVariantes = listVarianteSelect.filter(el => returnIdBoton(el) !== returnIdBoton())
         setListVariantesSelect(arrVariantes)
       }
     } 
@@ -788,6 +814,21 @@ const VariantesComponent = ({
     setModificadorSelect(null) 
     setVarianteSelect(null) 
   }
+
+  useEffect(() => {
+    if (modificadorSelect.ALL_VARIANTES) return
+    let arrVariantes = []
+    
+    modificadorSelect.VARIANTES && modificadorSelect.VARIANTES.forEach(el => {
+      let i = 0;
+      while (i < el.CANTIDAD) {
+        arrVariantes.push(el)
+        i++
+      }
+    })
+    
+    setListVariantesSelect(arrVariantes)
+  }, [])
 
   /**
    * Al detectar un cambio de las variantes selecionadas
@@ -847,7 +888,7 @@ const VariantesComponent = ({
             variantes.map((el, index) => (
               <Box
                 className={
-                  cantidad && cantidad[el.ID_VARIANTE]
+                  cantidad && cantidad[returnIdBoton(el)]
                     ? "styleBox card-azul"
                     : "styleBox styleBoxGrupo"
                 }

@@ -20,7 +20,7 @@ import { Context } from "../../../framework/layout/ContainerLayout";
 import { LoadUtil } from "../../../framework/util/LoadUtil";
 import { EnvConstants } from "../../../EnvConstants";
 
-export default function CategorySubcategory({ productos, setProductos, guardarProducto, idCanalVenta }) {
+export default function CategorySubcategory({ productos, setProductos, guardarProducto, dataCabecera }) {
   const [form, setForm] = useState({ SEARCH_CATEGORY: "" }); // STATE DE INPUTS AL ESCRIBIR
   const [nameInputFocus, setNameInputFocus] = useState(null); // NAME DEL INPUT QUE ESTA EN FOCO
   const [openModal, setOpenModal] = useState(null)
@@ -85,7 +85,7 @@ export default function CategorySubcategory({ productos, setProductos, guardarPr
       queryId: 345,
       EndRow: 0,
       StartRow: startRow,
-      params: { ID_SUB_CATEGORIA: idSubCategoria, ID_CANAL_VENTA: idCanalVenta },
+      params: { ID_SUB_CATEGORIA: idSubCategoria, ID_CANAL_VENTA: dataCabecera.ID_CANAL_VENTA },
       fnOk: (resp) => {
         setLoader(false);
         setListProductos(resp.dataList || [])
@@ -278,7 +278,7 @@ export default function CategorySubcategory({ productos, setProductos, guardarPr
             productos={productos}
             setProductos={setProductos}
             guardarProducto={guardarProducto}
-            idCanalVenta={idCanalVenta}
+            dataCabecera={dataCabecera}
           />
         }
 
@@ -294,7 +294,7 @@ export default function CategorySubcategory({ productos, setProductos, guardarPr
   );
 }
 
-const ModalSearchProduct = ({ openModal, setOpenModal, config, productos, setProductos, guardarProducto, idCanalVenta }) => {
+const ModalSearchProduct = ({ openModal, setOpenModal, config, productos, setProductos, guardarProducto, dataCabecera }) => {
   const [form, setForm] = useState({ SEARCH: "" }); // STATE DE INPUTS AL ESCRIBIR
   const { setLoader } = useContext(Context);
   const [listData, setListData] = useState([])
@@ -326,7 +326,7 @@ const ModalSearchProduct = ({ openModal, setOpenModal, config, productos, setPro
       queryId: sqlQuery,
       EndRow: 0,
       StartRow: 0,
-      params: { ...params, ...dataForm, ID_CANAL_VENTA: idCanalVenta },
+      params: { ...params, ...dataForm, ID_CANAL_VENTA: dataCabecera.ID_CANAL_VENTA },
       fnOk: (resp) => {
         setLoader(false);
         setListData(resp.dataList)
