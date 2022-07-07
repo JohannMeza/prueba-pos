@@ -27,7 +27,7 @@ import { useParams } from "react-router";
 import { LoadUtil } from "../../../framework/util/LoadUtil";
 import { EnvConstants } from "../../../EnvConstants";
 import { Context } from "../../../framework/layout/ContainerLayout";
-import TecladoNumericoClientes from "./TecladoNumericoClientes";
+import { MessageUtil } from '../../../util/MessageUtil';
 
 const dataDescuento = [
   { nombre: "Nombre del descuento, Nombre del descuento", dsct: "0000%" },
@@ -49,7 +49,12 @@ export default function TomaPedido({
   productSelect,
   actualizarProducto,
   deleteProducto,
-  dataCabecera
+  dataCabecera,
+  updateCanalVenta,
+  sendProductos,
+  eliminarMultiProductos,
+  precioPedido,
+  aplicarDescuento
 }) {
   const [openModalDelete, setOpenModalDelete] = useState();
   const [openModal, setOpenModal] = useState();
@@ -63,6 +68,8 @@ export default function TomaPedido({
   const [modalEditClient, setModalEditClient] = useState(false);
   const [modalObservaciones, setModalObservaciones] = useState(false);
   const {data, setData, handleInputFormChange, resetForm} = useFormValidation({ OBSERVACION: "" }); 
+
+  const [multiSelectProduct, setMultiSelectProduct] = useState([])
 
   const {setLoader} = useContext(Context);
   const { id } = useParams();
@@ -91,6 +98,18 @@ export default function TomaPedido({
   const addQuantity = () => {
     setOpenTeclado(true);
     setNameInputNumeric("cantidad")
+  }
+
+  const handleMultiSelectProduct = (idPedidoProduct) => {
+    if (multiSelectProduct.includes(idPedidoProduct)) {
+      let arrMultiProduct = multiSelectProduct.filter(el => el !== idPedidoProduct)
+      setMultiSelectProduct(arrMultiProduct)
+    } else {
+      setMultiSelectProduct([
+        ...multiSelectProduct,
+        idPedidoProduct
+      ])
+    } 
   }
 
   const handleClose = () => {
@@ -152,106 +171,113 @@ export default function TomaPedido({
     <Grid item xs={6} sx={{ height: "80vh" }}>
       <Paper sx={{ display: "flex", flexDirection: "column" }}>
         <React.Fragment>
-          <Stack
-            direction="row"
-            alignItems="stretch"
-            justifyContent="space-between"
-          >
-            <Box
-              sx={{
-                border: 1,
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-                width: "20%",
-              }}
+          <Box sx={{ display: multiSelectProduct.length === 0 ? "flex" : "none", flexDirection: "column" }}>
+            <Stack
+              direction="row"
+              alignItems="stretch"
+              justifyContent="space-between"
             >
-              {dataCabecera.ID_PEDIDO}
-            </Box>
-            <Box
-              sx={{
-                border: 1,
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-                width: "100%",
-              }}
-            >
-              {ICON.PERSON} USER NAME USER
-            </Box>
-            <Box
-              sx={{
-                border: 1,
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-                width: "70%",
-              }}
-            >
-              {dataCabecera.CORRELATIVO}
-            </Box>
-            <Box
-              sx={{
-                border: 1,
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-                width: "50%",
-              }}
-            >
-              {new Date(dataCabecera.FECHA_REGISTRO).toLocaleTimeString('es-US', { hour: 'numeric', minute: 'numeric', hour12: true })}
-            </Box>
-          </Stack>
+              <Box
+                sx={{
+                  border: 1,
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  width: "20%",
+                }}
+              >
+                {dataCabecera.ID_PEDIDO}
+              </Box>
+              <Box
+                sx={{
+                  border: 1,
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  width: "100%",
+                }}
+              >
+                {ICON.PERSON} USER NAME USER
+              </Box>
+              <Box
+                sx={{
+                  border: 1,
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  width: "70%",
+                }}
+              >
+                {dataCabecera.CORRELATIVO}
+              </Box>
+              <Box
+                sx={{
+                  border: 1,
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  width: "50%",
+                }}
+              >
+                {new Date(dataCabecera.FECHA_REGISTRO).toLocaleTimeString('es-US', { hour: 'numeric', minute: 'numeric', hour12: true })}
+              </Box>
+            </Stack>
 
-          <Stack direction="row" className={"header-table"}>
-            <Box
-              sx={{
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-                width: "50%",
-              }}
-            >
-              {ICON.PERSON} SALÓN
-            </Box>
-            <Box
-              sx={{
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-                width: "100%",
-              }}
-            >
-              {ICON.PERSON} 01 Hr 30 min
-            </Box>
-            <Box
-              sx={{
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-                width: "100%",
-              }}
-            >
-              {ICON.PERSON} N° 1025551154
-            </Box>
-            <Box
-              sx={{
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-                width: "auto",
-              }}
-            >
-              <Controls.ButtonComponent title="Editar" icon={ICON.EDIT} onClick={editClient} />
-            </Box>
-          </Stack>
+            <Stack direction="row" className={"header-table"}>
+              <Box
+                sx={{
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  width: "50%",
+                  textTransform: "uppercase"
+                }}
+              >
+                {ICON.PERSON} {dataCabecera.NOMBRE_CANAL_VENTA}
+              </Box>
+              <Box
+                sx={{
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  width: "100%",
+                }}
+              >
+                {ICON.PERSON} 01 Hr 30 min
+              </Box>
+              <Box
+                sx={{
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  width: "100%",
+                }}
+              >
+                {ICON.PERSON} N° 1025551154
+              </Box>
+              <Box
+                sx={{
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  width: "auto",
+                }}
+              >
+                <Controls.ButtonComponent title="Editar" icon={ICON.EDIT} onClick={editClient} />
+              </Box>
+            </Stack>
 
-          <Controls.ButtonComponent
-            icon={data.OBSERVACION ? ICON.ASSIGNMENT : ICON.ADD}
-            title={data.OBSERVACION ? "OBSERVACIÓN" : "AÑADIR OBSERVACIÓN"}
-            className={data.OBSERVACION ? "button-secondary" : "button-blue"}
-            onClick={() => setModalObservaciones(true)}
-          />
+            <Controls.ButtonComponent
+              icon={data.OBSERVACION ? ICON.ASSIGNMENT : ICON.ADD}
+              title={data.OBSERVACION ? "OBSERVACIÓN" : "AÑADIR OBSERVACIÓN"}
+              className={data.OBSERVACION ? "button-secondary" : "button-blue"}
+              onClick={() => setModalObservaciones(true)}
+            />
+          </Box>
+
+          <Box sx={{ display: multiSelectProduct.length > 0 ? "block css-bg-celeste" : "none" }} className="css-bg-celeste">
+              <Typography variant="subtitle1" component="span" sx={{ padding: "0 15px" }}>SELECCIONA PRODUCTO</Typography>
+          </Box>
 
           <TableContainer sx={{ height: 450 }} className="scrollbar-box">
             <Table>
@@ -269,7 +295,8 @@ export default function TomaPedido({
                     <React.Fragment key={index}>
                       <TableRow
                         sx={{ cursor: "pointer" }}
-                        onClick={() => setProductSelect({...el, index})}
+                        className={el.FLG_ENVIADO && multiSelectProduct.includes(el.ID_PEDIDO_PRODUCTO) ? "css-bg-celeste" : ""}
+                        onClick={() => el.FLG_ENVIADO ? handleMultiSelectProduct(el.ID_PEDIDO_PRODUCTO) : setProductSelect({...el, index})}
                       >
                         <TableCell sx={{ padding: "5px 16px" }}>
                           <span
@@ -300,14 +327,14 @@ export default function TomaPedido({
                               </React.Fragment>
                             ))}
                         </TableCell>
-                        <TableCell sx={{ padding: "5px 16px" }}>S/ 125.00</TableCell>
+                        <TableCell sx={{ padding: "5px 16px" }}>S/{el.SUBTOTAL}</TableCell>
                         <TableCell sx={{ padding: "5px 16px" }}>
                           <Stack direction="row" alignItems="center" spacing={2}>
-                            <span >S/ 125.00</span>
+                            <span>S/{el.TOTAL}</span>
 
                             {/* <span>S/.{el.total}</span> */}
 
-                            {isSend ? (
+                            {el.FLG_ENVIADO ? (
                               <Controls.ButtonIconComponent icon={ICON.CHECK} />
                             ) : (
                               <Controls.ButtonIconComponent
@@ -356,7 +383,7 @@ export default function TomaPedido({
             alignItems="center"
             sx={{ paddingRight: 3, background: "#EBECFF" }}
           >
-            <h2 style={{ margin: "0px" }}>TOTAL: S/. 000.00</h2>
+            <h2 style={{ margin: "0px" }}>TOTAL: S/{precioPedido.TOTAL}</h2>
           </Stack>
 
           <Stack
@@ -422,6 +449,7 @@ export default function TomaPedido({
                 endIcon={ICON.SEND}
                 className="button-principal"
                 variant="outlined"
+                onClick={sendProductos}
               >
                 ENVIAR
               </Button>
@@ -429,13 +457,16 @@ export default function TomaPedido({
           </Stack>
 
           {openModal && (
-            <ModalDSCT openModal={openModal} setOpenModal={setOpenModal} />
+            <ModalDSCT openModal={openModal} setOpenModal={setOpenModal} aplicarDescuento={aplicarDescuento} />
           )}
 
           {openModalDelete && (
             <ModalDelete
               openModalDelete={openModalDelete}
               setOpenModalDelete={setOpenModalDelete}
+              multiSelectProduct={multiSelectProduct}
+              setMultiSelectProduct={setMultiSelectProduct}
+              eliminarMultiProductos={eliminarMultiProductos}
             />
           )}
         </React.Fragment>
@@ -462,6 +493,8 @@ export default function TomaPedido({
         <ModalEditClientes
           modalEditClient={modalEditClient}
           setModalEditClient={setModalEditClient}
+          dataCabecera={dataCabecera}
+          updateCanalVenta={updateCanalVenta}
         />
       }
 
@@ -639,7 +672,7 @@ const ConfirmUngroup = ({ handleClose, handleOpen, productUngroup, actualizarPro
   )
 };
 
-const ModalDSCT = ({ openModal, setOpenModal }) => {
+const ModalDSCT = ({ openModal, setOpenModal, aplicarDescuento }) => {
   const ToolTipText =
     "Aquí mostraremos una breve descripción que complemente la idea del descuento, deberá ser muy breve";
 
@@ -750,6 +783,10 @@ const ModalDSCT = ({ openModal, setOpenModal }) => {
             <Controls.ButtonComponent
               title="CONFIRMAR"
               className={"button-principal"}
+              onClick={() => {
+                aplicarDescuento()
+                setOpenModal(false)
+              }}
             />
           </Stack>
         </Grid>
@@ -771,7 +808,7 @@ const ModalDSCT = ({ openModal, setOpenModal }) => {
   );
 };
 
-const ModalDelete = ({ openModalDelete, setOpenModalDelete }) => {
+const ModalDelete = ({ openModalDelete, setOpenModalDelete, multiSelectProduct, setMultiSelectProduct, eliminarMultiProductos }) => {
   const [openModalMotivo, setOpenModalMotivo] = useState();
   const handleModalMotivo = () => {
     // setOpenModalDelete(false)
@@ -785,9 +822,10 @@ const ModalDelete = ({ openModalDelete, setOpenModalDelete }) => {
       maxWidth="xs"
     >
       <Grid container spacing={2} direction="row" justifyContent="center">
-        <h3 style={{ textAlign: "center" }}>
-          ¿Desea eliminar los 5 productos seleccionados?
-        </h3>
+        {multiSelectProduct.length === 0
+          ? <h3 style={{ textAlign: "center" }}> ¿Desea eliminar toda la orden? </h3>
+          : <h3 style={{ textAlign: "center" }}> ¿Desea eliminar {multiSelectProduct.length} {multiSelectProduct.length === 1 ? "producto seleccionado" : "productos seleccionados"}? </h3>
+        }
 
         <Grid item xs={12}>
           <Stack
@@ -815,6 +853,9 @@ const ModalDelete = ({ openModalDelete, setOpenModalDelete }) => {
             setOpenModalDelete={setOpenModalDelete}
             openModalMotivo={openModalMotivo}
             setOpenModalMotivo={setOpenModalMotivo}
+            multiSelectProduct={multiSelectProduct}
+            eliminarMultiProductos={eliminarMultiProductos}
+            setMultiSelectProduct={setMultiSelectProduct}
           />
         )}
       </Grid>
@@ -826,6 +867,9 @@ const ModalDeleteMotivo = ({
   setOpenModalDelete,
   openModalMotivo,
   setOpenModalMotivo,
+  multiSelectProduct,
+  eliminarMultiProductos,
+  setMultiSelectProduct
 }) => {
   const closeModal = () => {
     setOpenModalDelete(false);
@@ -836,6 +880,17 @@ const ModalDeleteMotivo = ({
   const [form, setForm] = useState({ SEARCH_MOTIVO_DELETE: "" });
   const [nameElementsScroll] = useState("[data-motivo-delete]");
   const tableOverflow = useRef(null);
+
+  const eliminarProductos = () => {
+    eliminarMultiProductos(multiSelectProduct)
+    setMultiSelectProduct([])
+    closeModal()
+  }
+
+  const getMotivoEliminacion = () => {
+    
+  }
+
   return (
     <Controls.ModalComponent
       handleOpen={openModalMotivo}
@@ -904,6 +959,7 @@ const ModalDeleteMotivo = ({
             <Controls.ButtonComponent
               title="CONFIRMAR"
               className={"button-principal"}
+              onClick={eliminarProductos}
             />
           </Stack>
         </Grid>
@@ -923,28 +979,15 @@ const ModalDeleteMotivo = ({
   );
 };
 
-const ModalEditClientes = ({ modalEditClient, setModalEditClient }) => {
-  const [canal, setCanal] = useState();
-  
-  const currencies = [
-    {
-      value: 'USD',
-      label: 'Delivery',
-    },
-    {
-      value: 'EUR',
-      label: 'Rappi',
-    },
-    {
-      value: 'BTC',
-      label: 'Vitrina',
-    },
-  ];
+const ModalEditClientes = ({ modalEditClient, setModalEditClient, dataCabecera, updateCanalVenta }) => {
+  const { setLoader } = useContext(Context);
+
+  const [canal, setCanal] = useState(dataCabecera.ID_CANAL_VENTA);
 
   const handleChange = ({target}) => {
     setCanal(target.value);
   };
-  
+
   return(
     <Controls.ModalComponent
       handleOpen={modalEditClient}
@@ -958,7 +1001,7 @@ const ModalEditClientes = ({ modalEditClient, setModalEditClient }) => {
         </Grid>
 
         <Grid item xs={12}>
-          <Controls.SelectComponent label="Selecione" list={currencies} onChange={handleChange} value={canal} />
+          <Controls.SelectComponent label="Selecione" list={JSON.parse(dataCabecera.LIST_CANAL_VENTA)} onChange={handleChange} value={canal} />
         </Grid>
         
         <Grid item xs={12}>
@@ -976,6 +1019,10 @@ const ModalEditClientes = ({ modalEditClient, setModalEditClient }) => {
             <Controls.ButtonComponent
               title="Confirmar"
               className={"button-principal"}
+              onClick={() => {
+                updateCanalVenta(canal)
+                setModalEditClient(false)
+              }}
             />
           </Stack>
         </Grid>

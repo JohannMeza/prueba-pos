@@ -71,7 +71,7 @@ const initialState = {
   HASTA: "",
 };
 
-export default function FechaEntregaPedido({ onClick, isSave }) {
+export default function FechaEntregaPedido({ dataCabecera }) {
   const validate = (fieldValues = data) => {
     let temp = { ...errors };
     if ("NOMBRE" in fieldValues) {
@@ -108,25 +108,44 @@ export default function FechaEntregaPedido({ onClick, isSave }) {
       return Object.values(temp).every((x) => x === "");
     }
   };
+  const { setLoader } = useContext(Context);
 
   const [openModalSave, setOpenModalSave] = useState();
   const [openModalSearchCliente, setOpenModalSearchCliente] = useState(null);
-  
+  const [idClienteSelect, setIdClienteSelect] = useState(null)
+
   const [form, setForm] = useState({ TEXTO_BUSQUEDA: "" });
   const {data, setData, errors, setErrors, handleInputFormChange, resetForm} = useFormValidation(initialState, true, validate);
+  const [isSave, setIsSave] = useState(null);
   
-
-  const handleClick = () => {
-    if (onClick) {
-      if (validate()) {
-        onClick();
-      }
+  const saveCliente = () => {
+    if (validate()) {
+      LoadUtil.loadByQueryId({
+        url: EnvConstants.GET_FW_FORM_URL_SAVE_BASE(),
+        queryId: 353,
+        params: {
+          ...data,
+          ID_PEDIDO: dataCabecera.ID_PEDIDO
+        },
+        fnOk: (resp) => {
+          setLoader(false)
+          MessageUtil("success", "En hora buena!!", resp.message)
+          setIsSave(true)
+        }
+      });  
     }
-  };
+  }
 
   useEffect(() => {
     validate()
   }, [data])
+
+  useEffect(() => {
+    if (dataCabecera.PEDIDO_PROGRAMADO) {
+      setData(JSON.parse(dataCabecera.PEDIDO_PROGRAMADO)[0])
+      setIsSave(true)
+    }
+   }, [dataCabecera])
 
   return (
     <Grid item xs={6}>
@@ -234,7 +253,7 @@ export default function FechaEntregaPedido({ onClick, isSave }) {
                   variant="outlined"
                   sx={{ background: "#070942", color: "#fff" }}
                   className="button-principal"
-                  onClick={handleClick}
+                  onClick={() => setIsSave(false)}
                 >
                   <Stack direction="column" spacing={0}>
                     <span>{ICON.CHECK}</span>
@@ -253,7 +272,7 @@ export default function FechaEntregaPedido({ onClick, isSave }) {
                   <Button
                     variant="outlined"
                     className="button-principal"
-                    onClick={handleClick}
+                    onClick={saveCliente}
                   >
                     <Stack direction="column" spacing={0}>
                       <span>{ICON.CHECK}</span>
@@ -320,7 +339,7 @@ const ModalSavePedido = ({ openModalSave, setOpenModalSave }) => {
   );
 };
 
-const ModalSearchCliente = ({ openModal, setOpenModal, setData, data }) => {
+const ModalSearchCliente = ({ openModal, setOpenModal, setData, data, ModalSavePedido }) => {
   const dataInitial = { SEARCH: "" }
   const [openModalDireccion, setOpenModalDireccion] = useState(null);
   const { setLoader } = useContext(Context);
@@ -361,11 +380,12 @@ const ModalSearchCliente = ({ openModal, setOpenModal, setData, data }) => {
 
   const handleClickSelect = () => {
     setOpenModal(false)
-    let { NOMBRE, DIRECCION } = dataElementSelect;
+    let { NOMBRE, DIRECCION, ID_CLIENTE } = dataElementSelect;
     setData({
       ...data,
       NOMBRE,
-      DIRECCION
+      DIRECCION,
+      ID_CLIENTE
     })
   }
 

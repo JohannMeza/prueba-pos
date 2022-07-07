@@ -13,69 +13,6 @@ import { EnvConstants } from '../../../../EnvConstants';
 import { Context } from "../../../../framework/layout/ContainerLayout";
 import { useParams } from "react-router-dom";
 
-const productsDb = [
-  {
-    "ID_PEDIDO": "002",
-    "ID_DETALLE": "002",
-    "ID_PRODUCTO": 1,
-    "NOMBRE": "acaramelados",
-    "CANTIDAD": 5,
-    "PRECIO": "100.00",
-    "OBSERVACION": "observ",
-    "ID_TIPO_PRODUCTO": 2,
-    "MODIFICADORES": []
-  },
-  {
-    "ID_PEDIDO": "002",
-    "ID_DETALLE": "002",
-    "ID_PRODUCTO": 1,
-    "NOMBRE": "acaramelados",
-    "CANTIDAD": 3,
-    "PRECIO": "100.00",
-    "OBSERVACION": "observ",
-    "ID_TIPO_PRODUCTO": 2,
-    "MODIFICADORES": [
-      {
-        "ID_MODIFICADOR": 28,
-        "NOMBRE_MODIFI": "Pan",
-        "DESCRIPCION_MODIFI": "1",
-        "NUMERO_VARIANTES": 4,
-        "INGRESO_CANT": false,
-        "VARIANTES_OBLIGATORIAS": true,
-        "CANT_INGRESADA": 1,
-        "ID_PRODUCTO": 1,
-        "VARIANTES": []
-      },
-      {
-        "ID_MODIFICADOR": 31,
-        "NOMBRE_MODIFI": "Sopa",
-        "DESCRIPCION_MODIFI": "Sopa de casa",
-        "NUMERO_VARIANTES": 5,
-        "INGRESO_CANT": true,
-        "VARIANTES_OBLIGATORIAS": true,
-        "CANT_INGRESADA": 4,
-        "ID_PRODUCTO": 1,
-        "VARIANTES": [
-          {
-            "ID_VARIANTE": 45,
-            "NOMBRE": "Sopa verde",
-            "INGRESO_CANT": true,
-            "CANTIDAD": 2,
-            "ID_PRODUCTO": 1
-          },
-          {
-            "ID_VARIANTE": 44,
-            "NOMBRE": "Sopa verde",
-            "INGRESO_CANT": true,
-            "CANTIDAD": 2,
-            "ID_PRODUCTO": 1
-          }
-        ]
-      }
-    ]
-  },
-]
-
 export const TomaPedidoPage = memo(() => {
   const [productos, setProductos] = useState([]);
   const [productSelect, setProductSelect] = useState(null);
@@ -83,6 +20,7 @@ export const TomaPedidoPage = memo(() => {
   const {push} = useHistory()
   const { setLoader } = useContext(Context);
   const { id } = useParams();
+  const [precioPedido, setPrecioPedido] = useState({ SUBTOTAL: 0, TOTAL: 0 })
 
   const toggleDrawer = (newOpen) => () => {
     push("/pos/delivery/delivery-admin")
@@ -91,7 +29,7 @@ export const TomaPedidoPage = memo(() => {
   const headerBar = 
   <Stack spacing={2} justifyContent="center" alignItems="center" direction="row">
       <Box sx={{ width: '58px', height: '40px', borderRadius: '10px', textAlign: "center", alignItems: 'center', pt: 1, backgroundColor: "white", color: '#00011F'}} onClick={toggleDrawer(false)}>  { ICON.BACK } </Box> 
-      <Box>  DELIVERY </Box>
+      <Box sx={{ textTransform: "uppercase" }}>{dataCabecera.NOMBRE_CANAL_VENTA}</Box>
   </Stack>;
 
   const getProductos = () => {
@@ -104,6 +42,7 @@ export const TomaPedidoPage = memo(() => {
           setLoader(false)
           setDataCabecera({ ...resp.dataObject })
           setProductos(JSON.parse(resp.dataObject.PRODUCTOS) || [])
+          setPrecioPedido(JSON.parse(resp.dataObject.TOTAL_PEDIDO)[0] || [])
           delete dataCabecera.PRODUCTOS
         }
     });  
@@ -120,11 +59,27 @@ export const TomaPedidoPage = memo(() => {
       },
       fnOk: (resp) => {
         setLoader(false)
-        setDataCabecera({})
         getProductos()
         MessageUtil("success", "En hora buena!!", resp.message)
       }
     });  
+  }
+
+  const eliminarMultiProductos = (multiProductos, value) => {
+    let arrProductosDelete = [];
+    multiProductos.forEach((el, index) => arrProductosDelete[index] = { ID_PEDIDO_PRODUCTO: el })
+    
+    setLoader(true)
+    LoadUtil.loadByQueryId({
+      url: EnvConstants.GET_FW_FORM_URL_SAVE_BASE(),
+      queryId: 360,
+      params: { ID_PRODUCTOS: arrProductosDelete, ID_PEDIDO: multiProductos.length === 0 ? dataCabecera.ID_PEDIDO : null },
+      fnOk: (resp) => {
+        setLoader(false)
+        getProductos()
+        MessageUtil("success", "En hora buena!!", resp.message)
+      }
+    }); 
   }
 
   const guardarProducto = (product) => {
@@ -149,6 +104,7 @@ export const TomaPedidoPage = memo(() => {
       fnOk: (resp) => {
         setLoader(false)
         MessageUtil("success", "En hora buena!!", resp.message)
+        getProductos()
       }
     });  
   }
@@ -176,12 +132,62 @@ export const TomaPedidoPage = memo(() => {
     } 
   }
 
+  const updateCanalVenta = (canal) => {
+    setLoader(true)
+    LoadUtil.loadByQueryId({
+      url: EnvConstants.GET_FW_FORM_URL_SAVE_BASE(),
+      queryId: 357,
+      params: {
+        ID_PEDIDO: dataCabecera.ID_PEDIDO,
+        ID_CANAL_VENTA: canal
+      },
+      fnOk: (resp) => {
+        setLoader(false)
+        if (resp.error) {
+          let { type, title, message } = JSON.parse(resp.error);
+          return MessageUtil(type, title, message)
+        }
+        
+        getProductos()
+        MessageUtil('success', "En Hora Buena!!!", resp.message)
+      }
+    });  
+  }
+
+  const sendProductos = () => {
+    setLoader(true)
+    LoadUtil.loadByQueryId({
+      url: EnvConstants.GET_FW_FORM_URL_SAVE_BASE(),
+      queryId: 358,
+      params: {ID_PEDIDO: dataCabecera.ID_PEDIDO},
+      fnOk: (resp) => {
+        setLoader(false)
+        getProductos()
+        setProductSelect(null)
+        MessageUtil('success', "En Hora Buena!!!", resp.message)
+      }
+    });  
+  }
+
+  const aplicarDescuento = (descuento = 15) => {
+    LoadUtil.loadByQueryId({
+      url: EnvConstants.GET_FW_FORM_URL_SAVE_BASE(),
+      queryId: 361,
+      params: { ID_PEDIDO: dataCabecera.ID_PEDIDO, DESCUENTO: descuento / 100 },
+      fnOk: (resp) => {
+        setLoader(false)
+        MessageUtil("success", "En hora buena!!", resp.message)
+        getProductos()
+      }
+    });  
+  }
+
   useEffect(() => {
     getProductos()
   }, [])
 
   return (
-    <IndexLayout footerBar={<FooterComponent />} headerBar={headerBar}>
+    <IndexLayout footerBar={<FooterComponent idPedido={dataCabecera.ID_PEDIDO} />} headerBar={headerBar}>
       <Grid container spacing={1}>
         <TomaPedido
           productos={productos}
@@ -191,6 +197,11 @@ export const TomaPedidoPage = memo(() => {
           actualizarProducto={actualizarProducto}
           deleteProducto={deleteProducto}
           dataCabecera={dataCabecera}
+          updateCanalVenta={updateCanalVenta}
+          sendProductos={sendProductos}
+          eliminarMultiProductos={eliminarMultiProductos}
+          precioPedido={precioPedido}
+          aplicarDescuento={aplicarDescuento}
         />
         {productSelect ? (
           <ModificadoresVariantes
