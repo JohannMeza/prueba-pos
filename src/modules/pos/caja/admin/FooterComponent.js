@@ -78,7 +78,7 @@ export default function FooterComponent() {
               MessageUtil("warning", "Advertencia", "Trabajando...")
             }
           >
-            <Typography sx={{ marginTop: "5px" }}> DOCUMENTOS </Typography>
+            <Typography sx={{ marginTop: "5px" }}> SEPARACION </Typography>
           </Box>
           <Box
             sx={{
@@ -93,7 +93,7 @@ export default function FooterComponent() {
               MessageUtil("warning", "Advertencia", "Trabajando...")
             }
           >
-            <Typography sx={{ marginTop: "5px" }}> SEPARACION </Typography>
+            <Typography sx={{ marginTop: "5px" }}> DOCUMENTOS </Typography>
           </Box>
         </Stack>
       </Box>
