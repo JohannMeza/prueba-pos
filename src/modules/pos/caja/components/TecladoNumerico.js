@@ -123,25 +123,25 @@ export default function TecladoNumerico ({
       maxWidth="xs"
       title={"Ingresa Cantidad"}
     >
-      <div className='tecladoNumerico'>
+      <div className='tecladoNumericoCaja'>
         <div className="teclado__cantidad">
-          <div className="tecladoNumerico__button" onClick={() => handleClickOperation(-1)}>{ICON.MINUS}</div>
-          <div className='tecladoNumerico__cantidad-ingresada'>{enteredNumber}</div>
-          <div className="tecladoNumerico__button" onClick={() => handleClickOperation(1)}>{ICON.ADD}</div>
+          <div className="tecladoNumericoCaja__button" onClick={() => handleClickOperation(-1)}>{ICON.MINUS}</div>
+          <div className='tecladoNumericoCaja__cantidad-ingresada'>{enteredNumber}</div>
+          <div className="tecladoNumericoCaja__button" onClick={() => handleClickOperation(1)}>{ICON.ADD}</div>
         </div>
 
-        <div className="teclado__delete tecladoNumerico__button" onClick={handleDelete}><span>{ICON.BACKSPACE}</span></div>
+        <div className="teclado__delete tecladoNumericoCaja__button" onClick={handleDelete}><span>{ICON.BACKSPACE}</span></div>
         
         <div className="teclado__numeros">
           { numbers && 
             numbers.map(el => 
-            <div key={`number_${el.value}`} onClick={() => actionTeclas(el.id, el.value)} className="tecladoNumerico__button" >
+            <div key={`number_${el.value}`} onClick={() => actionTeclas(el.id, el.value)} className="tecladoNumericoCaja__button" >
               {el.value}
             </div>
           )}
         </div>
 
-        <div className="teclado__enter tecladoNumerico__button" onClick={handleEnter}>
+        <div className="teclado__enter tecladoNumericoCaja__button" onClick={handleEnter}>
           <span>ENTER </span>
           <span>{ICON.ENTER}</span>
         </div>

@@ -1,14 +1,14 @@
-.tecladoNumerico__button {
+.tecladoNumericoCaja__button {
   z-index: 1
 }
 
-.tecladoNumerico__button:active {
+.tecladoNumericoCaja__button:active {
   box-shadow: 5px 5px 15px 0 rgba(0, 0, 0, 0.209);
   transform: scale(1.1);
   z-index: 10;
 }
 
-.tecladoNumerico {
+.tecladoNumericoCaja {
   min-width: 100%;
   padding: 15px 0;
   display: grid;
@@ -39,7 +39,7 @@
     background: #D6D8F9;
   }
 
-  .tecladoNumerico__cantidad-ingresada {
+  .tecladoNumericoCaja__cantidad-ingresada {
     max-width: 130px;
     padding: 0 15px;
     overflow-y: auto;
