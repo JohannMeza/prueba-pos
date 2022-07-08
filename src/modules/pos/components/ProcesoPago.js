@@ -16,6 +16,10 @@ import {
 import { ICON } from "../../../framework/components/form/icons/Icons";
 import Controls from "../../../framework/components/Controls";
 import TecladoAlfanumerico from "./TecladoAlfanumerico";
+import TarjetaVisa from '../../../assets/img/tarjeta-visa.svg'
+import TarjetaDinersClub from '../../../assets/img/tarjeta-diners-club.svg'
+import TarjetaMasterCard from '../../../assets/img/tarjeta-mastercard.svg'
+import TarjetaAmericanExpress from '../../../assets/img/tarjeta-american-express.svg'
 import "./ProcesoPago.css"
 
 const tipeCancelacionProductos = [
@@ -84,7 +88,7 @@ export default function ProcesoPago() {
                 EFECTIVO
               </Button>
 
-              <Stack direction="row" flexWrap="wrap">
+              <Stack direction="row" flexWrap="wrap" sx={{ height: "119px" }}>
                 <Button sx={{ width: "50%", outline: "1px solid #ccc" }} onClick={() => setOpenModalDinero(true)}>
                   SOLES
                 </Button>
@@ -111,18 +115,18 @@ export default function ProcesoPago() {
                 TARJETAS
               </Button>
 
-              <Stack direction="row" flexWrap="wrap">
+              <Stack direction="row" flexWrap="wrap" sx={{ height: "119px" }}>
                 <Button sx={{ width: "50%", outline: "1px solid #ccc" }} onClick={() => setOpenModalTarjeta(true)} >
-                  VISA
+                  <img src={TarjetaVisa} alt="" />
                 </Button>
                 <Button sx={{ width: "50%", outline: "1px solid #ccc" }} onClick={() => setOpenModalTarjeta(true)} >
-                  AMERICAN EXPRESS
+                  <img src={TarjetaAmericanExpress} alt="" />
                 </Button>
                 <Button sx={{ width: "50%", outline: "1px solid #ccc" }} onClick={() => setOpenModalTarjeta(true)} >
-                  MASTERCARD
+                  <img src={TarjetaMasterCard} alt="" />
                 </Button>
                 <Button sx={{ width: "50%", outline: "1px solid #ccc" }} onClick={() => setOpenModalTarjeta(true)} >
-                  Diners Club
+                  <img src={TarjetaDinersClub} alt="" />
                 </Button>
               </Stack>
             </Grid>
@@ -878,7 +882,7 @@ const ModalTarjeta = ({ openModal, setOpenModal, type = "decimal" }) => {
       <div className='tecladoNumerico'>
         <div className="teclado__delete tecladoNumerico__button" onClick={handleDelete}><span>{ICON.BACKSPACE}</span></div>
         
-        <div className=".teclado__numeros-proceso-pago">
+        <div className="teclado__numeros-proceso-pago teclado__numeros">
           { numbers && 
             numbers.map(el => 
             <div key={`number_${el.value}`} onClick={() => actionTeclas(el.id, el.value)} className="tecladoNumerico__button" >

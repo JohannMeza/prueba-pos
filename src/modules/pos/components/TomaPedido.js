@@ -41,8 +41,6 @@ const dataDescuento = [
 
 
 export default function TomaPedido({
-  isSave,
-  onClick,
   productos,
   setProductos,
   setProductSelect,
@@ -54,11 +52,14 @@ export default function TomaPedido({
   sendProductos,
   eliminarMultiProductos,
   precioPedido,
-  aplicarDescuento
+  aplicarDescuento,
+  actualizarEstadoPedido,
+  isSend,
+  pagarPedido,
+  desagruparProductos
 }) {
   const [openModalDelete, setOpenModalDelete] = useState();
   const [openModal, setOpenModal] = useState();
-  const [isSend, setIsSend] = useState(null);
   const [openTeclado, setOpenTeclado] = useState(false);
   const [nameInputNumeric, setNameInputNumeric] = useState('');
   const [form, setForm] = useState({ cantidad: 0, desagrupar: 0}); 
@@ -73,16 +74,6 @@ export default function TomaPedido({
 
   const {setLoader} = useContext(Context);
   const { id } = useParams();
-
-  const send = () => {
-    setIsSend(true);
-  };
-
-  const handleClickPagar = () => {
-    if (onClick) {
-      onClick();
-    }
-  };
 
   const handleClickDelete = (e, index) => {
     e.stopPropagation()
@@ -117,7 +108,8 @@ export default function TomaPedido({
   }
 
   const productUngroup = () => {
-    let cantOrigen = productSelect.CANT;
+    console.log(productSelect)
+    let cantOrigen = productSelect.CANTIDAD;
     let i = 0;
     const newProducts = [];
 
@@ -132,17 +124,15 @@ export default function TomaPedido({
           ID_SUB_CATEGORIA: productSelect.ID_SUB_CATEGORIA,
           NOMBRE: productSelect.NOMBRE,
           MODIFICADORES: newM,
-          CANT: 1 
+          PRECIO: productSelect.PRECIO_BASE,
+          OBSERVACION: productSelect.OBSERVACION || "",
+          CANTIDAD: 1 
         }
       );
       i++;
     }
 
-    const productsUngroup = productos.filter((product, index) => index != productSelect.index);
-
-    setProductos([...productsUngroup, ...newProducts]);
-    // setProductSelect({ ...productSelect, CANT: newCant })
-    setForm({ cantidad: 0, desagrupar: 0})
+    desagruparProductos(productSelect, newProducts)
   };
 
   const editClient = () => {
@@ -223,19 +213,18 @@ export default function TomaPedido({
               </Box>
             </Stack>
 
-            <Stack direction="row" className={"header-table"}>
+            <Stack direction="row" justifyContent="space-between" className={"header-table"}>
               <Box
                 sx={{
                   display: "flex",
                   alignItems: "center",
                   justifyContent: "center",
-                  width: "50%",
                   textTransform: "uppercase"
                 }}
               >
                 {ICON.PERSON} {dataCabecera.NOMBRE_CANAL_VENTA}
               </Box>
-              <Box
+              {/* <Box
                 sx={{
                   display: "flex",
                   alignItems: "center",
@@ -254,7 +243,7 @@ export default function TomaPedido({
                 }}
               >
                 {ICON.PERSON} N° 1025551154
-              </Box>
+              </Box> */}
               <Box
                 sx={{
                   display: "flex",
@@ -307,7 +296,7 @@ export default function TomaPedido({
                             }}
                             onClick={addQuantity}
                           >
-                            {el.CANT || "01"}
+                            {el.CANTIDAD || "01"}
                           </span>
                         </TableCell>
                         <TableCell sx={{ padding: "5px 16px", width: "120px" }}>
@@ -326,13 +315,20 @@ export default function TomaPedido({
                                 </span>
                               </React.Fragment>
                             ))}
+                          <Typography variant="subtitle2" component="div" sx={{ display: "flex", gap: "3px", alignItems: "center" }} className="css-font-blue-light">{el.OBSERVACION && ICON.INFO}{el.OBSERVACION}</Typography>
                         </TableCell>
                         <TableCell sx={{ padding: "5px 16px" }}>S/{el.SUBTOTAL}</TableCell>
                         <TableCell sx={{ padding: "5px 16px" }}>
                           <Stack direction="row" alignItems="center" spacing={2}>
-                            <span>S/{el.TOTAL}</span>
-
-                            {/* <span>S/.{el.total}</span> */}
+                            { 
+                            el.TOTAL !== el.PRECIO_BASE 
+                            ? 
+                              <Box>
+                                <Typography variant="subtitle2" component="div" sx={{ textDecoration: "line-through" }}>S/{el.PRECIO_BASE}</Typography>
+                                <Typography variant="subtitle2" component="div" sx={{ color: "red" }}>S/{el.TOTAL}</Typography>
+                              </Box>
+                            : <Typography variant="subtitle2" component="div">S/{el.TOTAL}</Typography>
+                            }
 
                             {el.FLG_ENVIADO ? (
                               <Controls.ButtonIconComponent icon={ICON.CHECK} />
@@ -346,7 +342,7 @@ export default function TomaPedido({
                           </Stack>
                         </TableCell>
                       </TableRow>
-                      {el.CANT > 1 && 
+                      {el.CANTIDAD > 1 && 
                         <tr>
                           <td 
                             colSpan={4} 
@@ -383,7 +379,7 @@ export default function TomaPedido({
             alignItems="center"
             sx={{ paddingRight: 3, background: "#EBECFF" }}
           >
-            <h2 style={{ margin: "0px" }}>TOTAL: S/{precioPedido.TOTAL}</h2>
+            <h2 style={{ margin: "0px" }}>TOTAL: S/{precioPedido.TOTAL || 0}</h2>
           </Stack>
 
           <Stack
@@ -392,7 +388,9 @@ export default function TomaPedido({
             spacing={1}
             sx={{ padding: "5px 0" }}
           >
-            <Button variant="outlined" onClick={() => setOpenModal(true)}>
+            <Button variant="outlined" onClick={() => {
+              productos.length === 0 ? alert("No tienes productos guardados para aplicar descuento") : setOpenModal(true)
+            }}>
               <Stack direction="column" spacing={0}>
                 <span>{ICON.PERSON}</span>
                 <span>DESCTO.</span>
@@ -413,7 +411,9 @@ export default function TomaPedido({
               </Stack>
             </Button>
 
-            <Button variant="outlined" onClick={() => setOpenModalDelete(true)}>
+            <Button variant="outlined" onClick={() => {
+              productos.length === 0 ? alert("No tienes productos guardados para elimnarlos") : setOpenModalDelete(true)
+            }}>
               <Stack direction="column" spacing={0}>
                 <span>{ICON.DELETE}</span>
                 <span>ELIMINAR</span>
@@ -435,12 +435,12 @@ export default function TomaPedido({
             >
               ENVIAR
             </Button> */}
-            {isSave ? (
+            {isSend ? (
               <Button
                 endIcon={ICON.SEND}
                 className="button-principal"
                 variant="outlined"
-                onClick={handleClickPagar}
+                onClick={pagarPedido}
               >
                 PAGAR
               </Button>
@@ -449,7 +449,7 @@ export default function TomaPedido({
                 endIcon={ICON.SEND}
                 className="button-principal"
                 variant="outlined"
-                onClick={sendProductos}
+                onClick={() => (productos.length === 0) ? alert("No tienes productos guardados para que puedas a enviar") : sendProductos()}
               >
                 ENVIAR
               </Button>
@@ -876,20 +876,49 @@ const ModalDeleteMotivo = ({
     setOpenModalMotivo(false);
   };
 
-  const [nameInputFocus, setNameInputFocus] = useState(null);
+  const {setLoader} = useContext(Context);
   const [form, setForm] = useState({ SEARCH_MOTIVO_DELETE: "" });
-  const [nameElementsScroll] = useState("[data-motivo-delete]");
-  const tableOverflow = useRef(null);
+  const [dataMotivo, setDataMotivo] = useState([])
+
+  const {
+    nameInputFocus,
+    setNameInputFocus,
+    resetNameInput,
+    handleInputTeclado,
+    dataForm,
+    setDataForm,
+    tableRef,
+    nameElementsScroll,
+    dataElementSelect,
+    setDataElementSelect,
+  } = useFormTeclado(form, true, {
+    name: "[data-motivo]",
+    table: useRef(null),
+  });
 
   const eliminarProductos = () => {
-    eliminarMultiProductos(multiSelectProduct)
+    if (Object.entries(dataElementSelect).length === 0) return alert("Selecciona un pedido");
+    eliminarMultiProductos(multiSelectProduct, dataElementSelect)
     setMultiSelectProduct([])
     closeModal()
   }
 
   const getMotivoEliminacion = () => {
-    
+    setLoader(true)
+    LoadUtil.loadByQueryId({
+      url: EnvConstants.GET_FW_FORM_URL_LIST_BASE(),
+      queryId: 77,
+      params: { DESCRIPCION: '', ID_TIPO_FILTRO: 2, FLG_ESTADO: 1 },
+      fnOk: (resp) => {
+        setLoader(false)
+        setDataMotivo(resp.dataList)
+      }
+    });  
   }
+
+  useEffect(() => {
+    getMotivoEliminacion()
+  }, [])
 
   return (
     <Controls.ModalComponent
@@ -903,9 +932,9 @@ const ModalDeleteMotivo = ({
           <Controls.InputSearchComponent
             label="Ingresa Texto de Búsqueda"
             name="SEARCH_MOTIVO_DELETE"
-            value={form.SEARCH_MOTIVO_DELETE}
+            value={dataForm.SEARCH_MOTIVO_DELETE}
             icon={ICON.SEARCH}
-            onClick={() => setNameInputFocus("SEARCH_MOTIVO_DELETE")}
+            onClick={() => handleInputTeclado("SEARCH_MOTIVO_DELETE")}
           />
         </Grid>
 
@@ -913,26 +942,34 @@ const ModalDeleteMotivo = ({
         <br />
 
         <Grid item xs={12}>
-          <TableContainer sx={{ height: 200 }} ref={tableOverflow}>
+          <TableContainer sx={{ height: 200 }}>
             <Table>
-              <TableBody>
-                {dataDescuento &&
-                  dataDescuento.map((el, index) => (
+              <TableBody ref={tableRef}>
+                {dataMotivo &&
+                  dataMotivo.map((el, index) => (
                     <TableRow key={index}>
-                      <TableCell sx={{ padding: "5px 0" }}>
+                      <TableCell 
+                        sx={{ padding: "2px", position: "relative" }}
+                        onClick={() => {
+                          setDataElementSelect(el)
+                          if (document.querySelector(`[data-motivo][style]`)) {
+                            document.querySelector(`[data-motivo][style]`).removeAttribute("style");
+                          }
+                      }}>
                         <Stack
                           direction="row"
                           justifyContent="space-between"
                           alignItems="center"
                           spacing={3}
-                          data-motivo-delete
+                          data-motivo
+                          className={dataElementSelect && dataElementSelect === el ? "card-azul" : ""}
                           sx={{
                             padding: "5px 15px",
                             border: "solid 1px #ccc",
                             borderRadius: "5px",
                           }}
                         >
-                          <span>{el.nombre}</span>
+                          <span>{el.DESCRIPCION}</span>
                         </Stack>
                       </TableCell>
                     </TableRow>
@@ -969,10 +1006,12 @@ const ModalDeleteMotivo = ({
         <TecladoAlfanumerico
           nameInputFocus={nameInputFocus}
           setNameInputFocus={setNameInputFocus}
-          form={form}
-          setForm={setForm}
+          form={dataForm}
+          setForm={setDataForm}
           nameElementsScroll={nameElementsScroll}
-          tableOverflow={tableOverflow}
+          tableOverflow={tableRef}
+          dataElementSelect={dataElementSelect}
+          setDataElementSelect={setDataElementSelect}
         />
       )}
     </Controls.ModalComponent>

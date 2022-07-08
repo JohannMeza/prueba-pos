@@ -17,6 +17,8 @@ export const ProgramarPedidoPage = memo(() => {
   const [productSelect, setProductSelect] = useState(null);
   const [dataCabecera, setDataCabecera] = useState({})
   const {push} = useHistory()
+  const [precioPedido, setPrecioPedido] = useState({ SUBTOTAL: 0, TOTAL: 0 })
+  const [isSend, setIsSend] = useState(null);
   const { setLoader } = useContext(Context);
   const { id } = useParams();
 
@@ -41,11 +43,13 @@ export const ProgramarPedidoPage = memo(() => {
         queryId: 351,
         params: { ID_PEDIDO: id },
         fnOk: (resp) => {
-          setLoader(false)
+          let products = JSON.parse(resp.dataObject.PRODUCTOS)
           setDataCabecera({ ...resp.dataObject })
-          console.log(resp)
-          setProductos(JSON.parse(resp.dataObject.PRODUCTOS) || [])
+          setProductos(products || [])
+          setPrecioPedido(JSON.parse(resp.dataObject.TOTAL_PEDIDO)[0] || [])
+          setIsSend(Array.from(products, el => el.FLG_ENVIADO === true).includes(false) ? false : true)
           delete dataCabecera.PRODUCTOS
+          setLoader(false)
         }
     });  
   }
@@ -153,6 +157,8 @@ export const ProgramarPedidoPage = memo(() => {
           deleteProducto={deleteProducto}
           dataCabecera={dataCabecera}
           updateCanalVenta={updateCanalVenta}
+          precioPedido={precioPedido}
+          isSend={isSend}
         />
         <FechaEntregaPedido dataCabecera={dataCabecera} />
       </Grid>
