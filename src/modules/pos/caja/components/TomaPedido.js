@@ -38,7 +38,6 @@ const dataDescuento = [
 
 
 export default function TomaPedido({
-  isSave,
   onClick,
   productos,
   setProductos,
@@ -265,7 +264,6 @@ export default function TomaPedido({
                 <Controls.ButtonComponent title="Editar" icon={ICON.EDIT} onClick={editClient} />
               </Box>
             </Stack>
-
             <Controls.ButtonComponent
               icon={data.OBSERVACION ? ICON.ASSIGNMENT : ICON.ADD}
               title={data.OBSERVACION ? "OBSERVACIÓN" : "AÑADIR OBSERVACIÓN"}
@@ -273,7 +271,6 @@ export default function TomaPedido({
               onClick={() => setModalObservaciones(true)}
             />
           </Box>
-
           <Box sx={{ display: multiSelectProduct.length > 0 ? "block css-bg-celeste" : "none" }} className="css-bg-celeste">
               <Typography variant="subtitle1" component="span" sx={{ padding: "0 15px" }}>SELECCIONA PRODUCTO</Typography>
           </Box>
@@ -330,9 +327,6 @@ export default function TomaPedido({
                         <TableCell sx={{ padding: "5px 16px" }}>
                           <Stack direction="row" alignItems="center" spacing={2}>
                             <span>S/{el.TOTAL}</span>
-
-                            {/* <span>S/.{el.total}</span> */}
-
                             {el.FLG_ENVIADO ? (
                               <Controls.ButtonIconComponent icon={ICON.CHECK} />
                             ) : (
@@ -397,14 +391,6 @@ export default function TomaPedido({
                 <span>DESCTO.</span>
               </Stack>
             </Button>
-
-            {/* <Button variant="outlined" onClick={() => setOpenModal(true)}>
-              <Stack direction="column" spacing={0}>
-                <span>{ICON.PRINT}</span>
-                <span>CUENTA</span>
-              </Stack>
-            </Button> */}
-
             <Button variant="outlined">
               <Stack direction="column" spacing={0}>
                 <span>{ICON.PRINT}</span>
@@ -418,41 +404,14 @@ export default function TomaPedido({
                 <span>ELIMINAR</span>
               </Stack>
             </Button>
-
-            {/* <Button variant="outlined" onClick={() => setOpenModalDelete(true)}>
-              <Stack direction="column" spacing={0}>
-                <span>{ICON.DELETE}</span>
-                <span>ELIMINAR</span>
-              </Stack>
-            </Button> */}
-
-            {/* <Button
+            <Button
               endIcon={ICON.SEND}
               className="button-principal"
               variant="outlined"
-              onClick={send}
+              onClick={handleClickPagar}
             >
-              ENVIAR
-            </Button> */}
-            {isSave ? (
-              <Button
-                endIcon={ICON.SEND}
-                className="button-principal"
-                variant="outlined"
-                onClick={handleClickPagar}
-              >
-                PAGAR
-              </Button>
-            ) : (
-              <Button
-                endIcon={ICON.SEND}
-                className="button-principal"
-                variant="outlined"
-                onClick={sendProductos}
-              >
-                ENVIAR
-              </Button>
-            )}
+              PAGAR
+            </Button>
           </Stack>
 
           {openModal && (

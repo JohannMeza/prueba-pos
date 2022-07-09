@@ -2,8 +2,8 @@ import React, { memo, useEffect, useState, useContext } from "react";
 import { Box, Grid, Stack } from "@mui/material";
 import IndexLayout from "../../../../framework/layout/dashboard-layout/IndexLayout";
 import TomaPedido from "../components/TomaPedido";
-// import CategorySubcategory from "../../components/CategorySubcategory";
-// import ModificadoresVariantes from "../../components/ModificadoresVariantes";
+import CategorySubcategory from "../components/CategorySubcategory";
+import ModificadoresVariantes from "../components/ModificadoresVariantes";
 import FooterComponent from "../admin/FooterComponent";
 import { ICON } from "../../../../framework/components/form/icons/Icons";
 import { useHistory } from "react-router";
@@ -217,7 +217,7 @@ export const TomaPedidoPage = memo(() => {
 
           tipoPedido={tipoPedido}
         />
-        {/* {productSelect ? (
+        {productSelect ? (
           <ModificadoresVariantes
             productos={productos}
             setProductos={setProductos}
@@ -234,7 +234,7 @@ export const TomaPedidoPage = memo(() => {
             guardarProducto={guardarProducto}
             dataCabecera={dataCabecera}
           />
-        )} */}
+        )}
       </Grid> 
   
     </IndexLayout>

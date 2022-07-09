@@ -25,7 +25,7 @@ export default function FooterComponent() {
         // push(`/pos/caja/caja-toma-pedido/${resp.dataObject.ID_PEDIDO}`)
       // }
     // });  
-        push(`/pos/caja/caja-nuevo-pedido/4`)
+        push(`/pos/caja/caja-nuevo-pedido/4`);
     // alert("Hola mundo")
   }
   
