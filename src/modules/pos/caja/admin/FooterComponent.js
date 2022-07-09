@@ -1,10 +1,33 @@
-import React from 'react';
+import React, { useContext } from 'react';
 import { Stack, Box, Typography } from '@mui/material'
 import { MessageUtil } from '../../../../util/MessageUtil';
 import { useHistory  } from 'react-router-dom';
+import { Context } from "../../../../framework/layout/ContainerLayout";
+import { LoadUtil } from '../../../../framework/util/LoadUtil';
+import { EnvConstants } from '../../../../EnvConstants';
 
 export default function FooterComponent() {
   const { push } = useHistory();
+  const { setLoader } = useContext(Context);
+  
+  const nuevoPedido = () => {
+    // setLoader(true)
+    // LoadUtil.loadByQueryId({
+    //   url: EnvConstants.GET_FW_FORM_URL_SAVE_BASE(),
+    //   queryId: 350,
+    //   params: {
+    //     ID_PEDIDO: null,
+    //     ID_CANAL_VENTA: 2,
+    //   },
+    //   fnOk: (resp) => {
+    //     setLoader(false)
+    //     MessageUtil("success", "En hora buena!!", resp.message)
+        // push(`/pos/caja/caja-toma-pedido/${resp.dataObject.ID_PEDIDO}`)
+      // }
+    // });  
+        push(`/pos/caja/caja-nuevo-pedido/4`)
+    // alert("Hola mundo")
+  }
   
   return (
     <Stack
@@ -115,7 +138,7 @@ export default function FooterComponent() {
               textAlign: "center",
               alignItems: "center",
             }}
-            onClick={() => push(`/pos/caja/caja-nuevo-pedido`)}
+            onClick={nuevoPedido}
           >
             <Typography sx={{ marginTop: "5px" }}> NUEVO PEDIDO </Typography>
           </Box>
