@@ -1,11 +1,11 @@
 import React, { useEffect, useState, useContext, memo } from 'react';
 import { useHistory  } from 'react-router-dom';
 import { Context } from '../../../../framework/layout/ContainerLayout';
-import { Paper, Box, Button, ButtonGroup, Card, CardActions, CardContent, CardHeader, Grid, Typography, Stack } from '@mui/material';
+import { Box, ButtonGroup, Grid, Typography, Stack, TableRow, TableCell, Card, Chip } from '@mui/material';
 import { useForm } from '../../../../hooks/useForm';
 import { LoadUtil } from '../../../../framework/util/LoadUtil';
 import { EnvConstants } from '../../../../EnvConstants';
-import {DateUtil} from '../../../../util/DateUtil';
+import { DateUtil } from '../../../../util/DateUtil';
 import Controls from '../../../../framework/components/Controls';
 import { ICON } from '../../../../framework/components/form/icons/Icons';
 import IndexLayout from '../../../../framework/layout/dashboard-layout/IndexLayout';
@@ -15,11 +15,10 @@ import CssBaseline from "@mui/material/CssBaseline";
 import { Global } from "@emotion/react";
 import PersonIcon from '@mui/icons-material/Person';
 import SquareIcon from '@mui/icons-material/Square';
-import TimerOutlinedIcon from '@mui/icons-material/TimerOutlined';
-import ListAltIcon from '@mui/icons-material/ListAlt';
 import GroupIcon from '@mui/icons-material/Group';
 import { UserUtil } from '../../../../util/UserUtil';
 import { KeyNumeric } from '../../../../framework/components/keys/numeric/KeyNumeric';
+import CardPedidoComponent from "../../../../framework/components/form/card/CardPedidoComponent";
 
 export const SalonAdminPage = memo((props) => {
     const { setLoader } = useContext(Context);
@@ -358,3 +357,112 @@ const ModalElegirMesa = ({handleOpen, handleClose, params, addMesa}) => {
         
     )
 }
+
+
+const TableListaPedidos = ({ data }) => {
+    const { push } = useHistory();
+
+    const dirigirPedidos = (id) => {
+        push(`/pos/delivery/delivery-toma-pedido/${id}`);
+    }
+
+    return (
+        <Box sx={{ width: '100%', overflow: "auto", height: "520px" }} className="scrollbar-box">
+        {(data?.length > 0) ? data.map((row,i) => (
+            <Box sx={{ padding: "5px",paddingBottom: 1}} key={i} onClick={() => dirigirPedidos(row.ID_PEDIDO)}>
+                <CardPedido idx={i} row={row}/>
+            </Box>                                       
+        )) : (
+            <TableRow>
+                <TableCell p={10} colSpan={12} align="center">
+                No existen resultados en la búsqueda realizada
+                </TableCell>
+            </TableRow>
+            )}
+        </Box>
+    )
+}
+
+const CardPedido = memo(({idx,row}) => {
+    
+    return (
+        <Card key={`${row?.ID}_${idx}`} sx={{display: "flex", flexDirection: "column", borderRadius: '0.9rem'}} elevation={6}> 
+            <Grid container spacing={2} sx={{paddingBottom: 0, paddingTop: 0}}>
+                <Grid item xs={1} sm={1} md={1} lg={1} xl={1} xxl={1} 
+                    alignSelf="center" 
+                    textAlign="center" 
+                    sx={{ paddingTop:6, paddingBottom:4, marginBottom:'-2rem'}}
+                    className={(row.ID_ESTADO == 2 ? 'card-azul' : row.ID_ESTADO == 3 ? 'card-gray' : row.ID_ESTADO == 8 ? 'card-anaranjado' : '')}>        
+                    <Typography           
+                        sx={{
+                            height:'100%', 
+                            borderTopLeftRadius: '0.9rem',
+                            borderBottomLeftRadius: '0.9rem'
+                        }}
+                        variant="subtitle2" 
+                        gutterBottom  
+                        component="div">
+                        {idx + 1}
+                    </Typography>          
+                </Grid>
+                <Grid item xs={12} sm={6} md={11} lg={11} xl={11} xxl={11} sx={{borderLeft: '1px solid gray'}}>
+                    <Grid item xs={12} sm={12} md={12} lg={12} xl={12} xxl={12}>
+                        <Grid container spacing={2} sx={{ paddingRight: 2, paddingTop: 0.5}}>
+            
+                            <Grid item xs={3} sm={3} md={3} lg={3} xl={3} xxl={3}>
+                                <Stack direction="column" spacing={0.5} alignItems="left" justifyContent="left">
+                                    <Typography variant="subtitle2" gutterBottom  component="div">{row.CORRELATIVO}</Typography>
+                                    <Stack direction="row" spacing={0.5} alignItems="center" justifyContent="left" sx={{color:'gray'}}>
+                                        {ICON.PERSON}
+                                        <Typography variant="subtitle2" gutterBottom  component="div">{row.COLABORADOR}</Typography>
+                                    </Stack>
+                                </Stack>
+                            </Grid>
+            
+                            <Grid item xs={2} sm={2} md={2} lg={2} xl={2} xxl={2}>
+                                <Stack direction="column" spacing={0.5} alignItems="left" justifyContent="left">
+                                    <Stack direction="row" spacing={0.5} alignItems="center" justifyContent="left">
+                                        {ICON.TIMER_OUTLINE}
+                                        <Typography variant="subtitle2" gutterBottom  component="div">{row.TIEMPO}</Typography>
+                                    </Stack>
+                                    <Stack direction="row" spacing={0.5} alignItems="center" justifyContent="left">
+                                        {ICON.ASSIGNMENT}
+                                        <Typography variant="subtitle2" gutterBottom  component="div">{row.CANTIDAD_PRODUCTO}</Typography>
+                                    </Stack>
+                                </Stack>
+                            </Grid>
+            
+                            <Grid item xs={1} sm={1} md={1} lg={1} xl={1} xxl={1}>
+                                <Stack direction="column" spacing={0.5} alignItems="left" justifyContent="left">
+                                    <Stack direction="row" spacing={0.5} alignItems="center" justifyContent="left">
+                                        {ICON.GROUP}
+                                        <Typography variant="subtitle2" gutterBottom  component="div">{row.COMENSALES}</Typography>
+                                    </Stack>
+                                </Stack>
+                            </Grid>
+            
+                            <Grid item xs={3} sm={3} md={3} lg={3} xl={3} xxl={3}>
+                                {(row.ID_ESTADO == 4)? 
+                                (
+                                <Stack direction="column" spacing={0.5} alignItems="left" justifyContent="left">
+                                    <Chip label="FP: DD/MM/AA HH:MM MM" color="primary" variant="outlined" size="small"/>
+                                    <Chip label="FE: DD/MM/AA HH:MM MM" color="warning" variant="outlined" size="small"/>                  
+                                </Stack>
+                                )
+                                : null
+                                }
+                            </Grid>
+            
+                            <Grid item xs={2} sm={2} md={2} lg={2} xl={2} xxl={2} alignSelf="center">
+                                <Stack direction="row" spacing={0.5}>
+                                    <Typography variant="subtitle2" gutterBottom  component="div">{row.MONTO}</Typography>                  
+                                </Stack>
+                            </Grid>
+            
+                        </Grid>
+                    </Grid>
+                </Grid>
+            </Grid>
+        </Card> 
+    );
+});
