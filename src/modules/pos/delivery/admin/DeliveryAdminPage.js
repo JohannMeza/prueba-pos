@@ -1,6 +1,6 @@
 import React, { useEffect,useState,useContext, memo } from 'react';
 import { useHistory  } from 'react-router-dom';
-import { TableCell, Stack, TableRow, Box, Grid, ButtonGroup, Typography } from '@mui/material';
+import { Table, TableCell, Stack, TableRow, Box, Grid, ButtonGroup, Typography, TableContainer, TableBody } from '@mui/material';
 import { useForm } from '../../../../hooks/useForm';
 import { Context } from '../../../../framework/layout/ContainerLayout';
 import { LoadUtil } from '../../../../framework/util/LoadUtil';
@@ -145,22 +145,32 @@ const TableListaPedidos = ({title, rowsPerPage, page, total, onChangePage, onCha
         push(`/almacen/ajuste-diario/ajuste-diario/${id}`);
     };
 
-    const dirigirPedidos = (id) => {
-        push(`/pos/delivery/delivery-toma-pedido/${id}`);
+    const dirigirPedidos = (row) => {
+        if (row.ID_ESTADO === 5) {
+            push(`/pos/delivery/delivery-pagos-pedido/${row.ID_PEDIDO}`);
+        }  else {
+            push(`/pos/delivery/delivery-toma-pedido/${row.ID_PEDIDO}`);
+        }
     }
 
     return (
         <Box sx={{ width: '100%', overflow: "auto", height: "520px" }} className="scrollbar-box">
         {(data?.length > 0) ? data.map((row,i) => (
-            <Box sx={{ padding: "5px",paddingBottom: 1}} key={i} onClick={() => dirigirPedidos(row.ID_PEDIDO)}>
+            <Box sx={{ padding: "5px",paddingBottom: 1}} key={i} onClick={() => dirigirPedidos(row)}>
                 <CardPedidoComponent idx={i} row={row}/>
             </Box>                                       
         )) : (
-            <TableRow>
-                <TableCell p={10} colSpan={12} align="center">
-                No existen resultados en la búsqueda realizada
-                </TableCell>
-            </TableRow>
+            <TableContainer>
+                <Table>
+                    <TableBody>
+                        <TableRow>
+                            <TableCell p={10} colSpan={12} align="center">
+                            No existen resultados en la búsqueda realizada
+                            </TableCell>
+                        </TableRow>
+                    </TableBody>
+                </Table>
+            </TableContainer>
             )}
         </Box>
     )

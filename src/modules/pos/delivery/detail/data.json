@@ -1,0 +1,131 @@
+{
+  "FLG_ENVIADO": false,
+  "ID_PEDIDO_PRODUCTO": 87,
+  "ID_PEDIDO": 7,
+  "ID_PRODUCTO": 1,
+  "NOMBRE": "acaramelados",
+  "SUB_TOTAL": 150,
+  "TOTAL": 177,
+  "PRECIO_BASE": 180,
+  "CANTIDAD": 1,
+  "OBSERVACION": null,
+  "ID_TIPO_PRODUCTO_VENTA": 4,
+  "PRODUCTO_vENTA": "Combo",
+  "CONFIGURACION_VENTA": "[{\"ID_PRODUCTO_COMBO_GRUPO\":3,\"NOMBRE_GRUPO\":\"BEBIDA\",\"ID_PRODUCTO\":1,\"CONFIGURACION_COMBO\":[{\"ID_PRODUCTO_COMBO_GRUPO\":3,\"NOMBRE\":\"acaramelados\",\"ID_PRODUCTO\":1,\"MODIFICABLE\":true,\"INGREDIENTES\":false,\"MODIFICADORES\":\"[{\\\"ID_MODIFICADOR\\\":28,\\\"ID_PRODUCTO\\\":1,\\\"NOMBRE_MODIFI\\\":\\\"Pan\\\",\\\"DESCRICPION_MODIFI\\\":\\\"1\\\",\\\"INCRE_DISM\\\":true,\\\"NUMERO_VARIANTES\\\":4,\\\"INGRESO_CANT\\\":false,\\\"VARIANTES_OBLIGATORIAS\\\":1,\\\"VARIANTES\\\":\\\"[{\\\\\\\"ID_VARIANTE\\\\\\\":39,\\\\\\\"ID_MODIFICADOR\\\\\\\":28,\\\\\\\"NOMBRE\\\\\\\":\\\\\\\"Frances\\\\\\\",\\\\\\\"INGRESO_CANT\\\\\\\":1,\\\\\\\"TIPO\\\\\\\":\\\\\\\"VARIANTE\\\\\\\"},{\\\\\\\"ID_VARIANTE\\\\\\\":49,\\\\\\\"ID_MODIFICADOR\\\\\\\":28,\\\\\\\"NOMBRE\\\\\\\":\\\\\\\"Ciabatta\\\\\\\",\\\\\\\"INGRESO_CANT\\\\\\\":0,\\\\\\\"TIPO\\\\\\\":\\\\\\\"VARIANTE\\\\\\\"},{\\\\\\\"ID_VARIANTE\\\\\\\":50,\\\\\\\"ID_MODIFICADOR\\\\\\\":28,\\\\\\\"NOMBRE\\\\\\\":\\\\\\\"Bollo\\\\\\\",\\\\\\\"INGRESO_CANT\\\\\\\":0,\\\\\\\"TIPO\\\\\\\":\\\\\\\"VARIANTE\\\\\\\"}]\\\"},{\\\"ID_MODIFICADOR\\\":31,\\\"ID_PRODUCTO\\\":1,\\\"NOMBRE_MODIFI\\\":\\\"Sopa\\\",\\\"DESCRICPION_MODIFI\\\":\\\"Sopa de casa\\\",\\\"INCRE_DISM\\\":true,\\\"NUMERO_VARIANTES\\\":5,\\\"INGRESO_CANT\\\":true,\\\"VARIANTES_OBLIGATORIAS\\\":1,\\\"VARIANTES\\\":\\\"[{\\\\\\\"ID_VARIANTE\\\\\\\":44,\\\\\\\"ID_MODIFICADOR\\\\\\\":31,\\\\\\\"NOMBRE\\\\\\\":\\\\\\\"Sopa verde\\\\\\\",\\\\\\\"INGRESO_CANT\\\\\\\":1,\\\\\\\"TIPO\\\\\\\":\\\\\\\"VARIANTE\\\\\\\"},{\\\\\\\"ID_VARIANTE\\\\\\\":45,\\\\\\\"ID_MODIFICADOR\\\\\\\":31,\\\\\\\"NOMBRE\\\\\\\":\\\\\\\"Sopa verde\\\\\\\",\\\\\\\"INGRESO_CANT\\\\\\\":1,\\\\\\\"TIPO\\\\\\\":\\\\\\\"VARIANTE\\\\\\\"},{\\\\\\\"ID_VARIANTE\\\\\\\":46,\\\\\\\"ID_MODIFICADOR\\\\\\\":31,\\\\\\\"NOMBRE\\\\\\\":\\\\\\\"Caldo\\\\\\\",\\\\\\\"INGRESO_CANT\\\\\\\":1,\\\\\\\"TIPO\\\\\\\":\\\\\\\"VARIANTE\\\\\\\"},{\\\\\\\"ID_VARIANTE\\\\\\\":47,\\\\\\\"ID_MODIFICADOR\\\\\\\":31,\\\\\\\"NOMBRE\\\\\\\":\\\\\\\"Menestron\\\\\\\",\\\\\\\"INGRESO_CANT\\\\\\\":1,\\\\\\\"TIPO\\\\\\\":\\\\\\\"VARIANTE\\\\\\\"},{\\\\\\\"ID_VARIANTE\\\\\\\":48,\\\\\\\"ID_MODIFICADOR\\\\\\\":31,\\\\\\\"NOMBRE\\\\\\\":\\\\\\\"Sopa con agua\\\\\\\",\\\\\\\"INGRESO_CANT\\\\\\\":0,\\\\\\\"TIPO\\\\\\\":\\\\\\\"VARIANTE\\\\\\\"}]\\\"}]\",\"LIST_INGREDIENTES\":\"Sin Ingredientes\"}]},{\"ID_PRODUCTO_COMBO_GRUPO\":4,\"NOMBRE_GRUPO\":\"SANDWICHE\",\"ID_PRODUCTO\":1,\"CONFIGURACION_COMBO\":[{\"ID_PRODUCTO_COMBO_GRUPO\":4,\"NOMBRE\":\"aceite de oliva extra virgen mestral x 500ml\",\"ID_PRODUCTO\":4,\"MODIFICABLE\":false,\"INGREDIENTES\":false,\"MODIFICADORES\":\"Sin Modificadores\",\"LIST_INGREDIENTES\":\"Sin Ingredientes\"},{\"ID_PRODUCTO_COMBO_GRUPO\":4,\"NOMBRE\":\"aceite acaville de oliva extra virgen x 20ml\",\"ID_PRODUCTO\":2,\"MODIFICABLE\":true,\"INGREDIENTES\":true,\"MODIFICADORES\":\"[{\\\"ID_MODIFICADOR\\\":30,\\\"ID_PRODUCTO\\\":2,\\\"NOMBRE_MODIFI\\\":\\\"Helado\\\",\\\"DESCRICPION_MODIFI\\\":\\\"Helado de tres sabores\\\",\\\"INCRE_DISM\\\":true,\\\"NUMERO_VARIANTES\\\":5,\\\"INGRESO_CANT\\\":false,\\\"VARIANTES_OBLIGATORIAS\\\":0,\\\"VARIANTES\\\":\\\"[{\\\\\\\"ID_VARIANTE\\\\\\\":43,\\\\\\\"ID_MODIFICADOR\\\\\\\":30,\\\\\\\"NOMBRE\\\\\\\":\\\\\\\"Helado chocalate\\\\\\\",\\\\\\\"INGRESO_CANT\\\\\\\":1,\\\\\\\"TIPO\\\\\\\":\\\\\\\"VARIANTE\\\\\\\"},{\\\\\\\"ID_VARIANTE\\\\\\\":51,\\\\\\\"ID_MODIFICADOR\\\\\\\":30,\\\\\\\"NOMBRE\\\\\\\":\\\\\\\"Choco miel\\\\\\\",\\\\\\\"INGRESO_CANT\\\\\\\":0,\\\\\\\"TIPO\\\\\\\":\\\\\\\"VARIANTE\\\\\\\"},{\\\\\\\"ID_VARIANTE\\\\\\\":52,\\\\\\\"ID_MODIFICADOR\\\\\\\":30,\\\\\\\"NOMBRE\\\\\\\":\\\\\\\"Chocolúcuma\\\\\\\",\\\\\\\"INGRESO_CANT\\\\\\\":0,\\\\\\\"TIPO\\\\\\\":\\\\\\\"VARIANTE\\\\\\\"},{\\\\\\\"ID_VARIANTE\\\\\\\":53,\\\\\\\"ID_MODIFICADOR\\\\\\\":30,\\\\\\\"NOMBRE\\\\\\\":\\\\\\\"Sin Leche\\\\\\\",\\\\\\\"INGRESO_CANT\\\\\\\":0,\\\\\\\"TIPO\\\\\\\":\\\\\\\"VARIANTE\\\\\\\"},{\\\\\\\"ID_VARIANTE\\\\\\\":57,\\\\\\\"ID_MODIFICADOR\\\\\\\":30,\\\\\\\"NOMBRE\\\\\\\":\\\\\\\"De fresa\\\\\\\",\\\\\\\"INGRESO_CANT\\\\\\\":0,\\\\\\\"TIPO\\\\\\\":\\\\\\\"VARIANTE\\\\\\\"},{\\\\\\\"ID_VARIANTE\\\\\\\":61,\\\\\\\"ID_MODIFICADOR\\\\\\\":30,\\\\\\\"NOMBRE\\\\\\\":\\\\\\\"Prueba\\\\\\\",\\\\\\\"INGRESO_CANT\\\\\\\":0,\\\\\\\"TIPO\\\\\\\":\\\\\\\"VARIANTE\\\\\\\"}]\\\"}]\",\"LIST_INGREDIENTES\":\"[{\\\"ID_PRODUCTO_MASTER\\\":2,\\\"ID_PRODUCTO\\\":6,\\\"NOMBRE\\\":\\\"aceite vegetal\\\",\\\"CANTIDAD\\\":1,\\\"ESTADO\\\":true,\\\"ID_CANAL_VENTA\\\":3,\\\"TIPO\\\":\\\"PRODUCTO\\\",\\\"INGRESO_CANT\\\":0}]\"}]},{\"ID_PRODUCTO_COMBO_GRUPO\":5,\"NOMBRE_GRUPO\":\"POSTRE\",\"ID_PRODUCTO\":1,\"CONFIGURACION_COMBO\":null}]",
+  "PRODUCTOS_COMBO": [
+    {
+      "ID_PRODUCTO_COMBO_GRUPO": 3,
+      "NOMBRE": "acaramelados",
+      "ID_PRODUCTO": 1,
+      "MODIFICABLE": true,
+      "INGREDIENTES": false,
+      "MODIFICADORES": [
+        {
+          "ID_MODIFICADOR": 28,
+          "ID_PRODUCTO": 1,
+          "NOMBRE_MODIFI": "Pan",
+          "DESCRICPION_MODIFI": "1",
+          "INCRE_DISM": true,
+          "NUMERO_VARIANTES": 4,
+          "INGRESO_CANT": false,
+          "VARIANTES_OBLIGATORIAS": 1,
+          "VARIANTES": "[{\"ID_VARIANTE\":39,\"ID_MODIFICADOR\":28,\"NOMBRE\":\"Frances\",\"INGRESO_CANT\":1,\"TIPO\":\"VARIANTE\"},{\"ID_VARIANTE\":49,\"ID_MODIFICADOR\":28,\"NOMBRE\":\"Ciabatta\",\"INGRESO_CANT\":0,\"TIPO\":\"VARIANTE\"},{\"ID_VARIANTE\":50,\"ID_MODIFICADOR\":28,\"NOMBRE\":\"Bollo\",\"INGRESO_CANT\":0,\"TIPO\":\"VARIANTE\"}]",
+          "VARIANTES_SELECT": [
+            {
+              "ID_VARIANTE": 39,
+              "ID_MODIFICADOR": 28,
+              "NOMBRE": "Frances",
+              "INGRESO_CANT": 1,
+              "TIPO": "VARIANTE"
+            },
+            {
+              "ID_VARIANTE": 50,
+              "ID_MODIFICADOR": 28,
+              "NOMBRE": "Bollo",
+              "INGRESO_CANT": 0,
+              "TIPO": "VARIANTE"
+            }
+          ],
+          "ALL_VARIANTES": [
+            {
+              "ID_VARIANTE": 39,
+              "ID_MODIFICADOR": 28,
+              "NOMBRE": "Frances",
+              "INGRESO_CANT": 1,
+              "TIPO": "VARIANTE"
+            },
+            {
+              "ID_VARIANTE": 39,
+              "ID_MODIFICADOR": 28,
+              "NOMBRE": "Frances",
+              "INGRESO_CANT": 1,
+              "TIPO": "VARIANTE"
+            },
+            {
+              "ID_VARIANTE": 50,
+              "ID_MODIFICADOR": 28,
+              "NOMBRE": "Bollo",
+              "INGRESO_CANT": 0,
+              "TIPO": "VARIANTE"
+            }
+          ],
+          "CANTIDAD": { "39": 2, "50": 1 },
+          "CANT_INGRESADA": 3
+        },
+        {
+          "ID_MODIFICADOR": 31,
+          "ID_PRODUCTO": 1,
+          "NOMBRE_MODIFI": "Sopa",
+          "DESCRICPION_MODIFI": "Sopa de casa",
+          "INCRE_DISM": true,
+          "NUMERO_VARIANTES": 5,
+          "INGRESO_CANT": true,
+          "VARIANTES_OBLIGATORIAS": 1,
+          "VARIANTES": "[{\"ID_VARIANTE\":44,\"ID_MODIFICADOR\":31,\"NOMBRE\":\"Sopa verde\",\"INGRESO_CANT\":1,\"TIPO\":\"VARIANTE\"},{\"ID_VARIANTE\":45,\"ID_MODIFICADOR\":31,\"NOMBRE\":\"Sopa verde\",\"INGRESO_CANT\":1,\"TIPO\":\"VARIANTE\"},{\"ID_VARIANTE\":46,\"ID_MODIFICADOR\":31,\"NOMBRE\":\"Caldo\",\"INGRESO_CANT\":1,\"TIPO\":\"VARIANTE\"},{\"ID_VARIANTE\":47,\"ID_MODIFICADOR\":31,\"NOMBRE\":\"Menestron\",\"INGRESO_CANT\":1,\"TIPO\":\"VARIANTE\"},{\"ID_VARIANTE\":48,\"ID_MODIFICADOR\":31,\"NOMBRE\":\"Sopa con agua\",\"INGRESO_CANT\":0,\"TIPO\":\"VARIANTE\"}]",
+          "VARIANTES_SELECT": [
+            {
+              "ID_VARIANTE": 45,
+              "ID_MODIFICADOR": 31,
+              "NOMBRE": "Sopa verde",
+              "INGRESO_CANT": 1,
+              "TIPO": "VARIANTE"
+            },
+            {
+              "ID_VARIANTE": 48,
+              "ID_MODIFICADOR": 31,
+              "NOMBRE": "Sopa con agua",
+              "INGRESO_CANT": 0,
+              "TIPO": "VARIANTE"
+            }
+          ],
+          "ALL_VARIANTES": [
+            {
+              "ID_VARIANTE": 45,
+              "ID_MODIFICADOR": 31,
+              "NOMBRE": "Sopa verde",
+              "INGRESO_CANT": 1,
+              "TIPO": "VARIANTE"
+            },
+            {
+              "ID_VARIANTE": 45,
+              "ID_MODIFICADOR": 31,
+              "NOMBRE": "Sopa verde",
+              "INGRESO_CANT": 1,
+              "TIPO": "VARIANTE"
+            },
+            {
+              "ID_VARIANTE": 48,
+              "ID_MODIFICADOR": 31,
+              "NOMBRE": "Sopa con agua",
+              "INGRESO_CANT": 0,
+              "TIPO": "VARIANTE"
+            }
+          ],
+          "CANTIDAD": { "45": 2, "48": 1 },
+          "CANT_INGRESADA": 3
+        }
+      ],
+      "LIST_INGREDIENTES": "Sin Ingredientes"
+    }
+  ]
+}

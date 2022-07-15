@@ -56,7 +56,9 @@ export default function TomaPedido({
   actualizarEstadoPedido,
   isSend,
   pagarPedido,
-  desagruparProductos
+  desagruparProductos,
+  comboSelect,
+  setComboSelect
 }) {
   const [openModalDelete, setOpenModalDelete] = useState();
   const [openModal, setOpenModal] = useState();
@@ -64,16 +66,12 @@ export default function TomaPedido({
   const [nameInputNumeric, setNameInputNumeric] = useState('');
   const [form, setForm] = useState({ cantidad: 0, desagrupar: 0}); 
   const [confirmUngroup, setConfirmUngroup] = useState(false);
-  const [formClient, setFormClient] = useState({ clientQuantity: 0}); 
   
   const [modalEditClient, setModalEditClient] = useState(false);
   const [modalObservaciones, setModalObservaciones] = useState(false);
   const {data, setData, handleInputFormChange, resetForm} = useFormValidation({ OBSERVACION: "" }); 
 
   const [multiSelectProduct, setMultiSelectProduct] = useState([])
-
-  const {setLoader} = useContext(Context);
-  const { id } = useParams();
 
   const handleClickDelete = (e, index) => {
     e.stopPropagation()
@@ -108,7 +106,6 @@ export default function TomaPedido({
   }
 
   const productUngroup = () => {
-    console.log(productSelect)
     let cantOrigen = productSelect.CANTIDAD;
     let i = 0;
     const newProducts = [];
@@ -138,6 +135,167 @@ export default function TomaPedido({
   const editClient = () => {
     setModalEditClient(true);
   };
+
+  const handleClickProduct = (el, index) => {
+    if (el.ID_TIPO_PRODUCTO_VENTA === 4) {
+      setComboSelect(true)
+      if (el.FLG_ENVIADO) {
+        handleMultiSelectProduct(el.ID_PEDIDO_PRODUCTO) 
+      } else {
+        setProductSelect({...el, index})
+      }
+    } else {
+      setComboSelect(null)
+      if (el.FLG_ENVIADO) {
+        handleMultiSelectProduct(el.ID_PEDIDO_PRODUCTO) 
+      } else {
+        setProductSelect({...el, index})
+      }
+    }
+  }
+
+  //  CARD DE PRODUCTOS - DESCARGA DIRECTA || COMBO
+  const ProductoDescargaDirecta = ({el, index}) => {
+    return (
+      <>
+        <TableRow
+          sx={{ cursor: "pointer" }}
+          className={el.FLG_ENVIADO && multiSelectProduct.includes(el.ID_PEDIDO_PRODUCTO) ? "css-bg-celeste" : ""}
+          onClick={() => handleClickProduct(el, index)}
+        >
+          <TableCell sx={{ padding: "5px 16px" }}>
+            <span
+              style={{
+                background: "#EBECFF",
+                padding: "8px 10px",
+                borderRadius: "5px",
+              }}
+              onClick={addQuantity}
+            >
+              {el.CANTIDAD || "01"}
+            </span>
+          </TableCell>
+          <TableCell sx={{ padding: "5px 16px", width: "120px" }}>
+            {el.NOMBRE}
+            {el.MODIFICADORES &&
+              el.MODIFICADORES.map((modificador, index) => (
+                <React.Fragment key={index}>
+                  <span key={index}>
+                    {modificador.VARIANTES &&
+                      modificador.VARIANTES.map((variante, index) => (
+                        <React.Fragment key={index}>
+                          <br />
+                          <span>{modificador.NOMBRE_MODIFI} {variante.NOMBRE} {variante.CANTIDAD}</span>
+                        </React.Fragment>
+                      ))}
+                  </span>
+                </React.Fragment>
+              ))}
+            <Typography variant="subtitle2" component="div" sx={{ display: "flex", gap: "3px", alignItems: "center" }} className="css-font-blue-light">{el.OBSERVACION && ICON.INFO}{el.OBSERVACION}</Typography>
+          </TableCell>
+          <TableCell sx={{ padding: "5px 16px" }}>S/{el.SUB_TOTAL}</TableCell>
+          <TableCell sx={{ padding: "5px 16px" }}>
+            <Stack direction="row" alignItems="center" spacing={2}>
+              { 
+              el.TOTAL !== el.PRECIO_BASE 
+              ? 
+                <Box>
+                  <Typography variant="subtitle2" component="div" sx={{ textDecoration: "line-through" }}>S/{el.PRECIO_BASE}</Typography>
+                  <Typography variant="subtitle2" component="div" sx={{ color: "red" }}>S/{el.TOTAL}</Typography>
+                </Box>
+              : <Typography variant="subtitle2" component="div">S/{el.TOTAL}</Typography>
+              }
+
+              {el.FLG_ENVIADO ? (
+                <Controls.ButtonIconComponent icon={ICON.CHECK} />
+              ) : (
+                <Controls.ButtonIconComponent
+                  icon={ICON.DELETE}
+                  title="Eliminar"
+                  onClick={(e) => deleteProducto(el)}
+                />
+              )}
+            </Stack>
+          </TableCell>
+        </TableRow>
+        {el.CANTIDAD > 1 && 
+          <tr>
+            <td 
+              colSpan={4} 
+              className={"table-btn-desagrupar"} 
+              onClick={() => {
+                setConfirmUngroup(true);
+                setProductSelect({...el, index});
+              }}
+            >
+              DESAGRUPAR
+            </td>
+          </tr>
+        } 
+      </>
+    )
+  }
+
+  const ProductoCombo = ({el, index}) => {
+    return (
+      <>
+        <TableRow
+          sx={{ cursor: "pointer" }}
+          className={el.FLG_ENVIADO && multiSelectProduct.includes(el.ID_PEDIDO_PRODUCTO) ? "css-bg-celeste" : ""}
+          onClick={() => handleClickProduct(el, index)}
+        >
+          <TableCell colSpan={4} sx={{ padding: "5px 16px" }}>
+            <Stack direction="row" justifyContent="space-between">
+              <Typography variant="subtitle2" component="div" sx={{ color: "#00930F" }}>Producto Indispensable</Typography>
+              <Typography variant="subtitle2" component="div">{el.NOMBRE}</Typography>
+            </Stack>
+
+            <Stack direction="row" spacing={2}>
+              <span
+                style={{
+                  background: "#EBECFF",
+                  padding: "8px 10px",
+                  borderRadius: "5px",
+                  height: "34px"
+                }}
+                onClick={addQuantity}
+              >
+                {el.CANTIDAD || "01"}
+              </span>
+              
+              <Box sx={{ width: "100%" }}>
+                <Stack direction="row" spacing={2} justifyContent="space-between" alignItems="center">
+                  <Box>
+                    <Box>Nombre del Producto</Box>
+                    <Box>Nombre del Producto</Box>
+                    <Box>Nombre del Producto</Box>
+                  </Box>
+                  <Stack direction="row" spacing={2}>
+                    <Typography variant="subtitle2" component="span">S/{el.SUB_TOTAL}</Typography>
+                    <Typography variant="subtitle2" component="div">S/{el.PRECIO_BASE}</Typography>
+                  </Stack>
+                </Stack>
+              </Box>
+            </Stack>
+          </TableCell>
+        </TableRow>
+        {el.CANTIDAD > 1 && 
+          <tr>
+            <td 
+              colSpan={4} 
+              className={"table-btn-desagrupar"} 
+              onClick={() => {
+                setConfirmUngroup(true);
+                setProductSelect({...el, index});
+              }}
+            >
+              DESAGRUPAR
+            </td>
+          </tr>
+        } 
+      </>
+    )
+  }
 
   useEffect(() => {
     if (form.cantidad === 0 || form.cantidad === '0') return 
@@ -282,80 +440,11 @@ export default function TomaPedido({
                 {productos && productos.length > 0 ? (
                   productos.map((el, index) => (
                     <React.Fragment key={index}>
-                      <TableRow
-                        sx={{ cursor: "pointer" }}
-                        className={el.FLG_ENVIADO && multiSelectProduct.includes(el.ID_PEDIDO_PRODUCTO) ? "css-bg-celeste" : ""}
-                        onClick={() => el.FLG_ENVIADO ? handleMultiSelectProduct(el.ID_PEDIDO_PRODUCTO) : setProductSelect({...el, index})}
-                      >
-                        <TableCell sx={{ padding: "5px 16px" }}>
-                          <span
-                            style={{
-                              background: "#EBECFF",
-                              padding: "8px 10px",
-                              borderRadius: "5px",
-                            }}
-                            onClick={addQuantity}
-                          >
-                            {el.CANTIDAD || "01"}
-                          </span>
-                        </TableCell>
-                        <TableCell sx={{ padding: "5px 16px", width: "120px" }}>
-                          {el.NOMBRE}
-                          {el.MODIFICADORES &&
-                            el.MODIFICADORES.map((modificador, index) => (
-                              <React.Fragment key={index}>
-                                <span key={index}>
-                                  {modificador.VARIANTES &&
-                                    modificador.VARIANTES.map((variante, index) => (
-                                      <React.Fragment key={index}>
-                                        <br />
-                                        <span>{modificador.NOMBRE_MODIFI} {variante.NOMBRE} {variante.CANTIDAD}</span>
-                                      </React.Fragment>
-                                    ))}
-                                </span>
-                              </React.Fragment>
-                            ))}
-                          <Typography variant="subtitle2" component="div" sx={{ display: "flex", gap: "3px", alignItems: "center" }} className="css-font-blue-light">{el.OBSERVACION && ICON.INFO}{el.OBSERVACION}</Typography>
-                        </TableCell>
-                        <TableCell sx={{ padding: "5px 16px" }}>S/{el.SUBTOTAL}</TableCell>
-                        <TableCell sx={{ padding: "5px 16px" }}>
-                          <Stack direction="row" alignItems="center" spacing={2}>
-                            { 
-                            el.TOTAL !== el.PRECIO_BASE 
-                            ? 
-                              <Box>
-                                <Typography variant="subtitle2" component="div" sx={{ textDecoration: "line-through" }}>S/{el.PRECIO_BASE}</Typography>
-                                <Typography variant="subtitle2" component="div" sx={{ color: "red" }}>S/{el.TOTAL}</Typography>
-                              </Box>
-                            : <Typography variant="subtitle2" component="div">S/{el.TOTAL}</Typography>
-                            }
-
-                            {el.FLG_ENVIADO ? (
-                              <Controls.ButtonIconComponent icon={ICON.CHECK} />
-                            ) : (
-                              <Controls.ButtonIconComponent
-                                icon={ICON.DELETE}
-                                title="Eliminar"
-                                onClick={(e) => deleteProducto(el)}
-                              />
-                            )}
-                          </Stack>
-                        </TableCell>
-                      </TableRow>
-                      {el.CANTIDAD > 1 && 
-                        <tr>
-                          <td 
-                            colSpan={4} 
-                            className={"table-btn-desagrupar"} 
-                            onClick={() => {
-                              setConfirmUngroup(true);
-                              setProductSelect({...el, index});
-                            }}
-                          >
-                            DESAGRUPAR
-                          </td>
-                        </tr>
-                      } 
+                      {
+                        el.ID_TIPO_PRODUCTO_VENTA === 4
+                        ? <ProductoCombo el={el} index={index} />
+                        : <ProductoDescargaDirecta el={el} index={index} />
+                      }
                     </React.Fragment>
                   ))
                 ) : (

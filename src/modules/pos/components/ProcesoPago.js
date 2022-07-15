@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { useContext, useEffect, useRef, useState } from "react";
 import {
   Paper,
   Box,
@@ -21,34 +21,124 @@ import TarjetaDinersClub from '../../../assets/img/tarjeta-diners-club.svg'
 import TarjetaMasterCard from '../../../assets/img/tarjeta-mastercard.svg'
 import TarjetaAmericanExpress from '../../../assets/img/tarjeta-american-express.svg'
 import "./ProcesoPago.css"
+import { Context } from "../../../framework/layout/ContainerLayout";
+import { EnvConstants } from "../../../EnvConstants";
+import { LoadUtil } from "../../../framework/util/LoadUtil";
+import { useFormTeclado } from "../../../hooks/useFormTeclado";
 
-const tipeCancelacionProductos = [
-  { type: "CUENTAS CORRIENTES" },
-  { type: "CUENTAS POR COBRAR" },
-  { type: "SODEXO" },
-  { type: "CUPON DE DESCUENTO PSA" },
-  { type: "GIFCARD PSA" },
-  { type: "RAPPI" },
-  { type: "PAGO LINK" },
-]
-
-const tipeCortesias = [
-  { type: "MOTIVO DE CORTESÍA MOTIVO DE CORTESÍA MOTIVO DE CORTESÍA" },
-  { type: "MOTIVO DE CORTESÍA MOTIVO DE CORTESÍA MOTIVO DE CORTESÍA" },
-  { type: "MOTIVO DE CORTESÍA MOTIVO DE CORTESÍA MOTIVO DE CORTESÍA" },
-  { type: "MOTIVO DE CORTESÍA MOTIVO DE CORTESÍA MOTIVO DE CORTESÍA" },
-  { type: "MOTIVO DE CORTESÍA MOTIVO DE CORTESÍA MOTIVO DE CORTESÍA" },
-  { type: "MOTIVO DE CORTESÍA MOTIVO DE CORTESÍA MOTIVO DE CORTESÍA" },
-  { type: "MOTIVO DE CORTESÍA MOTIVO DE CORTESÍA MOTIVO DE CORTESÍA" },
-]
-
-export default function ProcesoPago() {
+export default function ProcesoPago({ precioPedido, dataCabecera, setIsPagado, isPagado, getDataCabecera }) {
   const [openModal, setOpenModal] = useState(null);
   const [openModalCortesias, setOpenModalCortesias] = useState(null);
   const [openModalNombreCliente, setOpenModalNombreClientes] = useState(null);
   const [openModalDinero, setOpenModalDinero] = useState(null);
   const [openModalTarjeta, setOpenModalTarjeta] = useState(null);
-  const [tipoPago, setTipoPago] = useState(null);
+  
+  const [tipoEmision, setTipoEmision] = useState(1);
+  const [pagoEfectuado, setPagoEfectuado] = useState(null)
+  const [dataProcesoPago, setDataProcesoPago] = useState([])
+  const [documentoDetalle, setDocumentoDetalle] = useState([])
+  const [tipoPago, setTipoPago] = useState(null)
+  const [dataCliente, setDataCliente] = useState({})
+  const { setLoader } = useContext(Context);
+
+  const [dataPagoEfectuado, setDataPagoEfectuado] = useState({
+    MONTO_INGRESADO: 0,
+    MONTO_RESTANTE: 0,
+    VUELTO: 0
+  }) 
+
+  const calcularPago = () => {
+    if (documentoDetalle.length === 0) return
+    const montoIngresado = documentoDetalle.map(el => parseFloat(el.CONSUMO)).reduce((prev, curr) => parseFloat(prev) + parseFloat(curr), 0);
+    setDataPagoEfectuado({
+      MONTO_INGRESADO: montoIngresado,
+      MONTO_RESTANTE: (precioPedido.TOTAL - montoIngresado) > 0 ? (precioPedido.TOTAL - montoIngresado).toFixed(2) : 0,
+      VUELTO: montoIngresado > precioPedido.TOTAL ? Math.abs(montoIngresado - precioPedido.TOTAL).toFixed(2) : 0
+    })
+  }
+
+  const saveTarjeta = (data) => {
+    if (parseInt(data.CONSUMO) === 0) return setTipoPago(null)
+
+    data.TIPO_PAGO = tipoPago
+    data.MODO_PAGO = pagoEfectuado
+    setDocumentoDetalle([
+      ...documentoDetalle,  
+      data,
+    ])
+
+    setTipoPago(null)
+  }
+
+  const getDocumentoDetalle = () => {
+    setLoader(true)
+    LoadUtil.loadByQueryId({
+      url: EnvConstants.GET_FW_FORM_URL_SEARCH_BASE(),
+      queryId: 370,
+      params: { ID_PEDIDO: dataCabecera.ID_PEDIDO },
+      fnOk: (resp) => {
+        setLoader(false)
+        setDataProcesoPago(resp.dataObject)
+        setTipoEmision(resp.dataObject && resp.dataObject.TIPO_EMISION === "BOLETA" ? 1 : resp.dataObject.TIPO_EMISION === "BOLETA CON DNI" ? 2 : resp.dataObject.TIPO_EMISION === "FACTURA" ? 3 : null)
+        setDocumentoDetalle(resp.dataObject.DOCUMENTO_DETALLE ? JSON.parse(resp.dataObject.DOCUMENTO_DETALLE) : [])
+      },
+    });  
+  }
+
+  const pagarPedido = () => {
+    if (tipoEmision !== 1 && Object.entries(dataCliente).length === 0) return alert("No hay cliente ingresado");
+    if (dataPagoEfectuado.MONTO_INGRESADO < precioPedido.TOTAL) return alert("El dinero ingresado no es suficiente");
+    setLoader(true)
+    LoadUtil.loadByQueryId({
+      url: EnvConstants.GET_FW_FORM_URL_SAVE_BASE(),
+      queryId: 368,
+      params: {
+        CODIGO: dataProcesoPago.CODIGO || null,
+        CONCEPTO: "CONSUMO",
+        ID_DOCUMENTO: dataProcesoPago ? dataProcesoPago.ID_DOCUMENTO : 0,
+        ID_PEDIDO: dataCabecera.ID_PEDIDO,
+        ID_CLIENTE: tipoEmision === 1 ? null : dataCliente.ID_CLIENTE,
+        TIPO_EMISION: tipoEmision === 1 ? "BOLETA" : tipoEmision === 2 ? "BOLETA CON DNI" : tipoEmision === 3 ? "FACTURA" : "",
+        MONTO_PAGAR: precioPedido.TOTAL,
+        MONTO_INGRESADO: dataPagoEfectuado.MONTO_INGRESADO,
+        DOCUMENTO_DETALLE: documentoDetalle
+      },
+      fnOk: (resp) => {
+        setLoader(false)
+        setIsPagado(!isPagado)
+        getDataCabecera()
+      }
+    });  
+  }
+
+  
+
+  const eliminarDocumentoDetalle = (id) => {
+    setLoader(true)
+    LoadUtil.loadByQueryId({
+      url: EnvConstants.GET_FW_FORM_URL_SAVE_BASE(),
+      queryId: 371,
+      params: { ID_DOCUMENTO_DETALLE: id },
+      fnOk: (resp) => {
+        getDocumentoDetalle()
+        setLoader(false)
+      }
+    }); 
+  }
+
+  useEffect(() => {
+    calcularPago()
+  }, [documentoDetalle])
+
+  useEffect(() => {
+    calcularPago()
+    if (dataCabecera.PEDIDO_PROGRAMADO) {
+      setDataCliente(JSON.parse(dataCabecera.PEDIDO_PROGRAMADO)[0])
+      getDocumentoDetalle()
+    }
+  }, [dataCabecera])
+
+
   return (
     <Grid item xs={6} sx={{ height: "80vh" }}>
       <Paper
@@ -62,23 +152,20 @@ export default function ProcesoPago() {
         <Stack direction="column" spacing={1}>
           <ButtonGroup variant="contained" aria-label="outlined primary button group" sx={{ width: '100%',textAlign: 'center',display: 'flex',flexDirection: 'row',}}>
             <Grid item xs={12} sm={6} md={4} lg={4} xl={4} xxl={4} >
-                <Controls.ButtonComponent title="BOLETA" className={(tipoPago === 1 ? "button-secondary" : "button-light-blue")} size={"medium"} sx={{ width: '100%'}}
-                onClick={() => setTipoPago(1)}/>
+                <Controls.ButtonComponent title="BOLETA" className={(tipoEmision === 1 ? "button-secondary" : "button-light-blue")} size={"medium"} sx={{ width: '100%'}}
+                onClick={() => setTipoEmision(1)}/>
             </Grid>
             <Grid item xs={12} sm={6} md={4} lg={4} xl={4} xxl={4}>
-                <Controls.ButtonComponent title="BOLETA CON DNI" className={(tipoPago === 2 ? "button-secondary" : "button-light-blue")} size={"medium"} sx={{ width: '100%'}}
-                onClick={() => setTipoPago(2)}/>
+                <Controls.ButtonComponent title="BOLETA CON DNI" className={(tipoEmision === 2 ? "button-secondary" : "button-light-blue")} size={"medium"} sx={{ width: '100%'}}
+                onClick={() => setTipoEmision(2)}/>
             </Grid>
             <Grid item xs={12} sm={6} md={4} lg={4} xl={4} xxl={4}>
-                <Controls.ButtonComponent title="FACTURA" className={(tipoPago === 3 ? "button-secondary" : "button-light-blue")} size={"medium"} sx={{ width: '100%'}}
-                onClick={() => setTipoPago(3)}/>
+                <Controls.ButtonComponent title="FACTURA" className={(tipoEmision === 3 ? "button-secondary" : "button-light-blue")} size={"medium"} sx={{ width: '100%'}}
+                onClick={() => setTipoEmision(3)}/>
             </Grid>
           </ButtonGroup>
 
-          <Controls.InputComponent 
-            label="Añadir Datos de Cliente"
-            onClick={() => setOpenModalNombreClientes(true)}
-          />
+          <Controls.InputComponent label="Añadir Datos de Cliente" disabled={true} value={tipoEmision === 1 ? "varios" : dataCliente.NOMBRE} />
           <Grid container>
             <Grid item xs={6}>
               <Button
@@ -89,18 +176,28 @@ export default function ProcesoPago() {
               </Button>
 
               <Stack direction="row" flexWrap="wrap" sx={{ height: "119px" }}>
-                <Button sx={{ width: "50%", outline: "1px solid #ccc" }} onClick={() => setOpenModalDinero(true)}>
+                <Button sx={{ width: "50%", outline: "1px solid #ccc" }} onClick={() => {
+                  setOpenModalDinero(true)
+                  setTipoPago("EFECTIVO")
+                  setPagoEfectuado("EFECTIVO")
+                }}>
                   SOLES
                 </Button>
                 <Button sx={{ width: "50%", outline: "1px solid #ccc" }}>
                   DÓLARES
                 </Button>
-                <Button sx={{ width: "50%", outline: "1px solid #ccc" }} onClick={() => setOpenModalCortesias(true)}>
+                <Button sx={{ width: "50%", outline: "1px solid #ccc" }} onClick={() => {
+                  setOpenModalCortesias(true)
+                  setPagoEfectuado("EFECTIVO")
+                }}>
                   COSTESÍAS
                 </Button>
                 <Button
                   sx={{ width: "50%", outline: "1px solid #ccc" }}
-                  onClick={() => setOpenModal(true)}
+                  onClick={() => {
+                    setPagoEfectuado("OTROS")
+                    setOpenModal(true)
+                  }}
                 >
                   OTROS
                 </Button>
@@ -116,64 +213,55 @@ export default function ProcesoPago() {
               </Button>
 
               <Stack direction="row" flexWrap="wrap" sx={{ height: "119px" }}>
-                <Button sx={{ width: "50%", outline: "1px solid #ccc" }} onClick={() => setOpenModalTarjeta(true)} >
+                <Button sx={{ width: "50%", outline: "1px solid #ccc" }} onClick={() => {
+                  setOpenModalTarjeta(true)
+                  setTipoPago("VISA")
+                  setPagoEfectuado("TARJETA")
+                }}>
                   <img src={TarjetaVisa} alt="" />
                 </Button>
-                <Button sx={{ width: "50%", outline: "1px solid #ccc" }} onClick={() => setOpenModalTarjeta(true)} >
+                <Button sx={{ width: "50%", outline: "1px solid #ccc" }} onClick={() => {
+                  setOpenModalTarjeta(true)
+                  setTipoPago("American Express")
+                  setPagoEfectuado("TARJETA")
+                }}>
                   <img src={TarjetaAmericanExpress} alt="" />
                 </Button>
-                <Button sx={{ width: "50%", outline: "1px solid #ccc" }} onClick={() => setOpenModalTarjeta(true)} >
+                <Button sx={{ width: "50%", outline: "1px solid #ccc" }} onClick={() => {
+                  setOpenModalTarjeta(true)
+                  setTipoPago("MasterCard")
+                  setPagoEfectuado("TARJETA")
+                }}>
                   <img src={TarjetaMasterCard} alt="" />
                 </Button>
-                <Button sx={{ width: "50%", outline: "1px solid #ccc" }} onClick={() => setOpenModalTarjeta(true)} >
+                <Button sx={{ width: "50%", outline: "1px solid #ccc" }} onClick={() => {
+                  setOpenModalTarjeta(true)
+                  setTipoPago("Diners Club")
+                  setPagoEfectuado("TARJETA")
+                }}>
                   <img src={TarjetaDinersClub} alt="" />
                 </Button>
               </Stack>
             </Grid>
           </Grid>
 
-          <Stack direction="column" spacing={2}>
-            <Paper>
-              <Stack direction="row" justifyContent="space-between" spacing={2}>
-                <Stack direction="row" spacing={2}>
-                  <span>{ICON.PERSON}</span>
-                  <Typography variant="subtitle1" component="div">TARJETA</Typography>
-                </Stack>
+          <Stack direction="column" spacing={2} sx={{ height: "180px", overflow: "auto" }} className="scrollbar-box">
+            {documentoDetalle && documentoDetalle.length > 0 && 
+            documentoDetalle.map((el, index) => 
+              <Paper key={index}>
+                <Stack direction="row" justifyContent="space-between" spacing={2}>
+                  <Stack direction="row" spacing={2}>
+                    <span>{ICON.PERSON}</span>
+                    <Typography variant="subtitle1" component="div">{el.TIPO_PAGO}</Typography>
+                  </Stack>
 
-                <Stack direction="row" spacing={2}>
-                  <Typography variant="subtitle1" component="div">S/. 0000.00</Typography>
-                  <Controls.ButtonIconComponent icon={ICON.DELETE} title="Eliminar" />
+                  <Stack direction="row" spacing={2}>
+                    <Typography variant="subtitle1" component="div">S/{el.CONSUMO}</Typography>
+                    <Controls.ButtonIconComponent icon={ICON.DELETE} title="Eliminar" onClick={() => eliminarDocumentoDetalle(el.ID_DOCUMENTO_DETALLE)} />
+                  </Stack>
                 </Stack>
-              </Stack>
-            </Paper>
-
-            <Paper>
-              <Stack direction="row" justifyContent="space-between" spacing={2}>
-                <Stack direction="row" spacing={2}>
-                  <span>{ICON.PERSON}</span>
-                  <Typography variant="subtitle1" component="div">EFECTIVO</Typography>
-                </Stack>
-
-                <Stack direction="row" spacing={2}>
-                  <Typography variant="subtitle1" component="div">S/. 0000.00</Typography>
-                  <Controls.ButtonIconComponent icon={ICON.DELETE} title="Eliminar" />
-                </Stack>
-              </Stack>
-            </Paper>
-
-            <Paper>
-              <Stack direction="row" justifyContent="space-between" spacing={2}>
-                <Stack direction="row" spacing={2}>
-                  <span>{ICON.PERSON}</span>
-                  <Typography variant="subtitle1" component="div">EFECTIVO</Typography>
-                </Stack>
-
-                <Stack direction="row" spacing={2}>
-                  <Typography variant="subtitle1" component="div">S/. 0000.00</Typography>
-                  <Controls.ButtonIconComponent icon={ICON.DELETE} title="Eliminar" />
-                </Stack>
-              </Stack>
-            </Paper>
+              </Paper>
+            )}
           </Stack>
         </Stack>
 
@@ -182,17 +270,17 @@ export default function ProcesoPago() {
             <TableBody>
               <TableRow>
                 <TableCell sx={{ padding: "8px 10px" , border: "1px solid #ccc" }} align="right">MONTO INGRESADO</TableCell>
-                <TableCell sx={{ padding: "8px 10px" , border: "1px solid #ccc" }} align="center">S/. 00000.00</TableCell>
+                <TableCell sx={{ padding: "8px 10px" , border: "1px solid #ccc" }} align="center">S/{dataPagoEfectuado.MONTO_INGRESADO}</TableCell>
               </TableRow>
 
               <TableRow>
                 <TableCell sx={{ padding: "8px 10px" , border: "1px solid #ccc" }} align="right">MONTO RESTANTE</TableCell>
-                <TableCell sx={{ padding: "8px 10px" , border: "1px solid #ccc" }} align="center">S/. 00000.00</TableCell>
+                <TableCell sx={{ padding: "8px 10px" , border: "1px solid #ccc" }} align="center">S/{dataPagoEfectuado.MONTO_RESTANTE || 0}</TableCell>
               </TableRow>
 
               <TableRow>
                 <TableCell sx={{ padding: "8px 10px" , border: "1px solid #ccc" }} align="right">VUELTO</TableCell>
-                <TableCell sx={{ padding: "8px 10px" , border: "1px solid #ccc" }} align="center">S/. 00000.00</TableCell>
+                <TableCell sx={{ padding: "8px 10px" , border: "1px solid #ccc" }} align="center">S/{dataPagoEfectuado.VUELTO || 0}</TableCell>
               </TableRow>
 
               <TableRow sx={{ background: "#070942" }}>
@@ -206,8 +294,9 @@ export default function ProcesoPago() {
                     spacing={2}
                     alignItems="center"
                     sx={{ color: "#fff" }}
+                    onClick={pagarPedido}
                   >
-                    <span>S/. 00000.00</span>
+                    <span>S/{precioPedido.TOTAL || 0}</span>
                     <span>{ICON.KEY_RIGHT}</span>
                   </Stack>
                 </TableCell>
@@ -221,6 +310,8 @@ export default function ProcesoPago() {
         <ModalCancelarProductos
           openModal={openModal}
           setOpenModal={setOpenModal}
+          setOpenModalTarjeta={setOpenModalTarjeta}
+          setTipoPago={setTipoPago}
         />
       )}
 
@@ -228,6 +319,8 @@ export default function ProcesoPago() {
         <ModalCortesias
           openModal={openModalCortesias}
           setOpenModal={setOpenModalCortesias}
+          dataProcesoPago={dataProcesoPago}
+          // setDataProcesoPago={setDataProcesoPago}
         />
       )}
 
@@ -242,6 +335,7 @@ export default function ProcesoPago() {
         <ModalDinero 
           openModal={openModalDinero}
           setOpenModal={setOpenModalDinero}
+          saveTarjeta={saveTarjeta}
         />
       )}
 
@@ -249,18 +343,63 @@ export default function ProcesoPago() {
         <ModalTarjeta
           openModal={openModalTarjeta}
           setOpenModal={setOpenModalTarjeta}
+          saveTarjeta={saveTarjeta}
         />
       )}
     </Grid>
   );
 }
 
-const ModalCancelarProductos = ({ openModal, setOpenModal }) => {
-  const [form, setForm] = useState({ SEARCH_CANCELAR: "" }); // STATE DE INPUTS AL ESCRIBIR
-  const [nameInputFocus, setNameInputFocus] = useState(null); // NAME DEL INPUT QUE ESTA EN FOCO
-  const tableOverflow = useRef(null); // SCROLL CON LAS FECHAS DE ARRIBA Y ABAJO - se necesita para calcular el alto de la caja del scroll
-  const [nameElementsScroll] = useState("[data-cancelar]") // elementos en el que se desplazara 
+const ModalCancelarProductos = ({ openModal, setOpenModal, setOpenModalTarjeta, setTipoPago }) => {
+  const [form, setForm] = useState({ SEARCH: "" })
+  const { setLoader } = useContext(Context);
+  const [data, setData] = useState([])
+  const {
+    nameInputFocus, 
+    setNameInputFocus, 
+    resetNameInput, 
+    handleInputTeclado, 
+    dataForm, 
+    setDataForm, 
+    tableRef, 
+    nameElementsScroll,
+    dataElementSelect, 
+    setDataElementSelect
+  } = useFormTeclado(
+    form, 
+    true, 
+    {
+      name: "[data-cancelar]",
+      table: useRef(null)
+    }
+  )
   
+  const obtenerTipoCancelacion = () => {
+    setLoader(true)
+    LoadUtil.loadByQueryId({
+      url: EnvConstants.GET_FW_FORM_URL_LIST_BASE(),
+      queryId: 71,
+      params: {
+        ID_TIPO_FILTRO: 2,
+        FLG_ESTADO: true,
+        DESCRIPCION: dataForm.SEARCH
+      },
+      fnOk: (resp) => {
+        setData(resp.dataList)
+        setLoader(false)
+      }
+    });  
+  }
+
+  const handleClickConfirmar = () => {
+    setOpenModal(false)
+    setOpenModalTarjeta(true)
+  }
+
+  useEffect(() => {
+    obtenerTipoCancelacion()
+  }, [])
+
   return (
     <Controls.ModalComponent
       handleOpen={openModal}
@@ -273,9 +412,10 @@ const ModalCancelarProductos = ({ openModal, setOpenModal }) => {
           <Controls.InputSearchComponent
             label="Ingresa Texto de Búsqueda"
             name="SEARCH_CANCELAR"
-            value={form.SEARCH_CANCELAR}
+            value={dataForm.SEARCH}
             icon={ICON.SEARCH}
-            onClick={() => setNameInputFocus("SEARCH_CANCELAR")}
+            onClick={() => handleInputTeclado("SEARCH")}
+            onClickIcon={obtenerTipoCancelacion}
           />
         </Grid>
 
@@ -283,13 +423,38 @@ const ModalCancelarProductos = ({ openModal, setOpenModal }) => {
         <br />
 
         <Grid item xs={12}>
-          <TableContainer sx={{ height: 200 }} ref={tableOverflow} className="scrollbar-box">
+          <TableContainer sx={{ height: 200 }} ref={tableRef} className="scrollbar-box">
             <Table>
               <TableBody>
-                {tipeCancelacionProductos &&
-                  tipeCancelacionProductos.map((el, index) => (
+                {data &&
+                  data.map((el, index) => (
                     <TableRow key={index}>
-                      <TableCell data-cancelar sx={{ padding: "10px", position: "relative" }}><span>{el.type}</span></TableCell>
+                      <TableCell 
+                        sx={{ padding: "2px", position: "relative" }}
+                        onClick={() => {
+                          setDataElementSelect(el)
+                          setTipoPago(el.DESCRIPCION)
+                          if (document.querySelector(`[data-cancelar][style]`)) {
+                            document
+                              .querySelector(`[data-cancelar][style]`)
+                              .removeAttribute("style");
+                          }
+                        }}
+                        >
+                          <Box
+                          data-cancelar={JSON.stringify(el)} 
+                          className={dataElementSelect && dataElementSelect === el ? "card-azul" : ""}
+                          sx={{
+                            padding: "10px 15px",
+                            border: "solid 1px #ccc",
+                            borderRadius: "5px",
+                            position: "relative",
+                            zIndex: "100",
+                          }}
+                          >
+                            <span>{el.DESCRIPCION}</span>
+                          </Box>
+                        </TableCell>
                     </TableRow>
                   ))}
               </TableBody>
@@ -314,6 +479,7 @@ const ModalCancelarProductos = ({ openModal, setOpenModal }) => {
             <Controls.ButtonComponent
               title="CONFIRMAR"
               className={"button-principal"}
+              onClick={handleClickConfirmar}
             />
           </Stack>
         </Grid>
@@ -321,26 +487,75 @@ const ModalCancelarProductos = ({ openModal, setOpenModal }) => {
 
       {nameInputFocus && (
         <TecladoAlfanumerico
-          nameInputFocus={nameInputFocus}
-          setNameInputFocus={setNameInputFocus}
-          form={form}
-          setForm={setForm}
-          nameElementsScroll={nameElementsScroll}
-          tableOverflow={tableOverflow}
+        nameInputFocus={nameInputFocus}
+        setNameInputFocus={setNameInputFocus}
+        form={dataForm}
+        setForm={setDataForm}
+        nameElementsScroll={nameElementsScroll}
+        tableOverflow={tableRef}
+        dataElementSelect={dataElementSelect}
+        setDataElementSelect={setDataElementSelect}
         />
       )}
     </Controls.ModalComponent>
   );
 };
 
-const ModalCortesias = ({ openModal, setOpenModal }) => {
+const ModalCortesias = ({ openModal, setOpenModal, dataProcesoPago, setDataProcesoPago }) => {
   const [openModalSuccess, setOpenModalSuccess] = useState(null);
-  
-  const [form, setForm] = useState({ SEARCH_CANCELAR: "" }); // STATE DE INPUTS AL ESCRIBIR
-  const [nameInputFocus, setNameInputFocus] = useState(null); // NAME DEL INPUT QUE ESTA EN FOCO
-  const tableOverflow = useRef(null); // SCROLL CON LAS FECHAS DE ARRIBA Y ABAJO - se necesita para calcular el alto de la caja del scroll
-  const [nameElementsScroll] = useState("[data-cancelar]") // elementos en el que se desplazara 
-  
+  const { setLoader } = useContext(Context);
+  const [dataCortesias, setDataCortesias] = useState([])
+  const [form, setForm] = useState({ SEARCH_CORTESIA: "" })
+  const {
+    nameInputFocus, 
+    setNameInputFocus, 
+    resetNameInput, 
+    handleInputTeclado, 
+    dataForm, 
+    setDataForm, 
+    tableRef, 
+    nameElementsScroll,
+    dataElementSelect, 
+    setDataElementSelect
+  } = useFormTeclado(
+    form, 
+    true, 
+    {
+      name: "[data-cortesia]",
+      table: useRef(null)
+    }
+  )
+
+  const getCortesias = () => {
+    setLoader(true)
+    LoadUtil.loadByQueryId({
+      url: EnvConstants.GET_FW_FORM_URL_LIST_BASE(),
+      queryId: 74,
+      params: { 
+        DESCRIPCION: dataForm.SEARCH_CORTESIA,
+        ID_TIPO_FILTRO: 2,
+        FLG_ESTADO: 1
+      },
+      fnOk: (resp) => {
+        setDataCortesias(resp.dataList)
+        setLoader(false)
+      }
+    });  
+  }
+
+  const selectCortesia = () => {
+    setDataProcesoPago([
+      ...dataProcesoPago,
+      dataElementSelect
+    ])
+    setOpenModalSuccess(true)
+  }
+
+  useEffect(() => {
+    getCortesias()
+  }, [])
+
+
   return (
     <Controls.ModalComponent
       handleOpen={openModal}
@@ -352,10 +567,11 @@ const ModalCortesias = ({ openModal, setOpenModal }) => {
           <h2 style={{ textAlign: "center" }}>SELECCIONA MOTIVO DE CORTESÍA</h2>
           <Controls.InputSearchComponent
             label="Ingresa Texto de Búsqueda"
-            name="SEARCH_CANCELAR"
-            value={form.SEARCH_CANCELAR}
+            name="SEARCH_CORTESIA"
+            value={dataForm.SEARCH_CORTESIA}
             icon={ICON.SEARCH}
-            onClick={() => setNameInputFocus("SEARCH_CANCELAR")}
+            onClick={() => handleInputTeclado("SEARCH_CORTESIA")}
+            onClickIcon={getCortesias}
           />
         </Grid>
 
@@ -363,13 +579,37 @@ const ModalCortesias = ({ openModal, setOpenModal }) => {
         <br />
 
         <Grid item xs={12}>
-          <TableContainer sx={{ height: 190 }} ref={tableOverflow} className="scrollbar-box">
+          <TableContainer sx={{ height: 190 }} ref={tableRef} className="scrollbar-box">
             <Table>
               <TableBody>
-                {tipeCortesias &&
-                  tipeCortesias.map((el, index) => (
+                {dataCortesias &&
+                  dataCortesias.map((el, index) => (
                     <TableRow key={index}>
-                      <TableCell data-cancelar sx={{ padding: "10px", position: "relative" }}><span>{el.type}</span></TableCell>
+                      <TableCell 
+                        sx={{ padding: "10px", position: "relative" }}
+                        onClick={() => {
+                          setDataElementSelect(el)
+                          if (document.querySelector(`[data-cortesia][style]`)) {
+                            document
+                              .querySelector(`[data-cortesia][style]`)
+                              .removeAttribute("style");
+                          }
+                        }}
+                        >
+                          <Box
+                            data-cortesia={JSON.stringify(el)}
+                            className={dataElementSelect && dataElementSelect === el ? "card-azul" : ""}  
+                            sx={{
+                              padding: "10px 15px",
+                              border: "solid 1px #ccc",
+                              borderRadius: "5px",
+                              position: "relative",
+                              zIndex: "100",
+                            }}
+                          >
+                            <Typography variant="subtitle2" component="span">{el.DESCRIPCION}</Typography>
+                          </Box>
+                      </TableCell>
                     </TableRow>
                   ))}
               </TableBody>
@@ -394,7 +634,7 @@ const ModalCortesias = ({ openModal, setOpenModal }) => {
             <Controls.ButtonComponent
               title="CONFIRMAR"
               className={"button-principal"}
-              onClick={() => setOpenModalSuccess(true)}
+              onClick={selectCortesia}
             />
           </Stack>
         </Grid>
@@ -404,10 +644,12 @@ const ModalCortesias = ({ openModal, setOpenModal }) => {
         <TecladoAlfanumerico
           nameInputFocus={nameInputFocus}
           setNameInputFocus={setNameInputFocus}
-          form={form}
-          setForm={setForm}
+          form={dataForm}
+          setForm={setDataForm}
           nameElementsScroll={nameElementsScroll}
-          tableOverflow={tableOverflow}
+          tableOverflow={tableRef}
+          dataElementSelect={dataElementSelect}
+          setDataElementSelect={setDataElementSelect}
         />
       )}
 
@@ -658,7 +900,7 @@ const numbers = [
   { id: "NUMBER", value: "0" },
 ]
 
-const ModalDinero = ({ openModal, setOpenModal, type = "decimal" }) => {
+const ModalDinero = ({ openModal, setOpenModal, type = "decimal", saveTarjeta }) => {
   const [enteredNumber, setEnteredNumber] = useState();
   const [monto, setMonto] = useState();
 
@@ -717,6 +959,7 @@ const ModalDinero = ({ openModal, setOpenModal, type = "decimal" }) => {
   const handleEnter = () => {
     setOpenModal(false)
     setMonto(enteredNumber)
+    saveTarjeta({ CONSUMO: enteredNumber })
   }
 
   useEffect(() => {
@@ -764,14 +1007,19 @@ const ModalDinero = ({ openModal, setOpenModal, type = "decimal" }) => {
   )
 }
 
-const ModalTarjeta = ({ openModal, setOpenModal, type = "decimal" }) => {
-  const [enteredNumber, setEnteredNumber] = useState();
+const ModalTarjeta = ({ openModal, setOpenModal, type = "decimal", saveTarjeta }) => {
+  const dataInitialTarjeta = { TARJETA: "", CONSUMO: "0.00", PROPINA: "0.00" }
+  
   const [monto, setMonto] = useState();
-  const [tipoPago, setTipoPago] = useState();
+  const [tipoPago, setTipoPago] = useState(1);
+  const [nameInput, setNameInput] = useState("CONSUMO");
+
+  const [form, setForm] = useState(dataInitialTarjeta)
+  const [enteredNumber, setEnteredNumber] = useState();
 
   const actionTeclas = (value, number) => {
     if (value === "NUMBER") {
-      if (type === "decimal") {
+      if (type === "decimal" && nameInput !== "TARJETA") {
         const unirTodosNumeros = enteredNumber.split(".").join("") + number;
         let separarNumerosBeforePoint = unirTodosNumeros.split("")
   
@@ -785,18 +1033,21 @@ const ModalTarjeta = ({ openModal, setOpenModal, type = "decimal" }) => {
         let numeroFinal = separarNumerosBeforePoint + "." + separarNumerosAfterPoint;
   
         setEnteredNumber(numeroFinal)
+      } else {
+        let numeroEntero = parseInt(enteredNumber) || ""
+        setEnteredNumber(numeroEntero.toString() + number)
       }
     }
   }
 
   const handleDelete = () => {
-    if (type === "number") {
+    if (type === "number" || nameInput === "TARJETA") {
       const arrNumbers = enteredNumber.toString().split("");
       arrNumbers.splice(-1, 1)
       setEnteredNumber(arrNumbers.join("") || "0")
     }
 
-    if (type === "decimal") {
+    if (type === "decimal" && nameInput !== "TARJETA") {
       const unirTodosNumeros = enteredNumber.split(".").join("");
       let longTotal = unirTodosNumeros.split("").length;
       let separarNumerosBeforePoint = unirTodosNumeros.split("").slice(0, longTotal - 3).join("") || "0"
@@ -814,7 +1065,6 @@ const ModalTarjeta = ({ openModal, setOpenModal, type = "decimal" }) => {
       if (parseInt(enteredNumber) === 0 && value === -1) return; 
       setEnteredNumber((parseFloat(enteredNumber) + value).toFixed(2))
     }
-    
   }
 
   const closeModal = () => {
@@ -822,8 +1072,12 @@ const ModalTarjeta = ({ openModal, setOpenModal, type = "decimal" }) => {
   }
 
   const handleEnter = () => {
+    if (!form["CONSUMO"]) return alert("Ingresa CONSUMO")
+    if (!form["TARJETA"]) return alert("Ingresa numero de Tarjeta")
     setOpenModal(false)
     setMonto(enteredNumber)
+    saveTarjeta(form)
+    setForm(dataInitialTarjeta)
   }
 
   useEffect(() => {
@@ -832,6 +1086,13 @@ const ModalTarjeta = ({ openModal, setOpenModal, type = "decimal" }) => {
     }
   }, [])
 
+  useEffect(() => {
+    setForm({
+      ...form,
+      [nameInput]: enteredNumber
+    })
+  }, [enteredNumber])
+
   return (
     <Controls.ModalComponent
       handleOpen={openModal}
@@ -839,37 +1100,55 @@ const ModalTarjeta = ({ openModal, setOpenModal, type = "decimal" }) => {
       maxWidth="xs"
       title={"Ingresa Cantidad"}
     >
-      <Typography 
-      variant="h6" 
-      component="b" 
-      className="button-light-blue"
-      sx={{ 
-        display: "flex", 
-        justifyContent: "center", 
-        alignItems: "center", 
-        heigth: "40px", 
-        width: "120px"
-      }}>
-        0000
-      </Typography>
+      <Controls.InputComponent 
+        value={form.TARJETA}
+        type="number"
+        onClick={() => {
+          setTipoPago(null)
+          setNameInput("TARJETA")
+          setEnteredNumber(form["TARJETA"])
+        }}
+      />
 
       <br />
 
       <ButtonGroup variant="contained" aria-label="outlined primary button group" sx={{ width: '100%',textAlign: 'center',display: 'flex',flexDirection: 'row',}}>
         <Grid item xs={12} sm={6} md={6} lg={6} xl={6} xxl={6} >
-            <Controls.ButtonComponent title="CONSUMO" className={(tipoPago === 1 ? "button-secondary" : "button-light-blue")} size={"medium"} sx={{ width: '100%'}}
-            onClick={() => setTipoPago(1)}/>
+            <Controls.ButtonComponent
+              title="CONSUMO" 
+              className={(tipoPago === 1 ? "button-secondary" : "button-light-blue")} 
+              size={"medium"} 
+              sx={{ width: '100%'}}
+              onClick={() => {
+                setTipoPago(1)
+                setNameInput("CONSUMO")
+                setEnteredNumber(form["CONSUMO"])
+              }}
+            />
         </Grid>
         <Grid item xs={12} sm={6} md={6} lg={6} xl={6} xxl={6}>
-            <Controls.ButtonComponent title="PROPINA" className={(tipoPago === 2 ? "button-secondary" : "button-light-blue")} size={"medium"} sx={{ width: '100%'}}
-            onClick={() => setTipoPago(2)}/>
+            <Controls.ButtonComponent 
+              title="PROPINA" 
+              className={(tipoPago === 2 ? "button-secondary" : "button-light-blue")} 
+              size={"medium"} 
+              sx={{ width: '100%'}}
+              onClick={() => {
+                setTipoPago(2)
+                setNameInput("PROPINA")
+                setEnteredNumber(form["PROPINA"])
+              }}
+            />
         </Grid>
       </ButtonGroup>
 
       <br />
       
       <div className="teclado__result">
-        S/. {enteredNumber}
+        { nameInput === "TARJETA" 
+          ? "Ingresa Número de Tarjeta"
+          : tipoPago === 1 
+            ? "S/"+form["CONSUMO"] 
+            : "S/"+form["PROPINA"]}
       </div>
       
       <div className="teclado__button-def">

@@ -36,19 +36,30 @@ export const ProgramarPedidoPage = memo(() => {
     push(`/pos/delivery/delivery-pagos-pedido`);
   }
 
-  const getProductos = () => {
+  const getDataCabecera = () => {
     setLoader(true)
     LoadUtil.loadByQueryId({
         url: EnvConstants.GET_FW_FORM_URL_LIST_BASE(),
         queryId: 351,
         params: { ID_PEDIDO: id },
         fnOk: (resp) => {
-          let products = JSON.parse(resp.dataObject.PRODUCTOS)
           setDataCabecera({ ...resp.dataObject })
-          setProductos(products || [])
           setPrecioPedido(JSON.parse(resp.dataObject.TOTAL_PEDIDO)[0] || [])
-          setIsSend(Array.from(products, el => el.FLG_ENVIADO === true).includes(false) ? false : true)
+          getProductos(resp.dataObject.ID_CANAL_VENTA)
           delete dataCabecera.PRODUCTOS
+        }
+    });  
+  }
+
+  const getProductos = (idCanalVenta = dataCabecera.ID_CANAL_VENTA) => {
+    setLoader(true)
+    LoadUtil.loadByQueryId({
+        url: EnvConstants.GET_FW_FORM_URL_LIST_BASE(),
+        queryId: 369,
+        params: { ID_PEDIDO: id, ID_CANAL_VENTA: idCanalVenta },
+        fnOk: (resp) => {
+          setProductos(resp.dataList || [])
+          setIsSend(Array.from(resp.dataList, el => el.FLG_ENVIADO === true).includes(false) ? false : true)
           setLoader(false)
         }
     });  
@@ -143,7 +154,7 @@ export const ProgramarPedidoPage = memo(() => {
   }
 
   useEffect(() => {
-    getProductos()
+    getDataCabecera()
   }, [])
   return (
     <IndexLayout footerBar={<FooterComponent idPedido={dataCabecera.ID_PEDIDO} />} headerBar={headerBar}>

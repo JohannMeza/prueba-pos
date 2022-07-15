@@ -87,7 +87,6 @@ export default function CategorySubcategory({ productos, setProductos, guardarPr
       StartRow: startRow,
       params: { ID_SUB_CATEGORIA: idSubCategoria, ID_CANAL_VENTA: dataCabecera.ID_CANAL_VENTA },
       fnOk: (resp) => {
-        console.log(resp)
         setLoader(false);
         setListProductos(resp.dataList || [])
       },
@@ -154,21 +153,6 @@ export default function CategorySubcategory({ productos, setProductos, guardarPr
                   className={el.ID_SUB_CATEGORIA === idSubCategoriaSelect ? "styleBox card-celeste" : "styleBox styleBoxSubGrupo" }
                   key={index}
                   onClick={() => setIdSubCategoriaSelect(el.ID_SUB_CATEGORIA)}
-                  data-id={`${el.BOTON}`}
-                  data-column={`${
-                    el.BOTON % 6 === 0
-                    ? "1/2"
-                    : el.BOTON > 0 && el.BOTON <= 5
-                      ? parseInt(el.BOTON)+"/"+parseInt(el.BOTON + 1)
-                      : parseInt(el.BOTON - 5)+"/"+parseInt(el.BOTON + 1 - 5)
-                  }`}
-                  data-row={`${
-                    el.BOTON >= 6 && el.BOTON <= 8
-                    ? "2/3" 
-                    : el.BOTON >= 9 && el.BOTON < 15 
-                      ? "3/4"
-                      : "1/2"
-                  }`}
                   sx={{
                     gridColumn: `${
                       el.BOTON % 6 === 0
@@ -282,14 +266,6 @@ export default function CategorySubcategory({ productos, setProductos, guardarPr
             dataCabecera={dataCabecera}
           />
         }
-
-        {
-          openModalBusquedaProduct && 
-          <ModalBusqueda 
-            openModal={openModalBusquedaProduct} 
-            setOpenModal={setOpenModalBusquedaProduct}
-          />
-        }
       </Paper>
     </Grid>
   );
@@ -381,7 +357,7 @@ const ModalSearchProduct = ({ openModal, setOpenModal, config, productos, setPro
         <br />
 
         <Grid item xs={12}>
-          <TableContainer ref={tableRef} sx={{ height: 280 }} className="scrollbar-box">
+          <TableContainer ref={tableRef} sx={{ maxHeight: 280 }} className="scrollbar-box">
             <Table>
               <TableBody>
                 {listData && listData.map((el, index) => 
@@ -459,144 +435,3 @@ const ModalSearchProduct = ({ openModal, setOpenModal, config, productos, setPro
     </Controls.ModalComponent>
   );
 };
-
-const dataDescuento = [
-  { nombre: "Nombre del producto", precio: "S/. 0000.00" },
-  { nombre: "Nombre del producto", precio: "S/. 0000.00" },
-  { nombre: "Nombre del producto", precio: "S/. 0000.00" },
-  { nombre: "Nombre del producto", precio: "S/. 0000.00" },
-  { nombre: "Nombre del producto", precio: "S/. 0000.00" },
-  { nombre: "Nombre del producto", precio: "S/. 0000.00" },
-  { nombre: "Nombre del producto", precio: "S/. 0000.00" },
-];
-
-const ModalBusqueda = ({ openModal, setOpenModal }) => {
-  const [form, setForm] = useState({ SEARCH_PRODUCTS: "" }); // STATE DE INPUTS AL ESCRIBIR
-  
-  const {
-    nameInputFocus, 
-    setNameInputFocus, 
-    resetNameInput, 
-    handleInputTeclado, 
-    dataForm, 
-    setDataForm, 
-    tableRef, 
-    nameElementsScroll,
-    dataElementSelect, 
-    setDataElementSelect
-  } = useFormTeclado(
-    form, 
-    true, 
-    {
-      name: "[data-products]",
-      table: useRef(null)
-    }
-  )
-
-  return (
-    <Controls.ModalComponent
-      handleOpen={openModal}
-      handleClose={() => setOpenModal(false)}
-      maxWidth="lg"
-    >
-      <Grid container spacing={2} direction="row" justifyContent="center">
-        <Grid item xs={6}>
-          <h2 style={{ textAlign: "center" }}>BÚSQUEDA DE PRODUCTOS</h2>
-          <Controls.InputSearchComponent
-            label="Ingresa Texto de Búsqueda"
-            name="SEARCH_PRODUCTS"
-            value={dataForm.SEARCH_PRODUCTS}
-            icon={ICON.SEARCH}
-            onClick={() => handleInputTeclado("SEARCH_PRODUCTS")}
-          />
-        </Grid>
-
-        <br />
-
-        <Grid item xs={12}>
-          <TableContainer
-            sx={{ height: 200 }}
-            ref={tableRef}
-            className="scrollbar-box"
-          >
-            <Table>
-              <TableBody>
-                {dataDescuento &&
-                  dataDescuento.map((el, index) => (
-                    <TableRow key={index}>
-                      <TableCell
-                        sx={{ padding: "5px 0", position: "relative" }}
-                      >
-                        <Stack
-                          direction="row"
-                          justifyContent="space-between"
-                          alignItems="center"
-                          spacing={3}
-                          data-products={JSON.stringify(el)}
-                          sx={{
-                            padding: "10px 15px",
-                            border: "solid 1px #ccc",
-                            borderRadius: "5px",
-                            position: "relative",
-                            zIndex: "100",
-                            background: "#FFF",
-                          }}
-                        >
-                          <Box>
-                            <Typography variant="subtitle" component="span">{el.nombre}</Typography>
-                          </Box>
-
-                          <Stack
-                            direction="row"
-                            alignItems="center"
-                            spacing={3}
-                          >
-                            <Box>{el.precio}</Box>
-                          </Stack>
-                        </Stack>
-                        {/* <input type="text" style={{ position: "absolute", top: "0", left: "0", width: "100%", height: "100%", zIndex: "1" }} data-id={`descuento_${index}`} /> */}
-                      </TableCell>
-                    </TableRow>
-                  ))}
-              </TableBody>
-            </Table>
-          </TableContainer>
-        </Grid>
-
-        <br />
-
-        <Grid item xs={12}>
-          <Stack
-            spacing={2}
-            direction="row"
-            justifyContent="center"
-            alignItems="center"
-          >
-            <Controls.ButtonComponent
-              title="CANCELAR"
-              className={"button-secondary"}
-              onClick={() => setOpenModal(false)}
-            />
-            <Controls.ButtonComponent
-              title="CONFIRMAR"
-              className={"button-principal"}
-            />
-          </Stack>
-        </Grid>
-      </Grid>
-
-      {nameInputFocus && (
-        <TecladoAlfanumerico
-        nameInputFocus={nameInputFocus}
-        setNameInputFocus={setNameInputFocus}
-        form={dataForm}
-        setForm={setDataForm}
-        nameElementsScroll={nameElementsScroll}
-        tableOverflow={tableRef}
-        dataElementSelect={dataElementSelect}
-        setDataElementSelect={setDataElementSelect}
-        />
-      )}
-    </Controls.ModalComponent>
-  );
-}

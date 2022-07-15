@@ -316,7 +316,7 @@ export default function TomaPedido({
                               </React.Fragment>
                             ))}
                         </TableCell>
-                        <TableCell sx={{ padding: "5px 16px" }}>S/{el.SUBTOTAL}</TableCell>
+                        <TableCell sx={{ padding: "5px 16px" }}>S/{el.SUB_TOTAL}</TableCell>
                         <TableCell sx={{ padding: "5px 16px" }}>
                           <Stack direction="row" alignItems="center" spacing={2}>
                             { 

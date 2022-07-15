@@ -10,6 +10,7 @@ import { Context } from "../../../../framework/layout/ContainerLayout";
 import { useParams } from "react-router-dom";
 import RealizarPago from "../../components/RealizarPago";
 import ProcesoPago from "../../components/ProcesoPago";
+import EmisionCredito from "../../components/BoletaElectronica";
 import FooterComponent from "../admin/FooterComponent";
 
 export const PagosPedidoPage = memo(() => {
@@ -21,6 +22,7 @@ export const PagosPedidoPage = memo(() => {
   const { id } = useParams();
   const [precioPedido, setPrecioPedido] = useState({ SUBTOTAL: 0, TOTAL: 0 })
   const [isSend, setIsSend] = useState(null);
+  const [isPagado, setIsPagado] = useState(true)
 
   const toggleDrawer = (newOpen) => () => {
     push("/pos/delivery/delivery-admin")
@@ -32,19 +34,30 @@ export const PagosPedidoPage = memo(() => {
       <Box sx={{ textTransform: "uppercase" }}>PAGOS DE PEDIDOS</Box>
   </Stack>;
 
-  const getProductos = () => {
+  const getDataCabecera = () => {
     setLoader(true)
     LoadUtil.loadByQueryId({
         url: EnvConstants.GET_FW_FORM_URL_LIST_BASE(),
         queryId: 351,
         params: { ID_PEDIDO: id },
         fnOk: (resp) => {
-          let products = JSON.parse(resp.dataObject.PRODUCTOS)
           setDataCabecera({ ...resp.dataObject })
-          setProductos(products || [])
           setPrecioPedido(JSON.parse(resp.dataObject.TOTAL_PEDIDO)[0] || [])
-          setIsSend(Array.from(products, el => el.FLG_ENVIADO === true).includes(false) ? false : true)
+          getProductos(resp.dataObject.ID_CANAL_VENTA)
           delete dataCabecera.PRODUCTOS
+        }
+    });  
+  }
+
+  const getProductos = (idCanalVenta = dataCabecera.ID_CANAL_VENTA) => {
+    setLoader(true)
+    LoadUtil.loadByQueryId({
+        url: EnvConstants.GET_FW_FORM_URL_LIST_BASE(),
+        queryId: 369,
+        params: { ID_PEDIDO: id, ID_CANAL_VENTA: idCanalVenta },
+        fnOk: (resp) => {
+          setProductos(resp.dataList || [])
+          setIsSend(Array.from(resp.dataList, el => el.FLG_ENVIADO === true).includes(false) ? false : true)
           setLoader(false)
         }
     });  
@@ -149,7 +162,7 @@ export const PagosPedidoPage = memo(() => {
           return MessageUtil(type, title, message)
         }
         
-        getProductos()
+        getDataCabecera()
         MessageUtil('success', "En Hora Buena!!!", resp.message)
       }
     });  
@@ -197,7 +210,7 @@ export const PagosPedidoPage = memo(() => {
   }
 
   useEffect(() => {
-    getProductos()
+    getDataCabecera()
   }, [])
     
   return (
@@ -219,7 +232,18 @@ export const PagosPedidoPage = memo(() => {
           actualizarEstadoPedido={actualizarEstadoPedido}
           isSend={isSend}
         />
-        <ProcesoPago />
+        {
+          isPagado === true && dataCabecera.ID_ESTADO === 5 
+          ? <EmisionCredito setIsPagado={setIsPagado} dataCabecera={dataCabecera} isPagado={isPagado} />
+          : <ProcesoPago 
+            precioPedido={precioPedido}
+            dataCabecera={dataCabecera}
+            setIsPagado={setIsPagado}
+            isPagado={isPagado}
+            getDataCabecera={getDataCabecera}
+          />
+        }
+
       </Grid>
     </IndexLayout>
   );

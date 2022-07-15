@@ -365,7 +365,7 @@ const ModificadoresComponent = ({
   productSelect,
   setProductSelect,
   getProductosSin,
-  actualizarProducto
+  actualizarProducto,
 }) => {
   const styleButton = {
     width: "40px",
@@ -528,7 +528,8 @@ const ModificadoresComponent = ({
           <Button
             variant="outlined"
             className="button-principal"
-            onClick={() => actualizarProducto(productSelect, parseInt(cantProduct))}
+            onClick={() => guardarModificadores(parseInt(cantProduct))}
+            // onClick={() => actualizarProducto(productSelect, parseInt(cantProduct))}
           >
             <Stack direction="column" spacing={0}>
               <span>{ICON.CHECK}</span>
