@@ -2,7 +2,6 @@
 import React, { useEffect,useState,useContext, memo } from 'react';
 import { useHistory  } from 'react-router-dom';
 import { TableCell, Stack, TableRow, Box, Grid, ButtonGroup, Typography } from '@mui/material';
-import { useForm } from '../../../../hooks/useForm';
 import { Context } from '../../../../framework/layout/ContainerLayout';
 import { LoadUtil } from '../../../../framework/util/LoadUtil';
 import { EnvConstants } from '../../../../EnvConstants';
@@ -38,19 +37,25 @@ export const PedidosCajaDetailPage = memo(() => {
   const classes = useStyles();
   //Con el context accederemos a los permisos o roles, tambien al loader general para cargas
   const { setLoader } = useContext(Context);
-  const [form, setForm] = useForm({ID_AREA: '', ID_ESTADO: '', DESCRIPCION: ''});
+  const [form, setForm] = useState({ID_AREA: 0, ID_ESTADO: 0, DESCRIPCION: ''});
+  const [canalVenta, setCanalVenta] = useState([]);
+  const [estados, setEstados] = useState([]);
   const [pedido, setPedidos] = useState([]);
 
-  const handleInputChange = () => {
-    
+  const handleInputChange = ({target}) => {
+    let { value, name } = target;
+    let formTemporal = form;
+    formTemporal = {...form, [name]: value };
+    searchPedidos(formTemporal);
+    setForm({...form, [name]: value });
   }
 
-  const searchPedidos = () => {
+  const searchPedidos = (formulario) => {
     setLoader(true);
     LoadUtil.loadByQueryId({
       url: EnvConstants.GET_FW_FORM_URL_LIST_BASE(),
-      queryId: 352,
-      params: {...form},
+      queryId: 365,
+      params: {...formulario},
       fnOk: (resp) => {                
         setPedidos(resp.dataList);
         setLoader(false);
@@ -58,13 +63,39 @@ export const PedidosCajaDetailPage = memo(() => {
     });
   };
 
-  useEffect(() => {           
-      searchPedidos();
-  }, []);
+  const listCanalVentas = () => {
+    setLoader(true);
+    LoadUtil.loadByQueryId({
+      url: EnvConstants.GET_FW_FORM_URL_LIST_BASE(),
+      queryId: 366,
+      fnOk: ({dataList}) => { 
+        const canalVenta = dataList;
+        canalVenta.push({value: 20, label: 'Otros'})
+        setCanalVenta(canalVenta);
+        setLoader(false);
+      }
+    });
+  };
 
-  useEffect(() => {       
-      searchPedidos();
-  }, [form.ID_TIPO_LISTADO]);
+  const listEstados = () => {
+    setLoader(true);
+    LoadUtil.loadByQueryId({
+      url: EnvConstants.GET_FW_FORM_URL_LIST_BASE(),
+      queryId: 367,
+      fnOk: ({dataList}) => { 
+        const estados = dataList;
+        estados.push({value: 20, label: 'Otros'})
+        setEstados(estados);
+        setLoader(false);
+      }
+    });
+  };
+
+  useEffect(() => {           
+    searchPedidos(form);
+    listCanalVentas();
+    listEstados();
+  }, []);
 
   return (
     <IndexLayout footerBar={<FooterComponent />}>
@@ -72,57 +103,56 @@ export const PedidosCajaDetailPage = memo(() => {
         <Grid item xs={12}>
           <Box style={{ width: '98%', margin: 'auto' }}>
             <Grid container spacing={1}>
-                <Grid item xs={12} sm={6} md={4} lg={3} xl={3} xxl={3} >                                
-                  <Box variant="contained" aria-label="outlined primary button group" sx={{ width: '100%',textAlign: 'center',display: 'flex',flexDirection: 'row',}}>
-                    <Grid item xs={12} sm={6} md={4} lg={4} xl={4} xxl={4} >
-                      <div className={classes.divFiltro}><span>FILTROS</span></div>
-                    </Grid>
-                    <Grid item xs={12} sm={6} md={4} lg={4} xl={4} xxl={4}>
-                      <SelectComponent list={[]} name="ID_AREA" className={classes.selectFiltro} onChange={handleInputChange}/>
-                    </Grid>
-                    <Grid item xs={12} sm={6} md={4} lg={4} xl={4} xxl={4}>
-                      <SelectComponent list={[]} name="ID_ESTADO" className={classes.selectFiltro} onChange={handleInputChange}/>
-                    </Grid>
-                  </Box>
-                </Grid>                                                                                  
-                <Grid item xs={12} sm={6} md={3} lg={2} xl={2} xxl={2}>
-                  <Controls.SelectComponent className={classes.selectFiltro} list={List_Filtros.Vitrina} name="ID_TIPO_ORDEN" primaryItem="ORDENAR POR..." onChange={handleInputChange} value={form.ID_TIPO_ORDEN}/>
-                </Grid>
-                <Grid item xs={12} sm={6} md={5} lg={4} xl={4} xxl={4}>
-                  <Controls.InputSearchComponent label="Ingresa Texto de Búsqueda" className={classes.selectFiltro} name="TEXTO_BUSQUEDA" onChange={handleInputChange} value={form.TEXTO_BUSQUEDA} icon={ICON.SEARCH}/>
-                </Grid>
+              <Grid item xs={12} sm={6} md={4} lg={3} xl={3} xxl={3} >                                
+                <Box variant="contained" aria-label="outlined primary button group" sx={{ width: '100%',textAlign: 'center',display: 'flex',flexDirection: 'row',}}>
+                  <Grid item xs={12} sm={6} md={4} lg={4} xl={4} xxl={4} >
+                    <div className={classes.divFiltro}><span>FILTROS</span></div>
+                  </Grid>
+                  <Grid item xs={12} sm={6} md={4} lg={4} xl={4} xxl={4}>
+                    <SelectComponent list={canalVenta} name="ID_AREA" className={classes.selectFiltro} onChange={handleInputChange} value={form.ID_AREA}/>
+                  </Grid>
+                  <Grid item xs={12} sm={6} md={4} lg={4} xl={4} xxl={4}>
+                    <SelectComponent list={estados} name="ID_ESTADO" className={classes.selectFiltro} onChange={handleInputChange} value={form.ID_ESTADO}/>
+                  </Grid>
+                </Box>
+              </Grid>                                                                                  
+              <Grid item xs={12} sm={6} md={3} lg={2} xl={2} xxl={2}>
+                <Controls.SelectComponent className={classes.selectFiltro} list={List_Filtros.Vitrina} name="ID_TIPO_ORDEN" primaryItem="ORDENAR POR..." onChange={handleInputChange} value={form.ID_TIPO_ORDEN}/>
+              </Grid>
+              <Grid item xs={12} sm={6} md={5} lg={4} xl={4} xxl={4}>
+                <Controls.InputSearchComponent label="Ingresa Texto de Búsqueda" className={classes.selectFiltro} name="TEXTO_BUSQUEDA" onChange={handleInputChange} value={form.TEXTO_BUSQUEDA} icon={ICON.SEARCH}/>
+              </Grid>
             </Grid>
           </Box>
         </Grid>
-
         <Grid item xs={12}>
-            <Stack direction="row" spacing={2} alignItems="center" className="color-principal" sx={{ padding: "0 20px" }}>
-                <Box>000 pedidos ingresos</Box>
-                <Box sx={{ display: "flex", gap: "5px", alignItems: "center" }}>
-                    <Box sx={{ p: 1 }} className="css-bg-celeste">00</Box>
-                    <Box>Status 01</Box>
-                </Box>
-                <Box sx={{ display: "flex", gap: "5px", alignItems: "center" }}>
-                    <Box sx={{ p: 1 }} className="css-bg-celeste">00</Box>
-                    <Box>Status 02</Box>
-                </Box>
-                <Box sx={{ display: "flex", gap: "5px", alignItems: "center" }}>
-                    <Box sx={{ p: 1 }} className="css-bg-celeste">00</Box>
-                    <Box>Status 03</Box>
-                </Box>
-                <Box sx={{ display: "flex", gap: "5px", alignItems: "center" }}>
-                    <Box sx={{ p: 1 }} className="css-bg-celeste">00</Box>
-                    <Box>Status 04</Box>
-                </Box>
-            </Stack>
+          <Stack direction="row" spacing={2} alignItems="center" className="color-principal" sx={{ padding: "0 20px" }}>
+            <Box>000 pedidos ingresos</Box>
+            <Box sx={{ display: "flex", gap: "5px", alignItems: "center" }}>
+              <Box sx={{ p: 1 }} className="css-bg-celeste">00</Box>
+              <Box>Status 01</Box>
+            </Box>
+            <Box sx={{ display: "flex", gap: "5px", alignItems: "center" }}>
+              <Box sx={{ p: 1 }} className="css-bg-celeste">00</Box>
+              <Box>Status 02</Box>
+            </Box>
+            <Box sx={{ display: "flex", gap: "5px", alignItems: "center" }}>
+              <Box sx={{ p: 1 }} className="css-bg-celeste">00</Box>
+              <Box>Status 03</Box>
+            </Box>
+            <Box sx={{ display: "flex", gap: "5px", alignItems: "center" }}>
+              <Box sx={{ p: 1 }} className="css-bg-celeste">00</Box>
+              <Box>Status 04</Box>
+            </Box>
+          </Stack>
         </Grid>
-
         <Grid item xs={12}>
-            <TableListaPedidos                
-                title = "Ajuste Diario"
-                data = {pedido}
-            />
+          <TableListaPedidos                
+            title="Ajuste Diario"
+            data={pedido}
+          />
         </Grid>
+        {/* <Box style={{ height: '51px', width: '100%' }}></Box> */}
       </Grid>
     </IndexLayout>
   );
@@ -131,33 +161,23 @@ export const PedidosCajaDetailPage = memo(() => {
 const TableListaPedidos = ({title, rowsPerPage, page, total, onChangePage, onChangeRow, filter, data}) => {
     const { push } = useHistory();
     const { setLoader } = useContext(Context);
-    const _new = () => {
-        localStorage.setItem('id', '');
-        push(`/almacen/ajuste-diario/ajuste-diario`);
-    };
-
-    const update = (id) => {
-        localStorage.setItem('id', `${id}`);
-        push(`/almacen/ajuste-diario/ajuste-diario/${id}`);
-    };
 
     const dirigirPedidos = (id) => {
-        push(`/pos/delivery/delivery-toma-pedido/${id}`);
+      push(`/pos/caja/caja-toma-pedido/${id}`);
     }
 
     return (
         <Box sx={{ width: '100%', overflow: "auto", height: "520px" }} className="scrollbar-box">
-        {(data?.length > 0) ? data.map((row,i) => (
-            <Box sx={{ padding: "5px",paddingBottom: 1}} key={i} onClick={() => dirigirPedidos(row.ID_PEDIDO)}>
-                <CardPedidoComponent idx={i} row={row}/>
-            </Box>                                       
-        )) : (
-            <TableRow>
-                <TableCell p={10} colSpan={12} align="center">
-                No existen resultados en la búsqueda realizada
-                </TableCell>
-            </TableRow>
-            )}
+          {(data?.length > 0) ? data.map((row,i) => (
+          <Box sx={{ padding: "5px",paddingBottom: 1}} key={i} onClick={() => dirigirPedidos(row.ID_PEDIDO)}>
+            <CardPedidoComponent idx={i} row={row}/>
+          </Box>                                       
+          )) : (
+          <TableRow>
+            <TableCell p={10} colSpan={12} align="center">
+              No existen resultados en la búsqueda realizada
+            </TableCell>
+          </TableRow>)}
         </Box>
     )
 }
