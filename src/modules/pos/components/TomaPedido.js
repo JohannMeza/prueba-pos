@@ -345,7 +345,7 @@ export default function TomaPedido({
                   width: "100%",
                 }}
               >
-                {ICON.PERSON} USER NAME USER
+                {ICON.PERSON} {dataCabecera.USUARIO_CREACION}
               </Box>
               <Box
                 sx={{
@@ -367,7 +367,7 @@ export default function TomaPedido({
                   width: "50%",
                 }}
               >
-                {new Date(dataCabecera.FECHA_REGISTRO).toLocaleTimeString('es-US', { hour: 'numeric', minute: 'numeric', hour12: true })}
+                {dataCabecera.FECHA_REGISTRO}
               </Box>
             </Stack>
 
