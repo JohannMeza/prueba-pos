@@ -20,9 +20,8 @@ import { Context } from "../../../../framework/layout/ContainerLayout";
 import { LoadUtil } from "../../../../framework/util/LoadUtil";
 import { EnvConstants } from "../../../../EnvConstants";
 
-export default function CategorySubcategory({ productos, setProductos, guardarProducto, dataCabecera }) {
+export default function CategorySubcategory({ productos, setProductos, dataCabecera }) {
   const [form, setForm] = useState({ SEARCH_CATEGORY: "" }); // STATE DE INPUTS AL ESCRIBIR
-  const [nameInputFocus, setNameInputFocus] = useState(null); // NAME DEL INPUT QUE ESTA EN FOCO
   const [openModal, setOpenModal] = useState(null)
   const [openModalBusquedaProduct, setOpenModalBusquedaProduct] = useState(null);
   const { setLoader } = useContext(Context);
@@ -99,12 +98,12 @@ export default function CategorySubcategory({ productos, setProductos, guardarPr
   }, [])
 
   useEffect(() => {
-    setIdSubCategoriaSelect(null)
-    getSubCategorias(idCategoriaSelect, 9)
+    setIdSubCategoriaSelect(null);
+    getSubCategorias(idCategoriaSelect, 9);
   }, [idCategoriaSelect])
 
   useEffect(() => {
-    getProductos(idSubCategoriaSelect, 14)
+    getProductos(idSubCategoriaSelect, 14);
   }, [idSubCategoriaSelect])
   
   return (
@@ -131,63 +130,57 @@ export default function CategorySubcategory({ productos, setProductos, guardarPr
           {/* CATEGORIA */}
           <Box>
             <Box className="box-content-categorias-caja">
-              { 
-                listCategoria && listCategoria.map((el, index) => 
-                  <Box 
-                  className={el.ID_CATEGORIA === idCategoriaSelect ? "styleBoxCaja card-azul" : "styleBoxCaja styleBoxGrupoCaja" }
-                  key={index}
-                  onClick={() => setIdCategoriaSelect(el.ID_CATEGORIA)}
-                  >
-                    {el.DESCRIPCION_CORTA}
-                  </Box>    
-                ) 
-              }
+              {listCategoria && listCategoria.map((el, index) => 
+              <Box 
+                className={el.ID_CATEGORIA === idCategoriaSelect ? "styleBoxCaja card-azul" : "styleBoxCaja styleBoxGrupoCaja" }
+                key={index}
+                onClick={() => setIdCategoriaSelect(el.ID_CATEGORIA)}
+              >
+                {el.DESCRIPCION_CORTA}
+              </Box>)}
             </Box>
           </Box>
           <hr style={{ width: "100%" }} />
           {/* SUBCATEGORIA */}
           <Box>
             <Box className="box-content-subcategorias-caja">
-              {
-                listSubCategoria && listSubCategoria.map((el, index) => 
-                  <Box 
-                  className={el.ID_SUB_CATEGORIA === idSubCategoriaSelect ? "styleBoxCaja card-celeste" : "styleBoxCaja styleBoxSubGrupoCaja" }
-                  key={index}
-                  onClick={() => setIdSubCategoriaSelect(el.ID_SUB_CATEGORIA)}
-                  data-id={`${el.BOTON}`}
-                  data-column={`${
+              {listSubCategoria && listSubCategoria.map((el, index) => 
+              <Box 
+                className={el.ID_SUB_CATEGORIA === idSubCategoriaSelect ? "styleBoxCaja card-celeste" : "styleBoxCaja styleBoxSubGrupoCaja" }
+                key={index}
+                onClick={() => setIdSubCategoriaSelect(el.ID_SUB_CATEGORIA)}
+                data-id={`${el.BOTON}`}
+                data-column={`${
+                  el.BOTON % 6 === 0
+                  ? "1/2"
+                  : el.BOTON > 0 && el.BOTON <= 5
+                    ? parseInt(el.BOTON)+"/"+parseInt(el.BOTON + 1)
+                    : parseInt(el.BOTON - 5)+"/"+parseInt(el.BOTON + 1 - 5)
+                }`}
+                data-row={`${
+                  el.BOTON >= 6 && el.BOTON <= 8
+                  ? "2/3" 
+                  : el.BOTON >= 9 && el.BOTON < 15 
+                    ? "3/4"
+                    : "1/2"
+                }`}
+                sx={{
+                  gridColumn: `${
                     el.BOTON % 6 === 0
                     ? "1/2"
                     : el.BOTON > 0 && el.BOTON <= 5
                       ? parseInt(el.BOTON)+"/"+parseInt(el.BOTON + 1)
                       : parseInt(el.BOTON - 5)+"/"+parseInt(el.BOTON + 1 - 5)
-                  }`}
-                  data-row={`${
-                    el.BOTON >= 6 && el.BOTON <= 8
+                  }`,
+                  gridRow: `${
+                    el.BOTON >= 6 && el.BOTON <= 9
                     ? "2/3" 
-                    : el.BOTON >= 9 && el.BOTON < 15 
-                      ? "3/4"
-                      : "1/2"
-                  }`}
-                  sx={{
-                    gridColumn: `${
-                      el.BOTON % 6 === 0
-                      ? "1/2"
-                      : el.BOTON > 0 && el.BOTON <= 5
-                        ? parseInt(el.BOTON)+"/"+parseInt(el.BOTON + 1)
-                        : parseInt(el.BOTON - 5)+"/"+parseInt(el.BOTON + 1 - 5)
-                    }`,
-                    gridRow: `${
-                      el.BOTON >= 6 && el.BOTON <= 9
-                      ? "2/3" 
-                      : "1/2"
-                    }`
-                  }}
-                  >
-                    {el.DESCRIPCION_CORTA}
-                  </Box>
-                )
-              }
+                    : "1/2"
+                  }`
+                }}
+              >
+                {el.DESCRIPCION_CORTA}
+              </Box>)}
 
               {
                 idCategoriaSelect && 
@@ -200,8 +193,8 @@ export default function CategorySubcategory({ productos, setProductos, guardarPr
                       params: { ID_CATEGORIA: idCategoriaSelect },
                       select: setIdSubCategoriaSelect,
                       type: "subcategoria"
-                    })
-                  }}>
+                    })}}
+                >
                   VER MÁS
                 </Box>
               }
@@ -241,7 +234,6 @@ export default function CategorySubcategory({ productos, setProductos, guardarPr
                       ...productos,
                       el
                     ])
-                    guardarProducto(el)
                   }}
                   >
                     {el.NOMBRE.substring(0,20)}
@@ -270,18 +262,15 @@ export default function CategorySubcategory({ productos, setProductos, guardarPr
           </Box>
         </React.Fragment>
 
-        {
-          openModal && 
+        {openModal && 
           <ModalSearchProduct 
             openModal={openModal} 
             setOpenModal={setOpenModal} 
             config={config}
             productos={productos}
             setProductos={setProductos}
-            guardarProducto={guardarProducto}
             dataCabecera={dataCabecera}
-          />
-        }
+          />}
 
         {
           openModalBusquedaProduct && 
@@ -295,7 +284,7 @@ export default function CategorySubcategory({ productos, setProductos, guardarPr
   );
 }
 
-const ModalSearchProduct = ({ openModal, setOpenModal, config, productos, setProductos, guardarProducto, dataCabecera }) => {
+const ModalSearchProduct = ({ openModal, setOpenModal, config, productos, setProductos, dataCabecera }) => {
   const [form, setForm] = useState({ SEARCH: "" }); // STATE DE INPUTS AL ESCRIBIR
   const { setLoader } = useContext(Context);
   const [listData, setListData] = useState([])
@@ -342,7 +331,6 @@ const ModalSearchProduct = ({ openModal, setOpenModal, config, productos, setPro
         ...productos,
         dataElementSelect
       ])
-      guardarProducto(dataElementSelect)
     }
 
     if (type === "subcategoria") {
@@ -446,14 +434,14 @@ const ModalSearchProduct = ({ openModal, setOpenModal, config, productos, setPro
 
       {nameInputFocus && (
         <TecladoAlfanumerico
-        nameInputFocus={nameInputFocus}
-        setNameInputFocus={setNameInputFocus}
-        form={dataForm}
-        setForm={setDataForm}
-        nameElementsScroll={nameElementsScroll}
-        tableOverflow={tableRef}
-        dataElementSelect={dataElementSelect}
-        setDataElementSelect={setDataElementSelect}
+          nameInputFocus={nameInputFocus}
+          setNameInputFocus={setNameInputFocus}
+          form={dataForm}
+          setForm={setDataForm}
+          nameElementsScroll={nameElementsScroll}
+          tableOverflow={tableRef}
+          dataElementSelect={dataElementSelect}
+          setDataElementSelect={setDataElementSelect}
         />
       )}
     </Controls.ModalComponent>

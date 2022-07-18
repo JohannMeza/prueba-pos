@@ -36,77 +36,41 @@ const dataDescuento = [
   { nombre: "Nombre del descuento, Nombre del descuento", dsct: "S/. 0000%" },
 ];
 
-
 export default function TomaPedido({
-  onClick,
+  tipoPedido,
   productos,
   setProductos,
   setProductSelect,
   productSelect,
-  actualizarProducto,
-  deleteProducto,
   dataCabecera,
-  updateCanalVenta,
-  sendProductos,
-  eliminarMultiProductos,
   precioPedido,
-  aplicarDescuento,
-
-  tipoPedido
+  deleteProducto,
+  
+  aplicarDescuento
 }) {
   const [openModalDelete, setOpenModalDelete] = useState();
   const [openModal, setOpenModal] = useState();
-  const [isSend, setIsSend] = useState(null);
   const [openTeclado, setOpenTeclado] = useState(false);
   const [nameInputNumeric, setNameInputNumeric] = useState('');
   const [form, setForm] = useState({ cantidad: 0, desagrupar: 0}); 
   const [confirmUngroup, setConfirmUngroup] = useState(false);
+
   
   const [modalEditClient, setModalEditClient] = useState(false);
   const [modalObservaciones, setModalObservaciones] = useState(false);
   const {data, setData, handleInputFormChange, resetForm} = useFormValidation({ OBSERVACION: "" }); 
-
   const [multiSelectProduct, setMultiSelectProduct] = useState([])
 
   const {setLoader} = useContext(Context);
   const { id } = useParams();
 
-  const send = () => {
-    setIsSend(true);
-  };
-
   const handleClickPagar = () => {
-    if (onClick) {
-      onClick();
-    }
+    alert("Pagado");
   };
-
-  const handleClickDelete = (e, index) => {
-    e.stopPropagation()
-    let arrProductos = productos.filter((el, i) => i !== index);
-    setProductos(arrProductos);
-    setProductSelect(null)
-  };
-
-  const handleSelectProduct = (el, index) => {
-    setProductSelect({...el, index})
-  }
 
   const addQuantity = () => {
     setOpenTeclado(true);
     setNameInputNumeric("cantidad")
-  }
-
-  const handleMultiSelectProduct = (idPedidoProduct) => {
-    if (multiSelectProduct.includes(idPedidoProduct)) {
-      let arrMultiProduct = multiSelectProduct.filter(el => el !== idPedidoProduct)
-      setMultiSelectProduct(arrMultiProduct)
-    } else {
-      setMultiSelectProduct([
-        ...multiSelectProduct,
-        idPedidoProduct
-      ])
-    } 
   }
 
   const handleClose = () => {
@@ -160,7 +124,6 @@ export default function TomaPedido({
     setProductos(productsAddQuantity);
     setProductSelect({ ...productSelect, CANT: newCant })
     setForm({ cantidad: 0, desagrupar: 0})
-    actualizarProducto(productSelect, newCant)
   }, [form.cantidad]); 
 
   return (
@@ -182,7 +145,7 @@ export default function TomaPedido({
                   width: "20%",
                 }}
               >
-                {dataCabecera.ID_PEDIDO}
+                {dataCabecera?.ID_PEDIDO}
               </Box>
               <Box
                 sx={{
@@ -204,7 +167,7 @@ export default function TomaPedido({
                   width: "70%",
                 }}
               >
-                {dataCabecera.CORRELATIVO}
+                {dataCabecera?.CORRELATIVO}
               </Box>
               <Box
                 sx={{
@@ -215,7 +178,7 @@ export default function TomaPedido({
                   width: "50%",
                 }}
               >
-                {new Date(dataCabecera.FECHA_REGISTRO).toLocaleTimeString('es-US', { hour: 'numeric', minute: 'numeric', hour12: true })}
+                {new Date(dataCabecera?.FECHA_REGISTRO).toLocaleTimeString('es-US', { hour: 'numeric', minute: 'numeric', hour12: true })}
               </Box>
             </Stack>
             <Stack direction="row" style={{ justifyContent: 'space-between' }} className={"header-table"}>
@@ -229,7 +192,7 @@ export default function TomaPedido({
                   textTransform: "uppercase"
                 }}
               >
-                {ICON.PERSON} {tipoPedido === 'editar' ? dataCabecera.NOMBRE_CANAL_VENTA : 'VITRINA'}
+                {ICON.PERSON} {tipoPedido === 'editar' ? dataCabecera?.NOMBRE_CANAL_VENTA : 'VITRINA'}
               </Box>
               {tipoPedido === 'editar' &&
               <Box
@@ -272,7 +235,7 @@ export default function TomaPedido({
             />
           </Box>
           <Box sx={{ display: multiSelectProduct.length > 0 ? "block css-bg-celeste" : "none" }} className="css-bg-celeste">
-              <Typography variant="subtitle1" component="span" sx={{ padding: "0 15px" }}>SELECCIONA PRODUCTO</Typography>
+            <Typography variant="subtitle1" component="span" sx={{ padding: "0 15px" }}>SELECCIONA PRODUCTO</Typography>
           </Box>
 
           <TableContainer sx={{ height: 450 }} className="scrollbar-box">
@@ -283,6 +246,7 @@ export default function TomaPedido({
                   <TableCell sx={{ padding: "5px 16px", width: "160px" }}>Productos</TableCell>
                   <TableCell sx={{ padding: "5px 16px" }}>Subtotal</TableCell>
                   <TableCell sx={{ padding: "5px 16px" }}>Total</TableCell>
+                  <TableCell sx={{ padding: "5px 16px" }}></TableCell>
                 </TableRow>
               </TableHead>
               <TableBody>
@@ -291,8 +255,9 @@ export default function TomaPedido({
                     <React.Fragment key={index}>
                       <TableRow
                         sx={{ cursor: "pointer" }}
-                        className={el.FLG_ENVIADO && multiSelectProduct.includes(el.ID_PEDIDO_PRODUCTO) ? "css-bg-celeste" : ""}
-                        onClick={() => el.FLG_ENVIADO ? handleMultiSelectProduct(el.ID_PEDIDO_PRODUCTO) : setProductSelect({...el, index})}
+                        // className={el.FLG_ENVIADO && multiSelectProduct.includes(el.ID_PEDIDO_PRODUCTO) ? "css-bg-celeste" : ""}
+                        // className={el?.CHECK ? "css-bg-celeste" : ""}
+                        onClick={() => setProductSelect({...el, INDEX: index})}
                       >
                         <TableCell sx={{ padding: "5px 16px" }}>
                           <span
@@ -306,7 +271,7 @@ export default function TomaPedido({
                             {el.CANT || "01"}
                           </span>
                         </TableCell>
-                        <TableCell sx={{ padding: "5px 16px", width: "120px" }}>
+                        {/* <TableCell sx={{ padding: "5px 16px", width: "120px" }}>
                           {el.NOMBRE}
                           {el.MODIFICADORES &&
                             el.MODIFICADORES.map((modificador, index) => (
@@ -322,24 +287,24 @@ export default function TomaPedido({
                                 </span>
                               </React.Fragment>
                             ))}
+                        </TableCell> */}
+                        <TableCell sx={{ padding: "5px 16px", width: "120px" }}>
+                          {el.NOMBRE}
                         </TableCell>
                         <TableCell sx={{ padding: "5px 16px" }}>S/{el.SUBTOTAL}</TableCell>
+                        <TableCell sx={{ padding: "5px 16px" }}>S/{el.TOTAL}</TableCell>
                         <TableCell sx={{ padding: "5px 16px" }}>
-                          <Stack direction="row" alignItems="center" spacing={2}>
-                            <span>S/{el.TOTAL}</span>
-                            {el.FLG_ENVIADO ? (
+                          {el.FLG_ENVIADO ? (
                               <Controls.ButtonIconComponent icon={ICON.CHECK} />
                             ) : (
                               <Controls.ButtonIconComponent
                                 icon={ICON.DELETE}
                                 title="Eliminar"
                                 onClick={(e) => deleteProducto(el)}
-                              />
-                            )}
-                          </Stack>
+                              />)}
                         </TableCell>
                       </TableRow>
-                      {el.CANT > 1 && 
+                        {el.CANT > 1 && 
                         <tr>
                           <td 
                             colSpan={4} 
@@ -351,8 +316,7 @@ export default function TomaPedido({
                           >
                             DESAGRUPAR
                           </td>
-                        </tr>
-                      } 
+                        </tr>} 
                     </React.Fragment>
                   ))
                 ) : (
@@ -369,7 +333,6 @@ export default function TomaPedido({
               </TableBody>
             </Table>
           </TableContainer>
-
           <Stack
             direction="row"
             justifyContent="flex-end"
@@ -378,7 +341,6 @@ export default function TomaPedido({
           >
             <h2 style={{ margin: "0px" }}>TOTAL: S/{precioPedido.TOTAL}</h2>
           </Stack>
-
           <Stack
             direction="row"
             justifyContent="space-between"
@@ -413,18 +375,15 @@ export default function TomaPedido({
               PAGAR
             </Button>
           </Stack>
-
           {openModal && (
             <ModalDSCT openModal={openModal} setOpenModal={setOpenModal} aplicarDescuento={aplicarDescuento} />
           )}
-
           {openModalDelete && (
             <ModalDelete
               openModalDelete={openModalDelete}
               setOpenModalDelete={setOpenModalDelete}
               multiSelectProduct={multiSelectProduct}
               setMultiSelectProduct={setMultiSelectProduct}
-              eliminarMultiProductos={eliminarMultiProductos}
             />
           )}
         </React.Fragment>
@@ -444,7 +403,6 @@ export default function TomaPedido({
           handleOpen={confirmUngroup}
           handleClose={handleClose}
           productUngroup={productUngroup}
-          actualizarProducto={actualizarProducto}
       />}
 
       {modalEditClient &&
@@ -452,7 +410,6 @@ export default function TomaPedido({
           modalEditClient={modalEditClient}
           setModalEditClient={setModalEditClient}
           dataCabecera={dataCabecera}
-          updateCanalVenta={updateCanalVenta}
         />
       }
 
@@ -471,164 +428,7 @@ export default function TomaPedido({
   );
 }
 
-const ModalObservacion = ({
-  openModal,
-  setOpenModal,
-  productSelect,
-  setProductSelect,
-  data,
-  setData,
-  handleInputFormChange,
-}) => {
-  const {
-    nameInputFocus,
-    setNameInputFocus,
-    handleInputTeclado,
-    dataForm,
-    setDataForm,
-  } = useFormTeclado(data, true, {
-    name: "[data-products]",
-    table: useRef(null),
-  });
 
-  const textarea = {
-    background: "#EBECFF",
-    border: "none",
-    outline: "none",
-    width: "100%",
-    padding: "15px",
-    fontSize: "18px",
-    fontFamily: "'Roboto', 'Helvetica', 'Arial' sans-serif",
-  }
-
-  const guardarObservacion = () => {
-    setData(dataForm)
-    setOpenModal(false)
-  }
-
-  return (
-    <Controls.ModalComponent
-      handleOpen={openModal}
-      handleClose={() => setOpenModal(false)}
-      maxWidth="xl"
-    >
-      <Grid container>
-        <Grid item xs={12}>
-          <h2 style={{ textAlign: "center" }}>OBSERVACIÓN DE LA ORDEN</h2>
-          <textarea 
-            placeholder="Ingresa aquí alguna observación para la Orden"
-            name="OBSERVACION"
-            value={dataForm.OBSERVACION}
-            onChange={handleInputFormChange}
-            onClick={() => handleInputTeclado("OBSERVACION")}
-            style={textarea}
-          />
-        </Grid>
-
-        <Grid item xs={12}>
-          <Stack
-            spacing={2}
-            direction="row"
-            justifyContent="center"
-            alignItems="center"
-          >
-            <Controls.ButtonComponent
-              title="CANCELAR"
-              className={"button-secondary"}
-              onClick={() => setOpenModal(false)}
-            />
-            <Controls.ButtonComponent
-              title="CONFIRMAR"
-              className={"button-principal"}
-              onClick={guardarObservacion}
-            />
-          </Stack>
-        </Grid>
-      </Grid>
-
-      <br />
-
-      {nameInputFocus && (
-        <TecladoAlfanumerico
-          nameInputFocus={nameInputFocus}
-          setNameInputFocus={setNameInputFocus}
-          form={dataForm}
-          setForm={setDataForm}
-        />
-      )}
-    </Controls.ModalComponent>
-  );
-};
-
-const ConfirmUngroup = ({ handleClose, handleOpen, productUngroup, actualizarProducto }) => {
-  return (
-    <>
-      <BootstrapDialog
-        onClose={handleClose}
-        aria-labelledby="customized-dialog-title"
-        open={handleOpen}
-        fullWidth={true}
-        maxWidth={"sm"}
-      >
-        <Box style={{ width: '95%', height: '20px', margin: '10px auto', position: 'relative' }} >
-          <IconButton
-            aria-label="close"
-            onClick={handleClose}
-            sx={{
-              position: 'absolute',
-              right: '-10px',
-              top: '-10px',
-              color: "#070942",
-            }}
-          >
-            {ICON.CLOSE}
-          </IconButton>
-        </Box>
-        <DialogContent>
-          <Grid item xs={12} sm={12} md={12} lg={12} xl={12} xxl={12}>
-            <React.Fragment>
-              <Box style={{ textAlign: 'center', margin: 'auto', marginBottom: '20px', width: '434px' }}>
-                <Typography style={{ fontSize: '32px', marginBottom: '20px' }} color="initial">¿Deseas desagrupar?</Typography>
-                <Typography style={{ fontSize: '24px' }} color="initial">Se crearán tarjetas independientes de cada uno</Typography>
-              </Box>
-            </React.Fragment>
-          </Grid>
-          <DialogActions>
-            <Stack
-              p={1}
-              spacing={2}
-              width="100%"
-              direction="row"
-              justifyContent="center"
-              alignItems="center"
-            >
-              <Button
-                className={"button-secondary"}
-                variant="contained"
-                onClick={() => {
-                  handleClose();
-                }}
-              >
-                CANCELAR
-              </Button>
-              <Button
-                className={"button-blue"}
-                style= {{ color: '#070942' }}
-                variant="contained"
-                onClick={() => {
-                  handleClose();
-                  productUngroup();
-                }}
-              >
-                Confirmar
-              </Button>
-            </Stack>
-          </DialogActions>
-        </DialogContent>  
-      </BootstrapDialog>
-    </>
-  )
-};
 
 const ModalDSCT = ({ openModal, setOpenModal, aplicarDescuento }) => {
   const ToolTipText =
@@ -766,7 +566,7 @@ const ModalDSCT = ({ openModal, setOpenModal, aplicarDescuento }) => {
   );
 };
 
-const ModalDelete = ({ openModalDelete, setOpenModalDelete, multiSelectProduct, setMultiSelectProduct, eliminarMultiProductos }) => {
+const ModalDelete = ({ openModalDelete, setOpenModalDelete, multiSelectProduct, setMultiSelectProduct }) => {
   const [openModalMotivo, setOpenModalMotivo] = useState();
   const handleModalMotivo = () => {
     // setOpenModalDelete(false)
@@ -804,15 +604,11 @@ const ModalDelete = ({ openModalDelete, setOpenModalDelete, multiSelectProduct, 
             />
           </Stack>
         </Grid>
-
         {openModalMotivo && (
           <ModalDeleteMotivo
-            openModalDelete={openModalDelete}
             setOpenModalDelete={setOpenModalDelete}
             openModalMotivo={openModalMotivo}
             setOpenModalMotivo={setOpenModalMotivo}
-            multiSelectProduct={multiSelectProduct}
-            eliminarMultiProductos={eliminarMultiProductos}
             setMultiSelectProduct={setMultiSelectProduct}
           />
         )}
@@ -825,8 +621,6 @@ const ModalDeleteMotivo = ({
   setOpenModalDelete,
   openModalMotivo,
   setOpenModalMotivo,
-  multiSelectProduct,
-  eliminarMultiProductos,
   setMultiSelectProduct
 }) => {
   const closeModal = () => {
@@ -840,13 +634,8 @@ const ModalDeleteMotivo = ({
   const tableOverflow = useRef(null);
 
   const eliminarProductos = () => {
-    eliminarMultiProductos(multiSelectProduct)
     setMultiSelectProduct([])
     closeModal()
-  }
-
-  const getMotivoEliminacion = () => {
-    
   }
 
   return (
@@ -937,10 +726,80 @@ const ModalDeleteMotivo = ({
   );
 };
 
-const ModalEditClientes = ({ modalEditClient, setModalEditClient, dataCabecera, updateCanalVenta }) => {
+const ConfirmUngroup = ({ handleClose, handleOpen, productUngroup }) => {
+  return (
+    <>
+      <BootstrapDialog
+        onClose={handleClose}
+        aria-labelledby="customized-dialog-title"
+        open={handleOpen}
+        fullWidth={true}
+        maxWidth={"sm"}
+      >
+        <Box style={{ width: '95%', height: '20px', margin: '10px auto', position: 'relative' }} >
+          <IconButton
+            aria-label="close"
+            onClick={handleClose}
+            sx={{
+              position: 'absolute',
+              right: '-10px',
+              top: '-10px',
+              color: "#070942",
+            }}
+          >
+            {ICON.CLOSE}
+          </IconButton>
+        </Box>
+        <DialogContent>
+          <Grid item xs={12} sm={12} md={12} lg={12} xl={12} xxl={12}>
+            <React.Fragment>
+              <Box style={{ textAlign: 'center', margin: 'auto', marginBottom: '20px', width: '434px' }}>
+                <Typography style={{ fontSize: '32px', marginBottom: '20px' }} color="initial">¿Deseas desagrupar?</Typography>
+                <Typography style={{ fontSize: '24px' }} color="initial">Se crearán tarjetas independientes de cada uno</Typography>
+              </Box>
+            </React.Fragment>
+          </Grid>
+          <DialogActions>
+            <Stack
+              p={1}
+              spacing={2}
+              width="100%"
+              direction="row"
+              justifyContent="center"
+              alignItems="center"
+            >
+              <Button
+                className={"button-secondary"}
+                variant="contained"
+                onClick={() => {
+                  handleClose();
+                }}
+              >
+                CANCELAR
+              </Button>
+              <Button
+                className={"button-blue"}
+                style= {{ color: '#070942' }}
+                variant="contained"
+                onClick={() => {
+                  handleClose();
+                  productUngroup();
+                }}
+              >
+                Confirmar
+              </Button>
+            </Stack>
+          </DialogActions>
+        </DialogContent>  
+      </BootstrapDialog>
+    </>
+  )
+};
+
+const ModalEditClientes = ({ modalEditClient, setModalEditClient, dataCabecera }) => {
   const { setLoader } = useContext(Context);
 
-  const [canal, setCanal] = useState(dataCabecera.ID_CANAL_VENTA);
+  const [canal, setCanal] = useState(dataCabecera?.ID_CANAL_VENTA);
 
   const handleChange = ({target}) => {
     setCanal(target.value);
@@ -959,7 +818,7 @@ const ModalEditClientes = ({ modalEditClient, setModalEditClient, dataCabecera, 
         </Grid>
 
         <Grid item xs={12}>
-          <Controls.SelectComponent label="Selecione" list={JSON.parse(dataCabecera.LIST_CANAL_VENTA)} onChange={handleChange} value={canal} />
+          <Controls.SelectComponent label="Selecione" list={JSON.parse(dataCabecera?.LIST_CANAL_VENTA)} onChange={handleChange} value={canal} />
         </Grid>
         
         <Grid item xs={12}>
@@ -978,7 +837,6 @@ const ModalEditClientes = ({ modalEditClient, setModalEditClient, dataCabecera, 
               title="Confirmar"
               className={"button-principal"}
               onClick={() => {
-                updateCanalVenta(canal)
                 setModalEditClient(false)
               }}
             />
@@ -988,5 +846,94 @@ const ModalEditClientes = ({ modalEditClient, setModalEditClient, dataCabecera, 
       <br />
     </Controls.ModalComponent>
   )
-}
+};
+
+const ModalObservacion = ({
+  openModal,
+  setOpenModal,
+  productSelect,
+  setProductSelect,
+  data,
+  setData,
+  handleInputFormChange,
+}) => {
+  const {
+    nameInputFocus,
+    setNameInputFocus,
+    handleInputTeclado,
+    dataForm,
+    setDataForm,
+  } = useFormTeclado(data, true, {
+    name: "[data-products]",
+    table: useRef(null),
+  });
+
+  const textarea = {
+    background: "#EBECFF",
+    border: "none",
+    outline: "none",
+    width: "100%",
+    padding: "15px",
+    fontSize: "18px",
+    fontFamily: "'Roboto', 'Helvetica', 'Arial' sans-serif",
+  }
+
+  const guardarObservacion = () => {
+    setData(dataForm)
+    setOpenModal(false)
+  }
+
+  return (
+    <Controls.ModalComponent
+      handleOpen={openModal}
+      handleClose={() => setOpenModal(false)}
+      maxWidth="xl"
+    >
+      <Grid container>
+        <Grid item xs={12}>
+          <h2 style={{ textAlign: "center" }}>OBSERVACIÓN DE LA ORDEN</h2>
+          <textarea 
+            placeholder="Ingresa aquí alguna observación para la Orden"
+            name="OBSERVACION"
+            value={dataForm.OBSERVACION}
+            onChange={handleInputFormChange}
+            onClick={() => handleInputTeclado("OBSERVACION")}
+            style={textarea}
+          />
+        </Grid>
+
+        <Grid item xs={12}>
+          <Stack
+            spacing={2}
+            direction="row"
+            justifyContent="center"
+            alignItems="center"
+          >
+            <Controls.ButtonComponent
+              title="CANCELAR"
+              className={"button-secondary"}
+              onClick={() => setOpenModal(false)}
+            />
+            <Controls.ButtonComponent
+              title="CONFIRMAR"
+              className={"button-principal"}
+              onClick={guardarObservacion}
+            />
+          </Stack>
+        </Grid>
+      </Grid>
+
+      <br />
+
+      {nameInputFocus && (
+        <TecladoAlfanumerico
+          nameInputFocus={nameInputFocus}
+          setNameInputFocus={setNameInputFocus}
+          form={dataForm}
+          setForm={setDataForm}
+        />
+      )}
+    </Controls.ModalComponent>
+  );
+};
 

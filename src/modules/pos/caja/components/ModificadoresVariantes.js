@@ -28,8 +28,6 @@ export default function ModificadoresVariantes({
   setProductos,
   productSelect,
   setProductSelect,
-  guardarProducto,
-  actualizarProducto,
   dataCabecera
 }) {
   const [form] = useState({ SEARCH_CATEGORY: "" });
@@ -116,7 +114,6 @@ export default function ModificadoresVariantes({
     productos[productSelect.index].OBSERVACION = observacionProducto.OBSERVACION
     const arr = [...productos]
     setProductos(arr)
-    actualizarProducto()
     setProductSelect(null)
     MessageUtil("success", "En hora buena!!", `Se guardó las modificaciones`)
   };
@@ -189,7 +186,6 @@ export default function ModificadoresVariantes({
           setOpenModal={setOpenModal}
           productos={productos}
           setProductos={setProductos}
-          guardarProducto={guardarProducto}
           dataCabecera={dataCabecera}
         />
       )}
@@ -202,7 +198,6 @@ const ModalSearchProduct = ({
   setOpenModal,
   productos,
   setProductos,
-  guardarProducto,
   dataCabecera
 }) => {
   const [form, setForm] = useState({ SEARCH: "" }); // STATE DE INPUTS AL ESCRIBIR
@@ -241,7 +236,6 @@ const ModalSearchProduct = ({
 
   const handleClickSelect = () => {
     setProductos([...productos, dataElementSelect]);
-    guardarProducto(dataElementSelect)
     setOpenModal(false);
   };
 
