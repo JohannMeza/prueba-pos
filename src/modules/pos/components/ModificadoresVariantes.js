@@ -132,7 +132,7 @@ export default function ModificadoresVariantes({
   useEffect(() => {
     getModificadores();
     setModificadorSelect(null)
-  }, [productSelect]);
+  }, [productSelect.ID_PRODUCTO]);
 
   /**
    * Este efecto se activa cuando un modificador es seleecionado 

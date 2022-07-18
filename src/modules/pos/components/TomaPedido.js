@@ -73,17 +73,6 @@ export default function TomaPedido({
 
   const [multiSelectProduct, setMultiSelectProduct] = useState([])
 
-  const handleClickDelete = (e, index) => {
-    e.stopPropagation()
-    let arrProductos = productos.filter((el, i) => i !== index);
-    setProductos(arrProductos);
-    setProductSelect(null)
-  };
-
-  const handleSelectProduct = (el, index) => {
-    setProductSelect({...el, index})
-  }
-
   const addQuantity = () => {
     setOpenTeclado(true);
     setNameInputNumeric("cantidad")
