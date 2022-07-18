@@ -345,7 +345,7 @@ export default function TomaPedido({
                   width: "100%",
                 }}
               >
-                {ICON.PERSON} USER NAME
+                {ICON.PERSON} {dataCabecera.USUARIO_CREACION}
               </Box>
               <Box
                 sx={{
@@ -368,6 +368,7 @@ export default function TomaPedido({
                 }}
               >
                 <small style={{ textAlign: "center" }}>{dataCabecera.FECHA_REGISTRO}</small>
+
               </Box>
             </Stack>
 

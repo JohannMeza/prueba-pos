@@ -12,7 +12,7 @@ export const ProgramarPedidoPage = memo(() => {
 
 
   const handleClickPagar = () => {
-    push(`/pos/delivery/delivery-pagos-pedido`);
+    push(`/pos/salon/pagos-pedido`);
   }
 
   const handleClick = () => {
