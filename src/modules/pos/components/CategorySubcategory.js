@@ -85,7 +85,7 @@ export default function CategorySubcategory({ productos, setProductos, guardarPr
       queryId: 345,
       EndRow: 0,
       StartRow: startRow,
-      params: { ID_SUB_CATEGORIA: idSubCategoria, ID_CANAL_VENTA: dataCabecera.ID_CANAL_VENTA },
+      params: { ID_SUB_CATEGORIA: idSubCategoria, ID_CANAL_VENTA: dataCabecera.ID_CANAL_VENTA, ID_TIENDA: dataCabecera.ID_TIENDA },
       fnOk: (resp) => {
         setLoader(false);
         setListProductos(resp.dataList || [])

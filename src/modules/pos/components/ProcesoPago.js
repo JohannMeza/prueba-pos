@@ -93,7 +93,7 @@ export default function ProcesoPago({ precioPedido, dataCabecera, setIsPagado, i
       url: EnvConstants.GET_FW_FORM_URL_SAVE_BASE(),
       queryId: 368,
       params: {
-        CODIGO: dataProcesoPago.CODIGO || null,
+        CODIGO: dataProcesoPago ? dataProcesoPago.CODIGO : null,
         CONCEPTO: "CONSUMO",
         ID_DOCUMENTO: dataProcesoPago ? dataProcesoPago.ID_DOCUMENTO : 0,
         ID_PEDIDO: dataCabecera.ID_PEDIDO,
@@ -105,7 +105,7 @@ export default function ProcesoPago({ precioPedido, dataCabecera, setIsPagado, i
       },
       fnOk: (resp) => {
         setLoader(false)
-        setIsPagado(!isPagado)
+        setIsPagado(true)
         getDataCabecera()
       }
     });  
@@ -134,8 +134,8 @@ export default function ProcesoPago({ precioPedido, dataCabecera, setIsPagado, i
     calcularPago()
     if (dataCabecera.PEDIDO_PROGRAMADO) {
       setDataCliente(JSON.parse(dataCabecera.PEDIDO_PROGRAMADO)[0])
-      getDocumentoDetalle()
     }
+    getDocumentoDetalle()
   }, [dataCabecera])
 
 

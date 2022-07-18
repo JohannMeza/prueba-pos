@@ -138,10 +138,10 @@ export default function TomaPedido({
 
   const handleClickProduct = (el, index) => {
     if (el.ID_TIPO_PRODUCTO_VENTA === 4) {
-      setComboSelect(true)
       if (el.FLG_ENVIADO) {
         handleMultiSelectProduct(el.ID_PEDIDO_PRODUCTO) 
       } else {
+        setComboSelect(true)
         setProductSelect({...el, index})
       }
     } else {
@@ -185,7 +185,7 @@ export default function TomaPedido({
                       modificador.VARIANTES.map((variante, index) => (
                         <React.Fragment key={index}>
                           <br />
-                          <span>{modificador.NOMBRE_MODIFI} {variante.NOMBRE} {variante.CANTIDAD}</span>
+                          <span>{modificador.NOMBRE_MODIFI} {variante.NOMBRE} {variante.CANTIDAD} <span style={{ color: "#00930f" }}>+S/{variante.PRECIO || 0}</span></span>
                         </React.Fragment>
                       ))}
                   </span>
@@ -345,7 +345,7 @@ export default function TomaPedido({
                   width: "100%",
                 }}
               >
-                {ICON.PERSON} USER NAME USER
+                {ICON.PERSON} USER NAME
               </Box>
               <Box
                 sx={{
@@ -367,7 +367,7 @@ export default function TomaPedido({
                   width: "50%",
                 }}
               >
-                {new Date(dataCabecera.FECHA_REGISTRO).toLocaleTimeString('es-US', { hour: 'numeric', minute: 'numeric', hour12: true })}
+                <small style={{ textAlign: "center" }}>{dataCabecera.FECHA_REGISTRO}</small>
               </Box>
             </Stack>
 
@@ -426,7 +426,7 @@ export default function TomaPedido({
               <Typography variant="subtitle1" component="span" sx={{ padding: "0 15px" }}>SELECCIONA PRODUCTO</Typography>
           </Box>
 
-          <TableContainer sx={{ height: 450 }} className="scrollbar-box">
+          <TableContainer sx={{ height: 430 }} className="scrollbar-box">
             <Table>
               <TableHead>
                 <TableRow>

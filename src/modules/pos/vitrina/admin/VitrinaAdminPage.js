@@ -13,18 +13,34 @@ import IndexLayout from '../../../../framework/layout/dashboard-layout/IndexLayo
 import { List_Filtros } from "../../../../constants/combosConstants";
 import CardPedidoComponent from "../../../../framework/components/form/card/CardPedidoComponent";
 import { MessageUtil } from '../../../../util/MessageUtil';
-
+import FooterComponent from './FooterComponent';
 
 export const VitrinaAdminPage = memo(() => {
     //Con el context accederemos a los permisos o roles, tambien al loader general para cargas
-    const [ form, handleInputChange, reset,setData ] = useForm({ID_TIENDA:0, DESDE: DateUtil.getFirstDate, HASTA: DateUtil.getDateFormat(0), ID_TIENDA_AREA_ALMACEN: 0, ID_ESTADO: 1});
+    const { setLoader } = useContext(Context);
+    const [ form, handleInputChange, reset,setData ] = useForm({ID_TIPO_LISTADO:1, ID_TIPO_FILTRO: 1, DESCRIPCION: ''});
     const [ tienda, setTiendas] = useState([]);
     const [ areas, setAreas] = useState([]);
     const [ estados, setEstados] = useState([]);
     const [ list, setList ] = useState([]);
+    const [ pedido, setPedidos] = useState([]);
     const [ pagination, setPagination ] = useState( { rowsPerPage: 10, page: 0, total: 0 } );
     const [ ambiente, setAmbiente ] = useState(1);
     const { push } = useHistory();
+
+    const searchPedidos = () => {
+        setLoader(true);
+        LoadUtil.loadByQueryId({
+            url: EnvConstants.GET_FW_FORM_URL_LIST_BASE(),
+            queryId: 352,
+            params: {...form},
+            fnOk: (resp) => {               
+                console.log(resp) 
+                setPedidos(resp.dataList);
+                setLoader(false);
+            }
+        });
+    };
 
     const loadTiendas = () => {
         LoadUtil.loadByQueryId({
@@ -86,6 +102,9 @@ export const VitrinaAdminPage = memo(() => {
         searchAreabyTienda(form.ID_TIENDA);
     }, [form.ID_TIENDA]);
 
+    useEffect(() => {   
+        searchPedidos();
+    }, [form.ID_TIPO_LISTADO]);
 
     const tomaPedido = () => {
         localStorage.setItem('id', '');
@@ -129,7 +148,7 @@ export const VitrinaAdminPage = memo(() => {
 
 
     return (
-        <IndexLayout footerBar={footerBar}>
+        <IndexLayout footerBar={<FooterComponent />}>
             <Grid container spacing={2} >
             {/* sx={{ paddingTop: 2, paddingBottom: 2, paddingLeft: 2, display: 'flex', flexDirection: 'column' }} */}
                 <Grid item xs={12} >
@@ -199,7 +218,7 @@ export const VitrinaAdminPage = memo(() => {
                 <Grid item xs={12}>
                 <TableListaPedidos                
                     title = "Ajuste Diario"
-                    data = {list}
+                    data = {pedido}
                 />
                 </Grid>
             </Grid>
@@ -207,16 +226,8 @@ export const VitrinaAdminPage = memo(() => {
     );
 });
 
-const TableListaPedidos = ({title, rowsPerPage, page, total, onChangePage, onChangeRow, filter}) => {
+const TableListaPedidos = ({title, rowsPerPage, page, total, onChangePage, onChangeRow, filter, data}) => {
     const { push } = useHistory();
-
-    const data = [
-        {ID: 1, CORRELATIVO: 'N° 00000000001',COLABORADOR: 'Jhon Molina Gonzales', TIEMPO: '0h 59 min', CANTIDAD_PRODUCTO:'00 Prod.',COMENSALES:'002',MONTO:'S/ 000.00', ID_ESTADO:1},
-        {ID: 2, CORRELATIVO: 'N° 00000000002',COLABORADOR: 'Luis Espino E.', TIEMPO: '2h 00 min', CANTIDAD_PRODUCTO:'02 Prod.',COMENSALES:'010',MONTO:'S/ 250.00',ID_ESTADO:2},
-        {ID: 3, CORRELATIVO: 'N° 00000000003',COLABORADOR: 'Kevin Kevin Kevin', TIEMPO: '0h 30 min', CANTIDAD_PRODUCTO:'03 Prod.',COMENSALES:'001',MONTO:'S/ 105.00',ID_ESTADO:3},
-        {ID: 4, CORRELATIVO: 'N° 00000000004',COLABORADOR: 'Gerson Ocrospoma C.', TIEMPO: '0h 00 min', CANTIDAD_PRODUCTO:'06 Prod.',COMENSALES:'000',MONTO:'S/ 90.00',ID_ESTADO:4}
-    ]
-    
 
     const _new = () => {
         localStorage.setItem('id', '');
@@ -228,19 +239,33 @@ const TableListaPedidos = ({title, rowsPerPage, page, total, onChangePage, onCha
         push(`/almacen/ajuste-diario/ajuste-diario/${id}`);
     };
 
+    const dirigirPedidos = (row) => {
+        if (row.ID_ESTADO === 5) {
+            push(`/pos/vitrina/vitrina-pagos-pedido/${row.ID_PEDIDO}`);
+        }  else {
+            push(`/pos/vitrina/vitrina-toma-pedido/${row.ID_PEDIDO}`);
+        }
+    }
+
 
     return (
-      <Box sx={{ width: '100%' }}>
+      <Box sx={{ width: '100%', overflow: "auto", height: "520px" }} className="scrollbar-box">
         {(data?.length > 0) ? data.map((row,i) => (
-            <Grid spacing={2} sx={{ paddingBottom: 1}}>
+            <Box sx={{ padding: "5px",paddingBottom: 1}} key={i} onClick={() => dirigirPedidos(row)}>
                 <CardPedidoComponent idx={i} row={row}/>
-            </Grid>                                       
+            </Box>                                       
         )) : (
-            <TableRow>
-                <TableCell p={10} colSpan={12} align="center">
-                No existen resultados en la búsqueda realizada
-                </TableCell>
-            </TableRow>
+            <TableContainer>
+                <Table>
+                    <TableBody>
+                        <TableRow>
+                            <TableCell p={10} colSpan={12} align="center">
+                            No existen resultados en la búsqueda realizada
+                            </TableCell>
+                        </TableRow>
+                    </TableBody>
+                </Table>
+            </TableContainer>
             )}
       </Box>
     );

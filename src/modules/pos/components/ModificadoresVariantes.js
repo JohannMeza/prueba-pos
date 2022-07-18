@@ -40,6 +40,8 @@ export default function ModificadoresVariantes({
   const [variantes, setVariantes] = useState([]);
   const [modificadorSelect, setModificadorSelect] = useState(null);
 
+  const [productosKardex, setProductosKardex] = useState([])
+
   // ### REQUESTS
   const getModificadores = () => {
     if (!productSelect.MODIFICADORES || productSelect.MODIFICADORES.length === 0) {
@@ -75,7 +77,8 @@ export default function ModificadoresVariantes({
       queryId: 356,
       params: { 
         ID_CANAL_VENTA: dataCabecera.ID_CANAL_VENTA,
-        ID_PRODUCTO: productSelect.ID_PRODUCTO
+        ID_PRODUCTO: productSelect.ID_PRODUCTO,
+        ID_TIENDA: dataCabecera.ID_TIENDA
       },
       fnOk: (resp) => {
         setLoader(false);
@@ -91,8 +94,9 @@ export default function ModificadoresVariantes({
       queryId: 347,
       EndRow: 0,
       StartRow: 0,
-      params: { ID_MODIFICADOR: modificadorSelect.ID_MODIFICADOR },
+        params: { ID_MODIFICADOR: modificadorSelect.ID_MODIFICADOR, ID_TIENDA: dataCabecera.ID_TIENDA, ID_PRODUCTO: productSelect.ID_PRODUCTO },
       fnOk: (resp) => {
+        console.log(resp)
         setLoader(false);
         setVariantes(resp.dataList);
       },
@@ -109,7 +113,6 @@ export default function ModificadoresVariantes({
   const guardarModificadores = (cant) => {
     let isVariantesObligatorias = modificadores.find(el => (el.VARIANTES_OBLIGATORIAS) && (!el.VARIANTES || el.VARIANTES.length === 0))
     if (isVariantesObligatorias) return MessageUtil("warning", "Recuerda", `${isVariantesObligatorias.NOMBRE_MODIFI} tiene variantes obligatorias`)
-
     productos[productSelect.index].MODIFICADORES = modificadores
     productos[productSelect.index].CANT = cant
     const arr = [...productos]
