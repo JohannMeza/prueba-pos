@@ -96,7 +96,6 @@ export default function ModificadoresVariantes({
       StartRow: 0,
         params: { ID_MODIFICADOR: modificadorSelect.ID_MODIFICADOR, ID_TIENDA: dataCabecera.ID_TIENDA, ID_PRODUCTO: productSelect.ID_PRODUCTO },
       fnOk: (resp) => {
-        console.log(resp)
         setLoader(false);
         setVariantes(resp.dataList);
       },
