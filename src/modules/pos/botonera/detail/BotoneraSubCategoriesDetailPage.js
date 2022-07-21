@@ -51,6 +51,7 @@ const BotoneraSubCategoriesDetailPage = ({
   const [ listSubCategoriesTable, setListSubCategoriesTable ] = useState([]);
   const [ subCategoriesTemporary, setSubCategoriesTemporary ] = useState([]);
   const [ idSubCategorieCanceled, setIdSubCategorieCanceled ] = useState([]);
+  const [ registro, setRegistro ] = useState([]);
   const [ subCategorieSelected, setSubCategorieSelected ] = useState(0);
   const [ pagination, setPagination ] = useState( { rowsPerPage: 10, page: 0, total: 0 } );
 
@@ -147,58 +148,30 @@ const BotoneraSubCategoriesDetailPage = ({
 
   const confirmSubCategories = () => {
     const subCategorieFilter = [];
+    const subCategorieFilterExistente = [];
     
     // Retiramos las subcategorias de "subCategories"
     subCategories.forEach(subcategorie => {
       if(subcategorie?.ID_CATEGORIA !== categorieRow?.ID_CATEGORIA) {
         subCategorieFilter.push({...subcategorie});
+      } else {
+        subCategorieFilterExistente.push({...subcategorie});
       }
     });
 
-    const newCategorieTable = subCategoriesTemporary.map(subcategorie => {
-      return {
-        ...subcategorie,
-        BOTON: 0,
-        CHECK_ORDEN: true
-      }
-    });
+    const newSubCategorieTableA = []
+    subCategorieFilterExistente.forEach(registro => {
+      subCategoriesTemporary.forEach(subcategorie => {
+        if(registro?.ID_SUB_CATEGORIA == subcategorie?.ID_SUB_CATEGORIA) 
+          newSubCategorieTableA.push({...registro});
+      });
+    })
+
+    const newCategorieTable = [...newSubCategorieTableA, ...registro ];   
+
 
     const unionSubCategories = [...subCategorieFilter, ...newCategorieTable ];   
 
-    // const idSubCategorie = [];
-    // const subCategorieFilter = [];
-
-    // const newSubCategorie = subCategories.filter(subcategorie => {
-    //   return { ...subcategorie }
-    // });
-
-    // const newCategorieTable = subCategoriesTemporary.map(subcategorie => {
-    //   return {
-    //     ...subcategorie,
-    //     BOTON: 0,
-    //     CHECK_ORDEN: true
-    //   }
-    // });
-
-    // console.log(newSubCategorie);
-    // console.log(newCategorieTable);
-
-    // const unionSubCategories = [...newSubCategorie, ...newCategorieTable ];
-
-    // // Ingresamos el ID_SUB_CATEGORIA al array "idSubCategorie" para no ingresar repetidos
-    // unionSubCategories.forEach(subcategorie => {
-    //   if(!idSubCategorie.includes(subcategorie.ID_SUB_CATEGORIA))
-    //     idSubCategorie.push(subcategorie.ID_SUB_CATEGORIA);
-    // });
-
-    // // Ingresamos los productos por ID_SUB_CATEGORIA una sola ves si ahi repetidos lo descarta
-    // unionSubCategories.forEach(subcategorie => {
-    //   if(idSubCategorie.includes(subcategorie.ID_SUB_CATEGORIA)) {
-    //     let indice = idSubCategorie.indexOf(subcategorie.ID_SUB_CATEGORIA); // Obtenemos el indice del ID_SUB_CATEGORIA
-    //     subCategorieFilter.push({...subcategorie});
-    //     idSubCategorie.splice(indice, 1); // Retiramos del array el ID_SUB_CATEGORIA
-    //   }
-    // });
 
     setCountSelectedSubCategories(newCategorieTable?.length);
     setSubCategories(unionSubCategories);
@@ -262,6 +235,9 @@ const BotoneraSubCategoriesDetailPage = ({
             setSubCategoriesTemporary={setSubCategoriesTemporary}
             idSubCategorieCanceled={idSubCategorieCanceled}
             setIdSubCategorieCanceled={setIdSubCategorieCanceled}
+            countSelectedSubCategories={countSelectedSubCategories}
+            registro={registro}
+            setRegistro={setRegistro}
           />
           <Stack spacing={1} justifyContent="flex-start" alignItems="center" direction="row" style={{ margin: 'auto', marginTop: '15px', marginBottom: '40px', width: '97%'}} >
             <span style={{ fontWeight: '500', fontSize: '20px' }}>{`(${countSelectedSubCategories === 0 ? '000' : '0' + countSelectedSubCategories})`}</span>
@@ -301,7 +277,10 @@ const TableSubCategories = ({
   subCategoriesTemporary,
   setSubCategoriesTemporary,
   idSubCategorieCanceled,
-  setIdSubCategorieCanceled
+  setIdSubCategorieCanceled,
+  countSelectedSubCategories,
+  registro,
+  setRegistro
 }) => {
   const [ checkAll, setCheckAll ] = useState(false);
   const classes = useStyles();
@@ -321,15 +300,18 @@ const TableSubCategories = ({
     let idSubCAtegoria = new_list[index]['ID_SUB_CATEGORIA'];
 
     if (checked) {
-      // if (countSelectedSubCategories === 9)
-      //   return MessageUtil("warning","Alerta", "No es posible agregar mas subcategorias!");
+      if (countSelectedSubCategories === 9)
+        return MessageUtil("warning","Alerta", "No es posible agregar mas subcategorias!");
 
-      setSubCategoriesTemporary([...subCategoriesTemporary, {...row, CHECK_ORDEN: checked}])
+      setSubCategoriesTemporary([...subCategoriesTemporary, {...row, CHECK_ORDEN: checked, BOTON: 0}]);
+      setRegistro([...registro, {...row, CHECK_ORDEN: checked, BOTON: 0}]);
       setCountSelectedSubCategories(subCategoriesTemporary.length + 1);
     }
     else {
       const subCategoriesSelected = subCategoriesTemporary.filter(categorie => categorie.ID_SUB_CATEGORIA != idSubCAtegoria);
+      const subCategoriesSelectedRegistro = registro.filter(categorie => categorie.ID_SUB_CATEGORIA != idSubCAtegoria);
       setSubCategoriesTemporary(subCategoriesSelected);
+      setRegistro(subCategoriesSelectedRegistro);
       setCountSelectedSubCategories(subCategoriesSelected.length);
     }
     setIdSubCategorieCanceled([...idSubCategorieCanceled, ...idSubCategoriesCanceledSelected]);
