@@ -58,7 +58,7 @@ export default function ProcesoPago({ precioPedido, dataCabecera, setIsPagado, i
   }
 
   const saveTarjeta = (data) => {
-    if (parseInt(data.CONSUMO) === 0) return setTipoPago(null)
+    if (parseFloat(data.CONSUMO) === 0) return setTipoPago(null)
 
     data.TIPO_PAGO = tipoPago
     data.MODO_PAGO = pagoEfectuado
@@ -1072,8 +1072,8 @@ const ModalTarjeta = ({ openModal, setOpenModal, type = "decimal", saveTarjeta }
   }
 
   const handleEnter = () => {
-    if (!form["CONSUMO"]) return alert("Ingresa CONSUMO")
-    if (!form["TARJETA"]) return alert("Ingresa numero de Tarjeta")
+    if (!form["CONSUMO"] || parseFloat(form["CONSUMO"]) === 0.00) return alert("Ingresa CONSUMO")
+    if (!form["TARJETA"] || parseInt(form["TARJETA"]) === 0) return alert("Ingresa numero de Tarjeta")
     setOpenModal(false)
     setMonto(enteredNumber)
     saveTarjeta(form)
@@ -1098,11 +1098,12 @@ const ModalTarjeta = ({ openModal, setOpenModal, type = "decimal", saveTarjeta }
       handleOpen={openModal}
       handleClose={closeModal}
       maxWidth="xs"
-      title={"Ingresa Cantidad"}
+      title={"Ingresa Monto"}
     >
       <Controls.InputComponent 
         value={form.TARJETA}
         type="number"
+        label="Ingresa referencia"
         onClick={() => {
           setTipoPago(null)
           setNameInput("TARJETA")
@@ -1110,7 +1111,7 @@ const ModalTarjeta = ({ openModal, setOpenModal, type = "decimal", saveTarjeta }
         }}
       />
 
-      <br />
+      <br /><br />
 
       <ButtonGroup variant="contained" aria-label="outlined primary button group" sx={{ width: '100%',textAlign: 'center',display: 'flex',flexDirection: 'row',}}>
         <Grid item xs={12} sm={6} md={6} lg={6} xl={6} xxl={6} >
@@ -1141,21 +1142,19 @@ const ModalTarjeta = ({ openModal, setOpenModal, type = "decimal", saveTarjeta }
         </Grid>
       </ButtonGroup>
 
-      <br />
-      
-      <div className="teclado__result">
+      <div className="teclado__result" style={{marginTop: "5px"}}>
         { nameInput === "TARJETA" 
-          ? "Ingresa Número de Tarjeta"
+          ? "S/"+form["CONSUMO"] 
           : tipoPago === 1 
             ? "S/"+form["CONSUMO"] 
             : "S/"+form["PROPINA"]}
       </div>
       
       <div className="teclado__button-def">
-        <div onClick={() => setEnteredNumber("10.00")} >S/. 10</div>
-        <div onClick={() => setEnteredNumber("20.00")} >S/. 20</div>
-        <div onClick={() => setEnteredNumber("50.00")} >S/. 50</div>
-        <div onClick={() => setEnteredNumber("100.00")} >S/. 100</div>
+        <div onClick={() => nameInput !== "TARJETA" && setEnteredNumber("10.00")} >S/. 10</div>
+        <div onClick={() => nameInput !== "TARJETA" && setEnteredNumber("20.00")} >S/. 20</div>
+        <div onClick={() => nameInput !== "TARJETA" && setEnteredNumber("50.00")} >S/. 50</div>
+        <div onClick={() => nameInput !== "TARJETA" && setEnteredNumber("100.00")} >S/. 100</div>
       </div>
 
       <div className='tecladoNumerico'>

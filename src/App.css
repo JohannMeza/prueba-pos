@@ -240,6 +240,12 @@
 .card-gray{
     background-color: #525252;
     color: white;
+  }
+  
+.card-black {
+  background-color: #19191D;
+  color: white;
+
 }
 
 .card-anaranjado{

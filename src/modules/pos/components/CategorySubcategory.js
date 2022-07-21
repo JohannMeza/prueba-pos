@@ -122,7 +122,8 @@ export default function CategorySubcategory({ productos, setProductos, guardarPr
                   sqlQuery: 345, 
                   params: { ID_SUB_CATEGORIA: 0 },
                   select: null,
-                  type: "producto"
+                  type: "producto",
+                  title: "INGRESA PRODUCTO A BUSCAR"
                 })
               }}
             />
@@ -183,7 +184,8 @@ export default function CategorySubcategory({ productos, setProductos, guardarPr
                       sqlQuery: 344, 
                       params: { ID_CATEGORIA: idCategoriaSelect },
                       select: setIdSubCategoriaSelect,
-                      type: "subcategoria"
+                      type: "subcategoria",
+                      title: "INGRESA SUBCATEGORIA A BUSCAR"
                     })
                   }}>
                   VER MÁS
@@ -243,7 +245,8 @@ export default function CategorySubcategory({ productos, setProductos, guardarPr
                     sqlQuery: 345, 
                     params: { ID_SUB_CATEGORIA: idSubCategoriaSelect },
                     select: setProductos,
-                    type: "producto"
+                    type: "producto",
+                    title: "INGRESA PRODUCTO A BUSCAR"
                   })
                 }}>
                   VER MÁS
@@ -303,7 +306,7 @@ const ModalSearchProduct = ({ openModal, setOpenModal, config, productos, setPro
       queryId: sqlQuery,
       EndRow: 0,
       StartRow: 0,
-      params: { ...params, ...dataForm, ID_CANAL_VENTA: dataCabecera.ID_CANAL_VENTA },
+      params: { ...params, ...dataForm, ID_CANAL_VENTA: dataCabecera.ID_CANAL_VENTA, ID_TIENDA: dataCabecera.ID_TIENDA },
       fnOk: (resp) => {
         setLoader(false);
         setListData(resp.dataList)
@@ -336,12 +339,11 @@ const ModalSearchProduct = ({ openModal, setOpenModal, config, productos, setPro
     <Controls.ModalComponent
       handleOpen={openModal}
       handleClose={() => setOpenModal(false)}
-      full
       maxWidth="lg"
     >
       <Grid container spacing={2} direction="row" justifyContent="center">
         <Grid item xs={6}>
-          <Typography variant="subtitle1" sx={{ textAlign: "center" }} component="div">INGRESA PRODUCTO A BUSCAR</Typography>
+          <Typography variant="subtitle1" sx={{ textAlign: "center" }} component="div">{config.title}</Typography>
           {/* <h2 style={{ textAlign: "center" }}>INGRESA PRODUCTO A BUSCAR</h2> */}
           <Controls.InputSearchComponent
             label="Ingresa el texto aquí"

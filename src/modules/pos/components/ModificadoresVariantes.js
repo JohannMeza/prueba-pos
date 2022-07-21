@@ -40,8 +40,6 @@ export default function ModificadoresVariantes({
   const [variantes, setVariantes] = useState([]);
   const [modificadorSelect, setModificadorSelect] = useState(null);
 
-  const [productosKardex, setProductosKardex] = useState([])
-
   // ### REQUESTS
   const getModificadores = () => {
     if (!productSelect.MODIFICADORES || productSelect.MODIFICADORES.length === 0) {
@@ -55,14 +53,18 @@ export default function ModificadoresVariantes({
         fnOk: (resp) => {
           setLoader(false);
 
-          let modificadorSin = {
-            DESCRIPCION_MODIFI: "SIN",
-            ID_MODIFICADOR: 29,
-            INCRE_DISM: "1",
-            NOMBRE_MODIFI: "SIN",
+          if (productSelect.ID_TIPO_PRODUCTO_VENTA === 3) {
+            let modificadorSin = {
+              DESCRIPCION_MODIFI: "SIN",
+              ID_MODIFICADOR: 29,
+              INCRE_DISM: "1",
+              NOMBRE_MODIFI: "SIN",
+            }
+  
+            setModificadores([modificadorSin, ...resp.dataList]);
+          } else {
+            setModificadores(resp.dataList);
           }
-
-          setModificadores([modificadorSin, ...resp.dataList]);
         },
       });
     } else {
@@ -112,6 +114,17 @@ export default function ModificadoresVariantes({
   const guardarModificadores = (cant) => {
     let isVariantesObligatorias = modificadores.find(el => (el.VARIANTES_OBLIGATORIAS) && (!el.VARIANTES || el.VARIANTES.length === 0))
     if (isVariantesObligatorias) return MessageUtil("warning", "Recuerda", `${isVariantesObligatorias.NOMBRE_MODIFI} tiene variantes obligatorias`)
+    let precio_variantes = 0
+
+    modificadores && modificadores.forEach((modificador) => { // calcular elprecio de todas las variantes
+      modificador.VARIANTES && modificador.VARIANTES.forEach((variante) => {
+        if (variante.ID_VARIANTE) {
+          precio_variantes += variante.PRECIO
+        }
+      });
+    });
+    
+    productos[productSelect.index].PRECIO_VARIANTES = precio_variantes
     productos[productSelect.index].MODIFICADORES = modificadores
     productos[productSelect.index].CANT = cant
     const arr = [...productos]
@@ -156,7 +169,7 @@ export default function ModificadoresVariantes({
               name="SEARCH"
               value={form.SEARCH}
               icon={ICON.SEARCH}
-              onClick={() => setOpenModal(true)}
+              onClick={() => dataCabecera.ID_ESTADO !== 7 && setOpenModal(true)}
             />
           </Box>
         </React.Fragment>
@@ -178,6 +191,7 @@ export default function ModificadoresVariantes({
             setProductSelect={setProductSelect}
             getProductosSin={getProductosSin}
             actualizarProducto={actualizarProducto}
+            dataCabecera={dataCabecera}
           />
         )}
       </Paper>
@@ -230,7 +244,7 @@ const ModalSearchProduct = ({
       queryId: 345,
       EndRow: 0,
       StartRow: 0,
-      params: { ...dataForm, ID_SUB_CATEGORIA: "0", ID_CANAL_VENTA: dataCabecera.ID_CANAL_VENTA },
+      params: { ...dataForm, ID_SUB_CATEGORIA: "0", ID_CANAL_VENTA: dataCabecera.ID_CANAL_VENTA, ID_TIENDA: dataCabecera.ID_TIENDA },
       fnOk: (resp) => {
         setLoader(false);
         setListData(resp.dataList);
@@ -256,7 +270,8 @@ const ModalSearchProduct = ({
     >
       <Grid container spacing={2} direction="row" justifyContent="center">
         <Grid item xs={6}>
-          <h2 style={{ textAlign: "center" }}>INGRESA PRODUCTO A BUSCAR</h2>
+          <Typography variant="subtitle1" sx={{ textAlign: "center" }} component="div">INGRESA PRODUCTO A BUSCAR</Typography>
+
           <Controls.InputSearchComponent
             label="Ingresa el texto aquí"
             name="SEARCH"
@@ -273,7 +288,7 @@ const ModalSearchProduct = ({
         <Grid item xs={12}>
           <TableContainer
             ref={tableRef}
-            sx={{ height: 190 }}
+            sx={{ height: 280 }}
             className="scrollbar-box"
           >
             <Table>
@@ -282,7 +297,7 @@ const ModalSearchProduct = ({
                   listData.map((el, index) => (
                     <TableRow key={index}>
                       <TableCell
-                        sx={{ padding: "10px", position: "relative" }}
+                        sx={{ padding: "2PX", position: "relative" }}
                         onClick={() => {
                           setDataElementSelect(el);
                           if (
@@ -368,6 +383,7 @@ const ModificadoresComponent = ({
   setProductSelect,
   getProductosSin,
   actualizarProducto,
+  dataCabecera,
 }) => {
   const styleButton = {
     width: "40px",
@@ -416,7 +432,6 @@ const ModificadoresComponent = ({
   useEffect(() => {
     setCantProduct(productSelect.CANTIDAD || "01")
   }, [productSelect])
-
   return (
     <Box sx={{ height: "79vh", display: "flex", flexDirection: "column", justifyContent: "space-between" }}>
       <Stack direction="row" sx={{ flexWrap: "wrap" }}>
@@ -431,7 +446,7 @@ const ModificadoresComponent = ({
                   : "styleBox styleBoxGrupo"
               }
               key={index}
-              onClick={() => setModificadorSelect(el)}
+              onClick={() => dataCabecera.ID_ESTADO !== 7 && setModificadorSelect(el)}
             >
               {el.NOMBRE_MODIFI}
             </Box>
@@ -530,7 +545,7 @@ const ModificadoresComponent = ({
           <Button
             variant="outlined"
             className="button-principal"
-            onClick={() => guardarModificadores(parseInt(cantProduct))}
+            onClick={() => dataCabecera.ID_ESTADO !== 7 && guardarModificadores(parseInt(cantProduct))}
             // onClick={() => actualizarProducto(productSelect, parseInt(cantProduct))}
           >
             <Stack direction="column" spacing={0}>
@@ -548,6 +563,7 @@ const ModificadoresComponent = ({
           productSelect={productSelect}
           setProductSelect={setProductSelect}
           modificadores={modificadores}
+          dataCabecera={dataCabecera}
         />
       }
     </Box>
@@ -560,6 +576,7 @@ const ModalObservacion = ({
   productSelect,
   setProductSelect,
   modificadores,
+  dataCabecera
 }) => {
   const {data, handleInputFormChange, resetForm} = useFormValidation({ OBSERVACION: productSelect.OBSERVACION || ""}); // STATE DE INPUTS AL ESCRIBIR
   const {
@@ -603,7 +620,7 @@ const ModalObservacion = ({
             name="OBSERVACION"
             value={dataForm.OBSERVACION}
             onChange={handleInputFormChange}
-            onClick={() => handleInputTeclado("OBSERVACION")}
+            onClick={() => dataCabecera.ID_ESTADO !== 7 && handleInputTeclado("OBSERVACION")}
             style={textarea}
           />
         </Grid>

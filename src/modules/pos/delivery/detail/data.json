@@ -1,108 +1,16 @@
-[
-  {
-    "ID_PRODUCTO_COMBO_GRUPO": 3,
-    "NOMBRE_GRUPO": "BEBIDA",
-    "ID_PRODUCTO": 1,
-    "MINIMO_PRODUCTOS": 1,
-    "MAXIMO_PRODUCTOS": 1,
-    "CONFIGURACION_COMBO": [
-      {
-        "ID_PRODUCTO_COMBO_GRUPO": 3,
-        "NOMBRE": "acaramelados",
-        "ID_PRODUCTO": 1,
-        "INDISPENSABLE": true,
-        "ELIMINABLE": true,
-        "AUMENTO_VALOR_COMBO": true,
-        "MODIFICABLE": true,
-        "CANTIDAD_PERMITIDA": 1,
-        "SUB_TOTAL": 150.0,
-        "TOTAL": 180.0,
-        "PRECIO_BASE": 10.0,
-        "INGREDIENTES": false,
-        "MODIFICADORES": "[{\"ID_MODIFICADOR\":28,\"ID_PRODUCTO\":1,\"NOMBRE_MODIFI\":\"Pan\",\"DESCRICPION_MODIFI\":\"1\",\"INCRE_DISM\":true,\"NUMERO_VARIANTES\":4,\"INGRESO_CANT\":false,\"VARIANTES_OBLIGATORIAS\":1,\"VARIANTES\":\"[{\\\"ID_VARIANTE\\\":39,\\\"ID_MODIFICADOR\\\":28,\\\"NOMBRE\\\":\\\"Frances\\\",\\\"INGRESO_CANT\\\":1,\\\"TIPO\\\":\\\"VARIANTE\\\"},{\\\"ID_VARIANTE\\\":49,\\\"ID_MODIFICADOR\\\":28,\\\"NOMBRE\\\":\\\"Ciabatta\\\",\\\"INGRESO_CANT\\\":0,\\\"TIPO\\\":\\\"VARIANTE\\\"},{\\\"ID_VARIANTE\\\":50,\\\"ID_MODIFICADOR\\\":28,\\\"NOMBRE\\\":\\\"Bollo\\\",\\\"INGRESO_CANT\\\":0,\\\"TIPO\\\":\\\"VARIANTE\\\"}]\"},{\"ID_MODIFICADOR\":31,\"ID_PRODUCTO\":1,\"NOMBRE_MODIFI\":\"Sopa\",\"DESCRICPION_MODIFI\":\"Sopa de casa\",\"INCRE_DISM\":true,\"NUMERO_VARIANTES\":5,\"INGRESO_CANT\":true,\"VARIANTES_OBLIGATORIAS\":1,\"VARIANTES\":\"[{\\\"ID_VARIANTE\\\":44,\\\"ID_MODIFICADOR\\\":31,\\\"NOMBRE\\\":\\\"Sopa verde\\\",\\\"INGRESO_CANT\\\":1,\\\"TIPO\\\":\\\"VARIANTE\\\"},{\\\"ID_VARIANTE\\\":45,\\\"ID_MODIFICADOR\\\":31,\\\"NOMBRE\\\":\\\"Sopa verde\\\",\\\"INGRESO_CANT\\\":1,\\\"TIPO\\\":\\\"VARIANTE\\\"},{\\\"ID_VARIANTE\\\":46,\\\"ID_MODIFICADOR\\\":31,\\\"NOMBRE\\\":\\\"Caldo\\\",\\\"INGRESO_CANT\\\":1,\\\"TIPO\\\":\\\"VARIANTE\\\"},{\\\"ID_VARIANTE\\\":47,\\\"ID_MODIFICADOR\\\":31,\\\"NOMBRE\\\":\\\"Menestron\\\",\\\"INGRESO_CANT\\\":1,\\\"TIPO\\\":\\\"VARIANTE\\\"},{\\\"ID_VARIANTE\\\":48,\\\"ID_MODIFICADOR\\\":31,\\\"NOMBRE\\\":\\\"Sopa con agua\\\",\\\"INGRESO_CANT\\\":0,\\\"TIPO\\\":\\\"VARIANTE\\\"}]\"}]",
-        "LIST_INGREDIENTES": "Sin Ingredientes"
-      }
-    ]
-  },
-  {
-    "ID_PRODUCTO_COMBO_GRUPO": 4,
-    "NOMBRE_GRUPO": "SANDWICHE",
-    "ID_PRODUCTO": 1,
-    "MINIMO_PRODUCTOS": 2,
-    "MAXIMO_PRODUCTOS": 4,
-    "CONFIGURACION_COMBO": [
-      {
-        "ID_PRODUCTO_COMBO_GRUPO": 4,
-        "NOMBRE": "aceite de oliva extra virgen mestral x 500ml",
-        "ID_PRODUCTO": 4,
-        "INDISPENSABLE": true,
-        "ELIMINABLE": false,
-        "AUMENTO_VALOR_COMBO": true,
-        "MODIFICABLE": false,
-        "CANTIDAD_PERMITIDA": 1,
-        "SUB_TOTAL": 150.0,
-        "TOTAL": 180.0,
-        "PRECIO_BASE": null,
-        "INGREDIENTES": false,
-        "MODIFICADORES": "Sin Modificadores",
-        "LIST_INGREDIENTES": "Sin Ingredientes"
-      },
-      {
-        "ID_PRODUCTO_COMBO_GRUPO": 4,
-        "NOMBRE": "aceite acaville de oliva extra virgen x 20ml",
-        "ID_PRODUCTO": 2,
-        "INDISPENSABLE": true,
-        "ELIMINABLE": false,
-        "AUMENTO_VALOR_COMBO": true,
-        "MODIFICABLE": true,
-        "CANTIDAD_PERMITIDA": 1,
-        "SUB_TOTAL": 150.0,
-        "TOTAL": 180.0,
-        "PRECIO_BASE": 48.4777,
-        "INGREDIENTES": true,
-        "MODIFICADORES": "[{\"ID_MODIFICADOR\":30,\"ID_PRODUCTO\":2,\"NOMBRE_MODIFI\":\"Helado\",\"DESCRICPION_MODIFI\":\"Helado\",\"INCRE_DISM\":true,\"NUMERO_VARIANTES\":5,\"INGRESO_CANT\":false,\"VARIANTES_OBLIGATORIAS\":0,\"VARIANTES\":\"[{\\\"ID_VARIANTE\\\":43,\\\"ID_MODIFICADOR\\\":30,\\\"NOMBRE\\\":\\\"Helado chocalate\\\",\\\"INGRESO_CANT\\\":1,\\\"TIPO\\\":\\\"VARIANTE\\\"},{\\\"ID_VARIANTE\\\":51,\\\"ID_MODIFICADOR\\\":30,\\\"NOMBRE\\\":\\\"Choco miel\\\",\\\"INGRESO_CANT\\\":0,\\\"TIPO\\\":\\\"VARIANTE\\\"},{\\\"ID_VARIANTE\\\":52,\\\"ID_MODIFICADOR\\\":30,\\\"NOMBRE\\\":\\\"Chocolúcuma\\\",\\\"INGRESO_CANT\\\":0,\\\"TIPO\\\":\\\"VARIANTE\\\"},{\\\"ID_VARIANTE\\\":53,\\\"ID_MODIFICADOR\\\":30,\\\"NOMBRE\\\":\\\"Sin Leche\\\",\\\"INGRESO_CANT\\\":0,\\\"TIPO\\\":\\\"VARIANTE\\\"},{\\\"ID_VARIANTE\\\":57,\\\"ID_MODIFICADOR\\\":30,\\\"NOMBRE\\\":\\\"De fresa\\\",\\\"INGRESO_CANT\\\":0,\\\"TIPO\\\":\\\"VARIANTE\\\"},{\\\"ID_VARIANTE\\\":61,\\\"ID_MODIFICADOR\\\":30,\\\"NOMBRE\\\":\\\"Prueba\\\",\\\"INGRESO_CANT\\\":0,\\\"TIPO\\\":\\\"VARIANTE\\\"}]\"}]",
-        "LIST_INGREDIENTES": "[{\"ID_PRODUCTO_MASTER\":2,\"ID_PRODUCTO\":5,\"NOMBRE\":\"aceite de oliva virgen\",\"CANTIDAD\":3,\"ESTADO\":true,\"ID_CANAL_VENTA\":3,\"TIPO\":\"PRODUCTO\",\"INGRESO_CANT\":0,\"ID_AREA_DESCARGA\":null},{\"ID_PRODUCTO_MASTER\":2,\"ID_PRODUCTO\":6,\"NOMBRE\":\"aceite vegetal\",\"CANTIDAD\":1,\"ESTADO\":true,\"ID_CANAL_VENTA\":3,\"TIPO\":\"PRODUCTO\",\"INGRESO_CANT\":0,\"ID_AREA_DESCARGA\":null}]"
-      },
-      {
-        "ID_PRODUCTO_COMBO_GRUPO": 4,
-        "NOMBRE": "biscotelas",
-        "ID_PRODUCTO": 74,
-        "INDISPENSABLE": true,
-        "ELIMINABLE": false,
-        "AUMENTO_VALOR_COMBO": true,
-        "MODIFICABLE": true,
-        "CANTIDAD_PERMITIDA": 2,
-        "SUB_TOTAL": 150.0,
-        "TOTAL": 180.0,
-        "PRECIO_BASE": null,
-        "INGREDIENTES": false,
-        "MODIFICADORES": null,
-        "LIST_INGREDIENTES": "Sin Ingredientes"
-      },
-      {
-        "ID_PRODUCTO_COMBO_GRUPO": 4,
-        "NOMBRE": "cafe san antonio en grano descafeinado x 250gr",
-        "ID_PRODUCTO": 114,
-        "INDISPENSABLE": true,
-        "ELIMINABLE": false,
-        "AUMENTO_VALOR_COMBO": true,
-        "MODIFICABLE": true,
-        "CANTIDAD_PERMITIDA": 2,
-        "SUB_TOTAL": 150.0,
-        "TOTAL": 180.0,
-        "PRECIO_BASE": null,
-        "INGREDIENTES": false,
-        "MODIFICADORES": null,
-        "LIST_INGREDIENTES": "Sin Ingredientes"
-      }
-    ]
-  },
-  {
-    "ID_PRODUCTO_COMBO_GRUPO": 5,
-    "NOMBRE_GRUPO": "POSTRE",
-    "ID_PRODUCTO": 1,
-    "MINIMO_PRODUCTOS": null,
-    "MAXIMO_PRODUCTOS": null,
-    "CONFIGURACION_COMBO": null
+{
+  "QueryId": 363,
+  "Params": {
+    "ID_PEDIDO": "34",
+    "ID_PEDIDO_PRODUCTO": "113",
+    "INGREDIENTES": [],
+    "MODIFICADORES": [],
+    "SIN": [],
+    "VARIANTES": [],
+    "CANTIDAD": "6",
+    "OBSERVACION": "",
+    "TOTAL": "0",
+    "id_user": "8",
+    "AUTH_USERNAME": "u_salon"
   }
-]
+}

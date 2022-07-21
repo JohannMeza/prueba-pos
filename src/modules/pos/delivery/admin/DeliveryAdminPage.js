@@ -148,7 +148,9 @@ const TableListaPedidos = ({title, rowsPerPage, page, total, onChangePage, onCha
     const dirigirPedidos = (row) => {
         if (row.ID_ESTADO === 5) {
             push(`/pos/delivery/delivery-pagos-pedido/${row.ID_PEDIDO}`);
-        }  else {
+        }  else if (row.ID_ESTADO === 7) {
+            push(`/pos/delivery/delivery-pedido-anulado/${row.ID_PEDIDO}`);
+        } else {
             push(`/pos/delivery/delivery-toma-pedido/${row.ID_PEDIDO}`);
         }
     }

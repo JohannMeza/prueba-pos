@@ -1,0 +1,1327 @@
+import React, { memo, useRef, useEffect, useState, useContext } from "react";
+import {
+  Box,
+  Grid,
+  Paper,
+  Stack,
+  TableContainer,
+  Table,
+  TableRow,
+  TableBody,
+  TableCell,
+  TableHead,
+  Typography,
+  Button,
+} from "@mui/material";
+import IndexLayout from "../../../../framework/layout/dashboard-layout/IndexLayout";
+import TomaPedidoAnulado from "../../components/TomaPedidoAnulado";
+import ModificadoresVariantes from "../../components/ModificadoresVariantes";
+import FooterComponent from "../admin/FooterComponent";
+import { ICON } from "../../../../framework/components/form/icons/Icons";
+import { useHistory } from "react-router";
+import { LoadUtil } from "../../../../framework/util/LoadUtil";
+import { MessageUtil } from "../../../../util/MessageUtil";
+import { EnvConstants } from "../../../../EnvConstants";
+import { Context } from "../../../../framework/layout/ContainerLayout";
+import { useParams } from "react-router-dom";
+import Controls from "../../../../framework/components/Controls";
+import TecladoAlfanumerico from "../../components/TecladoAlfanumerico";
+import { useFormTeclado } from "../../../../hooks/useFormTeclado";
+import { useFormValidation } from "../../../../hooks/useFormValidation";
+import TecladoNumerico from "../../components/TecladoNumerico";
+
+export const PedidoAnuladoPage = memo(() => {
+  const [productos, setProductos] = useState([]);
+  const [productSelect, setProductSelect] = useState(null);
+  const [dataCabecera, setDataCabecera] = useState({});
+  const { push } = useHistory();
+  const { setLoader } = useContext(Context);
+  const { id } = useParams();
+  const [precioPedido, setPrecioPedido] = useState({ SUBTOTAL: 0, TOTAL: 0 });
+  const [isSend, setIsSend] = useState(null);
+
+  // VARIABLES DE COMBO
+  const [comboSelect, setComboSelect] = useState(null);
+  const [isGrupoSelect, setIsGrupoSelect] = useState(null);
+  const [comboProductSelect, setComboProductSelect] = useState(null);
+  const [listProductsSelect, setListProductsSelect] = useState([]);
+  const [listModificadores, setListModificadores] = useState([]);
+  const [listVariantes, setListVariantes] = useState([]);
+  const [todosProductos, setTodosProductos] = useState([])
+  const [precioCombo, setPrecioCombo] = useState({ TOTAL_COMBO: 0, TOTAL_ORDEN: 0 });
+  const [cantidadProductsCombo, setCantidadProductsCombo] = useState([])
+
+  const [modificadorSelect, setModificadorSelect] = useState(null);
+
+  const toggleDrawer = (newOpen) => () => {
+    push("/pos/delivery/delivery-admin");
+  };
+
+  const headerBar = (
+    <Stack
+      spacing={2}
+      justifyContent="center"
+      alignItems="center"
+      direction="row"
+    >
+      <Box
+        sx={{
+          width: "58px",
+          height: "40px",
+          borderRadius: "10px",
+          textAlign: "center",
+          alignItems: "center",
+          pt: 1,
+          backgroundColor: "white",
+          color: "#00011F",
+        }}
+        onClick={toggleDrawer(false)}
+      >
+        {" "}
+        {ICON.BACK}{" "}
+      </Box>
+      <Box sx={{ textTransform: "uppercase" }}>
+        {dataCabecera.NOMBRE_CANAL_VENTA}
+      </Box>
+    </Stack>
+  );
+
+  const getDataCabecera = () => {
+    setLoader(true);
+    LoadUtil.loadByQueryId({
+      url: EnvConstants.GET_FW_FORM_URL_LIST_BASE(),
+      queryId: 351,
+      params: { ID_PEDIDO: id },
+      fnOk: (resp) => {
+        setDataCabecera({ ...resp.dataObject });
+        setPrecioPedido(JSON.parse(resp.dataObject.TOTAL_PEDIDO)[0] || []);
+        getProductos(resp.dataObject.ID_CANAL_VENTA, resp.dataObject.ID_TIENDA);
+        delete dataCabecera.PRODUCTOS;
+        setLoader(false);
+      },
+    });
+  };
+
+  const getProductos = (idCanalVenta = dataCabecera.ID_CANAL_VENTA, idTienda = dataCabecera.ID_TIENDA) => {
+    setLoader(true);
+    LoadUtil.loadByQueryId({
+      url: EnvConstants.GET_FW_FORM_URL_LIST_BASE(),
+      queryId: 369,
+      params: { ID_PEDIDO: id, ID_CANAL_VENTA: idCanalVenta, ID_TIENDA: idTienda, ID_ESTADO: 7 },
+      fnOk: (resp) => {
+        setProductos(resp.dataList || []);
+        setIsSend(
+          Array.from(resp.dataList, (el) => el.FLG_ENVIADO === true).includes(
+            false
+          )
+            ? false
+            : true
+        );
+        setLoader(false);
+      },
+    });
+  };
+
+  const eliminarMultiProductos = (multiProductos, eliminacionMotivo) => {
+    let arrProductosDelete = [];
+    multiProductos.forEach(
+      (el, index) => (arrProductosDelete[index] = { ID_PEDIDO_PRODUCTO: el })
+    );
+    setLoader(true);
+    LoadUtil.loadByQueryId({
+      url: EnvConstants.GET_FW_FORM_URL_SAVE_BASE(),
+      queryId: 360,
+      params: {
+        ID_PRODUCTOS: arrProductosDelete,
+        ID_PEDIDO: multiProductos.length === 0 ? dataCabecera.ID_PEDIDO : null,
+      },
+      fnOk: (resp) => {
+        getProductos();
+        setLoader(false);
+        MessageUtil("success", "En hora buena!!", resp.message);
+      },
+    });
+  };
+
+  const guardarProducto = (product) => {
+    let saveProduct = {
+      ID_PEDIDO: dataCabecera.ID_PEDIDO,
+      ID_DETALLE: 0,
+      ID_PRODUCTO: product.ID_PRODUCTO,
+      NOMBRE: product.NOMBRE,
+      CANTIDAD: product.CANT || 1,
+      PRECIO: product.PRECIO || "00",
+      ONSERVACION: product.OBSERVACION || "",
+      ID_TIPO_PRODUCTO: 1,
+      MODIFICADORES: product.MODIFICADORES,
+    };
+
+    setLoader(true);
+    LoadUtil.loadByQueryId({
+      url: EnvConstants.GET_FW_FORM_URL_SAVE_BASE(),
+      queryId: 354,
+      params: { ...saveProduct },
+      fnOk: (resp) => {
+        getDataCabecera();
+        setLoader(false);
+        MessageUtil("success", "En hora buena!!", resp.message);
+      },
+    });
+  };
+
+  const actualizarProducto = (
+    product = productos[productSelect.index],
+    cantidad = null,
+  ) => {
+    let variantes = [];
+    let modificadores = [];
+    let SIN = [];
+    let subtotal = 0;
+
+
+
+    product.MODIFICADORES &&
+      product.MODIFICADORES.forEach((modificador) => {
+        if (!modificador.CANTIDAD) return;
+
+        modificador.ID_PRODUCTO = product.ID_PRODUCTO;
+        if (modificador.INCRE_DISM !== "1") modificadores.push(modificador);
+
+        modificador.VARIANTES.forEach((variante) => {
+          variante.ID_MODIFICADOR = modificador.ID_MODIFICADOR;
+          variante.CANTIDAD = modificador.CANTIDAD[variante.ID_VARIANTE];
+          variante.ID_PRODUCTO_PADRE = product.ID_PRODUCTO;
+          variante.PRODUCTOS_COMPOSION_VARIANTE = variante.COMPOSICION_VARIANTE ? JSON.parse(variante.COMPOSICION_VARIANTE) : null;
+          variante.ID_VARIANTE ? variantes.push(variante) : SIN.push(variante);
+          subtotal += (variante.PRECIO * variante.CANTIDAD)
+        });
+      });
+
+    let updateProduct = {
+      ID_PEDIDO: dataCabecera.ID_PEDIDO,
+      ID_PEDIDO_PRODUCTO: product.ID_PEDIDO_PRODUCTO,
+      INGREDIENTES: product.CONFIGURACION_VENTA
+        ? JSON.parse(product.CONFIGURACION_VENTA)
+        : [],
+      MODIFICADORES: modificadores,
+      SIN: SIN,
+      VARIANTES: variantes,
+      CANTIDAD: cantidad || parseInt(product.CANT) || 1,
+      OBSERVACION: product.OBSERVACION || "",
+      TOTAL: subtotal * cantidad || parseInt(product.CANT) || 1,
+      SUBTOTAL: subtotal,
+    };
+
+    // console.log(JSON.stringify(updateProduct))
+    console.log(updateProduct)
+
+    // setLoader(true);
+    // LoadUtil.loadByQueryId({
+    //   url: EnvConstants.GET_FW_FORM_URL_SAVE_BASE(),
+    //   queryId: 363,
+    //   params: { ...updateProduct },
+    //   fnOk: (resp) => {
+    //     getProductos();
+    //     setProductSelect(null);
+    //     setLoader(false);
+    //     MessageUtil("success", "En hora buena!!", resp.message);
+    //   },
+    // });
+  };
+
+  const desagruparProductos = (beforeProducts, productsDesagrupados) => {
+    setLoader(true);
+    LoadUtil.loadByQueryId({
+      url: EnvConstants.GET_FW_FORM_URL_SAVE_BASE(),
+      queryId: 364,
+      params: {
+        ID_PEDIDO: dataCabecera.ID_PEDIDO,
+        ID_PEDIDO_PRODUCTO: beforeProducts.ID_PEDIDO_PRODUCTO,
+        PRODUCTOS_DESAGRUPADOS: productsDesagrupados,
+      },
+      fnOk: (resp) => {
+        getProductos();
+        setLoader(false);
+      },
+    });
+  };
+
+  const updateCanalVenta = (canal) => {
+    setLoader(true);
+    LoadUtil.loadByQueryId({
+      url: EnvConstants.GET_FW_FORM_URL_SAVE_BASE(),
+      queryId: 357,
+      params: {
+        ID_PEDIDO: dataCabecera.ID_PEDIDO,
+        ID_CANAL_VENTA: canal,
+      },
+      fnOk: (resp) => {
+        setLoader(false);
+        if (resp.error) {
+          let { type, title, message } = JSON.parse(resp.error);
+          return MessageUtil(type, title, message);
+        }
+
+        getDataCabecera();
+        MessageUtil("success", "En Hora Buena!!!", resp.message);
+      },
+    });
+  };
+
+  const sendProductos = () => {
+    setLoader(true);
+    LoadUtil.loadByQueryId({
+      url: EnvConstants.GET_FW_FORM_URL_SAVE_BASE(),
+      queryId: 358,
+      params: { ID_PEDIDO: dataCabecera.ID_PEDIDO },
+      fnOk: (resp) => {
+        setLoader(false);
+        getProductos();
+        setProductSelect(null);
+        MessageUtil("success", "En Hora Buena!!!", resp.message);
+      },
+    });
+  };
+
+  const actualizarEstadoPedido = (idEstadoPedido) => {
+    setLoader(true);
+    LoadUtil.loadByQueryId({
+      url: EnvConstants.GET_FW_FORM_URL_SAVE_BASE(),
+      queryId: 362,
+      params: {
+        ID_PEDIDO: dataCabecera.ID_PEDIDO,
+        ID_ESTADO_PEDIDO: idEstadoPedido,
+      },
+      fnOk: (resp) => {
+        setLoader(false);
+        MessageUtil("success", "En Hora Buena!!!", resp.message);
+      },
+    });
+  };
+
+  const aplicarDescuento = (descuento = 15) => {
+    LoadUtil.loadByQueryId({
+      url: EnvConstants.GET_FW_FORM_URL_SAVE_BASE(),
+      queryId: 361,
+      params: { ID_PEDIDO: dataCabecera.ID_PEDIDO, DESCUENTO: descuento / 100 },
+      fnOk: (resp) => {
+        setLoader(false);
+        MessageUtil("success", "En hora buena!!", resp.message);
+        getProductos();
+      },
+    });
+  };
+
+  const pagarPedido = () => {
+    push(`/pos/delivery/delivery-pagos-pedido/${dataCabecera.ID_PEDIDO}`);
+  };
+
+  // LOGICA DEL COMBO
+  const validarIngresoCantidad = (el, cant = 0, listProducts = listProductsSelect) => {
+
+    if (listProductsSelect.length === 0) return true;
+    let arrCantProducts = Array.from(listProducts, el => parseInt(el.CANT) || 1);
+    let sumaCantProducts = arrCantProducts.reduce((accumulator, curr) => accumulator + curr) + cant - 1;
+    if (sumaCantProducts > productSelect.MAXIMO_UNIDADES_COMBO) {
+      alert("Cantidad maxima alcanzada");
+      return false;
+    }
+
+    if (el.CANTIDAD_PERMITIDA < cant) {
+      alert("Cantidad permitida por producto alcanzada");
+      return false;
+    }
+
+    return true;
+  }
+
+  const validarIngresoCombo = (el) => {
+    if (productSelect.MAXIMO_UNIDADES_COMBO <= listProductsSelect.length) {
+      alert("Cantidad maxima de productos") 
+      return false;
+    }
+    
+    let arrProductsValid = listProductsSelect.filter(product => product.ID_PRODUCTO_COMBO_GRUPO === el.ID_PRODUCTO_COMBO_GRUPO && product.ID_PRODUCTO === el.ID_PRODUCTO)
+    if (el.CANTIDAD_PERMITIDA <= arrProductsValid.length) {
+      alert("Cantidad permitida alcanzada") 
+      return false
+    } 
+
+    return true;
+  }
+
+  const salirCombo = () => {
+    setComboSelect(false);
+    setComboProductSelect(null);
+    setListProductsSelect([]);
+    setIsGrupoSelect(false);
+    setModificadorSelect(null);
+    setProductSelect(null);
+    setPrecioCombo({ TOTAL_COMBO: 0, TOTAL_ORDEN: 0 })
+  };
+  
+  const guardarCombo = () => {
+    salirCombo()
+  }
+
+  const agregarComboModificadores = (el) => {
+    if (el.INGREDIENTES) {
+      let modificadorSin = {
+        DESCRIPCION_MODIFI: "SIN",
+        ID_MODIFICADOR: 29,
+        INCRE_DISM: "1",
+        NOMBRE_MODIFI: "SIN",
+        INGRESO_CANT: 0,
+        VARIANTES: el.LIST_INGREDIENTES ? JSON.parse(el.LIST_INGREDIENTES) : [],
+      };
+      setListModificadores([modificadorSin, ...JSON.parse(el.MODIFICADORES)]);
+    } else {
+      setListModificadores(JSON.parse(el.MODIFICADORES));
+    }
+  };
+
+  const handleClickModificador = (el) => {
+    setModificadorSelect(el);
+    setListVariantes(
+      typeof el.VARIANTES === "string" ? JSON.parse(el.VARIANTES) : el.VARIANTES
+    );
+  };
+
+  const cambiarProducto = (el, index) => {
+    setComboProductSelect({ ...el, index });
+    if (el && el.MODIFICABLE && el.TIPO_PRODUCTO_VENTA !== "Combo") {
+      setIsGrupoSelect(true);
+      if (el.TIPO_PRODUCTO_VENTA === "Decarga por Receta") {
+        if (typeof el.MODIFICADORES !== "string") {
+          setListModificadores(el.MODIFICADORES);
+        } else {
+          let modificadorSin = {
+            DESCRIPCION_MODIFI: "SIN",
+            ID_MODIFICADOR: 29,
+            INCRE_DISM: "1",
+            NOMBRE_MODIFI: "SIN",
+            VARIANTES: el.LIST_INGREDIENTES ? JSON.parse(el.LIST_INGREDIENTES) : [],
+          }
+
+          let arrModifi = typeof el.MODIFICADORES === "string" ? JSON.parse(el.MODIFICADORES) : el.MODIFICADORES || []
+          let arrModifiWithSin = [modificadorSin, ...arrModifi]
+          setListModificadores(arrModifiWithSin);
+        }
+        
+      } else {
+        setListModificadores(typeof el.MODIFICADORES === "string" ? JSON.parse(el.MODIFICADORES) : el.MODIFICADORES || []);
+      }
+
+    } else {
+      setIsGrupoSelect(false);
+    }
+  };
+
+  const agregarProductos = (el) => {
+    if (validarIngresoCombo(el)) {
+      el.SUB_TOTAL = el.PRECIO_BASE
+      el.TOTAL = el.PRECIO_BASE
+      let producClick = [...listProductsSelect, el]
+      if (validarIngresoCantidad(el, undefined, producClick)) {
+        let hash = {};
+        let arrPruductoAñadidos = producClick.filter(product => product.ID_PRODUCTO_COMBO_GRUPO === el.ID_PRODUCTO_COMBO_GRUPO)
+        let arrProductosIguales = Array.from(arrPruductoAñadidos, el => el.ID_PRODUCTO);
+        let arrProductosUnique = arrProductosIguales.filter(el => hash[el] ? false : hash[el] = true);
+        if (el.MINIMO_PRODUCTOS < arrProductosUnique.length) return alert(`Solo puedes agregar ${el.MINIMO_PRODUCTOS} tipos de productos`)
+    
+        setComboProductSelect(el);
+    
+        let arrPrecio = Array.from(producClick, el => el.TOTAL)
+        let precioTotal = arrPrecio.reduce((accumulator, curr) => accumulator + curr);
+        setPrecioCombo({
+          TOTAL_COMBO: precioTotal,
+          TOTAL_ORDEN: precioTotal + productSelect.TOTAL
+        })
+    
+        if (el.MODIFICABLE) {
+          agregarComboModificadores(el);
+          setListProductsSelect(JSON.parse(JSON.stringify(producClick)));
+        } else {
+          setListProductsSelect(JSON.parse(JSON.stringify(producClick)));
+        }
+      }
+    }
+  };
+
+  useEffect(() => {
+    
+    getDataCabecera();
+  }, []);
+
+  useEffect(() => {
+    if (!productSelect) return
+    setPrecioCombo({
+      ...precioCombo,
+      TOTAL_ORDEN: productSelect.TOTAL
+    })
+    
+  }, [productSelect]);
+
+  useEffect(() => {
+    if (productSelect && productSelect.ID_TIPO_PRODUCTO_VENTA === 4 && typeof productSelect.CONFIGURACION_VENTA === "string") {
+      const arrConfigVenta = JSON.parse(productSelect.CONFIGURACION_VENTA)
+      let arrProductos = Array.from(arrConfigVenta.map(element => element), el => el.CONFIGURACION_COMBO)
+      let arrSoloProductos = [];
+      arrProductos.forEach(element => (element) && element.forEach(el => arrSoloProductos.push(el)))
+      setTodosProductos(arrSoloProductos)
+    }
+  }, [productSelect]);
+
+  return (
+    <IndexLayout
+      footerBar={<FooterComponent idPedido={dataCabecera.ID_PEDIDO} />}
+      headerBar={headerBar}
+    >
+      <Grid container spacing={1} sx={{ height: "85vh" }}>
+        {comboSelect ? (
+          <TomaPedidoCombo
+            listProductsSelect={listProductsSelect}
+            setListProductsSelect={setListProductsSelect}
+            productSelect={productSelect}
+            setProductSelect={setProductSelect}
+            comboProductSelect={comboProductSelect}
+            setComboProductSelect={setComboProductSelect}
+            salirCombo={salirCombo}
+            cambiarProducto={cambiarProducto}
+            guardarCombo={guardarCombo}
+            precioCombo={precioCombo}
+            validarIngresoCantidad={validarIngresoCantidad}
+          />
+        ) : (
+          <TomaPedidoAnulado
+            productos={productos}
+            setProductos={setProductos}
+            // --- PRODUCTO SELECCIONADO
+            productSelect={productSelect}
+            setProductSelect={setProductSelect}
+            // --- PRODUCTO SELECCIONADO
+            // --- COMBO SELECCIONADO
+            comboSelect={comboSelect}
+            setComboSelect={setComboSelect}
+            // --- COMBO SELECCIONADO
+            actualizarProducto={actualizarProducto}
+            dataCabecera={dataCabecera}
+            updateCanalVenta={updateCanalVenta}
+            sendProductos={sendProductos}
+            eliminarMultiProductos={eliminarMultiProductos}
+            precioPedido={precioPedido}
+            aplicarDescuento={aplicarDescuento}
+            actualizarEstadoPedido={actualizarEstadoPedido}
+            isSend={isSend}
+            pagarPedido={pagarPedido}
+            desagruparProductos={desagruparProductos}
+          />
+        )}
+
+        {comboSelect ? (
+          // PRODUCTO CON COMBO
+          <>
+            {isGrupoSelect ? (
+              <ComboModifiVariComponent
+                comboProductSelect={comboProductSelect}
+                setComboProductSelect={setComboProductSelect}
+                listModificadores={listModificadores}
+                setListModificadores={setListModificadores}
+                listVariantes={listVariantes}
+                handleClickModificador={handleClickModificador}
+                modificadorSelect={modificadorSelect}
+                setModificadorSelect={setModificadorSelect}
+                setIsGrupoSelect={setIsGrupoSelect}
+                listProductsSelect={listProductsSelect}
+                setListProductsSelect={setListProductsSelect}
+                agregarProductos={agregarProductos}
+                dataCabecera={dataCabecera}
+                todosProductos={todosProductos}
+              />
+            ) : (
+              <></>
+            )}
+          </>
+        ) : (
+          // PRODUCTO CON DESCARGA O SIN DESCARGAR
+          <>
+            {productSelect ? (
+              <ModificadoresVariantes
+                productos={productos}
+                setProductos={setProductos}
+                productSelect={productSelect}
+                setProductSelect={setProductSelect}
+                guardarProducto={guardarProducto}
+                actualizarProducto={actualizarProducto}
+                dataCabecera={dataCabecera}
+              />
+            ) : (
+              <></>
+            )}
+          </>
+        )}
+      </Grid>
+    </IndexLayout>
+  );
+});
+
+const ComboComponent = ({
+  productSelect,
+  comboProductSelect,
+  setComboProductSelect,
+  setListProductsSelect,
+  listProductsSelect,
+  agregarComboModificadores,
+  dataCabecera,
+  agregarProductos,
+  todosProductos
+}) => {
+  const [grupoProduct, setGrupoProduct] = useState(
+    productSelect.CONFIGURACION_VENTA
+      ? JSON.parse(productSelect.CONFIGURACION_VENTA)
+      : []
+  );
+  const [productsGrupo, setProductsGrupo] = useState([]);
+  const [openModal, setOpenModal] = useState(null)
+
+  const grupoSelect = (group) => {
+    setProductsGrupo(group);
+  };
+
+  return (
+    <Grid item xs={6}>
+      <Paper sx={{ display: "flex", flexDirection: "column" }}>
+        <React.Fragment>
+          <Box>
+            <Controls.InputSearchComponent
+              label="Ingresa Texto de Búsqueda"
+              name="SEARCH_CATEGORY"
+              icon={ICON.SEARCH}
+              onClick={() => setOpenModal(true)}
+            />
+          </Box>
+          {/* CATEGORIA */}
+          <Box>
+            <Box className="box-content-grupo-combo">
+              {grupoProduct.map((el, index) => (
+                <Box
+                  className={"styleBox styleBoxGrupo"}
+                  key={index}
+                  onClick={() => grupoSelect(el)}
+                >
+                  {el.NOMBRE_GRUPO}
+                </Box>
+              ))}
+            </Box>
+          </Box>
+          <hr style={{ width: "100%" }} />
+          {/* PRODUCTOS */}
+          <Box>
+            <Box className="box-content-productos-combo">
+              {productsGrupo.CONFIGURACION_COMBO && productsGrupo.CONFIGURACION_COMBO.map((el, index) => (
+                <Box
+                  className="styleBox styleBoxSubGrupo"
+                  key={index}
+                  onClick={() => agregarProductos({
+                    ...el, 
+                    MAXIMO_PRODUCTOS: productsGrupo.MAXIMO_PRODUCTOS, 
+                    MINIMO_PRODUCTOS: productsGrupo.MINIMO_PRODUCTOS
+                  })}
+                >
+                  {el.NOMBRE}
+                </Box>
+              ))}
+            </Box>
+          </Box>
+        </React.Fragment>
+      </Paper>
+    </Grid>
+  );
+};
+
+const TomaPedidoCombo = ({
+  listProductsSelect,
+  setListProductsSelect,
+  productSelect,
+  setProductSelect,
+  comboProductSelect,
+  setComboProductSelect,
+  salirCombo,
+  cambiarProducto,
+  guardarCombo,
+  precioCombo,
+  validarIngresoCantidad,
+}) => {
+  const [modalObservaciones, setModalObservaciones] = useState(false);
+  const [openTeclado, setOpenTeclado] = useState(false);
+  const [nameInputNumeric, setNameInputNumeric] = useState('');
+  const [form, setForm] = useState({ cantidad: 0 }); 
+
+  const addQuantity = () => {
+    setOpenTeclado(true);
+    setNameInputNumeric("cantidad")
+  }
+
+  useEffect(() => {
+    if (form.cantidad === 0 || form.cantidad === '0') return
+    
+    if (validarIngresoCantidad(comboProductSelect, form.cantidad, listProductsSelect)) {
+      let newCant = form.cantidad;
+  
+      const productsAddQuantity = listProductsSelect.map((product, index) => {
+        if(index === comboProductSelect.index) 
+          return { ...product, CANT: newCant, TOTAL: newCant * product.SUB_TOTAL }
+         else 
+          return { ...product }
+      })
+  
+      let objComboSelect = { ...comboProductSelect, CANT: newCant }
+  
+      setListProductsSelect(JSON.parse(JSON.stringify(productsAddQuantity)));
+      setComboProductSelect(JSON.parse(JSON.stringify(objComboSelect)))
+      setForm({ cantidad: 0, desagrupar: 0})
+    } else {
+      setForm({ cantidad: 0 })
+    }
+  }, [form.cantidad]); 
+
+  return (
+    <Grid item xs={6}>
+      <Paper sx={{ display: "flex", flexDirection: "column", height: "100%" }}>
+        <React.Fragment>
+          <Stack direction="column" sx={{ height: "100%" }}>
+            <Box
+              sx={{ display: "block css-bg-celeste" }}
+              className="css-bg-celeste"
+            >
+              <Typography
+                variant="subtitle1"
+                component="div"
+                sx={{ padding: "0 15px", textAlign: "center" }}
+              >
+                {productSelect.NOMBRE}
+              </Typography>
+            </Box>
+
+            <Controls.ButtonComponent
+              icon={productSelect.OBSERVACION ? ICON.ASSIGNMENT : ICON.ADD}
+              title={productSelect.OBSERVACION ? "OBSERVACIÓN" : "AÑADIR OBSERVACIÓN"}
+              className={productSelect.OBSERVACION ? "button-secondary" : "button-blue"}
+              onClick={() => setModalObservaciones(true)}
+            />
+
+            <TableContainer
+              sx={{ height: "100%", maxHeight: 450 }}
+              className="scrollbar-box"
+            >
+              <Table>
+                <TableHead>
+                  <TableRow>
+                    <TableCell sx={{ padding: "5px 16px", width: "20px" }}>
+                      Cant.
+                    </TableCell>
+                    <TableCell sx={{ padding: "5px 16px", width: "160px" }}>
+                      Productos
+                    </TableCell>
+                    <TableCell sx={{ padding: "5px 16px" }}>Subtotal</TableCell>
+                    <TableCell sx={{ padding: "5px 16px" }}>Total</TableCell>
+                  </TableRow>
+                </TableHead>
+                <TableBody>
+                  {listProductsSelect && listProductsSelect.length > 0 ? (
+                    listProductsSelect.map((el, index) => (
+                      <React.Fragment key={index}>
+                        <TableRow onClick={() => cambiarProducto(el, index)}>
+                          <TableCell sx={{ padding: "5px 16px" }}>
+                            <span
+                              style={{
+                                background: "#EBECFF",
+                                padding: "8px 10px",
+                                borderRadius: "5px",
+                              }}
+                              onClick={addQuantity}
+                            >
+                              {el.CANT || "1"}
+                            </span>
+                          </TableCell>
+                          <TableCell sx={{ padding: "5px 16px", width: "120px" }}>
+                            {el.NOMBRE}
+                            {(el.MODIFICADORES && typeof el.MODIFICADORES !== "string") &&
+                              el.MODIFICADORES.map((modificador, index) => (
+                                <React.Fragment key={index}>
+                                  <span key={index}>
+                                    {modificador.VARIANTES_SELECT &&
+                                      modificador.VARIANTES_SELECT.map((variante, index) => (
+                                        <React.Fragment key={index}>
+                                          <br />
+                                          <span>{modificador.NOMBRE_MODIFI} {variante.NOMBRE}</span>
+                                        </React.Fragment>
+                                      ))}
+                                  </span>
+                                </React.Fragment>
+                              ))}
+                            <Typography variant="subtitle2" component="div" sx={{ display: "flex", gap: "3px", alignItems: "center" }} className="css-font-blue-light">{el.OBSERVACION && ICON.INFO}{el.OBSERVACION}</Typography>
+                          </TableCell>
+                          <TableCell sx={{ padding: "5px 16px" }}>
+                            S/{el.SUB_TOTAL || 0}
+                          </TableCell>
+                          <TableCell sx={{ padding: "5px 16px" }}>
+                            <Stack direction="row" spacing={2} alignItems="center">
+                              <span>S/{el.TOTAL || el.PRECIO_BASE || 0}</span>
+                              {
+                                el.ELIMINABLE &&
+                                <Controls.ButtonIconComponent
+                                  icon={ICON.DELETE}
+                                  title="Eliminar"
+                                />
+                              }
+                            </Stack>
+                          </TableCell>
+                        </TableRow>
+                      </React.Fragment>
+                    ))
+                  ) : (
+                    <TableRow>
+                      <TableCell
+                        align="center"
+                        colSpan={4}
+                        sx={{ padding: "5px 16px" }}
+                      >
+                        Selecciona los productos que deseen tus clientes
+                      </TableCell>
+                    </TableRow>
+                  )}
+                </TableBody>
+              </Table>
+            </TableContainer>
+
+            <Stack direction="column">
+              <Typography
+                variant="h6"
+                component="div"
+                style={{ textAlign: "right", margin: "0px", paddingRight: 3 }}
+              >
+                Unidades Ingresadas ({listProductsSelect.length}) de ({productSelect.MAXIMO_UNIDADES_COMBO})
+              </Typography>
+              <Typography
+                variant="h6"
+                component="div"
+                style={{ textAlign: "right", margin: "0px", paddingRight: 3 }}
+                className="css-bg-stock css-font-blue"
+              >
+                TOTAL COMBO: S/{precioCombo.TOTAL_COMBO}
+              </Typography>
+              <Typography
+                variant="h6"
+                component="div"
+                style={{ textAlign: "right", margin: "0px", paddingRight: 3 }}
+              >
+                TOTAL ORDEN: S/{precioCombo.TOTAL_ORDEN}
+              </Typography>
+            </Stack>
+          </Stack>
+
+          <Stack
+            spacing={2}
+            direction="row"
+            justifyContent="space-between"
+            alignItems="center"
+          >
+            <Controls.ButtonComponent
+              title="VOLVER"
+              icon={ICON.BACK}
+              className={"button-secondary"}
+              onClick={salirCombo}
+            />
+            <Controls.ButtonComponent
+              title="LISTO"
+              icon={ICON.CHECK}
+              className={"button-principal"}
+              onClick={guardarCombo}
+            />
+          </Stack>
+        </React.Fragment>
+      </Paper>
+
+      {openTeclado &&
+      <TecladoNumerico 
+        openModalTecladoNumerico={openTeclado}
+        setOpenModalTecladoNumerico={setOpenTeclado}
+        formNumeric={form}
+        setFormNumeric={setForm}
+        nameInputNumeric={nameInputNumeric}
+        setNameInputNumeric={setNameInputNumeric}
+      />}
+
+      {modalObservaciones && 
+        <ModalObservacion 
+          openModal={modalObservaciones}
+          setOpenModal={setModalObservaciones} 
+          productSelect={productSelect}
+          setProductSelect={setProductSelect}
+        />
+      }
+    </Grid>
+  );
+};
+
+const ModalObservacion = ({
+  openModal,
+  setOpenModal,
+  productSelect,
+  setProductSelect,
+}) => {
+  const {data, handleInputFormChange, resetForm} = useFormValidation({ OBSERVACION: productSelect.OBSERVACION || ""}); // STATE DE INPUTS AL ESCRIBIR
+  const {
+    nameInputFocus,
+    setNameInputFocus,
+    handleInputTeclado,
+    dataForm,
+    setDataForm,
+  } = useFormTeclado(data, true, {
+    name: "[data-products]",
+    table: useRef(null),
+  });
+
+  const textarea = {
+    background: "#EBECFF",
+    border: "none",
+    outline: "none",
+    width: "100%",
+    padding: "15px",
+    fontSize: "18px",
+    fontFamily: "'Roboto', 'Helvetica', 'Arial' sans-serif",
+  }
+
+  const guardarObservacion = () => {
+    setProductSelect({...productSelect, ...dataForm })
+    resetForm()
+    setOpenModal(false)
+  }
+
+  return (
+    <Controls.ModalComponent
+      handleOpen={openModal}
+      handleClose={() => setOpenModal(false)}
+      maxWidth="xl"
+    >
+      <Grid container>
+        <Grid item xs={12}>
+          <h2 style={{ textAlign: "center" }}>OBSERVACIÓN DE LA ORDEN</h2>
+          <textarea 
+            placeholder="Ingresa aquí alguna observación para la Orden"
+            name="OBSERVACION"
+            value={dataForm.OBSERVACION}
+            onChange={handleInputFormChange}
+            onClick={() => handleInputTeclado("OBSERVACION")}
+            style={textarea}
+          />
+        </Grid>
+
+        <Grid item xs={12}>
+          <Stack
+            spacing={2}
+            direction="row"
+            justifyContent="center"
+            alignItems="center"
+          >
+            <Controls.ButtonComponent
+              title="CANCELAR"
+              className={"button-secondary"}
+              onClick={() => {
+                setOpenModal(false)
+                resetForm()
+              }}
+            />
+            <Controls.ButtonComponent
+              title="CONFIRMAR"
+              className={"button-principal"}
+            />
+          </Stack>
+        </Grid>
+      </Grid>
+    </Controls.ModalComponent>
+  );
+};
+
+const ComboModifiVariComponent = ({
+  comboProductSelect,
+  setComboProductSelect,
+  listModificadores,
+  setListModificadores,
+  listVariantes,
+  handleClickModificador,
+  modificadorSelect,
+  setModificadorSelect,
+  setIsGrupoSelect,
+  listProductsSelect,
+  setListProductsSelect,
+  agregarProductos,
+  dataCabecera,
+  todosProductos,
+}) => {
+  const [form] = useState({ SEARCH_CATEGORY: "" });
+  const [listVariantesSelect, setListVariantesSelect] = useState(
+    modificadorSelect ? modificadorSelect.ALL_VARIANTES || [] : []
+  );
+  const [varianteSelect, setVarianteSelect] = useState(null);
+  const [cantidad, setCantidad] = useState(
+    modificadorSelect ? modificadorSelect.CANTIDAD || [] : []
+  );
+  const [cantidadIngresada, setCantidadIngresada] = useState(0);
+  const [cantProduct, setCantProduct] = useState(comboProductSelect.CANT || "1") 
+
+  const [openModal, setOpenModal] = useState(null)
+  const [config, setConfig] = useState({ 
+    sqlQuery: null,
+    params: {}
+  })
+  const handleClickModal = (values) => {
+    setConfig(values)
+  }
+
+  const returnIdBoton = (el = varianteSelect) => el.ID_VARIANTE || el.ID_PRODUCTO;
+  const sumValues = (obj) => Object.values(obj).reduce((a, b) => a + b) || 0;
+
+  const agregarVariante = () => {
+    if (modificadorSelect.NUMERO_VARIANTES <= listVariantesSelect.length)
+      return;
+    setListVariantesSelect([...listVariantesSelect, varianteSelect]);
+  };
+
+  const quitarVariante = () => {
+    if (listVariantesSelect.length <= 0) return;
+    const arrVariantesRestantes = listVariantesSelect.filter(
+      (el) => returnIdBoton() !== returnIdBoton(el)
+    );
+    const arrVariantesQuitar = listVariantesSelect.filter(
+      (el) => returnIdBoton() === returnIdBoton(el)
+    );
+    arrVariantesQuitar.splice(0, 1);
+    setListVariantesSelect([...arrVariantesRestantes, ...arrVariantesQuitar]);
+  };
+
+  const sumarDuplicados = () => {
+    listVariantes = Array.from(listVariantesSelect, (el) => returnIdBoton(el));
+    let cant = listVariantes.reduce(
+      (prev, cur) => ((prev[cur] = prev[cur] + 1 || 1), prev),
+      {}
+    );
+    setCantidad(cant);
+  };
+
+  const requiereIngresoCant = () => {
+    if (varianteSelect && varianteSelect.INGRESO_CANT === 0) {
+      if (
+        listVariantesSelect.findIndex(
+          (el) => returnIdBoton(el) === returnIdBoton()
+        ) === -1
+      ) {
+        agregarVariante();
+      } else {
+        let arrVariantes = listVariantesSelect.filter(
+          (el) => returnIdBoton(el) !== returnIdBoton()
+        );
+        setListVariantesSelect(arrVariantes);
+      }
+    }
+  };
+
+  // ACCIONES
+
+  const cantOperation = (value, isOperation) => {
+    if (cantProduct <= 1 && !isOperation) return
+    let cant = null;
+
+    if (value) {
+      cant = parseInt(cantProduct) + value
+      setCantProduct(cant)
+    }
+    
+    let longString = cant.toString().length;
+    let result = longString === 1 ? `0${cant.toString()}` : cant.toString();
+    setCantProduct(result || "01");
+  }
+
+  const guardarVariantes = () => {
+    let hash = {};
+    let arrVariantesUnique = listVariantesSelect.filter((el) =>
+      hash[returnIdBoton(el)] ? false : (hash[returnIdBoton(el)] = true)
+    );
+    let indice = listModificadores.findIndex(
+      (el) => el.ID_MODIFICADOR === modificadorSelect.ID_MODIFICADOR
+    );
+
+    let objModificador = listModificadores[indice];
+    objModificador.VARIANTES_SELECT = arrVariantesUnique;
+    objModificador.ALL_VARIANTES = listVariantesSelect;
+    objModificador.CANTIDAD = cantidad;
+    objModificador.CANT_INGRESADA = Object.entries(cantidad).length !== 0 ? sumValues(cantidad) : 0;
+
+    listModificadores[indice] = JSON.parse(JSON.stringify(objModificador));
+    setVarianteSelect(null);
+    setModificadorSelect(null);
+  };
+
+  const guardarModificadores = () => {
+    if (!listModificadores) return
+    let indice = comboProductSelect.index;
+    let subtotal = 0;
+
+    listModificadores &&
+    listModificadores.forEach((modificador) => {
+      modificador.VARIANTES_SELECT && modificador.VARIANTES_SELECT.forEach((variante) => {
+          subtotal += (variante.PRECIO * modificador.CANTIDAD[variante.ID_VARIANTE])
+        });
+      });
+
+
+    listProductsSelect[indice].MODIFICADORES = JSON.parse(JSON.stringify(listModificadores));
+    listProductsSelect[indice].OBSERVACION = comboProductSelect.OBSERVACION;
+    listProductsSelect[indice].CANT = cantProduct;
+    listProductsSelect[indice].SUB_TOTAL = subtotal
+    listProductsSelect[indice].TOTAL = parseInt(cantProduct) * subtotal
+    setListProductsSelect([...listProductsSelect])
+  };
+
+  const descartarModificador = () => {
+    setIsGrupoSelect(false);
+  };
+
+  const volverVariante = () => {
+    setModificadorSelect(null);
+    setListVariantesSelect([]);
+    setVarianteSelect(null);
+    setCantidad([]);
+    setCantidadIngresada(0);
+  };
+
+  useEffect(() => {
+    if (modificadorSelect) {
+      setCantidadIngresada(listVariantesSelect.length);
+      sumarDuplicados();
+    }
+  }, [listVariantesSelect]);
+
+  useEffect(() => {
+    if (modificadorSelect) {
+      requiereIngresoCant();
+      sumarDuplicados();
+    }
+  }, [varianteSelect]);
+
+  useEffect(() => {
+    if (modificadorSelect) {
+      setCantidad(modificadorSelect.CANTIDAD);
+      setListVariantesSelect(modificadorSelect.ALL_VARIANTES || []);
+    }
+  }, [modificadorSelect]);
+
+  useEffect(() => {
+    setCantProduct(comboProductSelect.CANT || "1")
+  }, [comboProductSelect.CANT]);
+
+  return (
+    <Grid item xs={6}>
+      <Paper sx={{ display: "flex", flexDirection: "column" }}>
+        <React.Fragment>
+          <Box>
+            <Controls.InputSearchComponent
+              label="Ingresa Texto de Búsqueda"
+              name="SEARCH"
+              value={form.SEARCH}
+              icon={ICON.SEARCH}
+              onClick={() => {
+                setOpenModal(true)
+                handleClickModal({ 
+                  sqlQuery: 345, 
+                  params: { ID_SUB_CATEGORIA: 0 },
+                  select: null,
+                  type: "producto"
+                })
+              }}
+            />
+          </Box>
+        </React.Fragment>
+
+        {modificadorSelect ? (
+          <></>
+        ) : (
+          <ModificadoresComponent
+            comboProductSelect={comboProductSelect}
+            setComboProductSelect={setComboProductSelect}
+            listModificadores={listModificadores}
+            handleClickModificador={handleClickModificador}
+            descartarModificador={descartarModificador}
+            guardarModificadores={guardarModificadores}
+            cantOperation={cantOperation}
+            cantProduct={cantProduct}
+          />
+        )}
+      </Paper>
+    </Grid>
+  );
+};
+
+const ModificadoresComponent = ({
+  comboProductSelect,
+  setComboProductSelect,
+  listModificadores,
+  handleClickModificador,
+  descartarModificador,
+  guardarModificadores,
+  cantOperation,
+  cantProduct,
+}) => {
+  const styleButton = {
+    width: "40px",
+    height: "40px",
+    display: "flex",
+    justifyContent: "center",
+    alignItems: "center",
+    cursor: "pointer",
+    "&:active": {
+      transform: "scale(1.2)",
+    },
+  };
+
+  const [modalObservaciones, setModalObservaciones] = useState(false);
+  
+  return (
+    <Box
+      sx={{
+        height: "79vh",
+        display: "flex",
+        flexDirection: "column",
+        justifyContent: "space-between",
+      }}
+    >
+      <Stack direction="row" sx={{ flexWrap: "wrap" }}>
+        {listModificadores.map((el, index) => (
+          <Box
+            key={index}
+            className={
+              el.VARIANTES_SELECT && el.VARIANTES_SELECT.length > 0
+                ? "styleBox card-azul"
+                : "styleBox styleBoxGrupo"
+            }
+          >
+            {el.NOMBRE_MODIFI}
+          </Box>
+        ))}
+      </Stack>
+
+      <Box>
+        <Grid container>
+          <Grid item xs={12}>
+            <Stack direction="row" spacing={1} alignItems="center">
+              <Stack
+                direction="row"
+                alignItems="center"
+                sx={{
+                  height: "40px",
+                  boxShadow: "0 4px 4px 0 #00000035",
+                }}
+              >
+                <Box className="css-bg-celeste" sx={styleButton} onClick={() => cantOperation(-1, false)}>
+                  {ICON.MINUS}
+                </Box>
+                <Box sx={styleButton}>{cantProduct}</Box>
+                <Box className="css-bg-celeste" sx={styleButton} onClick={() => cantOperation(1, true)}>
+                  {ICON.ADD}
+                </Box>
+              </Stack>
+
+              <Box>
+                <Typography
+                  variant="body2"
+                  component="div"
+                  className="css-bg-celeste"
+                  sx={{
+                    width: "100%",
+                    borderRadius: "10px",
+                    padding: "10px",
+                  }}
+                >
+                  {comboProductSelect.NOMBRE}{" "}
+                  {listModificadores.map((modificador, index) => (
+                    <span key={index}>
+                      <br />
+                      {modificador.VARIANTES_SELECT &&
+                        modificador.VARIANTES_SELECT.map((el, index) => (
+                          <span key={index}>
+                            {modificador.NOMBRE_MODIFI} {el.NOMBRE},{" "}
+                          </span>
+                        ))}
+                    </span>
+                  ))}
+                </Typography>
+              </Box>
+            </Stack>
+          </Grid>
+
+          <Grid item xs={12}>
+            <Stack direction="row" alignItems="center" spacing={1}>
+              {ICON.INFO}
+              <Typography
+                variant="body1"
+                component="span"
+                className="css-font-blue"
+              >
+                Observaciones de Pedido
+              </Typography>
+            </Stack>
+          </Grid>
+
+          <Grid item xs={12}>
+            <Typography
+              variant="body1"
+              component="p"
+              className="css-bg-celeste"
+              onClick={() => setModalObservaciones(true)}
+              sx={{
+                padding: "10px",
+                textAlign: "center",
+              }}
+            >
+              {comboProductSelect.OBSERVACION || "Sin Observaciones"}
+            </Typography>
+          </Grid>
+        </Grid>
+        <br />
+        <Stack direction="row" spacing={2} justifyContent="center">
+          <Button
+            variant="outlined"
+            className="button-danger"
+            onClick={descartarModificador}
+          >
+            <Stack direction="column" spacing={0}>
+              <span>{ICON.CLOSE}</span>
+              <span>Descartar</span>
+            </Stack>
+          </Button>
+
+          <Button
+            variant="outlined"
+            className="button-principal"
+            onClick={guardarModificadores}
+          >
+            <Stack direction="column" spacing={0}>
+              <span>{ICON.CHECK}</span>
+              <span>Guardar</span>
+            </Stack>
+          </Button>
+        </Stack>
+      </Box>
+
+      {modalObservaciones && 
+        <ModalObservacion 
+          openModal={modalObservaciones}
+          setOpenModal={setModalObservaciones} 
+          productSelect={comboProductSelect}
+          setProductSelect={setComboProductSelect}
+        />
+      }
+    </Box>
+  );
+};

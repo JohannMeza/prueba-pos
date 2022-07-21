@@ -43,6 +43,7 @@ export const ProgramarPedidoPage = memo(() => {
         queryId: 351,
         params: { ID_PEDIDO: id },
         fnOk: (resp) => {
+          setLoader(false)
           setDataCabecera({ ...resp.dataObject })
           setPrecioPedido(JSON.parse(resp.dataObject.TOTAL_PEDIDO)[0] || [])
           getProductos(resp.dataObject.ID_CANAL_VENTA)
@@ -58,9 +59,9 @@ export const ProgramarPedidoPage = memo(() => {
         queryId: 369,
         params: { ID_PEDIDO: id, ID_CANAL_VENTA: idCanalVenta },
         fnOk: (resp) => {
+          setLoader(false)
           setProductos(resp.dataList || [])
           setIsSend(Array.from(resp.dataList, el => el.FLG_ENVIADO === true).includes(false) ? false : true)
-          setLoader(false)
         }
     });  
   }

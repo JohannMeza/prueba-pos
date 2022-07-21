@@ -39,6 +39,9 @@ const dataDescuento = [
   { nombre: "Nombre del descuento, Nombre del descuento", dsct: "S/. 0000%" },
 ];
 
+const formatMoney = (number) => {
+  return parseFloat(number || 0).toFixed(2)
+}
 
 export default function TomaPedido({
   productos,
@@ -182,17 +185,17 @@ export default function TomaPedido({
               ))}
             <Typography variant="subtitle2" component="div" sx={{ display: "flex", gap: "3px", alignItems: "center" }} className="css-font-blue-light">{el.OBSERVACION && ICON.INFO}{el.OBSERVACION}</Typography>
           </TableCell>
-          <TableCell sx={{ padding: "5px 16px" }}>S/{el.SUB_TOTAL}</TableCell>
+          <TableCell sx={{ padding: "5px 16px" }}>S/{formatMoney(el.SUB_TOTAL)}</TableCell>
           <TableCell sx={{ padding: "5px 16px" }}>
             <Stack direction="row" alignItems="center" spacing={2}>
               { 
-              el.TOTAL !== el.PRECIO_BASE 
+              el.PRECIO_BASE && parseFloat(el.TOTAL) !== parseFloat(el.PRECIO_BASE)
               ? 
                 <Box>
-                  <Typography variant="subtitle2" component="div" sx={{ textDecoration: "line-through" }}>S/{el.PRECIO_BASE}</Typography>
-                  <Typography variant="subtitle2" component="div" sx={{ color: "red" }}>S/{el.TOTAL}</Typography>
+                  <Typography variant="subtitle2" component="div" sx={{ textDecoration: "line-through" }}>S/{formatMoney(el.PRECIO_BASE)}</Typography>
+                  <Typography variant="subtitle2" component="div" sx={{ color: "red" }}>S/{formatMoney(el.TOTAL)}</Typography>
                 </Box>
-              : <Typography variant="subtitle2" component="div">S/{el.TOTAL}</Typography>
+              : <Typography variant="subtitle2" component="div">S/{formatMoney(el.TOTAL)}</Typography>
               }
 
               {el.FLG_ENVIADO ? (
@@ -260,8 +263,8 @@ export default function TomaPedido({
                     <Box>Nombre del Producto</Box>
                   </Box>
                   <Stack direction="row" spacing={2}>
-                    <Typography variant="subtitle2" component="span">S/{el.SUB_TOTAL}</Typography>
-                    <Typography variant="subtitle2" component="div">S/{el.PRECIO_BASE}</Typography>
+                    <Typography variant="subtitle2" component="span">S/{formatMoney(el.SUB_TOTAL)}</Typography>
+                    <Typography variant="subtitle2" component="div">S/{formatMoney(el.TOTAL)}</Typography>
                   </Stack>
                 </Stack>
               </Box>
@@ -372,26 +375,31 @@ export default function TomaPedido({
               >
                 {ICON.PERSON} {dataCabecera.NOMBRE_CANAL_VENTA}
               </Box>
-              {/* <Box
-                sx={{
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                  width: "100%",
-                }}
-              >
-                {ICON.PERSON} 01 Hr 30 min
-              </Box>
-              <Box
-                sx={{
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                  width: "100%",
-                }}
-              >
-                {ICON.PERSON} N° 1025551154
-              </Box> */}
+              {
+                dataCabecera.NOMBRE_CANAL_VENTA === "Salon" &&
+                <>
+                  <Box
+                    sx={{
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "center",
+                      width: "100%",
+                    }}
+                  >
+                    {ICON.PERSON} 01 Hr 30 min
+                  </Box>
+                  <Box
+                    sx={{
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "center",
+                      width: "100%",
+                    }}
+                  >
+                    {ICON.PERSON} N° 1025551154
+                  </Box>
+                </>
+              }
               <Box
                 sx={{
                   display: "flex",
@@ -458,7 +466,7 @@ export default function TomaPedido({
             alignItems="center"
             sx={{ paddingRight: 3, background: "#EBECFF" }}
           >
-            <h2 style={{ margin: "0px" }}>TOTAL: S/{precioPedido.TOTAL || 0}</h2>
+            <h2 style={{ margin: "0px" }}>TOTAL: S/{formatMoney(precioPedido.TOTAL) || 0}</h2>
           </Stack>
 
           <Stack
@@ -490,9 +498,7 @@ export default function TomaPedido({
               </Stack>
             </Button>
 
-            <Button variant="outlined" onClick={() => {
-              productos.length === 0 ? alert("No tienes productos guardados para elimnarlos") : setOpenModalDelete(true)
-            }}>
+            <Button variant="outlined" onClick={() => setOpenModalDelete(true)}>
               <Stack direction="column" spacing={0}>
                 <span>{ICON.DELETE}</span>
                 <span>ELIMINAR</span>
@@ -795,7 +801,7 @@ const ModalDSCT = ({ openModal, setOpenModal, aplicarDescuento }) => {
 
         <Grid item xs={12}>
           <TableContainer
-            sx={{ height: 200 }}
+            sx={{ height: 280 }}
             ref={tableRef}
             className="scrollbar-box"
           >
@@ -805,7 +811,7 @@ const ModalDSCT = ({ openModal, setOpenModal, aplicarDescuento }) => {
                   dataDescuento.map((el, index) => (
                     <TableRow key={index}>
                       <TableCell
-                        sx={{ padding: "10px 0", position: "relative" }}
+                        sx={{ padding: "2px 0", position: "relative" }}
                       >
                         <Stack
                           direction="row"
@@ -890,7 +896,6 @@ const ModalDSCT = ({ openModal, setOpenModal, aplicarDescuento }) => {
 const ModalDelete = ({ openModalDelete, setOpenModalDelete, multiSelectProduct, setMultiSelectProduct, eliminarMultiProductos }) => {
   const [openModalMotivo, setOpenModalMotivo] = useState();
   const handleModalMotivo = () => {
-    // setOpenModalDelete(false)
     setOpenModalMotivo(true);
   };
 

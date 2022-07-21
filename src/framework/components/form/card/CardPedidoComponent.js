@@ -17,7 +17,6 @@ import Chip from '@mui/material/Chip';
 const CardPedidoComponent = memo(({idx,row}) => {
   const theme = useTheme();
 
-
   return (
     <>
     <Card key={`${row?.ID}_${idx}`} sx={{display: "flex", flexDirection: "column", borderRadius: '0.9rem'}} elevation={6}> 
@@ -25,15 +24,20 @@ const CardPedidoComponent = memo(({idx,row}) => {
         
         <Grid item xs={1} sm={1} md={1} lg={1} xl={1} xxl={1} alignSelf="center" textAlign="center"
         sx={{paddingTop:6,paddingBottom:4,marginBottom:'-2rem'}}
-        className={(row.ID_ESTADO == 2 
-        ? 'card-azul' 
-        : row.ID_ESTADO == 3 
+        className={(
+          row.ID_ESTADO === 2 
+          ? 'card-azul' 
+          : row.ID_ESTADO === 3 
           ? 'card-gray' 
-          : row.ID_ESTADO == 8 
-            ? 'card-anaranjado' 
-            :  row.ID_ESTADO === 5 
-              ? "card-gray"
-              : "" )}>        
+          : row.ID_ESTADO === 8 
+          ? 'card-anaranjado' 
+          :  row.ID_ESTADO === 5 
+          ? "card-gray"
+          : row.ID_ESTADO === 7
+          ? "card-black"
+          : ""
+        )}
+        >
           <Typography           
           sx={{
             height:'100%', 

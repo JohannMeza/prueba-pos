@@ -372,26 +372,31 @@ export default function TomaPedido({
               >
                 {ICON.PERSON} {dataCabecera.NOMBRE_CANAL_VENTA}
               </Box>
-              {/* <Box
-                sx={{
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                  width: "100%",
-                }}
-              >
-                {ICON.PERSON} 01 Hr 30 min
-              </Box>
-              <Box
-                sx={{
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                  width: "100%",
-                }}
-              >
-                {ICON.PERSON} N° 1025551154
-              </Box> */}
+              {
+                dataCabecera.NOMBRE_CANAL_VENTA === "Salon" &&
+                <>
+                  <Box
+                    sx={{
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "center",
+                      width: "100%",
+                    }}
+                  >
+                    {ICON.PERSON} 01 Hr 30 min
+                  </Box>
+                  <Box
+                    sx={{
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "center",
+                      width: "100%",
+                    }}
+                  >
+                    {ICON.PERSON} N° 1025551154
+                  </Box>
+                </>
+              }
               <Box
                 sx={{
                   display: "flex",

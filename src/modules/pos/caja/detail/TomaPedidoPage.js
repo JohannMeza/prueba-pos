@@ -55,7 +55,7 @@ export const TomaPedidoPage = memo(() => {
   const [modificadorSelect, setModificadorSelect] = useState(null);
 
   const toggleDrawer = (newOpen) => () => {
-    push("/pos/delivery/delivery-admin");
+    push("/pos/caja/caja-pedido");
   };
 
   const headerBar = (
