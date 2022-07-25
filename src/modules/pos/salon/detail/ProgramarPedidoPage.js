@@ -4,7 +4,7 @@ import { Grid } from "@mui/material";
 import IndexLayout from "../../../../framework/layout/dashboard-layout/IndexLayout";
 import TomaPedido from "../../components/TomaPedido";
 import FechaEntregaPedido from "../../components/FechaEntregaPedido";
-import FooterComponent from "../admin/FooterComponent";
+import { FooterComponent } from "../admin/FooterComponent";
 
 export const ProgramarPedidoPage = memo(() => {
   const [isSave, setIsSave] = useState(null);

@@ -20,6 +20,7 @@ import { UserUtil } from '../../../../util/UserUtil';
 import { KeyNumeric } from '../../../../framework/components/keys/numeric/KeyNumeric';
 import CardPedidoComponent from "../../../../framework/components/form/card/CardPedidoComponent";
 import { MessageUtil } from '../../../../util/MessageUtil';
+import { FooterComponent } from './FooterComponent';
 
 export const SalonAdminPage = memo((props) => {
     const { setLoader } = useContext(Context);
@@ -56,9 +57,11 @@ export const SalonAdminPage = memo((props) => {
         LoadUtil.loadByQueryId({
             url: EnvConstants.GET_FW_FORM_URL_LIST_BASE(),
             queryId: 315,
-            params: {ID_TIENDA: 3},
             fnOk: (resp) => {
-                setListPisos(resp.dataList)
+                console.log('list',resp?.dataList)
+                setListPisos(resp?.dataList || [])
+                setPiso(resp?.dataList[0]?.ID_PISO || 0)
+                loadAmbientesByPiso(resp?.dataList[0]?.ID_PISO || 0)
             }
         });  
     }
@@ -112,23 +115,6 @@ export const SalonAdminPage = memo((props) => {
         });
     };
 
-    const nuevoPedido = () => {
-        setLoader(true)
-        LoadUtil.loadByQueryId({
-          url: EnvConstants.GET_FW_FORM_URL_SAVE_BASE(),
-          queryId: 350,
-          params: {
-            ID_PEDIDO: null,
-            ID_CANAL_VENTA: 1,
-          },
-          fnOk: (resp) => {
-            setLoader(false)
-            MessageUtil("success", "En hora buena!!", resp.message)
-            push(`/pos/salon/pedido/${resp.dataObject.ID_PEDIDO}`)
-          }
-        });  
-      }
-
     const asignarMesa = (param) => {
         if(!param.ESTADO){
             setOpenTeclado(true);
@@ -146,28 +132,9 @@ export const SalonAdminPage = memo((props) => {
         <Box>  CERRAR MESAS </Box>
     </Stack>;
 
-    const footerBar = 
-    <Stack spacing={1} justifyContent="flex-start" alignItems="center" direction="row">
-        <Box sx={{width: '85%'}}>
-            <Stack spacing={1} justifyContent="flex-start" alignItems="center" direction="row" sx={{p:1, overflowX: 'auto'}}>
-                <Box sx={{minWidth: '155px', minHeight: '35px', border: 1, borderColor: 'white', textAlign: 'center', alignItems: 'center', cursor: 'pointer'}}> <Typography sx={{marginTop: '5px'}}> OPCION 1 </Typography> </Box> 
-                <Box sx={{minWidth: '155px', minHeight: '35px', border: 1, borderColor: 'white', textAlign: 'center', alignItems: 'center', cursor: 'pointer'}}> <Typography sx={{marginTop: '5px'}}> OPCION 2 </Typography> </Box>
-                <Box sx={{minWidth: '155px', minHeight: '35px', border: 1, borderColor: 'white', textAlign: 'center', alignItems: 'center', cursor: 'pointer'}}> <Typography sx={{marginTop: '5px'}}> OPCION 3 </Typography> </Box>
-                <Box sx={{minWidth: '155px', minHeight: '35px', border: 1, borderColor: 'white', textAlign: 'center', alignItems: 'center', cursor: 'pointer'}}> <Typography sx={{marginTop: '5px'}}> OPCION 4 </Typography> </Box>
-            </Stack>
-        </Box>
-        <Box sx={{width: '15%'}}>
-            <Stack spacing={1} justifyContent="flex-start" alignItems="center" direction="row" sx={{p:1}}>
-                <Box sx={{width: '155px', height: '35px', border: 1, backgroundColor: 'white', color: '#00011F', textAlign: 'center', alignItems: 'center', cursor: 'pointer'}} onClick={nuevoPedido}> 
-                    <Typography sx={{marginTop: '5px'}}> NUEVO PEDIDO </Typography> 
-                </Box>
-            </Stack>
-        </Box>
-    </Stack>;
-
 
     return (
-        <IndexLayout headerBar={(open) && headerBar} footerBar={(pedido.length > 0) && (!open) && footerBar}>
+        <IndexLayout headerBar={(open) && headerBar} footerBar={(pedido.length > 0) && (!open) && <FooterComponent />}>
             <Box sx={{mt: -3}}>
                 <CssBaseline />
                 <Global styles={{ ".MuiDrawer-root > .MuiPaper-root": { height: "100%",  overflow: "visible" } }} />
@@ -246,7 +213,7 @@ export const SalonAdminPage = memo((props) => {
                                                         (JSON.parse(x?.MESAS).length > 0) &&
                                                         JSON.parse(x?.MESAS).map((m) => (
                                                             <Grid key={UserUtil.getKey()} item xs={12} sm={6} md={3} lg={3} xl={3} xxl={3}>
-                                                                <Box key={UserUtil.newId()} sx={{ width: '100px', height: '60px', border: 1, backgroundColor: (m.ESTADO) ? '#070942' : '#F5F5F5', borderColor: '#C4C4C4', borderRadius: '10px 10px 10px 10px', textAlign: 'center', alignItems: 'center', p: 1 }} onClick={ () => asignarMesa(m)}>
+                                                                <Box key={UserUtil.newId()} sx={{ width: '100px', height: '60px', border: 1, cursor: (m.ESTADO) ? 'not-allowed' : 'pointer', backgroundColor: (m.ESTADO) ? '#070942' : '#F5F5F5', borderColor: '#C4C4C4', borderRadius: '10px 10px 10px 10px', textAlign: 'center', alignItems: 'center', p: 1 }} onClick={ () => asignarMesa(m)}>
                                                                     <Box key={UserUtil.newId()} sx={{fontSize: '18px', textAlign: 'center', alignItems: 'center', fontWeight: '500', fontStyle: 'bold', color: (m.ESTADO) ? 'white' :'#070942'}}>
                                                                         {m.NOMBRE}
                                                                     </Box>
@@ -295,7 +262,7 @@ export const SalonAdminPage = memo((props) => {
 });
 
 const ModalElegirMesa = ({handleOpen, handleClose, params, addMesa}) => {
-    const [ data, setData ] = useState({ID_CANAL_VENTA: 0, CANTIDAD_CLIENTES: 0});
+    const [ data, setData ] = useState({ID_CANAL_VENTA: 1, CANTIDAD_CLIENTES: 0});
     const [ canalVenta, setCanalVenta ] = useState([]);
 
     const loadCanalVenta = () => {
@@ -353,14 +320,25 @@ const TableListaPedidos = ({title, rowsPerPage, page, total, onChangePage, onCha
     const { setLoader } = useContext(Context);
     
 
-    const dirigirPedidos = (id) => {
-        push(`/pos/salon/pedido/${id}`);
+    // const dirigirPedidos = (id) => {
+    //     push(`/pos/salon/pedido/${id}`);
+    // }
+
+    const dirigirPedidos = (row) => {
+        if (row.ID_ESTADO === 5) {
+            push(`/pos/salon/pagos-pedido/${row.ID_PEDIDO}`);
+        }  else if (row.ID_ESTADO === 7) {
+            push(`/pos/salon/pedido-anulado/${row.ID_PEDIDO}`);
+        } else {
+            push(`/pos/salon/pedido/${row.ID_PEDIDO}`);
+        }
     }
+
 
     return (
         <Box sx={{ width: '100%', overflow: "auto", height: "520px" }} className="scrollbar-box">
         {(data?.length > 0) ? data.map((row,i) => (
-            <Box sx={{ padding: "5px",paddingBottom: 1, cursor: 'pointer'}} key={i} onClick={() => dirigirPedidos(row.ID_PEDIDO)}>
+            <Box sx={{ padding: "5px",paddingBottom: 1, cursor: 'pointer'}} key={i} onClick={() => dirigirPedidos(row)}>
                 <CardPedidoComponent idx={i} row={row}/>
             </Box>                                       
         )) : (

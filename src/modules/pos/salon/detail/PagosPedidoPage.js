@@ -11,7 +11,7 @@ import { useParams } from "react-router-dom";
 import RealizarPago from "../../components/RealizarPago";
 import ProcesoPago from "../../components/ProcesoPago";
 import EmisionCredito from "../../components/BoletaElectronica";
-import FooterComponent from "../admin/FooterComponent";
+import { FooterComponent } from "../admin/FooterComponent";
 
 export const PagosPedidoPage = memo(() => {
   const [productos, setProductos] = useState([]);
