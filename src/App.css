@@ -245,7 +245,11 @@
 .card-black {
   background-color: #19191D;
   color: white;
+}
 
+.card-celeste-claro {
+  background-color: #D6D8F9;
+  color: #333333;
 }
 
 .card-anaranjado{

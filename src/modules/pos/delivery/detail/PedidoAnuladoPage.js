@@ -107,7 +107,7 @@ export const PedidoAnuladoPage = memo(() => {
     LoadUtil.loadByQueryId({
       url: EnvConstants.GET_FW_FORM_URL_LIST_BASE(),
       queryId: 369,
-      params: { ID_PEDIDO: id, ID_CANAL_VENTA: idCanalVenta, ID_TIENDA: idTienda, ID_ESTADO: 7 },
+      params: { ID_PEDIDO: id, ID_CANAL_VENTA: idCanalVenta, ID_TIENDA: idTienda },
       fnOk: (resp) => {
         setProductos(resp.dataList || []);
         setIsSend(

@@ -25,16 +25,22 @@ const CardPedidoComponent = memo(({idx,row}) => {
         <Grid item xs={1} sm={1} md={1} lg={1} xl={1} xxl={1} alignSelf="center" textAlign="center"
         sx={{paddingTop:6,paddingBottom:4,marginBottom:'-2rem'}}
         className={(
-          row.ID_ESTADO === 2 
-          ? 'card-azul' 
-          : row.ID_ESTADO === 3 
-          ? 'card-gray' 
-          : row.ID_ESTADO === 8 
-          ? 'card-anaranjado' 
-          :  row.ID_ESTADO === 5 
+          row.ID_ESTADO === 1 // ORDEN VACIA
+          ? "" 
+          : row.ID_ESTADO === 2 // ORDEN INCOMPLETA
+          ? "card-celeste-claro" 
+          : row.ID_ESTADO === 3 // ORDEN ENVIADA
+          ? "card-azul" 
+          : row.ID_ESTADO === 4 // PEDIDO SIN MOVIMIENTO
+          ? ""
+          :  row.ID_ESTADO === 5 // ORDEN CERRADA
           ? "card-gray"
-          : row.ID_ESTADO === 7
+          :  row.ID_ESTADO === 6 // ORDEN UNIDAD TRANSFERIDA
+          ? ""
+          : row.ID_ESTADO === 7 // ORDEN ANULADA
           ? "card-black"
+          : row.ID_ESTADO === 8 // ORDEN DIFERIDA
+          ? "card-anaranjado"
           : ""
         )}
         >
@@ -46,7 +52,7 @@ const CardPedidoComponent = memo(({idx,row}) => {
           variant="subtitle2" 
           gutterBottom  
           component="div">
-            {idx + 1}
+            {row.ID_PEDIDO}
             </Typography>          
         </Grid>
 
