@@ -25,6 +25,7 @@ import { Context } from "../../../framework/layout/ContainerLayout";
 import { EnvConstants } from "../../../EnvConstants";
 import { LoadUtil } from "../../../framework/util/LoadUtil";
 import { useFormTeclado } from "../../../hooks/useFormTeclado";
+import { ComponentsUtil } from "../../../util/ComponentsUtil";
 
 export default function ProcesoPago({ precioPedido, dataCabecera, setIsPagado, isPagado, getDataCabecera }) {
   const [openModal, setOpenModal] = useState(null);
@@ -256,7 +257,7 @@ export default function ProcesoPago({ precioPedido, dataCabecera, setIsPagado, i
                   </Stack>
 
                   <Stack direction="row" spacing={2}>
-                    <Typography variant="subtitle1" component="div">S/{el.CONSUMO}</Typography>
+                    <Typography variant="subtitle1" component="div">S/{ComponentsUtil.formatMoney(el.CONSUMO)}</Typography>
                     <Controls.ButtonIconComponent icon={ICON.DELETE} title="Eliminar" onClick={() => eliminarDocumentoDetalle(el.ID_DOCUMENTO_DETALLE)} />
                   </Stack>
                 </Stack>
@@ -270,17 +271,17 @@ export default function ProcesoPago({ precioPedido, dataCabecera, setIsPagado, i
             <TableBody>
               <TableRow>
                 <TableCell sx={{ padding: "8px 10px" , border: "1px solid #ccc" }} align="right">MONTO INGRESADO</TableCell>
-                <TableCell sx={{ padding: "8px 10px" , border: "1px solid #ccc" }} align="center">S/{dataPagoEfectuado.MONTO_INGRESADO}</TableCell>
+                <TableCell sx={{ padding: "8px 10px" , border: "1px solid #ccc" }} align="center">S/{ComponentsUtil.formatMoney(dataPagoEfectuado.MONTO_INGRESADO)}</TableCell>
               </TableRow>
 
               <TableRow>
                 <TableCell sx={{ padding: "8px 10px" , border: "1px solid #ccc" }} align="right">MONTO RESTANTE</TableCell>
-                <TableCell sx={{ padding: "8px 10px" , border: "1px solid #ccc" }} align="center">S/{dataPagoEfectuado.MONTO_RESTANTE || 0}</TableCell>
+                <TableCell sx={{ padding: "8px 10px" , border: "1px solid #ccc" }} align="center">S/{ComponentsUtil.formatMoney(dataPagoEfectuado.MONTO_RESTANTE || 0)}</TableCell>
               </TableRow>
 
               <TableRow>
                 <TableCell sx={{ padding: "8px 10px" , border: "1px solid #ccc" }} align="right">VUELTO</TableCell>
-                <TableCell sx={{ padding: "8px 10px" , border: "1px solid #ccc" }} align="center">S/{dataPagoEfectuado.VUELTO || 0}</TableCell>
+                <TableCell sx={{ padding: "8px 10px" , border: "1px solid #ccc" }} align="center">S/{ComponentsUtil.formatMoney(dataPagoEfectuado.VUELTO || 0)}</TableCell>
               </TableRow>
 
               <TableRow sx={{ background: "#070942" }}>
@@ -296,7 +297,7 @@ export default function ProcesoPago({ precioPedido, dataCabecera, setIsPagado, i
                     sx={{ color: "#fff" }}
                     onClick={pagarPedido}
                   >
-                    <span>S/{precioPedido.TOTAL || 0}</span>
+                    <span>S/{ComponentsUtil.formatMoney(precioPedido.TOTAL || 0)}</span>
                     <span>{ICON.KEY_RIGHT}</span>
                   </Stack>
                 </TableCell>

@@ -28,6 +28,7 @@ import { LoadUtil } from "../../../framework/util/LoadUtil";
 import { EnvConstants } from "../../../EnvConstants";
 import { Context } from "../../../framework/layout/ContainerLayout";
 import { MessageUtil } from '../../../util/MessageUtil';
+import { ComponentsUtil } from "../../../util/ComponentsUtil";
 
 const dataDescuento = [
   { nombre: "Nombre del descuento, Nombre del descuento", dsct: "0000%" },
@@ -39,9 +40,6 @@ const dataDescuento = [
   { nombre: "Nombre del descuento, Nombre del descuento", dsct: "S/. 0000%" },
 ];
 
-const formatMoney = (number) => {
-  return parseFloat(number || 0).toFixed(2)
-}
 
 export default function TomaPedido({
   productos,
@@ -185,17 +183,17 @@ export default function TomaPedido({
               ))}
             <Typography variant="subtitle2" component="div" sx={{ display: "flex", gap: "3px", alignItems: "center" }} className="css-font-blue-light">{el.OBSERVACION && ICON.INFO}{el.OBSERVACION}</Typography>
           </TableCell>
-          <TableCell sx={{ padding: "5px 16px" }}>S/{formatMoney(el.SUB_TOTAL)}</TableCell>
+          <TableCell sx={{ padding: "5px 16px" }}>S/{ComponentsUtil.formatMoney(el.SUB_TOTAL)}</TableCell>
           <TableCell sx={{ padding: "5px 16px" }}>
             <Stack direction="row" alignItems="center" spacing={2}>
               { 
               el.PRECIO_BASE && parseFloat(el.TOTAL) !== parseFloat(el.PRECIO_BASE)
               ? 
                 <Box>
-                  <Typography variant="subtitle2" component="div" sx={{ textDecoration: "line-through" }}>S/{formatMoney(el.PRECIO_BASE)}</Typography>
-                  <Typography variant="subtitle2" component="div" sx={{ color: "red" }}>S/{formatMoney(el.TOTAL)}</Typography>
+                  <Typography variant="subtitle2" component="div" sx={{ textDecoration: "line-through" }}>S/{ComponentsUtil.formatMoney(el.PRECIO_BASE)}</Typography>
+                  <Typography variant="subtitle2" component="div" sx={{ color: "red" }}>S/{ComponentsUtil.formatMoney(el.TOTAL)}</Typography>
                 </Box>
-              : <Typography variant="subtitle2" component="div">S/{formatMoney(el.TOTAL)}</Typography>
+              : <Typography variant="subtitle2" component="div">S/{ComponentsUtil.formatMoney(el.TOTAL)}</Typography>
               }
 
               {el.FLG_ENVIADO ? (
@@ -263,8 +261,8 @@ export default function TomaPedido({
                     <Box>Nombre del Producto</Box>
                   </Box>
                   <Stack direction="row" spacing={2}>
-                    <Typography variant="subtitle2" component="span">S/{formatMoney(el.SUB_TOTAL)}</Typography>
-                    <Typography variant="subtitle2" component="div">S/{formatMoney(el.TOTAL)}</Typography>
+                    <Typography variant="subtitle2" component="span">S/{ComponentsUtil.formatMoney(el.SUB_TOTAL)}</Typography>
+                    <Typography variant="subtitle2" component="div">S/{ComponentsUtil.formatMoney(el.TOTAL)}</Typography>
                   </Stack>
                 </Stack>
               </Box>
@@ -466,7 +464,7 @@ export default function TomaPedido({
             alignItems="center"
             sx={{ paddingRight: 3, background: "#EBECFF" }}
           >
-            <h2 style={{ margin: "0px" }}>TOTAL: S/{formatMoney(precioPedido.TOTAL) || 0}</h2>
+            <h2 style={{ margin: "0px" }}>TOTAL: S/{ComponentsUtil.formatMoney(precioPedido.TOTAL) || 0}</h2>
           </Stack>
 
           <Stack
