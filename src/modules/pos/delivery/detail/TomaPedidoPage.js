@@ -88,6 +88,23 @@ export const TomaPedidoPage = memo(() => {
     </Stack>
   );
 
+  const agregarModificadores = (productosAñadidos = productos) => {
+    if (productosAñadidos.length !== 0) {
+      let arrProducts = productosAñadidos;
+
+      arrProducts.forEach(product => {
+        if (product.MODIFICADORES_ADD) {
+          product.MODIFICADORES = JSON.parse(product.MODIFICADORES_ADD)
+          
+          product.MODIFICADORES.forEach(modificador => {
+            modificador.VARIANTES = JSON.parse(modificador.VARIANTES);
+          })
+        };
+      })   
+      setProductos([...arrProducts]) 
+    }
+  }
+
   const getDataCabecera = () => {
     setLoader(true);
     LoadUtil.loadByQueryId({
@@ -119,8 +136,9 @@ export const TomaPedidoPage = memo(() => {
             ? false
             : true
         );
+        agregarModificadores(resp.dataList)
         setLoader(false);
-      },
+      }
     });
   };
 
@@ -194,14 +212,14 @@ export const TomaPedidoPage = memo(() => {
   };
 
   const actualizarProducto = (
-    product = productos[productSelect.index],
+    product = JSON.parse(JSON.stringify(productos[productSelect.index])),
     cantidad = null,
   ) => {
     let variantes = [];
     let modificadores = [];
     let SIN = [];
     let subtotal = 0;
-
+    
     product.MODIFICADORES &&
       product.MODIFICADORES.forEach((modificador) => {
         if (!modificador.CANTIDAD) return;
@@ -213,18 +231,22 @@ export const TomaPedidoPage = memo(() => {
           variante.ID_MODIFICADOR = modificador.ID_MODIFICADOR;
           variante.CANTIDAD = modificador.CANTIDAD[variante.ID_VARIANTE];
           variante.ID_PRODUCTO_PADRE = product.ID_PRODUCTO;
-          variante.PRODUCTOS_COMPOSION_VARIANTE = variante.COMPOSICION_VARIANTE ? JSON.parse(variante.COMPOSICION_VARIANTE) : null;
+          variante.PRODUCTOS_COMPOSION_VARIANTE = 
+            variante.COMPOSICION_VARIANTE && typeof variante.COMPOSICION_VARIANTE === "string"
+              ? JSON.parse(variante.COMPOSICION_VARIANTE) 
+              : variante.COMPOSICION_VARIANTE;
           variante.ID_VARIANTE ? variantes.push(variante) : SIN.push(variante);
         });
-      });
+      });    
 
     variantes.forEach(variante => { // calcular el subtotal
       subtotal += (variante.PRECIO * variante.CANTIDAD)
     })
+
     let updateProduct = {
       ID_PEDIDO: dataCabecera.ID_PEDIDO,
       ID_PEDIDO_PRODUCTO: product.ID_PEDIDO_PRODUCTO,
-      INGREDIENTES: product.CONFIGURACION_VENTA
+      INGREDIENTES: product.CONFIGURACION_VENTA !== "Sin Configuracion de venta"
         ? JSON.parse(product.CONFIGURACION_VENTA)
         : [],
       MODIFICADORES: modificadores,
@@ -232,14 +254,9 @@ export const TomaPedidoPage = memo(() => {
       VARIANTES: variantes,
       CANTIDAD: cantidad || parseInt(product.CANT) || 1,
       OBSERVACION: product.OBSERVACION || "",
-      SUBTOTAL: subtotal + product.SUB_TOTAL,
-      TOTAL: (subtotal * (cantidad || parseInt(product.CANT) || 1)) + product.SUB_TOTAL,
+      SUBTOTAL: subtotal + product.PRECIO_BASE,
+      TOTAL: (subtotal * (cantidad || parseInt(product.CANT) || 1)) + product.PRECIO_BASE,
     };
-
-    // console.log(updateProduct)
-
-
-    // console.log(JSON.stringify(updateProduct))
 
     setLoader(true);
     LoadUtil.loadByQueryId({
@@ -248,6 +265,7 @@ export const TomaPedidoPage = memo(() => {
       params: { ...updateProduct },
       fnOk: (resp) => {
         getProductos();
+        agregarModificadores()
         setProductSelect(null);
         setLoader(false);
         MessageUtil("success", "En hora buena!!", resp.message);
@@ -602,7 +620,6 @@ export const TomaPedidoPage = memo(() => {
       ...precioCombo,
       TOTAL_ORDEN: precioPedido.TOTAL
     })
-    
   }, [productSelect]);
 
   useEffect(() => {

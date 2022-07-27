@@ -168,7 +168,7 @@ export default function TomaPedido({
           <TableCell sx={{ padding: "5px 16px", width: "120px" }}>
             {el.NOMBRE}
             {el.MODIFICADORES &&
-              el.MODIFICADORES.map((modificador, index) => (
+              (typeof el.MODIFICADORES === "string" ? JSON.parse(el.MODIFICADORES) : el.MODIFICADORES).map((modificador, index) => (
                 <React.Fragment key={index}>
                   <span key={index}>
                     {modificador.VARIANTES &&

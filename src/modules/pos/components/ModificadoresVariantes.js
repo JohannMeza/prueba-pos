@@ -42,34 +42,33 @@ export default function ModificadoresVariantes({
 
   // ### REQUESTS
   const getModificadores = () => {
-    if (!productSelect.MODIFICADORES || productSelect.MODIFICADORES.length === 0) {
-      setLoader(true);
-      LoadUtil.loadByQueryId({
-        url: EnvConstants.GET_FW_FORM_URL_LIST_BASE(),
-        queryId: 346,
-        EndRow: 0,
-        StartRow: 0,
-        params: { ID_PRODUCTO: productSelect.ID_PRODUCTO },
-        fnOk: (resp) => {
-          setLoader(false);
-
-          if (productSelect.ID_TIPO_PRODUCTO_VENTA === 3) {
-            let modificadorSin = {
-              DESCRIPCION_MODIFI: "SIN",
-              ID_MODIFICADOR: 29,
-              INCRE_DISM: "1",
-              NOMBRE_MODIFI: "SIN",
-            }
-  
-            setModificadores([modificadorSin, ...resp.dataList]);
-          } else {
-            setModificadores(resp.dataList);
+    setLoader(true);
+    LoadUtil.loadByQueryId({
+      url: EnvConstants.GET_FW_FORM_URL_LIST_BASE(),
+      queryId: 346,
+      EndRow: 0,
+      StartRow: 0,
+      params: { ID_PRODUCTO: productSelect.ID_PRODUCTO },
+      fnOk: (resp) => {
+        if (productSelect.ID_TIPO_PRODUCTO_VENTA === 3) {
+          let modificadorSin = {
+            DESCRIPCION_MODIFI: "SIN",
+            ID_MODIFICADOR: 29,
+            INCRE_DISM: "1",
+            NOMBRE_MODIFI: "SIN",
           }
-        },
-      });
-    } else {
-      setModificadores(JSON.parse(JSON.stringify(productSelect.MODIFICADORES)));
-    }
+
+          setModificadores([modificadorSin, ...resp.dataList]);
+        } else {
+          setModificadores(resp.dataList);
+        }
+
+        setLoader(false);
+      },
+      fnError: (err) => {
+        console.log(err)
+      }
+    });
   };
 
   const getProductosSin = () => {
@@ -116,7 +115,7 @@ export default function ModificadoresVariantes({
     if (isVariantesObligatorias) return MessageUtil("warning", "Recuerda", `${isVariantesObligatorias.NOMBRE_MODIFI} tiene variantes obligatorias`)
     let precio_variantes = 0
 
-    modificadores && modificadores.forEach((modificador) => { // calcular elprecio de todas las variantes
+    modificadores && modificadores.forEach((modificador) => { // calcular el precio de todas las variantes
       modificador.VARIANTES && modificador.VARIANTES.forEach((variante) => {
         if (variante.ID_VARIANTE) {
           precio_variantes += variante.PRECIO
@@ -127,11 +126,7 @@ export default function ModificadoresVariantes({
     productos[productSelect.index].PRECIO_VARIANTES = precio_variantes
     productos[productSelect.index].MODIFICADORES = modificadores
     productos[productSelect.index].CANT = cant
-    const arr = [...productos]
-    setProductos(arr)
     actualizarProducto()
-    setProductSelect(null)
-    MessageUtil("success", "En hora buena!!", `Se guardó las modificaciones`)
   };
 
   /**
@@ -144,7 +139,23 @@ export default function ModificadoresVariantes({
   useEffect(() => {
     getModificadores();
     setModificadorSelect(null)
-  }, [productSelect.ID_PRODUCTO]);
+  }, [productSelect.index]);
+  
+  useEffect(() => {
+    if (productSelect.MODIFICADORES_ADD) {
+      let modificadoresGuardados = JSON.parse(productSelect.MODIFICADORES_ADD);
+      modificadores.forEach(modificador_db => {
+        modificadoresGuardados.forEach(modificador_save => {
+          if (modificador_db.ID_MODIFICADOR === modificador_save.ID_MOFICADOR) {
+            let cantidadVariantes = {};
+            modificador_db.VARIANTES = JSON.parse(modificador_save.VARIANTES);
+            JSON.parse(modificador_save.VARIANTES).forEach(variante => cantidadVariantes[variante.ID_VARIANTE] = variante.CANTIDAD)
+            modificador_db.CANTIDAD = cantidadVariantes
+          }
+        })
+      })
+    }
+  }, [modificadores]);
 
   /**
    * Este efecto se activa cuando un modificador es seleecionado 
@@ -408,7 +419,6 @@ const ModificadoresComponent = ({
    * se reste de más llegando a 0
    * @returns 
    */
-
   const cantOperation = (value, isOperation) => {
     if (cantProduct <= 1 && !isOperation) return
     let cant = null;
@@ -436,7 +446,7 @@ const ModificadoresComponent = ({
     <Box sx={{ height: "79vh", display: "flex", flexDirection: "column", justifyContent: "space-between" }}>
       <Stack direction="row" sx={{ flexWrap: "wrap" }}>
         {modificadores &&
-          modificadores.map((el, index) => (
+          (typeof modificadores === "string" ? JSON.parse(modificadores) : modificadores).map((el, index) => (
             <Box
             // productSelect.modificadores && productSelect.modificadores.find(product => product.ID_MODIFICADOR === el.ID_MODIFICADOR)
               className={
@@ -494,7 +504,7 @@ const ModificadoresComponent = ({
                       padding: "10px",
                     }}
                   >
-                    {productSelect.NOMBRE} {modificadores.map((modificador, index) => 
+                    {productSelect.NOMBRE} {(typeof modificadores === "string" ? JSON.parse(modificadores) : modificadores).map((modificador, index) => 
                       <span key={index}>
                         <br />{modificador.VARIANTES && modificador.VARIANTES.map((el, index) => <span key={index}>{modificador.NOMBRE_MODIFI} {el.NOMBRE}, </span>)}
                       </span>
@@ -735,12 +745,12 @@ const VariantesComponent = ({
   const handleLessVariante = () => {
     if (listVarianteSelect.length <= 0) return;
     const arrVariantesRestantes = listVarianteSelect.filter(
-      (el) => varianteSelect[returnIdBoton()] !== returnIdBoton(el)
+      (el) => returnIdBoton() !== returnIdBoton(el)
     );
     const arrVariantesQuitar = listVarianteSelect.filter(
-      (el) => varianteSelect[returnIdBoton()] === returnIdBoton(el)
+      (el) => returnIdBoton() === returnIdBoton(el)
     );
-    arrVariantesQuitar.splice(0, 1);
+    arrVariantesQuitar.splice(0, 1);    
 
     setListVariantesSelect([...arrVariantesRestantes, ...arrVariantesQuitar]);
   };
