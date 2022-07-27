@@ -17,6 +17,7 @@ import Chip from '@mui/material/Chip';
 const CardPedidoComponent = memo(({idx,row}) => {
   const theme = useTheme();
 
+
   return (
     <>
     <Card key={`${row?.ID}_${idx}`} sx={{display: "flex", flexDirection: "column", borderRadius: '0.9rem'}} elevation={6}> 
