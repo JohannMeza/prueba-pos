@@ -10,7 +10,6 @@ import { ICON } from '../../../../framework/components/form/icons/Icons';
 import IndexLayout from '../../../../framework/layout/dashboard-layout/IndexLayout';
 import { List_Filtros } from "../../../../constants/combosConstants";
 import CardPedidoComponent from "../../../../framework/components/form/card/CardPedidoComponent";
-import TecladoNumerico from "../../components/TecladoNumerico";
 import FooterComponent from './FooterComponent';
 
 export const DeliveryAdminPage = memo(() => {
@@ -23,6 +22,8 @@ export const DeliveryAdminPage = memo(() => {
     const [ list, setList ] = useState([]);
     const [ pedido, setPedidos] = useState([]);
 
+    const [estadosCanal, setEstadosCanal] = useState({})
+
     const changeTipoListado = (ID_TIPO_LISTADO) => {
         setData({...form, ID_TIPO_LISTADO: ID_TIPO_LISTADO});
     }; 
@@ -31,6 +32,30 @@ export const DeliveryAdminPage = memo(() => {
         setNameInputNumeric(value); // name del input
         setOpenModal(true); // modal true o false
         setTypeTecladoNumerico(type); // tipo de teclado default es number
+    };
+
+    const getEstadoPedidos = () => {
+        setLoader(true);
+        LoadUtil.loadByQueryId({
+            url: EnvConstants.GET_FW_FORM_URL_LIST_BASE(),
+            queryId: 376,
+            fnOk: (resp) => {         
+                let hash = {};
+                let cantidad = resp.dataObject.CANTIDAD ? JSON.parse(resp.dataObject.CANTIDAD) : []
+                let estadosAll = resp.dataObject.ESTADOS ? JSON.parse(resp.dataObject.ESTADOS) : []
+                cantidad.forEach(el => hash[el.ID_ESTADO] = el.CANT)
+
+                setEstadosCanal({
+                    TOTAL: resp.dataObject.TOTAL,
+                    ESTADOS: estadosAll,
+                    CANTIDAD: hash
+                })
+
+                console.log(estadosCanal)
+
+                setLoader(false);
+            }
+        });
     };
 
     const searchPedidos = () => {
@@ -46,13 +71,20 @@ export const DeliveryAdminPage = memo(() => {
         });
     };
 
+
     useEffect(() => {           
         searchPedidos();
+        getEstadoPedidos()
     }, []);
 
     useEffect(() => {       
         searchPedidos();
     }, [form.ID_TIPO_LISTADO, form.ID_TIPO_ORDEN, form.NUMERO_CUENTA]);
+
+    useEffect(() => {       
+        if (Object.entries(estadosCanal).length !== 0) return  
+        console.log(estadosCanal);
+    }, [estadosCanal]);
 
     return (
         <IndexLayout footerBar={<FooterComponent />}>
@@ -96,23 +128,16 @@ export const DeliveryAdminPage = memo(() => {
 
                 <Grid item xs={12}>
                     <Stack direction="row" spacing={2} alignItems="center" className="color-principal" sx={{ padding: "0 20px" }}>
-                        <Box>000 pedidos ingresos</Box>
-                        <Box sx={{ display: "flex", gap: "5px", alignItems: "center" }}>
-                            <Box sx={{ p: 1 }} className="css-bg-celeste">00</Box>
-                            <Box>Status 01</Box>
-                        </Box>
-                        <Box sx={{ display: "flex", gap: "5px", alignItems: "center" }}>
-                            <Box sx={{ p: 1 }} className="css-bg-celeste">00</Box>
-                            <Box>Status 02</Box>
-                        </Box>
-                        <Box sx={{ display: "flex", gap: "5px", alignItems: "center" }}>
-                            <Box sx={{ p: 1 }} className="css-bg-celeste">00</Box>
-                            <Box>Status 03</Box>
-                        </Box>
-                        <Box sx={{ display: "flex", gap: "5px", alignItems: "center" }}>
-                            <Box sx={{ p: 1 }} className="css-bg-celeste">00</Box>
-                            <Box>Status 04</Box>
-                        </Box>
+                        <Box>{estadosCanal && (estadosCanal.TOTAL || 0)} pedidos ingresos</Box>
+                        
+                        {
+                            (Object.entries(estadosCanal).length !== 0 && estadosCanal.ESTADOS) && estadosCanal.ESTADOS.map((el, index) => 
+                                <Box sx={{ display: "flex", gap: "5px", alignItems: "center" }} key={index}>
+                                    <Box sx={{ p: 1 }} className="css-bg-celeste">{estadosCanal.CANTIDAD[el.ID_ESTADO] || 0}</Box>
+                                    <Box>{el.DESCRIPCION}</Box>
+                                </Box>
+                            )
+                        }
                     </Stack>
                 </Grid>
 

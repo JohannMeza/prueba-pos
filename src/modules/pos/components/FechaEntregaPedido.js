@@ -71,7 +71,7 @@ const initialState = {
   HASTA: "",
 };
 
-export default function FechaEntregaPedido({ dataCabecera }) {
+export default function FechaEntregaPedido({ dataCabecera, toggleDrawer }) {
   const validate = (fieldValues = data) => {
     let temp = { ...errors };
     if ("NOMBRE" in fieldValues) {
@@ -262,7 +262,7 @@ export default function FechaEntregaPedido({ dataCabecera }) {
                 </Button>
               ) : (
                 <>
-                  <Button variant="outlined" className="button-danger">
+                  <Button variant="outlined" className="button-danger" onClick={toggleDrawer}>
                     <Stack direction="column" spacing={0}>
                       <span>{ICON.CLOSE}</span>
                       <span>Descartar</span>
@@ -379,6 +379,7 @@ const ModalSearchCliente = ({ openModal, setOpenModal, setData, data, ModalSaveP
   };
 
   const handleClickSelect = () => {
+    if (!dataElementSelect) return;
     setOpenModal(false)
     let { NOMBRE, DIRECCION, ID_CLIENTE } = dataElementSelect;
     setData({

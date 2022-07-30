@@ -30,17 +30,6 @@ import { Context } from "../../../framework/layout/ContainerLayout";
 import { MessageUtil } from '../../../util/MessageUtil';
 import { ComponentsUtil } from "../../../util/ComponentsUtil";
 
-const dataDescuento = [
-  { nombre: "Nombre del descuento, Nombre del descuento", dsct: "0000%" },
-  { nombre: "Nombre del descuento, Nombre del descuento", dsct: "0000%" },
-  { nombre: "Nombre del descuento, Nombre del descuento", dsct: "0000%" },
-  { nombre: "Nombre del descuento, Nombre del descuento", dsct: "0000%" },
-  { nombre: "Nombre del descuento, Nombre del descuento", dsct: "S/. 0000%" },
-  { nombre: "Nombre del descuento, Nombre del descuento", dsct: "S/. 0000%" },
-  { nombre: "Nombre del descuento, Nombre del descuento", dsct: "S/. 0000%" },
-];
-
-
 export default function TomaPedido({
   productos,
   setProductos,
@@ -59,7 +48,8 @@ export default function TomaPedido({
   pagarPedido,
   desagruparProductos,
   comboSelect,
-  setComboSelect
+  setComboSelect,
+  actualizarPedido
 }) {
   const [openModalDelete, setOpenModalDelete] = useState();
   const [openModal, setOpenModal] = useState();
@@ -70,8 +60,7 @@ export default function TomaPedido({
   
   const [modalEditClient, setModalEditClient] = useState(false);
   const [modalObservaciones, setModalObservaciones] = useState(false);
-  const {data, setData, handleInputFormChange, resetForm} = useFormValidation({ OBSERVACION: "" }); 
-
+  const {data, setData, handleInputFormChange} = useFormValidation({ OBSERVACION: "" }); 
   const [multiSelectProduct, setMultiSelectProduct] = useState([])
 
   const addQuantity = () => {
@@ -99,6 +88,23 @@ export default function TomaPedido({
     let cantOrigen = productSelect.CANTIDAD;
     let i = 0;
     const newProducts = [];
+    let SIN = [];
+    let variantes = [];
+
+    productSelect.MODIFICADORES &&
+    productSelect.MODIFICADORES.forEach((modificador) => {
+      modificador.ID_PRODUCTO = productSelect.ID_PRODUCTO;
+
+      modificador.VARIANTES.forEach((variante) => {
+        variante.ID_MODIFICADOR = modificador.ID_MODIFICADOR;
+        variante.ID_PRODUCTO_PADRE = productSelect.ID_PRODUCTO;
+        variante.PRODUCTOS_COMPOSION_VARIANTE = 
+          variante.COMPOSICION_VARIANTE && typeof variante.COMPOSICION_VARIANTE === "string"
+            ? JSON.parse(variante.COMPOSICION_VARIANTE) 
+            : variante.COMPOSICION_VARIANTE;
+        variante.ID_VARIANTE ? variantes.push(variante) : SIN.push(variante);
+      });
+    }); 
 
     while(i < cantOrigen) {
       let newM = productSelect.MODIFICADORES 
@@ -110,15 +116,23 @@ export default function TomaPedido({
           ID_PRODUCTO: productSelect.ID_PRODUCTO, 
           ID_SUB_CATEGORIA: productSelect.ID_SUB_CATEGORIA,
           NOMBRE: productSelect.NOMBRE,
+          INGREDIENTES: productSelect.CONFIGURACION_VENTA !== "Sin Configuracion de venta"
+            ? productSelect.CONFIGURACION_VENTA
+            : [],
+          SIN: JSON.stringify(SIN),
+          VARIANTES: JSON.stringify(variantes),
+          INDISPENSABLE: 0,
           MODIFICADORES: newM,
           PRECIO: productSelect.PRECIO_BASE,
           OBSERVACION: productSelect.OBSERVACION || "",
-          CANTIDAD: 1 
+          CANTIDAD: 1,
+          IGV: productSelect.IGV,
+          SUB_TOTAL: productSelect.SUB_TOTAL,
+          TOTAL: productSelect.TOTAL
         }
       );
       i++;
     }
-
     desagruparProductos(productSelect, newProducts)
   };
 
@@ -175,7 +189,7 @@ export default function TomaPedido({
                       modificador.VARIANTES.map((variante, index) => (
                         <React.Fragment key={index}>
                           <br />
-                          <span>{modificador.NOMBRE_MODIFI} {variante.NOMBRE} {variante.CANTIDAD} <span style={{ color: "#00930f" }}>+S/{variante.PRECIO || 0}</span></span>
+                          <span>{modificador.NOMBRE_MODIFI} {variante.NOMBRE} {variante.TIPO === "VARIANTE" && variante.CANTIDAD} <span style={{ color: "#00930f" }}>{(variante.PRECIO !== undefined && variante.PRECIO !== null) && `+S/${variante.PRECIO}`}</span></span>
                         </React.Fragment>
                       ))}
                   </span>
@@ -187,10 +201,10 @@ export default function TomaPedido({
           <TableCell sx={{ padding: "5px 16px" }}>
             <Stack direction="row" alignItems="center" spacing={2}>
               { 
-              el.PRECIO_BASE && parseFloat(el.TOTAL) !== parseFloat(el.PRECIO_BASE)
+              parseFloat(el.TOTAL) !== el.SUB_TOTAL * (el.CANTIDAD || 1)
               ? 
                 <Box>
-                  <Typography variant="subtitle2" component="div" sx={{ textDecoration: "line-through" }}>S/{ComponentsUtil.formatMoney(el.PRECIO_BASE)}</Typography>
+                  <Typography variant="subtitle2" component="div" sx={{ textDecoration: "line-through" }}>S/{ComponentsUtil.formatMoney(el.SUB_TOTAL * (el.CANTIDAD || 1))}</Typography>
                   <Typography variant="subtitle2" component="div" sx={{ color: "red" }}>S/{ComponentsUtil.formatMoney(el.TOTAL)}</Typography>
                 </Box>
               : <Typography variant="subtitle2" component="div">S/{ComponentsUtil.formatMoney(el.TOTAL)}</Typography>
@@ -304,6 +318,10 @@ export default function TomaPedido({
     actualizarProducto(productSelect, newCant)
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [form.cantidad]); 
+
+  useEffect(() => {
+    dataCabecera.OBSERVACION && setData({OBSERVACION: dataCabecera.OBSERVACION || ""})
+  }, [dataCabecera]); 
 
   return (
     <Grid item xs={6} sx={{ height: "80vh" }}>
@@ -540,7 +558,7 @@ export default function TomaPedido({
           </Stack>
 
           {openModal && (
-            <ModalDSCT openModal={openModal} setOpenModal={setOpenModal} aplicarDescuento={aplicarDescuento} />
+            <ModalDSCT openModal={openModal} setOpenModal={setOpenModal} aplicarDescuento={aplicarDescuento} dataCabecera={dataCabecera} />
           )}
 
           {openModalDelete && (
@@ -590,6 +608,8 @@ export default function TomaPedido({
           data={data}
           setData={setData}
           handleInputFormChange={handleInputFormChange}
+          actualizarPedido={actualizarPedido}
+          dataCabecera={dataCabecera}
         />
       }
     </Grid>
@@ -604,6 +624,8 @@ const ModalObservacion = ({
   data,
   setData,
   handleInputFormChange,
+  actualizarPedido,
+  dataCabecera
 }) => {
   const {
     nameInputFocus,
@@ -629,6 +651,8 @@ const ModalObservacion = ({
   const guardarObservacion = () => {
     setData(dataForm)
     setOpenModal(false)
+    dataCabecera.OBSERVACION = dataForm.OBSERVACION
+    actualizarPedido(dataCabecera)
   }
 
   return (
@@ -755,9 +779,9 @@ const ConfirmUngroup = ({ handleClose, handleOpen, productUngroup, actualizarPro
   )
 };
 
-const ModalDSCT = ({ openModal, setOpenModal, aplicarDescuento }) => {
-  const ToolTipText =
-    "Aquí mostraremos una breve descripción que complemente la idea del descuento, deberá ser muy breve";
+const ModalDSCT = ({ openModal, setOpenModal, aplicarDescuento, dataCabecera }) => {
+  const {setLoader} = useContext(Context);
+  const [dataDescuento, setDataDescuento] = useState([]);
 
   const [form, setForm] = useState({ SEARCH_DESCTO: "" });
   const {
@@ -776,6 +800,30 @@ const ModalDSCT = ({ openModal, setOpenModal, aplicarDescuento }) => {
     table: useRef(null),
   });
 
+  const getDescuentos = () => {
+    setLoader(true)
+    LoadUtil.loadByQueryId({
+      url: EnvConstants.GET_FW_FORM_URL_LIST_BASE(),
+      queryId: 374,
+      params: { NOMBRE_DESCUENTO: dataForm.SEARCH_DESCTO },
+      fnOk: (resp) => {
+        setDataDescuento(resp.dataList || [])
+        setLoader(false)
+        resetNameInput()
+      }
+    });  
+  }
+
+  const handleClickSelect = () => {
+    if (!dataElementSelect) return;
+    aplicarDescuento(dataElementSelect)
+    setOpenModal(false);
+  };
+
+  useEffect(() => {
+    getDescuentos()
+  }, [])
+  
   return (
     <Controls.ModalComponent
       handleOpen={openModal}
@@ -810,6 +858,16 @@ const ModalDSCT = ({ openModal, setOpenModal, aplicarDescuento }) => {
                     <TableRow key={index}>
                       <TableCell
                         sx={{ padding: "2px 0", position: "relative" }}
+                        onClick={() => {
+                          setDataElementSelect(el);
+                          if (
+                            document.querySelector(`[data-dscto][style]`)
+                          ) {
+                            document
+                              .querySelector(`[data-dscto][style]`)
+                              .removeAttribute("style");
+                          }
+                        }}
                       >
                         <Stack
                           direction="row"
@@ -817,26 +875,30 @@ const ModalDSCT = ({ openModal, setOpenModal, aplicarDescuento }) => {
                           alignItems="center"
                           spacing={3}
                           data-dscto={JSON.stringify(el)}
+                          className={
+                            dataElementSelect && dataElementSelect === el
+                              ? "elementSelect"
+                              : ""
+                          }
                           sx={{
                             padding: "5px 15px",
                             border: "solid 1px #ccc",
                             borderRadius: "5px",
                             position: "relative",
                             zIndex: "100",
-                            background: "#FFF",
                           }}
                         >
-                          <span>{el.nombre}</span>
+                          <span>{el.NOMBRE_DESCUENTO} {(dataCabecera.ID_PEDIDOS_DESCUENTOS === el.ID_PEDIDOS_DESCUENTOS) && '(SELECCIONADO)'}</span>
 
                           <Stack
                             direction="row"
                             alignItems="center"
                             spacing={3}
                           >
-                            <Box>{el.dsct}</Box>
+                            <Box>{ComponentsUtil.formatMoney(el.DESCUENTO)} %</Box>
                             <Controls.ButtonIconComponent
                               icon={ICON.INFO}
-                              title={ToolTipText}
+                              title={el.DESCRIPCION_DESCUENTO}
                             />
                           </Stack>
                         </Stack>
@@ -867,7 +929,7 @@ const ModalDSCT = ({ openModal, setOpenModal, aplicarDescuento }) => {
               title="CONFIRMAR"
               className={"button-principal"}
               onClick={() => {
-                aplicarDescuento()
+                handleClickSelect()
                 setOpenModal(false)
               }}
             />

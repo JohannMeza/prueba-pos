@@ -18,7 +18,7 @@ import FooterComponent from './FooterComponent';
 export const VitrinaAdminPage = memo(() => {
     //Con el context accederemos a los permisos o roles, tambien al loader general para cargas
     const { setLoader } = useContext(Context);
-    const [ form, handleInputChange, reset,setData ] = useForm({ID_TIPO_LISTADO:1, ID_TIPO_FILTRO: 1, DESCRIPCION: ''});
+    const [ form, handleInputChange, reset, setData ] = useForm({ID_TIPO_LISTADO:1, ID_TIPO_FILTRO: 1, NUMERO_CUENTA: '', ID_TIPO_ORDEN: 1});
     const [ tienda, setTiendas] = useState([]);
     const [ areas, setAreas] = useState([]);
     const [ estados, setEstados] = useState([]);
@@ -28,6 +28,17 @@ export const VitrinaAdminPage = memo(() => {
     const [ ambiente, setAmbiente ] = useState(1);
     const { push } = useHistory();
 
+    // TECLADO DE BUSQUEDA
+    const [openModal, setOpenModal] = useState(null); // modal
+    const [typeTecladoNumerico, setTypeTecladoNumerico] = useState("number"); // typo de teclado numerico o decimal
+    const [nameInputNumeric, setNameInputNumeric] = useState(null); // name del input
+
+    const handleOpenModal = (value, type) => {
+        setNameInputNumeric(value); // name del input
+        setOpenModal(true); // modal true o false
+        setTypeTecladoNumerico(type); // tipo de teclado default es number
+    };
+
     const searchPedidos = () => {
         setLoader(true);
         LoadUtil.loadByQueryId({
@@ -35,7 +46,6 @@ export const VitrinaAdminPage = memo(() => {
             queryId: 352,
             params: {...form},
             fnOk: (resp) => {               
-                console.log(resp) 
                 setPedidos(resp.dataList);
                 setLoader(false);
             }
@@ -106,6 +116,10 @@ export const VitrinaAdminPage = memo(() => {
         searchPedidos();
     }, [form.ID_TIPO_LISTADO]);
 
+    useEffect(() => {       
+        searchPedidos();
+    }, [form.ID_TIPO_LISTADO, form.ID_TIPO_ORDEN, form.NUMERO_CUENTA]);
+
     const tomaPedido = () => {
         localStorage.setItem('id', '');
         push(`/pos/vitrina/vitrina-toma-pedido`);
@@ -174,7 +188,14 @@ export const VitrinaAdminPage = memo(() => {
                                 <Controls.SelectComponent className="css-bg-white" label="" list={List_Filtros.Vitrina} name="ID_TIPO_ORDEN" primaryItem="ORDENAR POR..." onChange={handleInputChange} value={form.ID_TIPO_ORDEN}/>
                             </Grid>
                             <Grid item xs={12} sm={6} md={5} lg={4} xl={4} xxl={4}>
-                                <Controls.InputSearchComponent label="Ingresa Texto de Búsqueda" name="TEXTO_BUSQUEDA" onChange={handleInputChange} value={form.TEXTO_BUSQUEDA} icon={ICON.SEARCH}/>
+                                <Controls.InputSearchComponent 
+                                label="Ingresa número de cuenta" 
+                                name="NUMERO_CUENTA" 
+                                onChange={handleInputChange} 
+                                value={form.NUMERO_CUENTA} 
+                                icon={ICON.SEARCH}
+                                onClick={() => handleOpenModal("NUMERO_CUENTA")}
+                                />
                             </Grid>
                         </Grid>
                     </Box>
@@ -222,6 +243,18 @@ export const VitrinaAdminPage = memo(() => {
                 />
                 </Grid>
             </Grid>
+
+            {nameInputNumeric && openModal && (
+            <ModalSearchCuenta
+                openModalTecladoNumerico={openModal}
+                setOpenModalTecladoNumerico={setOpenModal}
+                type={typeTecladoNumerico}
+                formNumeric={form}
+                setFormNumeric={setData}
+                nameInputNumeric={nameInputNumeric}
+                setNameInputNumeric={setNameInputNumeric}
+                />
+            )}
         </IndexLayout>
     );
 });
@@ -269,4 +302,152 @@ const TableListaPedidos = ({title, rowsPerPage, page, total, onChangePage, onCha
             )}
       </Box>
     );
+}
+
+const numbers = [
+    { id: "NUMBER", value: "7" },
+    { id: "NUMBER", value: "8" },
+    { id: "NUMBER", value: "9" },
+    { id: "NUMBER", value: "4" },
+    { id: "NUMBER", value: "5" },
+    { id: "NUMBER", value: "6" },
+    { id: "NUMBER", value: "1" },
+    { id: "NUMBER", value: "2" },
+    { id: "NUMBER", value: "3" },
+    { id: "NUMBER", value: "0" },
+]
+
+const ModalSearchCuenta = ({ 
+    openModalTecladoNumerico: openModal, 
+    setOpenModalTecladoNumerico: setOpenModal,
+    type = "number",
+    formNumeric,
+    setFormNumeric,
+    nameInputNumeric,
+    setNameInputNumeric,
+ }) => {
+    const [enteredNumber, setEnteredNumber] = useState();
+    const actionTeclas = (value, number) => {
+      if (value === "NUMBER") {
+        if (type === "number") {
+          let numeroEntero = enteredNumber
+          setEnteredNumber(numeroEntero.toString() + number)
+        }
+  
+        if (type === "decimal") {
+          const unirTodosNumeros = enteredNumber.split(".").join("") + number;
+          let separarNumerosBeforePoint = unirTodosNumeros.split("")
+    
+          if (separarNumerosBeforePoint[0] === "0") {
+            separarNumerosBeforePoint = separarNumerosBeforePoint.slice(1, unirTodosNumeros.split("").length - 2).join("")
+          } else {
+            separarNumerosBeforePoint = separarNumerosBeforePoint.slice(0, unirTodosNumeros.split("").length - 2).join("")
+          }
+    
+          let separarNumerosAfterPoint = unirTodosNumeros.split("").slice(unirTodosNumeros.split("").length - 2, unirTodosNumeros.split("").length).join("")
+          let numeroFinal = separarNumerosBeforePoint + "." + separarNumerosAfterPoint;
+    
+          setEnteredNumber(numeroFinal)
+        }
+      }
+    }
+  
+    const handleDelete = () => {
+      if (type === "number") {
+        const arrNumbers = enteredNumber.toString().split("");
+        arrNumbers.splice(-1, 1)
+        setEnteredNumber(arrNumbers.join("") || "")
+      }
+  
+      if (type === "decimal") {
+        const unirTodosNumeros = enteredNumber.split(".").join("");
+        let longTotal = unirTodosNumeros.split("").length;
+        let separarNumerosBeforePoint = unirTodosNumeros.split("").slice(0, longTotal - 3).join("") || "0"
+    
+        let separarNumerosAfterPoint = unirTodosNumeros.split("").slice(longTotal - 3, longTotal)
+        separarNumerosAfterPoint.pop()
+        let numeroFinal = separarNumerosBeforePoint + "." + separarNumerosAfterPoint.join("");
+        
+        setEnteredNumber(numeroFinal)
+      }
+    }
+  
+    const handleClickOperation = (value) => {
+      if (type === "number") {
+        if (parseInt(enteredNumber) === 0 && value === -1) return; 
+        setEnteredNumber((parseInt(enteredNumber) + value))
+      }
+  
+      if (type === "decimal") {
+        if (parseInt(enteredNumber) === 0 && value === -1) return; 
+        setEnteredNumber((parseFloat(enteredNumber) + value).toFixed(2))
+      }
+      
+    }
+  
+    const closeModal = () => {
+      setOpenModal(false)
+      setNameInputNumeric(false)
+      if (type === "number") {
+        setEnteredNumber("0")
+      }
+  
+      if (type === "decimal") {
+        setEnteredNumber("0.00")
+      }
+    }
+  
+    const handleEnter = () => {
+      setOpenModal(false)
+      setNameInputNumeric(false)
+      setFormNumeric({ ...formNumeric, [nameInputNumeric]: enteredNumber })
+    }
+  
+    useEffect(() => {
+      if (type === "number") {
+        setEnteredNumber("0")
+      }
+  
+      if (type === "decimal") {
+        setEnteredNumber("0.00")
+      }
+    }, [])
+  
+    useEffect(() => {
+      setEnteredNumber(formNumeric[nameInputNumeric])
+    }, [nameInputNumeric])
+  
+    return (
+      <Controls.ModalComponent
+        handleOpen={openModal}
+        handleClose={closeModal}
+        maxWidth="xs"
+        title={"Ingresa Número de cuenta"}
+      >
+        <Controls.InputComponent 
+            value={enteredNumber}
+            type="number"
+            name="NUMERO_CUENTA"
+            label="Número de cuenta"
+        />
+
+        <div className='tecladoNumerico'>
+            <div className="teclado__delete tecladoNumerico__button" onClick={handleDelete}><span>{ICON.BACKSPACE}</span></div>
+            
+            <div className="teclado__numeros">
+                { numbers && 
+                numbers.map(el => 
+                <div key={`number_${el.value}`} onClick={() => actionTeclas(el.id, el.value)} className="tecladoNumerico__button" >
+                    {el.value}
+                </div>
+                )}
+            </div>
+    
+            <div className="teclado__enter tecladoNumerico__button" onClick={handleEnter}>
+                <span>ENTER </span>
+                <span>{ICON.ENTER}</span>
+            </div>
+        </div>
+      </Controls.ModalComponent>
+    )
 }

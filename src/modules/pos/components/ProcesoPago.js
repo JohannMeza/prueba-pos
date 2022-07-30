@@ -1,4 +1,4 @@
-import React, { useContext, useEffect, useRef, useState } from "react";
+import React, { useCallback, useContext, useEffect, useRef, useState } from "react";
 import {
   Paper,
   Box,
@@ -27,20 +27,27 @@ import { LoadUtil } from "../../../framework/util/LoadUtil";
 import { useFormTeclado } from "../../../hooks/useFormTeclado";
 import { ComponentsUtil } from "../../../util/ComponentsUtil";
 
-export default function ProcesoPago({ precioPedido, dataCabecera, setIsPagado, isPagado, getDataCabecera }) {
+export default function ProcesoPago({ 
+  precioPedido, 
+  dataCabecera, 
+  setIsPagado, 
+  getDataCabecera
+}) {
   const [openModal, setOpenModal] = useState(null);
   const [openModalCortesias, setOpenModalCortesias] = useState(null);
   const [openModalNombreCliente, setOpenModalNombreClientes] = useState(null);
   const [openModalDinero, setOpenModalDinero] = useState(null);
   const [openModalTarjeta, setOpenModalTarjeta] = useState(null);
   
-  const [tipoEmision, setTipoEmision] = useState(1);
-  const [pagoEfectuado, setPagoEfectuado] = useState(null)
   const [dataProcesoPago, setDataProcesoPago] = useState([])
   const [documentoDetalle, setDocumentoDetalle] = useState([])
+  const [documentoDetalleLocal, setDocumentoDetalleLocal] = useState([])
+
+  const [tipoEmision, setTipoEmision] = useState(1);
+  const [pagoEfectuado, setPagoEfectuado] = useState(null)
   const [tipoPago, setTipoPago] = useState(null)
   const [dataCliente, setDataCliente] = useState({})
-  const { setLoader } = useContext(Context);
+  const {setLoader} = useContext(Context);
 
   const [dataPagoEfectuado, setDataPagoEfectuado] = useState({
     MONTO_INGRESADO: 0,
@@ -48,7 +55,7 @@ export default function ProcesoPago({ precioPedido, dataCabecera, setIsPagado, i
     VUELTO: 0
   }) 
 
-  const calcularPago = () => {
+  const calcularPago = useCallback(() => {
     if (documentoDetalle.length === 0) return
     const montoIngresado = documentoDetalle.map(el => parseFloat(el.CONSUMO)).reduce((prev, curr) => parseFloat(prev) + parseFloat(curr), 0);
     setDataPagoEfectuado({
@@ -56,17 +63,17 @@ export default function ProcesoPago({ precioPedido, dataCabecera, setIsPagado, i
       MONTO_RESTANTE: (precioPedido.TOTAL - montoIngresado) > 0 ? (precioPedido.TOTAL - montoIngresado).toFixed(2) : 0,
       VUELTO: montoIngresado > precioPedido.TOTAL ? Math.abs(montoIngresado - precioPedido.TOTAL).toFixed(2) : 0
     })
-  }
+  }, [documentoDetalle, precioPedido.TOTAL])
 
   const saveTarjeta = (data) => {
     if (parseFloat(data.CONSUMO) === 0) return setTipoPago(null)
 
     data.TIPO_PAGO = tipoPago
     data.MODO_PAGO = pagoEfectuado
-    setDocumentoDetalle([
-      ...documentoDetalle,  
-      data,
-    ])
+    setDocumentoDetalle([ ...documentoDetalle, data])
+
+    let docDetalle = JSON.parse(JSON.stringify([ ...documentoDetalleLocal, data]));
+    setDocumentoDetalleLocal(docDetalle)
 
     setTipoPago(null)
   }
@@ -78,12 +85,16 @@ export default function ProcesoPago({ precioPedido, dataCabecera, setIsPagado, i
       queryId: 370,
       params: { ID_PEDIDO: dataCabecera.ID_PEDIDO },
       fnOk: (resp) => {
-        setLoader(false)
+        let arrDocDetalle = resp.dataObject.DOCUMENTO_DETALLE ? JSON.parse(resp.dataObject.DOCUMENTO_DETALLE) : [];
+        const arrDocumentoDetalleLocal = documentoDetalleLocal;
+
         setDataProcesoPago(resp.dataObject)
         setTipoEmision(resp.dataObject && resp.dataObject.TIPO_EMISION === "BOLETA" ? 1 : resp.dataObject.TIPO_EMISION === "BOLETA CON DNI" ? 2 : resp.dataObject.TIPO_EMISION === "FACTURA" ? 3 : null)
-        setDocumentoDetalle(resp.dataObject.DOCUMENTO_DETALLE ? JSON.parse(resp.dataObject.DOCUMENTO_DETALLE) : [])
+        setDocumentoDetalle([...arrDocDetalle, ...arrDocumentoDetalleLocal])
+        setLoader(false)
       },
     });  
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }
 
   const pagarPedido = () => {
@@ -105,31 +116,41 @@ export default function ProcesoPago({ precioPedido, dataCabecera, setIsPagado, i
         DOCUMENTO_DETALLE: documentoDetalle
       },
       fnOk: (resp) => {
-        setLoader(false)
-        setIsPagado(true)
         getDataCabecera()
+        setIsPagado(true)
+        setLoader(false)
       }
     });  
   }
 
-  
+  const eliminarDocumentoDetalle = (id, value) => {
+    // value -> true si existe id_documento_detalle 
+    // value -> false no existe id_documento_detalle => index
 
-  const eliminarDocumentoDetalle = (id) => {
-    setLoader(true)
-    LoadUtil.loadByQueryId({
-      url: EnvConstants.GET_FW_FORM_URL_SAVE_BASE(),
-      queryId: 371,
-      params: { ID_DOCUMENTO_DETALLE: id },
-      fnOk: (resp) => {
-        getDocumentoDetalle()
-        setLoader(false)
-      }
-    }); 
+    
+    if (value) {
+      setLoader(true)
+      LoadUtil.loadByQueryId({
+        url: EnvConstants.GET_FW_FORM_URL_SAVE_BASE(),
+        queryId: 371,
+        params: { ID_DOCUMENTO_DETALLE: id },
+        fnOk: () => {
+          getDocumentoDetalle()
+          setLoader(false)
+        }
+      }); 
+    } else {
+      const arrDocDetalle = documentoDetalle.filter((el, index) => index !== id);
+      const arrDocDetalleLocal = documentoDetalleLocal.filter((el, index) => index !== id);
+
+      setDocumentoDetalle(arrDocDetalle)
+      setDocumentoDetalleLocal(arrDocDetalleLocal)
+    }
   }
 
   useEffect(() => {
     calcularPago()
-  }, [documentoDetalle])
+  }, [calcularPago, documentoDetalle])
 
   useEffect(() => {
     calcularPago()
@@ -137,6 +158,7 @@ export default function ProcesoPago({ precioPedido, dataCabecera, setIsPagado, i
       setDataCliente(JSON.parse(dataCabecera.PEDIDO_PROGRAMADO)[0])
     }
     getDocumentoDetalle()
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [dataCabecera])
 
 
@@ -189,7 +211,8 @@ export default function ProcesoPago({ precioPedido, dataCabecera, setIsPagado, i
                 </Button>
                 <Button sx={{ width: "50%", outline: "1px solid #ccc" }} onClick={() => {
                   setOpenModalCortesias(true)
-                  setPagoEfectuado("EFECTIVO")
+                  setTipoPago("CORTESIAS")
+                  setPagoEfectuado("TARJETA")
                 }}>
                   COSTESÍAS
                 </Button>
@@ -258,7 +281,7 @@ export default function ProcesoPago({ precioPedido, dataCabecera, setIsPagado, i
 
                   <Stack direction="row" spacing={2}>
                     <Typography variant="subtitle1" component="div">S/{ComponentsUtil.formatMoney(el.CONSUMO)}</Typography>
-                    <Controls.ButtonIconComponent icon={ICON.DELETE} title="Eliminar" onClick={() => eliminarDocumentoDetalle(el.ID_DOCUMENTO_DETALLE)} />
+                    <Controls.ButtonIconComponent icon={ICON.DELETE} title="Eliminar" onClick={() => eliminarDocumentoDetalle(el.ID_DOCUMENTO_DETALLE || index, el.ID_DOCUMENTO_DETALLE ? true : false)} />
                   </Stack>
                 </Stack>
               </Paper>
@@ -320,8 +343,8 @@ export default function ProcesoPago({ precioPedido, dataCabecera, setIsPagado, i
         <ModalCortesias
           openModal={openModalCortesias}
           setOpenModal={setOpenModalCortesias}
-          dataProcesoPago={dataProcesoPago}
-          // setDataProcesoPago={setDataProcesoPago}
+          setOpenModalTarjeta={setOpenModalTarjeta}
+          setTipoPago={setTipoPago}
         />
       )}
 
@@ -352,13 +375,12 @@ export default function ProcesoPago({ precioPedido, dataCabecera, setIsPagado, i
 }
 
 const ModalCancelarProductos = ({ openModal, setOpenModal, setOpenModalTarjeta, setTipoPago }) => {
-  const [form, setForm] = useState({ SEARCH: "" })
+  const [form] = useState({ SEARCH: "" })
   const { setLoader } = useContext(Context);
   const [data, setData] = useState([])
   const {
     nameInputFocus, 
     setNameInputFocus, 
-    resetNameInput, 
     handleInputTeclado, 
     dataForm, 
     setDataForm, 
@@ -375,7 +397,7 @@ const ModalCancelarProductos = ({ openModal, setOpenModal, setOpenModalTarjeta, 
     }
   )
   
-  const obtenerTipoCancelacion = () => {
+  const obtenerTipoCancelacion = useCallback(() => {
     setLoader(true)
     LoadUtil.loadByQueryId({
       url: EnvConstants.GET_FW_FORM_URL_LIST_BASE(),
@@ -390,7 +412,7 @@ const ModalCancelarProductos = ({ openModal, setOpenModal, setOpenModalTarjeta, 
         setLoader(false)
       }
     });  
-  }
+  }, [dataForm.SEARCH, setLoader])
 
   const handleClickConfirmar = () => {
     setOpenModal(false)
@@ -399,7 +421,7 @@ const ModalCancelarProductos = ({ openModal, setOpenModal, setOpenModalTarjeta, 
 
   useEffect(() => {
     obtenerTipoCancelacion()
-  }, [])
+  }, [obtenerTipoCancelacion])
 
   return (
     <Controls.ModalComponent
@@ -502,15 +524,14 @@ const ModalCancelarProductos = ({ openModal, setOpenModal, setOpenModalTarjeta, 
   );
 };
 
-const ModalCortesias = ({ openModal, setOpenModal, dataProcesoPago, setDataProcesoPago }) => {
+const ModalCortesias = ({ openModal, setOpenModal, setOpenModalTarjeta, setTipoPago }) => {
   const [openModalSuccess, setOpenModalSuccess] = useState(null);
   const { setLoader } = useContext(Context);
   const [dataCortesias, setDataCortesias] = useState([])
-  const [form, setForm] = useState({ SEARCH_CORTESIA: "" })
+  const [form] = useState({ SEARCH_CORTESIA: "" })
   const {
     nameInputFocus, 
     setNameInputFocus, 
-    resetNameInput, 
     handleInputTeclado, 
     dataForm, 
     setDataForm, 
@@ -527,7 +548,7 @@ const ModalCortesias = ({ openModal, setOpenModal, dataProcesoPago, setDataProce
     }
   )
 
-  const getCortesias = () => {
+  const getCortesias = useCallback(() => {
     setLoader(true)
     LoadUtil.loadByQueryId({
       url: EnvConstants.GET_FW_FORM_URL_LIST_BASE(),
@@ -542,20 +563,17 @@ const ModalCortesias = ({ openModal, setOpenModal, dataProcesoPago, setDataProce
         setLoader(false)
       }
     });  
-  }
+  }, [dataForm.SEARCH_CORTESIA, setLoader])
 
-  const selectCortesia = () => {
-    setDataProcesoPago([
-      ...dataProcesoPago,
-      dataElementSelect
-    ])
-    setOpenModalSuccess(true)
+  const handleClickConfirmar = () => {
+    setOpenModal(false)
+    setTipoPago(dataElementSelect.DESCRIPCION)
+    setOpenModalTarjeta(true)
   }
 
   useEffect(() => {
     getCortesias()
-  }, [])
-
+  }, [getCortesias])
 
   return (
     <Controls.ModalComponent
@@ -635,7 +653,7 @@ const ModalCortesias = ({ openModal, setOpenModal, dataProcesoPago, setDataProce
             <Controls.ButtonComponent
               title="CONFIRMAR"
               className={"button-principal"}
-              onClick={selectCortesia}
+              onClick={handleClickConfirmar}
             />
           </Stack>
         </Grid>
@@ -903,7 +921,7 @@ const numbers = [
 
 const ModalDinero = ({ openModal, setOpenModal, type = "decimal", saveTarjeta }) => {
   const [enteredNumber, setEnteredNumber] = useState();
-  const [monto, setMonto] = useState();
+  const [, setMonto] = useState();
 
   const actionTeclas = (value, number) => {
     if (value === "NUMBER") {
@@ -945,14 +963,6 @@ const ModalDinero = ({ openModal, setOpenModal, type = "decimal", saveTarjeta })
     }
   }
 
-  const handleClickOperation = (value) => {
-    if (type === "decimal") {
-      if (parseInt(enteredNumber) === 0 && value === -1) return; 
-      setEnteredNumber((parseFloat(enteredNumber) + value).toFixed(2))
-    }
-    
-  }
-
   const closeModal = () => {
     setOpenModal(false)
   }
@@ -967,7 +977,7 @@ const ModalDinero = ({ openModal, setOpenModal, type = "decimal", saveTarjeta })
     if (type === "decimal") {
       setEnteredNumber("0.00")
     }
-  }, [])
+  }, [type])
 
   return (
     <Controls.ModalComponent
@@ -1011,7 +1021,7 @@ const ModalDinero = ({ openModal, setOpenModal, type = "decimal", saveTarjeta })
 const ModalTarjeta = ({ openModal, setOpenModal, type = "decimal", saveTarjeta }) => {
   const dataInitialTarjeta = { TARJETA: "", CONSUMO: "0.00", PROPINA: "0.00" }
   
-  const [monto, setMonto] = useState();
+  const [, setMonto] = useState();
   const [tipoPago, setTipoPago] = useState(1);
   const [nameInput, setNameInput] = useState("CONSUMO");
 
@@ -1061,13 +1071,6 @@ const ModalTarjeta = ({ openModal, setOpenModal, type = "decimal", saveTarjeta }
     }
   }
 
-  const handleClickOperation = (value) => {
-    if (type === "decimal") {
-      if (parseInt(enteredNumber) === 0 && value === -1) return; 
-      setEnteredNumber((parseFloat(enteredNumber) + value).toFixed(2))
-    }
-  }
-
   const closeModal = () => {
     setOpenModal(false)
   }
@@ -1085,13 +1088,14 @@ const ModalTarjeta = ({ openModal, setOpenModal, type = "decimal", saveTarjeta }
     if (type === "decimal") {
       setEnteredNumber("0.00")
     }
-  }, [])
+  }, [type])
 
   useEffect(() => {
     setForm({
       ...form,
       [nameInput]: enteredNumber
     })
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [enteredNumber])
 
   return (

@@ -68,23 +68,9 @@ export default function TomaPedido({
   const [modalObservaciones, setModalObservaciones] = useState(false);
   const {data, setData, handleInputFormChange, resetForm} = useFormValidation({ OBSERVACION: "" }); 
 
-  const [multiSelectProduct, setMultiSelectProduct] = useState([])
-
   const addQuantity = () => {
     setOpenTeclado(true);
     setNameInputNumeric("cantidad")
-  }
-
-  const handleMultiSelectProduct = (idPedidoProduct) => {
-    if (multiSelectProduct.includes(idPedidoProduct)) {
-      let arrMultiProduct = multiSelectProduct.filter(el => el !== idPedidoProduct)
-      setMultiSelectProduct(arrMultiProduct)
-    } else {
-      setMultiSelectProduct([
-        ...multiSelectProduct,
-        idPedidoProduct
-      ])
-    } 
   }
 
   const handleClose = () => {
@@ -97,19 +83,11 @@ export default function TomaPedido({
 
   const handleClickProduct = (el, index) => {
     if (el.ID_TIPO_PRODUCTO_VENTA === 4) {
-      if (el.FLG_ENVIADO) {
-        handleMultiSelectProduct(el.ID_PEDIDO_PRODUCTO) 
-      } else {
-        setComboSelect(true)
-        setProductSelect({...el, index})
-      }
+      setComboSelect(true)
+      setProductSelect({...el, index})
     } else {
       setComboSelect(null)
-      if (el.FLG_ENVIADO) {
-        handleMultiSelectProduct(el.ID_PEDIDO_PRODUCTO) 
-      } else {
-        setProductSelect({...el, index})
-      }
+      setProductSelect({...el, index})
     }
   }
 
@@ -119,7 +97,6 @@ export default function TomaPedido({
       <>
         <TableRow
           sx={{ cursor: "pointer" }}
-          className={el.FLG_ENVIADO && multiSelectProduct.includes(el.ID_PEDIDO_PRODUCTO) ? "css-bg-celeste" : ""}
           onClick={() => handleClickProduct(el, index)}
         >
           <TableCell sx={{ padding: "5px 16px" }}>
@@ -185,7 +162,6 @@ export default function TomaPedido({
       <>
         <TableRow
           sx={{ cursor: "pointer" }}
-          className={el.FLG_ENVIADO && multiSelectProduct.includes(el.ID_PEDIDO_PRODUCTO) ? "css-bg-celeste" : ""}
           onClick={() => handleClickProduct(el, index)}
         >
           <TableCell colSpan={4} sx={{ padding: "5px 16px" }}>
@@ -263,7 +239,7 @@ export default function TomaPedido({
     <Grid item xs={6} sx={{ height: "80vh" }}>
       <Paper sx={{ display: "flex", flexDirection: "column" }}>
         <React.Fragment>
-          <Box sx={{ display: multiSelectProduct.length === 0 ? "flex" : "none", flexDirection: "column" }}>
+          <Box sx={{ display: "flex", flexDirection: "column" }}>
             <Stack
               direction="row"
               alignItems="stretch"
@@ -370,10 +346,6 @@ export default function TomaPedido({
               className={data.OBSERVACION ? "button-secondary" : "button-blue"}
               onClick={() => setModalObservaciones(true)}
             />
-          </Box>
-
-          <Box sx={{ display: multiSelectProduct.length > 0 ? "block css-bg-celeste" : "none" }} className="css-bg-celeste">
-              <Typography variant="subtitle1" component="span" sx={{ padding: "0 15px" }}>SELECCIONA PRODUCTO</Typography>
           </Box>
 
           <TableContainer sx={{ height: 430 }} className="scrollbar-box">

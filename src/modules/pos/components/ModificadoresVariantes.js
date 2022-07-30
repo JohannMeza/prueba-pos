@@ -50,7 +50,7 @@ export default function ModificadoresVariantes({
       StartRow: 0,
       params: { ID_PRODUCTO: productSelect.ID_PRODUCTO },
       fnOk: (resp) => {
-        if (productSelect.ID_TIPO_PRODUCTO_VENTA === 3) {
+        if (resp.dataList && productSelect.ID_TIPO_PRODUCTO_VENTA === 3) {
           let modificadorSin = {
             DESCRIPCION_MODIFI: "SIN",
             ID_MODIFICADOR: 29,
@@ -62,7 +62,6 @@ export default function ModificadoresVariantes({
         } else {
           setModificadores(resp.dataList);
         }
-
         setLoader(false);
       },
       fnError: (err) => {
@@ -82,8 +81,8 @@ export default function ModificadoresVariantes({
         ID_TIENDA: dataCabecera.ID_TIENDA
       },
       fnOk: (resp) => {
-        setLoader(false);
         setVariantes(resp.dataList);
+        setLoader(false);
       },
     });
   }
@@ -111,7 +110,7 @@ export default function ModificadoresVariantes({
    */
 
   const guardarModificadores = (cant) => {
-    let isVariantesObligatorias = modificadores.find(el => (el.VARIANTES_OBLIGATORIAS) && (!el.VARIANTES || el.VARIANTES.length === 0))
+    let isVariantesObligatorias = modificadores && modificadores.find(el => (el.VARIANTES_OBLIGATORIAS) && (!el.VARIANTES || el.VARIANTES.length === 0))
     if (isVariantesObligatorias) return MessageUtil("warning", "Recuerda", `${isVariantesObligatorias.NOMBRE_MODIFI} tiene variantes obligatorias`)
     let precio_variantes = 0
 
@@ -126,6 +125,7 @@ export default function ModificadoresVariantes({
     productos[productSelect.index].PRECIO_VARIANTES = precio_variantes
     productos[productSelect.index].MODIFICADORES = modificadores
     productos[productSelect.index].CANT = cant
+    productos[productSelect.index].OBSERVACION = productSelect.OBSERVACION
     actualizarProducto()
   };
 
@@ -146,7 +146,7 @@ export default function ModificadoresVariantes({
       let modificadoresGuardados = JSON.parse(productSelect.MODIFICADORES_ADD);
       modificadores.forEach(modificador_db => {
         modificadoresGuardados.forEach(modificador_save => {
-          if (modificador_db.ID_MODIFICADOR === modificador_save.ID_MOFICADOR) {
+          if (modificador_db.ID_MODIFICADOR === modificador_save.ID_MODIFICADOR) {
             let cantidadVariantes = {};
             modificador_db.VARIANTES = JSON.parse(modificador_save.VARIANTES);
             JSON.parse(modificador_save.VARIANTES).forEach(variante => cantidadVariantes[variante.ID_VARIANTE] = variante.CANTIDAD)
@@ -154,6 +154,7 @@ export default function ModificadoresVariantes({
           }
         })
       })
+
     }
   }, [modificadores]);
 
@@ -259,11 +260,13 @@ const ModalSearchProduct = ({
       fnOk: (resp) => {
         setLoader(false);
         setListData(resp.dataList);
+        resetNameInput()
       },
     });
   };
 
   const handleClickSelect = () => {
+    if (!dataElementSelect) return;
     setProductos([...productos, dataElementSelect]);
     guardarProducto(dataElementSelect)
     setOpenModal(false);
@@ -280,7 +283,7 @@ const ModalSearchProduct = ({
       maxWidth="lg"
     >
       <Grid container spacing={2} direction="row" justifyContent="center">
-        <Grid item xs={6}>
+        <Grid item xs={7}>
           <Typography variant="subtitle1" sx={{ textAlign: "center" }} component="div">INGRESA PRODUCTO A BUSCAR</Typography>
 
           <Controls.InputSearchComponent
@@ -464,7 +467,6 @@ const ModificadoresComponent = ({
       </Stack>
 
       <Box>
-        {modificadores && productSelect && (
           <Grid container>
             <Grid item xs={12}>
               <Stack direction="row" spacing={1} alignItems="center">
@@ -483,6 +485,7 @@ const ModificadoresComponent = ({
                   >
                     {ICON.MINUS}
                   </Box>
+
                   <Box sx={styleButton}>{cantProduct}</Box>
                   <Box
                     className="css-bg-celeste"
@@ -493,24 +496,27 @@ const ModificadoresComponent = ({
                   </Box>
                 </Stack>
 
-                <Box>
-                  <Typography
-                    variant="body2"
-                    component="div"
-                    className="css-bg-celeste"
-                    sx={{
-                      width: "100%",
-                      borderRadius: "10px",
-                      padding: "10px",
-                    }}
-                  >
-                    {productSelect.NOMBRE} {(typeof modificadores === "string" ? JSON.parse(modificadores) : modificadores).map((modificador, index) => 
+                <Typography
+                  variant="body2"
+                  component="div"
+                  className="css-bg-celeste"
+                  sx={{
+                    width: "100%",
+                    minHeight: "40px",
+                    borderRadius: "10px",
+                    padding: "10px",
+                  }}
+                >
+                  {productSelect && productSelect.NOMBRE} 
+                  {(modificadores && productSelect) && 
+                    (typeof modificadores === "string" ? JSON.parse(modificadores) : modificadores).map((modificador, index) => 
                       <span key={index}>
-                        <br />{modificador.VARIANTES && modificador.VARIANTES.map((el, index) => <span key={index}>{modificador.NOMBRE_MODIFI} {el.NOMBRE}, </span>)}
+                        {modificador.VARIANTES && modificador.VARIANTES.map((el, index) => <span key={index} style={{ display: "block" }}>{modificador.NOMBRE_MODIFI} {el.NOMBRE}, </span>)}
                       </span>
-                    )}
-                  </Typography>
-                </Box>
+                    )
+                  }
+
+                </Typography>
               </Stack>
             </Grid>
 
@@ -542,7 +548,6 @@ const ModificadoresComponent = ({
               </Typography>
             </Grid>
           </Grid>
-        )}
         <br />
         <Stack direction="row" spacing={2} justifyContent="center">
           <Button variant="outlined" className="button-danger" onClick={() => setProductSelect(null)}>

@@ -1,16 +1,157 @@
-[
-  {
-    "ID_MOFICADOR": 28,
-    "FLG_VARIANTE": true,
-    "ID_PEDIDO_PRODUCTO": 184,
-    "NOMBRE_MODIFI": "Pan",
-    "VARIANTES": "[{\"ID_VARIANTE\":49,\"ID_MODIFICADOR\":28,\"ID_PEDIDO_PRODUCTO\":184,\"NOMBRE\":\"Ciabatta\",\"TIPO\":\"VARIANTE\",\"CANTIDAD\":1,\"PRECIO\":2.0000,\"COMPOSICION_VARIANTE\":[{\"ID_PRODUCTO\":94,\"CANT_CONSUMO\":1.00,\"ID_TIENDA_AREA_ALMACEN\":null},{\"ID_PRODUCTO\":1,\"CANT_CONSUMO\":15.00,\"ID_TIENDA_AREA_ALMACEN\":null}]},{\"ID_VARIANTE\":50,\"ID_MODIFICADOR\":28,\"ID_PEDIDO_PRODUCTO\":184,\"NOMBRE\":\"Bollo\",\"TIPO\":\"VARIANTE\",\"CANTIDAD\":1,\"PRECIO\":9.0000,\"COMPOSICION_VARIANTE\":[{\"ID_PRODUCTO\":1,\"CANT_CONSUMO\":2.00,\"ID_TIENDA_AREA_ALMACEN\":null},{\"ID_PRODUCTO\":49,\"CANT_CONSUMO\":15.00,\"ID_TIENDA_AREA_ALMACEN\":null}]}]"
-  },
-  {
-    "ID_MOFICADOR": 29,
-    "FLG_VARIANTE": false,
-    "ID_PEDIDO_PRODUCTO": 184,
-    "NOMBRE_MODIFI": "SIN",
-    "VARIANTES": "[{\"ID_PRODUCTO\":41,\"ID_MODIFICADOR\":29,\"ID_PEDIDO_PRODUCTO\":184,\"NOMBRE\":\"NOMBRE\",\"TIPO\":\"PRODUCTO\",\"CANTIDAD\":1}]"
-  }
-]
+{
+  "ID_PEDIDO": 27,
+  "ID_PEDIDO_PRODUCTO": 256,
+  "INGREDIENTES": [
+    {
+      "ID_PRODUCTO_MASTER": 1,
+      "ID_PRODUCTO": 41,
+      "NOMBRE_PRODUCTO": "arandanos",
+      "CANTIDAD": 5,
+      "INDISPENSABLE": true,
+      "ID_TIENDA_AREA_ALMACEN": 1
+    }
+  ],
+  "MODIFICADORES": [
+    {
+      "ID_MODIFICADOR": 38,
+      "NOMBRE_MODIFI": "CON PROTEÍNA",
+      "DESCRIPCION_MODIFI": "CON PROTEÍNA",
+      "INCRE_DISM": "2",
+      "NUMERO_VARIANTES": 1,
+      "INGRESO_CANT": false,
+      "VARIANTES_OBLIGATORIAS": false,
+      "VARIANTES": [
+        {
+          "ID_VARIANTE": 66,
+          "ID_MODIFICADOR": 38,
+          "ID_PEDIDO_PRODUCTO": 256,
+          "NOMBRE": "salmón",
+          "TIPO": "VARIANTE",
+          "CANTIDAD": 1,
+          "PRECIO": 4,
+          "COMPOSICION_VARIANTE": [
+            {
+              "ID_PRODUCTO": 724,
+              "CANT_CONSUMO": 0.02,
+              "ID_TIENDA_AREA_ALMACEN": null
+            }
+          ],
+          "ID_PRODUCTO_PADRE": 1,
+          "PRODUCTOS_COMPOSION_VARIANTE": [
+            {
+              "ID_PRODUCTO": 724,
+              "CANT_CONSUMO": 0.02,
+              "ID_TIENDA_AREA_ALMACEN": null
+            }
+          ]
+        }
+      ],
+      "CANTIDAD": { "66": 1 },
+      "ID_PRODUCTO": 1
+    },
+    {
+      "ID_MODIFICADOR": 40,
+      "NOMBRE_MODIFI": "3 Bolas",
+      "DESCRIPCION_MODIFI": "3 Bolas",
+      "INCRE_DISM": "2",
+      "NUMERO_VARIANTES": 3,
+      "INGRESO_CANT": false,
+      "VARIANTES_OBLIGATORIAS": true,
+      "VARIANTES": [
+        {
+          "ID_VARIANTE": 68,
+          "ID_MODIFICADOR": 40,
+          "ID_PEDIDO_PRODUCTO": 256,
+          "NOMBRE": "fresa",
+          "TIPO": "VARIANTE",
+          "CANTIDAD": 1,
+          "PRECIO": 0,
+          "COMPOSICION_VARIANTE": [
+            {
+              "ID_PRODUCTO": 2881,
+              "CANT_CONSUMO": 0.1,
+              "ID_TIENDA_AREA_ALMACEN": null
+            }
+          ],
+          "ID_PRODUCTO_PADRE": 1,
+          "PRODUCTOS_COMPOSION_VARIANTE": [
+            {
+              "ID_PRODUCTO": 2881,
+              "CANT_CONSUMO": 0.1,
+              "ID_TIENDA_AREA_ALMACEN": null
+            }
+          ]
+        }
+      ],
+      "CANTIDAD": { "68": 1 },
+      "ID_PRODUCTO": 1
+    }
+  ],
+  "SIN": [
+    {
+      "ID_PRODUCTO": 41,
+      "ID_MODIFICADOR": 29,
+      "ID_PEDIDO_PRODUCTO": 256,
+      "NOMBRE": "arandanos",
+      "TIPO": "PRODUCTO",
+      "CANTIDAD": 1,
+      "ID_AREA_DESCARGA": 1,
+      "INDISPENSABLE": false,
+      "ID_PRODUCTO_PADRE": 1
+    }
+  ],
+  "VARIANTES": [
+    {
+      "ID_VARIANTE": 66,
+      "ID_MODIFICADOR": 38,
+      "ID_PEDIDO_PRODUCTO": 256,
+      "NOMBRE": "salmón",
+      "TIPO": "VARIANTE",
+      "CANTIDAD": 1,
+      "PRECIO": 4,
+      "COMPOSICION_VARIANTE": [
+        {
+          "ID_PRODUCTO": 724,
+          "CANT_CONSUMO": 0.02,
+          "ID_TIENDA_AREA_ALMACEN": null
+        }
+      ],
+      "ID_PRODUCTO_PADRE": 1,
+      "PRODUCTOS_COMPOSION_VARIANTE": [
+        {
+          "ID_PRODUCTO": 724,
+          "CANT_CONSUMO": 0.02,
+          "ID_TIENDA_AREA_ALMACEN": null
+        }
+      ]
+    },
+    {
+      "ID_VARIANTE": 68,
+      "ID_MODIFICADOR": 40,
+      "ID_PEDIDO_PRODUCTO": 256,
+      "NOMBRE": "fresa",
+      "TIPO": "VARIANTE",
+      "CANTIDAD": 1,
+      "PRECIO": 0,
+      "COMPOSICION_VARIANTE": [
+        {
+          "ID_PRODUCTO": 2881,
+          "CANT_CONSUMO": 0.1,
+          "ID_TIENDA_AREA_ALMACEN": null
+        }
+      ],
+      "ID_PRODUCTO_PADRE": 1,
+      "PRODUCTOS_COMPOSION_VARIANTE": [
+        {
+          "ID_PRODUCTO": 2881,
+          "CANT_CONSUMO": 0.1,
+          "ID_TIENDA_AREA_ALMACEN": null
+        }
+      ]
+    }
+  ],
+  "CANTIDAD": 2,
+  "OBSERVACION": "",
+  "SUBTOTAL": 4,
+  "TOTAL": 8
+}

@@ -11,168 +11,367 @@ import { EnvConstants } from '../../../../EnvConstants';
 import { Context } from "../../../../framework/layout/ContainerLayout";
 import { useParams } from "react-router-dom";
 import FechaEntregaPedido from "../../components/FechaEntregaPedido";
+import { frontPath } from "../../../../constants/path";
 
 export const ProgramarPedidoPage = memo(() => {
   const [productos, setProductos] = useState([]);
   const [productSelect, setProductSelect] = useState(null);
-  const [dataCabecera, setDataCabecera] = useState({})
-  const {push} = useHistory()
-  const [precioPedido, setPrecioPedido] = useState({ SUBTOTAL: 0, TOTAL: 0 })
-  const [isSend, setIsSend] = useState(null);
+  const [dataCabecera, setDataCabecera] = useState({});
+  const { push } = useHistory();
   const { setLoader } = useContext(Context);
   const { id } = useParams();
+  const [precioPedido, setPrecioPedido] = useState({ SUBTOTAL: 0, TOTAL: 0 });
+  const [isSend, setIsSend] = useState(null);
 
-  const toggleDrawer = (newOpen) => () => {
-    push(`/pos/delivery/delivery-toma-pedido/${dataCabecera.ID_PEDIDO}`)
-  };
+  // VARIABLES DE COMBO
+  const [comboSelect, setComboSelect] = useState(null);
+  const [listProductsSelect, setListProductsSelect] = useState([]);
+  const [precioCombo, setPrecioCombo] = useState({ TOTAL_COMBO: 0, TOTAL_ORDEN: 0 });
 
-  const headerBar = 
-  <Stack spacing={2} justifyContent="center" alignItems="center" direction="row">
-      <Box sx={{ width: '58px', height: '40px', borderRadius: '10px', textAlign: "center", alignItems: 'center', pt: 1, backgroundColor: "white", color: '#00011F'}} onClick={toggleDrawer(false)}>  { ICON.BACK } </Box> 
-      <Box sx={{ textTransform: "uppercase" }}>{dataCabecera.NOMBRE_CANAL_VENTA}</Box>
-  </Stack>;
 
-  const handleClickPagar = () => {
-    push(`/pos/delivery/delivery-pagos-pedido`);
+  // #### VALORES QUE CAMBIA POR MODULO ####
+  const toggleDrawer = () => push(`${frontPath.DELIVERY_TOMA_PEDIDO}/${id}`)
+  const pagarPedido = () => push(`${frontPath.DELIVERY_PAGOS_PEDIDO}/${dataCabecera.ID_PEDIDO}`)
+
+  const headerBar = (
+    <Stack
+      spacing={2}
+      justifyContent="center"
+      alignItems="center"
+      direction="row"
+    >
+      <Box
+        sx={{
+          width: "58px",
+          height: "40px",
+          borderRadius: "10px",
+          textAlign: "center",
+          alignItems: "center",
+          pt: 1,
+          backgroundColor: "white",
+          color: "#00011F",
+        }}
+        onClick={toggleDrawer}
+      >
+        {" "}
+        {ICON.BACK}{" "}
+      </Box>
+      <Box sx={{ textTransform: "uppercase" }}>
+        {dataCabecera.NOMBRE_CANAL_VENTA}
+      </Box>
+    </Stack>
+  );
+  // #### VALORES QUE CAMBIA POR MODULO ####
+
+
+  const agregarModificadores = (productosAñadidos = productos) => {
+    if (productosAñadidos.length !== 0) {
+      let arrProducts = productosAñadidos;
+      arrProducts.forEach(product => {
+        if (product.MODIFICADORES_ADD) {
+          product.MODIFICADORES = JSON.parse(product.MODIFICADORES_ADD)
+          
+          product.MODIFICADORES.forEach(modificador => {
+            modificador.VARIANTES = JSON.parse(modificador.VARIANTES);
+          })
+        };
+      })   
+      setProductos([...arrProducts]) 
+    }
   }
 
   const getDataCabecera = () => {
-    setLoader(true)
+    setLoader(true);
     LoadUtil.loadByQueryId({
-        url: EnvConstants.GET_FW_FORM_URL_LIST_BASE(),
-        queryId: 351,
-        params: { ID_PEDIDO: id },
-        fnOk: (resp) => {
-          setLoader(false)
-          setDataCabecera({ ...resp.dataObject })
-          setPrecioPedido(JSON.parse(resp.dataObject.TOTAL_PEDIDO)[0] || [])
-          getProductos(resp.dataObject.ID_CANAL_VENTA)
-          delete dataCabecera.PRODUCTOS
-        }
-    });  
-  }
+      url: EnvConstants.GET_FW_FORM_URL_LIST_BASE(),
+      queryId: 351,
+      params: { ID_PEDIDO: id },
+      fnOk: (resp) => {
+        setDataCabecera({ ...resp.dataObject });
+        setPrecioPedido(JSON.parse(resp.dataObject.TOTAL_PEDIDO)[0] || []);
+        getProductos(resp.dataObject.ID_CANAL_VENTA, resp.dataObject.ID_TIENDA);
+        delete dataCabecera.PRODUCTOS;
+        setLoader(false);
+      },
+    });
+  };
 
-  const getProductos = (idCanalVenta = dataCabecera.ID_CANAL_VENTA) => {
-    setLoader(true)
+  const getProductos = (idCanalVenta = dataCabecera.ID_CANAL_VENTA, idTienda = dataCabecera.ID_TIENDA) => {
+    setLoader(true);
     LoadUtil.loadByQueryId({
-        url: EnvConstants.GET_FW_FORM_URL_LIST_BASE(),
-        queryId: 369,
-        params: { ID_PEDIDO: id, ID_CANAL_VENTA: idCanalVenta },
-        fnOk: (resp) => {
-          setLoader(false)
-          setProductos(resp.dataList || [])
-          setIsSend(Array.from(resp.dataList, el => el.FLG_ENVIADO === true).includes(false) ? false : true)
-        }
-    });  
-  }
+      url: EnvConstants.GET_FW_FORM_URL_LIST_BASE(),
+      queryId: 369,
+      params: { ID_PEDIDO: id, ID_CANAL_VENTA: idCanalVenta, ID_TIENDA: idTienda },
+      fnOk: (resp) => {
+        setProductos(resp.dataList || []);
+        setIsSend(
+          Array.from(resp.dataList, (el) => el.FLG_ENVIADO === true).includes(
+            false
+          )
+            ? false
+            : true
+        );
+        agregarModificadores(resp.dataList)
+        setLoader(false);
+      }
+    });
+  };
 
   const deleteProducto = (product) => {
-    setLoader(true)
+    setLoader(true);
     LoadUtil.loadByQueryId({
       url: EnvConstants.GET_FW_FORM_URL_SAVE_BASE(),
       queryId: 355,
       params: {
         ID_PEDIDO: dataCabecera.ID_PEDIDO,
-        ID_PEDIDO_PRODUCTO: product.ID_PEDIDO_PRODUCTO
+        ID_PEDIDO_PRODUCTO: product.ID_PEDIDO_PRODUCTO,
       },
       fnOk: (resp) => {
-        setLoader(false)
-        getProductos()
-        MessageUtil("success", "En hora buena!!", resp.message)
-      }
-    });  
-  }
+        getProductos();
+        setLoader(false);
+        MessageUtil("success", "En hora buena!!", resp.message);
+      },
+    });
+  };
 
-  const guardarProducto = (product) => {
-    let saveProduct = {
-      ID_PEDIDO: dataCabecera.ID_PEDIDO,
-      ID_DETALLE: 0,
-      INGREDIENTES: JSON.parse(product.INGREDIENTES) || [],
-      ID_PRODUCTO: product.ID_PRODUCTO,
-      NOMBRE: product.NOMBRE,
-      CANTIDAD: product.CANT || 1,
-      PRECIO: product.PRECIO || "00",
-      ONSERVACION: product.OBSERVACION || "",
-      ID_TIPO_PRODUCTO: 1,
-      MODIFICADORES: product.MODIFICADORES
-    }
-
-    setLoader(true)
+  const eliminarMultiProductos = (multiProductos, eliminacionMotivo) => {
+    let arrProductosDelete = [];
+    multiProductos.forEach(
+      (el, index) => (arrProductosDelete[index] = { ID_PEDIDO_PRODUCTO: el })
+    );
+    setLoader(true);
     LoadUtil.loadByQueryId({
       url: EnvConstants.GET_FW_FORM_URL_SAVE_BASE(),
-      queryId: 354,
-      params: {...saveProduct},
+      queryId: 360,
+      params: {
+        ID_PRODUCTOS: arrProductosDelete,
+        ID_ORDEN: multiProductos.length === 0 ? true : null,
+        ID_PEDIDO: dataCabecera.ID_PEDIDO
+      },
       fnOk: (resp) => {
-        setLoader(false)
-        MessageUtil("success", "En hora buena!!", resp.message)
-      }
-    });  
-  }
+        if (multiProductos.length === 0) {
+          push(frontPath.DELIVERY_ADMIN);
+        } else {
+          getProductos();
+        }
+        setLoader(false);
+        MessageUtil("success", "En hora buena!!", resp.message);
+      },
+    });
+  };
 
-  const actualizarProducto = (product = productos[productSelect.index], cantidad = null) => {
-    product.MODIFICADORES && product.MODIFICADORES.forEach(modificador => {
-      if (!modificador.CANTIDAD) return;
-      modificador.ID_PRODUCTO = product.ID_PRODUCTO
-      modificador.VARIANTES.forEach(variante => {
-        variante.CANTIDAD = modificador.CANTIDAD[variante.ID_VARIANTE]
-        variante.ID_PRODUCTO = product.ID_PRODUCTO
-      })
+  const actualizarProducto = (
+    product = JSON.parse(JSON.stringify(productos[productSelect.index])),
+    cantidad = null,
+  ) => {
+    let variantes = [];
+    let modificadores = [];
+    let SIN = [];
+    let subtotal = 0;
+    
+    product.MODIFICADORES &&
+      product.MODIFICADORES.forEach((modificador) => {
+        if (!modificador.CANTIDAD) return;
+
+        modificador.ID_PRODUCTO = product.ID_PRODUCTO;
+        if (modificador.INCRE_DISM !== "1") modificadores.push(modificador);
+
+        modificador.VARIANTES.forEach((variante) => {
+          variante.ID_MODIFICADOR = modificador.ID_MODIFICADOR;
+          variante.CANTIDAD = modificador.CANTIDAD[variante.ID_VARIANTE];
+          variante.ID_PRODUCTO_PADRE = product.ID_PRODUCTO;
+          variante.PRODUCTOS_COMPOSION_VARIANTE = 
+            variante.COMPOSICION_VARIANTE && typeof variante.COMPOSICION_VARIANTE === "string"
+              ? JSON.parse(variante.COMPOSICION_VARIANTE) 
+              : variante.COMPOSICION_VARIANTE;
+          variante.ID_VARIANTE ? variantes.push(variante) : SIN.push(variante);
+        });
+      });    
+
+    variantes.forEach(variante => { // calcular el subtotal
+      subtotal += (variante.PRECIO * variante.CANTIDAD)
     })
 
     let updateProduct = {
-      ID_PEDIDO: 0,
-      ID_DETALLE: 0,
-      ID_PRODUCTO: product.ID_PRODUCTO,
-      NOMBRE: product.NOMBRE,
+      ID_PEDIDO: dataCabecera.ID_PEDIDO,
+      ID_PEDIDO_PRODUCTO: product.ID_PEDIDO_PRODUCTO,
+      INGREDIENTES: product.CONFIGURACION_VENTA !== "Sin Configuracion de venta"
+        ? JSON.parse(product.CONFIGURACION_VENTA)
+        : [],
+      MODIFICADORES: modificadores,
+      SIN: SIN,
+      VARIANTES: variantes,
       CANTIDAD: cantidad || parseInt(product.CANT) || 1,
-      PRECIO: product.PRECIO || "100.00",
-      ONSERVACION: product.OBSERVACION || "",
-      ID_TIPO_PRODUCTO: product.MODIFICADORES && product.MODIFICADORES.length > 0 ? 2 : 1,
-      MODIFICADORES: product.MODIFICADORES
-    } 
+      OBSERVACION: product.OBSERVACION || "",
+      SUBTOTAL: subtotal + product.PRECIO_BASE,
+      TOTAL: (subtotal + product.PRECIO_BASE) * (cantidad || parseInt(product.CANT) || 1),
+    };
+    setLoader(true);
+    LoadUtil.loadByQueryId({
+      url: EnvConstants.GET_FW_FORM_URL_SAVE_BASE(),
+      queryId: 363,
+      params: { ...updateProduct },
+      fnOk: (resp) => {
+        getProductos();
+        agregarModificadores()
+        setProductSelect(null);
+        setLoader(false);
+        MessageUtil("success", "En hora buena!!", resp.message);
+      },
+    });
+  };
+
+  const actualizarPedido = (data = dataCabecera) => {
+    setLoader(true);
+    LoadUtil.loadByQueryId({
+      url: EnvConstants.GET_FW_FORM_URL_SAVE_BASE(),
+      queryId: 375,
+      params: {
+        OBSERVACION: data.OBSERVACION,
+        TOTAL: data.TOTAL,
+        SUB_TOTAL: data.SUB_TOTAL,
+        IGV: data.IGV,
+        ID_PEDIDO: data.ID_PEDIDO
+      },
+      fnOk: (resp) => {
+        MessageUtil("success", "En hora buena!!", resp.message);
+        setLoader(false);
+      },
+    });
   }
 
+  const desagruparProductos = (beforeProduct, productsDesagrupados) => {
+    setLoader(true);
+    LoadUtil.loadByQueryId({
+      url: EnvConstants.GET_FW_FORM_URL_SAVE_BASE(),
+      queryId: 364,
+      params: {
+        ID_PEDIDO: dataCabecera.ID_PEDIDO,
+        ID_PEDIDO_PRODUCTO: beforeProduct.ID_PEDIDO_PRODUCTO,
+        PRODUCTOS_DESAGRUPADOS: productsDesagrupados,
+      },
+      fnOk: (resp) => {
+        getProductos();
+        setLoader(false);
+      },
+    });
+  };
+
   const updateCanalVenta = (canal) => {
-    setLoader(true)
+    setLoader(true);
     LoadUtil.loadByQueryId({
       url: EnvConstants.GET_FW_FORM_URL_SAVE_BASE(),
       queryId: 357,
       params: {
         ID_PEDIDO: dataCabecera.ID_PEDIDO,
-        ID_CANAL_VENTA: canal
+        ID_CANAL_VENTA: canal,
       },
       fnOk: (resp) => {
-        setLoader(false)
+        setLoader(false);
         if (resp.error) {
           let { type, title, message } = JSON.parse(resp.error);
-          return MessageUtil(type, title, message)
+          return MessageUtil(type, title, message);
         }
-        
-        getProductos()
-        MessageUtil('success', "En Hora Buena!!!", resp.message)
-      }
-    });  
-  }
+
+        getDataCabecera();
+        MessageUtil("success", "En Hora Buena!!!", resp.message);
+      },
+    });
+  };
+
+  const sendProductos = () => {
+    setLoader(true);
+    LoadUtil.loadByQueryId({
+      url: EnvConstants.GET_FW_FORM_URL_SAVE_BASE(),
+      queryId: 358,
+      params: { ID_PEDIDO: dataCabecera.ID_PEDIDO },
+      fnOk: (resp) => {
+        setLoader(false);
+        getProductos();
+        setProductSelect(null);
+        MessageUtil("success", "En Hora Buena!!!", resp.message);
+      },
+    });
+  };
+
+  const actualizarEstadoPedido = (idEstadoPedido) => {
+    setLoader(true);
+    LoadUtil.loadByQueryId({
+      url: EnvConstants.GET_FW_FORM_URL_SAVE_BASE(),
+      queryId: 362,
+      params: {
+        ID_PEDIDO: dataCabecera.ID_PEDIDO,
+        ID_ESTADO_PEDIDO: idEstadoPedido,
+      },
+      fnOk: (resp) => {
+        setLoader(false);
+        MessageUtil("success", "En Hora Buena!!!", resp.message);
+      },
+    });
+  };
+
+  const aplicarDescuento = ({ DESCUENTO, ID_PEDIDOS_DESCUENTOS }) => {
+    setLoader(true);
+
+    LoadUtil.loadByQueryId({
+      url: EnvConstants.GET_FW_FORM_URL_SAVE_BASE(),
+      queryId: 361,
+      params: { 
+        ID_PEDIDO: dataCabecera.ID_PEDIDO, 
+        ID_CANAL_VENTA: dataCabecera.ID_CANAL_VENTA,
+        ID_TIENDA: dataCabecera.ID_TIENDA,
+        DESCUENTO,
+        ID_PEDIDOS_DESCUENTOS
+      },
+      fnOk: (resp) => {
+        MessageUtil("success", "En hora buena!!", resp.message);
+        getDataCabecera();
+        setLoader(false);
+      },
+    });
+  };
 
   useEffect(() => {
-    getDataCabecera()
-  }, [])
+    getDataCabecera();
+  }, []);
+
+  useEffect(() => {
+    if (!productSelect) return
+    setPrecioCombo({
+      ...precioCombo,
+      TOTAL_ORDEN: precioPedido.TOTAL
+    })
+  }, [productSelect]);
+
   return (
     <IndexLayout footerBar={<FooterComponent idPedido={dataCabecera.ID_PEDIDO} />} headerBar={headerBar}>
       <Grid container spacing={1}>
         <TomaPedido 
           productos={productos}
           setProductos={setProductos}
-          setProductSelect={setProductSelect}
+          // --- PRODUCTO SELECCIONADO
           productSelect={productSelect}
+          setProductSelect={setProductSelect}
+          // --- PRODUCTO SELECCIONADO
+          // --- COMBO SELECCIONADO
+          comboSelect={comboSelect}
+          setComboSelect={setComboSelect}
+          // --- COMBO SELECCIONADO
           actualizarProducto={actualizarProducto}
           deleteProducto={deleteProducto}
           dataCabecera={dataCabecera}
           updateCanalVenta={updateCanalVenta}
+          sendProductos={sendProductos}
+          eliminarMultiProductos={eliminarMultiProductos}
           precioPedido={precioPedido}
+          aplicarDescuento={aplicarDescuento}
+          actualizarEstadoPedido={actualizarEstadoPedido}
           isSend={isSend}
+          pagarPedido={pagarPedido}
+          desagruparProductos={desagruparProductos}
+          actualizarPedido={actualizarPedido}
         />
-        <FechaEntregaPedido dataCabecera={dataCabecera} />
+        <FechaEntregaPedido dataCabecera={dataCabecera} toggleDrawer={toggleDrawer} />
       </Grid>
     </IndexLayout>
   );

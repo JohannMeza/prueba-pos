@@ -310,11 +310,13 @@ const ModalSearchProduct = ({ openModal, setOpenModal, config, productos, setPro
       fnOk: (resp) => {
         setLoader(false);
         setListData(resp.dataList)
+        resetNameInput()
       },
     });
   }
 
   const handleClickSelect = () => {
+    if (!dataElementSelect) return;
     const { select, type } = config;
     if (type === "producto") {
       setProductos([

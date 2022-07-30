@@ -31,6 +31,7 @@ import { useFormTeclado } from "../../../../hooks/useFormTeclado";
 import { useFormValidation } from "../../../../hooks/useFormValidation";
 import TecladoNumerico from "../../components/TecladoNumerico";
 import { ComponentsUtil } from "../../../../util/ComponentsUtil";
+import { frontPath } from "../../../../constants/path";
 
 export const TomaPedidoPage = memo(() => {
   const [productos, setProductos] = useState([]);
@@ -52,12 +53,12 @@ export const TomaPedidoPage = memo(() => {
   const [todosProductos, setTodosProductos] = useState([])
   const [precioCombo, setPrecioCombo] = useState({ TOTAL_COMBO: 0, TOTAL_ORDEN: 0 });
   const [cantidadProductsCombo, setCantidadProductsCombo] = useState(0)
-
   const [modificadorSelect, setModificadorSelect] = useState(null);
 
-  const toggleDrawer = (newOpen) => () => {
-    push("/pos/delivery/delivery-admin");
-  };
+
+  // #### VALORES QUE CAMBIA POR MODULO ####
+  const toggleDrawer = () => push(frontPath.DELIVERY_ADMIN);;
+  const pagarPedido = () => push(`${frontPath.DELIVERY_PAGOS_PEDIDO}/${dataCabecera.ID_PEDIDO}`);
 
   const headerBar = (
     <Stack
@@ -77,7 +78,7 @@ export const TomaPedidoPage = memo(() => {
           backgroundColor: "white",
           color: "#00011F",
         }}
-        onClick={toggleDrawer(false)}
+        onClick={toggleDrawer}
       >
         {" "}
         {ICON.BACK}{" "}
@@ -87,11 +88,12 @@ export const TomaPedidoPage = memo(() => {
       </Box>
     </Stack>
   );
+  // #### VALORES QUE CAMBIA POR MODULO ####
+
 
   const agregarModificadores = (productosAñadidos = productos) => {
     if (productosAñadidos.length !== 0) {
       let arrProducts = productosAñadidos;
-
       arrProducts.forEach(product => {
         if (product.MODIFICADORES_ADD) {
           product.MODIFICADORES = JSON.parse(product.MODIFICADORES_ADD)
@@ -175,7 +177,7 @@ export const TomaPedidoPage = memo(() => {
       },
       fnOk: (resp) => {
         if (multiProductos.length === 0) {
-          push("/pos/delivery/delivery-admin");
+          push(frontPath.DELIVERY_ADMIN);
         } else {
           getProductos();
         }
@@ -205,8 +207,8 @@ export const TomaPedidoPage = memo(() => {
       params: { ...saveProduct },
       fnOk: (resp) => {
         getDataCabecera();
-        setLoader(false);
         MessageUtil("success", "En hora buena!!", resp.message);
+        setLoader(false);
       },
     });
   };
@@ -255,9 +257,8 @@ export const TomaPedidoPage = memo(() => {
       CANTIDAD: cantidad || parseInt(product.CANT) || 1,
       OBSERVACION: product.OBSERVACION || "",
       SUBTOTAL: subtotal + product.PRECIO_BASE,
-      TOTAL: (subtotal * (cantidad || parseInt(product.CANT) || 1)) + product.PRECIO_BASE,
+      TOTAL: (subtotal + product.PRECIO_BASE) * (cantidad || parseInt(product.CANT) || 1),
     };
-
     setLoader(true);
     LoadUtil.loadByQueryId({
       url: EnvConstants.GET_FW_FORM_URL_SAVE_BASE(),
@@ -273,14 +274,33 @@ export const TomaPedidoPage = memo(() => {
     });
   };
 
-  const desagruparProductos = (beforeProducts, productsDesagrupados) => {
+  const actualizarPedido = (data = dataCabecera) => {
+    setLoader(true);
+    LoadUtil.loadByQueryId({
+      url: EnvConstants.GET_FW_FORM_URL_SAVE_BASE(),
+      queryId: 375,
+      params: {
+        OBSERVACION: data.OBSERVACION,
+        TOTAL: data.TOTAL,
+        SUB_TOTAL: data.SUB_TOTAL,
+        IGV: data.IGV,
+        ID_PEDIDO: data.ID_PEDIDO
+      },
+      fnOk: (resp) => {
+        MessageUtil("success", "En hora buena!!", resp.message);
+        setLoader(false);
+      },
+    });
+  }
+
+  const desagruparProductos = (beforeProduct, productsDesagrupados) => {
     setLoader(true);
     LoadUtil.loadByQueryId({
       url: EnvConstants.GET_FW_FORM_URL_SAVE_BASE(),
       queryId: 364,
       params: {
         ID_PEDIDO: dataCabecera.ID_PEDIDO,
-        ID_PEDIDO_PRODUCTO: beforeProducts.ID_PEDIDO_PRODUCTO,
+        ID_PEDIDO_PRODUCTO: beforeProduct.ID_PEDIDO_PRODUCTO,
         PRODUCTOS_DESAGRUPADOS: productsDesagrupados,
       },
       fnOk: (resp) => {
@@ -343,21 +363,25 @@ export const TomaPedidoPage = memo(() => {
     });
   };
 
-  const aplicarDescuento = (descuento = 15) => {
+  const aplicarDescuento = ({ DESCUENTO, ID_PEDIDOS_DESCUENTOS }) => {
+    setLoader(true);
+
     LoadUtil.loadByQueryId({
       url: EnvConstants.GET_FW_FORM_URL_SAVE_BASE(),
       queryId: 361,
-      params: { ID_PEDIDO: dataCabecera.ID_PEDIDO, DESCUENTO: descuento / 100 },
+      params: { 
+        ID_PEDIDO: dataCabecera.ID_PEDIDO, 
+        ID_CANAL_VENTA: dataCabecera.ID_CANAL_VENTA,
+        ID_TIENDA: dataCabecera.ID_TIENDA,
+        DESCUENTO,
+        ID_PEDIDOS_DESCUENTOS
+      },
       fnOk: (resp) => {
-        setLoader(false);
         MessageUtil("success", "En hora buena!!", resp.message);
         getDataCabecera();
+        setLoader(false);
       },
     });
-  };
-
-  const pagarPedido = () => {
-    push(`/pos/delivery/delivery-pagos-pedido/${dataCabecera.ID_PEDIDO}`);
   };
 
   // LOGICA DEL COMBO
@@ -679,6 +703,7 @@ export const TomaPedidoPage = memo(() => {
             isSend={isSend}
             pagarPedido={pagarPedido}
             desagruparProductos={desagruparProductos}
+            actualizarPedido={actualizarPedido}
           />
         )}
 
