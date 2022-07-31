@@ -25,9 +25,12 @@ import { FooterComponent } from './FooterComponent';
 export const SalonAdminPage = memo((props) => {
     const { setLoader } = useContext(Context);
     const { push } = useHistory();
-    const [ form, handleInputChange, reset, setData ] = useForm({ ID_TIPO_LISTADO:2, ID_TIPO_FILTRO: 1, DESCRIPCION: '', TEXTO_BUSQUEDA: ''});
+    const [ form, handleInputChange, reset, setData ] = useForm({ ID_TIPO_LISTADO:2, ID_TIPO_FILTRO: 1, DESCRIPCION: '', TEXTO_BUSQUEDA: '', NUMERO_CUENTA: '', ID_TIPO_ORDEN: 1});
     const [ mesaSelect, setMesaSelect ] = useState({});
     const [ openTeclado, setOpenTeclado ] = useState(false);
+    const [openModal, setOpenModal] = useState(null); // modal
+    const [typeTecladoNumerico, setTypeTecladoNumerico] = useState("number"); // typo de teclado numerico o decimal
+    const [nameInputNumeric, setNameInputNumeric] = useState(null); // name del input
 
     const [ listPisos, setListPisos ] = useState([]);
     const [ listAmbientes, setListAmbientes ] = useState([]);
@@ -52,6 +55,10 @@ export const SalonAdminPage = memo((props) => {
         setPiso(value);   
         loadAmbientesByPiso(value);
     }
+
+    const changeTipoListado = (ID_TIPO_LISTADO) => {
+        setData({...form, ID_TIPO_LISTADO: ID_TIPO_LISTADO});
+    }; 
 
     const loadPisosByTienda = () => {
         LoadUtil.loadByQueryId({
@@ -122,9 +129,19 @@ export const SalonAdminPage = memo((props) => {
         }
     }
 
+    const handleOpenModal = (value, type) => {
+        setNameInputNumeric(value); // name del input
+        setOpenModal(true); // modal true o false
+        setTypeTecladoNumerico(type); // tipo de teclado default es number
+    };
+
     useEffect(() => {
         searchPedidos();
     }, [])
+
+    useEffect(() => {       
+        searchPedidos();
+    }, [form.ID_TIPO_ORDEN, form.NUMERO_CUENTA]);
 
     const headerBar = 
     <Stack spacing={2} justifyContent="center" alignItems="center" direction="row">
@@ -152,10 +169,10 @@ export const SalonAdminPage = memo((props) => {
                                 MESAS
                             </Grid>                                                      
                             <Grid item xs={12} sm={6} md={3} lg={2} xl={2} xxl={2}>
-                                <Controls.SelectComponent className="css-bg-white" label="" list={List_Filtros.Vitrina} name="ID_TIPO_ORDEN" primaryItem="ORDENAR POR..." onChange={handleInputChange} value={form.ID_TIPO_ORDEN}/>
+                                <Controls.SelectComponent className="css-bg-white" label="" list={List_Filtros.Salon} name="ID_TIPO_ORDEN" primaryItem="ORDENAR POR..." onChange={handleInputChange} value={form.ID_TIPO_ORDEN}/>
                             </Grid>
                             <Grid item xs={12} sm={6} md={5} lg={4} xl={4} xxl={4}>
-                                <Controls.InputSearchComponent label="Ingresa Mesa o N° de cuenta" name="TEXTO_BUSQUEDA" onChange={handleInputChange} value={form.TEXTO_BUSQUEDA} icon={ICON.SEARCH}/>
+                                <Controls.InputSearchComponent label="Ingresa Mesa o N° de cuenta" name="NUMERO_CUENTA" onChange={handleInputChange} value={form.NUMERO_CUENTA} icon={ICON.SEARCH} onClick={() => handleOpenModal("NUMERO_CUENTA")}/>
                             </Grid>
                         </Grid>
                     </Box>
@@ -237,7 +254,7 @@ export const SalonAdminPage = memo((props) => {
                         <br/>
                         <Box sx={{fontSize: '12px', textAlign: 'center', alignItems: 'center'}}>
                             <Stack spacing={1} justifyContent="center" alignItems="center" direction="row">
-                                <SquareIcon size="small" sx={{ color: '#F5F5F5' }}/> Mesa Disponible
+                                <SquareIcon size="small" sx={{ color: '#F5F5F5', borderColor: 'gray' }}/> Mesa Disponible
                                 <SquareIcon size="small" sx={{ color: '#070942' }}/> Mesa Ocupada
                                 <SquareIcon size="small" sx={{ color: '#333333' }}/> Mesa Bloqueada
                             </Stack>
@@ -257,6 +274,18 @@ export const SalonAdminPage = memo((props) => {
             </Box>
 
             <ModalElegirMesa handleOpen={openTeclado} handleClose={() => setOpenTeclado(false)} params={mesaSelect} addMesa={e => addMesa(e)}/>
+
+            {nameInputNumeric && openModal && (
+            <ModalSearchCuenta
+                openModalTecladoNumerico={openModal}
+                setOpenModalTecladoNumerico={setOpenModal}
+                type={typeTecladoNumerico}
+                formNumeric={form}
+                setFormNumeric={setData}
+                nameInputNumeric={nameInputNumeric}
+                setNameInputNumeric={setNameInputNumeric}
+                />
+            )}
         </IndexLayout>
     );
 });
@@ -315,15 +344,9 @@ const ModalElegirMesa = ({handleOpen, handleClose, params, addMesa}) => {
     )
 }
 
-const TableListaPedidos = ({title, rowsPerPage, page, total, onChangePage, onChangeRow, filter, data}) => {
+const TableListaPedidos = ({ data }) => {
     const { push } = useHistory();
-    const { setLoader } = useContext(Context);
     
-
-    // const dirigirPedidos = (id) => {
-    //     push(`/pos/salon/pedido/${id}`);
-    // }
-
     const dirigirPedidos = (row) => {
         if (row.ID_ESTADO === 5) {
             push(`/pos/salon/pagos-pedido/${row.ID_PEDIDO}`);
@@ -349,5 +372,130 @@ const TableListaPedidos = ({title, rowsPerPage, page, total, onChangePage, onCha
             </TableRow>
             )}
         </Box>
+    )
+}
+
+const numbers = [
+    { id: "NUMBER", value: "7" },
+    { id: "NUMBER", value: "8" },
+    { id: "NUMBER", value: "9" },
+    { id: "NUMBER", value: "4" },
+    { id: "NUMBER", value: "5" },
+    { id: "NUMBER", value: "6" },
+    { id: "NUMBER", value: "1" },
+    { id: "NUMBER", value: "2" },
+    { id: "NUMBER", value: "3" },
+    { id: "NUMBER", value: "0" },
+]
+
+const ModalSearchCuenta = ({ 
+    openModalTecladoNumerico: openModal, 
+    setOpenModalTecladoNumerico: setOpenModal,
+    type = "number",
+    formNumeric,
+    setFormNumeric,
+    nameInputNumeric,
+    setNameInputNumeric,
+ }) => {
+    const [enteredNumber, setEnteredNumber] = useState();
+    const actionTeclas = (value, number) => {
+      if (value === "NUMBER") {
+        if (type === "number") {
+          let numeroEntero = enteredNumber
+          setEnteredNumber(numeroEntero.toString() + number)
+        }
+  
+        if (type === "decimal") {
+          const unirTodosNumeros = enteredNumber.split(".").join("") + number;
+          let separarNumerosBeforePoint = unirTodosNumeros.split("")
+    
+          if (separarNumerosBeforePoint[0] === "0") {
+            separarNumerosBeforePoint = separarNumerosBeforePoint.slice(1, unirTodosNumeros.split("").length - 2).join("")
+          } else {
+            separarNumerosBeforePoint = separarNumerosBeforePoint.slice(0, unirTodosNumeros.split("").length - 2).join("")
+          }
+    
+          let separarNumerosAfterPoint = unirTodosNumeros.split("").slice(unirTodosNumeros.split("").length - 2, unirTodosNumeros.split("").length).join("")
+          let numeroFinal = separarNumerosBeforePoint + "." + separarNumerosAfterPoint;
+    
+          setEnteredNumber(numeroFinal)
+        }
+      }
+    }
+  
+    const handleDelete = () => {
+      if (type === "number") {
+        const arrNumbers = enteredNumber.toString().split("");
+        arrNumbers.splice(-1, 1)
+        setEnteredNumber(arrNumbers.join("") || "")
+      }
+  
+      if (type === "decimal") {
+        const unirTodosNumeros = enteredNumber.split(".").join("");
+        let longTotal = unirTodosNumeros.split("").length;
+        let separarNumerosBeforePoint = unirTodosNumeros.split("").slice(0, longTotal - 3).join("") || "0"
+    
+        let separarNumerosAfterPoint = unirTodosNumeros.split("").slice(longTotal - 3, longTotal)
+        separarNumerosAfterPoint.pop()
+        let numeroFinal = separarNumerosBeforePoint + "." + separarNumerosAfterPoint.join("");
+        
+        setEnteredNumber(numeroFinal)
+      }
+    }
+  
+    const closeModal = () => {
+      setOpenModal(false)
+      setNameInputNumeric(false)
+      if (type === "number") {
+        setEnteredNumber("0")
+      }
+  
+      if (type === "decimal") {
+        setEnteredNumber("0.00")
+      }
+    }
+  
+    const handleEnter = () => {
+      setOpenModal(false)
+      setNameInputNumeric(false)
+      setFormNumeric({ ...formNumeric, [nameInputNumeric]: enteredNumber })
+    }
+  
+    useEffect(() => {
+      if (type === "number") {
+        setEnteredNumber("0")
+      }
+  
+      if (type === "decimal") {
+        setEnteredNumber("0.00")
+      }
+    }, [])
+  
+    useEffect(() => {
+      setEnteredNumber(formNumeric[nameInputNumeric])
+    }, [nameInputNumeric])
+  
+    return (
+      <Controls.ModalComponent handleOpen={openModal} handleClose={closeModal} maxWidth="xs" title={"Ingresa Número de Mesa o Cuenta"} >
+        <Controls.InputComponent value={enteredNumber} name="NUMERO_CUENTA" label="Número de cuenta"/>
+
+        <div className='tecladoNumerico'>
+            <div className="teclado__delete tecladoNumerico__button" onClick={handleDelete}><span>{ICON.BACKSPACE}</span></div>
+            
+            <div className="teclado__numeros">
+                { numbers && 
+                numbers.map(el => 
+                <div key={`number_${el.value}`} onClick={() => actionTeclas(el.id, el.value)} className="tecladoNumerico__button" >
+                    {el.value}
+                </div>
+                )}
+            </div>
+    
+            <div className="teclado__enter tecladoNumerico__button" onClick={handleEnter}>
+                <span>ENTER </span>
+                <span>{ICON.ENTER}</span>
+            </div>
+        </div>
+      </Controls.ModalComponent>
     )
 }
