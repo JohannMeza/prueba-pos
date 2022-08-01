@@ -403,7 +403,7 @@ export default function TomaPedido({
                       width: "100%",
                     }}
                   >
-                    {ICON.PERSON} 01 Hr 30 min
+                    {ICON.TIMER_OUTLINE} {dataCabecera.TIEMPO || ''}
                   </Box>
                   <Box
                     sx={{
@@ -413,7 +413,7 @@ export default function TomaPedido({
                       width: "100%",
                     }}
                   >
-                    {ICON.PERSON} N° 1025551154
+                    {ICON.GROUP} {dataCabecera.COMENSALES || ''}
                   </Box>
                 </>
               }
