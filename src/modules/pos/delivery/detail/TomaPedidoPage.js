@@ -115,7 +115,7 @@ export const TomaPedidoPage = memo(() => {
       params: { ID_PEDIDO: id },
       fnOk: (resp) => {
         setDataCabecera({ ...resp.dataObject });
-        setPrecioPedido(JSON.parse(resp.dataObject.TOTAL_PEDIDO)[0] || []);
+        setPrecioPedido({ SUBTOTAL: resp.dataObject.SUB_TOTAL, TOTAL: resp.dataObject.TOTAL });
         getProductos(resp.dataObject.ID_CANAL_VENTA, resp.dataObject.ID_TIENDA);
         delete dataCabecera.PRODUCTOS;
         setLoader(false);
@@ -363,7 +363,7 @@ export const TomaPedidoPage = memo(() => {
     });
   };
 
-  const aplicarDescuento = ({ DESCUENTO, ID_PEDIDOS_DESCUENTOS }) => {
+  const aplicarDescuento = ({ DESCUENTO = 0, ID_PEDIDOS_DESCUENTOS }) => {
     setLoader(true);
 
     LoadUtil.loadByQueryId({

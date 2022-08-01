@@ -63,7 +63,8 @@ export default function TomaPedido({
   const {data, setData, handleInputFormChange} = useFormValidation({ OBSERVACION: "" }); 
   const [multiSelectProduct, setMultiSelectProduct] = useState([])
 
-  const addQuantity = () => {
+  const addQuantity = (isSend) => {
+    if (isSend) return;
     setOpenTeclado(true);
     setNameInputNumeric("cantidad")
   }
@@ -174,7 +175,7 @@ export default function TomaPedido({
                 padding: "8px 10px",
                 borderRadius: "5px",
               }}
-              onClick={addQuantity}
+              onClick={() => addQuantity(el.FLG_ENVIADO)}
             >
               {el.CANTIDAD || "01"}
             </span>
@@ -222,7 +223,7 @@ export default function TomaPedido({
             </Stack>
           </TableCell>
         </TableRow>
-        {el.CANTIDAD > 1 && 
+        {(el.CANTIDAD > 1 && !el.FLG_ENVIADO) && 
           <tr>
             <td 
               colSpan={4} 
@@ -810,13 +811,18 @@ const ModalDSCT = ({ openModal, setOpenModal, aplicarDescuento, dataCabecera }) 
         setDataDescuento(resp.dataList || [])
         setLoader(false)
         resetNameInput()
+
+        let desctoIngresado = resp.dataList.filter(el => el.ID_PEDIDOS_DESCUENTOS === dataCabecera.ID_PEDIDOS_DESCUENTOS)
+        setDataElementSelect(desctoIngresado[0])
       }
     });  
   }
 
   const handleClickSelect = () => {
-    if (!dataElementSelect) return;
-    aplicarDescuento(dataElementSelect)
+    aplicarDescuento({
+      DESCUENTO: dataElementSelect ? dataElementSelect.DESCUENTO : 0,
+      ID_PEDIDOS_DESCUENTOS: dataElementSelect ? dataElementSelect.ID_PEDIDOS_DESCUENTOS : null, 
+    })
     setOpenModal(false);
   };
 
@@ -839,6 +845,7 @@ const ModalDSCT = ({ openModal, setOpenModal, aplicarDescuento, dataCabecera }) 
             value={dataForm.SEARCH_DESCTO}
             icon={ICON.SEARCH}
             onClick={() => handleInputTeclado("SEARCH_DESCTO")}
+            onClickIcon={getDescuentos}
           />
         </Grid>
 
@@ -859,10 +866,9 @@ const ModalDSCT = ({ openModal, setOpenModal, aplicarDescuento, dataCabecera }) 
                       <TableCell
                         sx={{ padding: "2px 0", position: "relative" }}
                         onClick={() => {
-                          setDataElementSelect(el);
-                          if (
-                            document.querySelector(`[data-dscto][style]`)
-                          ) {
+                          (dataElementSelect === el) ? setDataElementSelect(null) : setDataElementSelect(el);
+
+                          if (document.querySelector(`[data-dscto][style]`)) {
                             document
                               .querySelector(`[data-dscto][style]`)
                               .removeAttribute("style");
@@ -888,7 +894,7 @@ const ModalDSCT = ({ openModal, setOpenModal, aplicarDescuento, dataCabecera }) 
                             zIndex: "100",
                           }}
                         >
-                          <span>{el.NOMBRE_DESCUENTO} {(dataCabecera.ID_PEDIDOS_DESCUENTOS === el.ID_PEDIDOS_DESCUENTOS) && '(SELECCIONADO)'}</span>
+                          <span>{el.NOMBRE_DESCUENTO}</span>
 
                           <Stack
                             direction="row"

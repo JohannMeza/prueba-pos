@@ -39,6 +39,7 @@ export const DeliveryAdminPage = memo(() => {
         LoadUtil.loadByQueryId({
             url: EnvConstants.GET_FW_FORM_URL_LIST_BASE(),
             queryId: 376,
+            params: { ID_TIPO_LISTADO: form.ID_TIPO_LISTADO },
             fnOk: (resp) => {         
                 let hash = {};
                 let cantidad = resp.dataObject.CANTIDAD ? JSON.parse(resp.dataObject.CANTIDAD) : []

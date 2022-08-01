@@ -21,7 +21,7 @@ export const PagosPedidoPage = memo(() => {
   const {push} = useHistory()
   const { setLoader } = useContext(Context);
   const { id } = useParams();
-  const [precioPedido, setPrecioPedido] = useState({ SUBTOTAL: 0, TOTAL: 0 })
+  const [precioPedido, setPrecioPedido] = useState({ SUBTOTAL: 0, TOTAL: 0, IGV: 0 })
   const [isSend, setIsSend] = useState(null);
   const [isPagado, setIsPagado] = useState(true)
 
@@ -58,9 +58,12 @@ export const PagosPedidoPage = memo(() => {
         params: { ID_PEDIDO: id },
         fnOk: (resp) => {
           setDataCabecera({ ...resp.dataObject })
-          setPrecioPedido(JSON.parse(resp.dataObject.TOTAL_PEDIDO)[0] || [])
+          setPrecioPedido({ SUBTOTAL: resp.dataObject.SUB_TOTAL, TOTAL: resp.dataObject.TOTAL, IGV: resp.dataObject.IGV });
           getProductos(resp.dataObject.ID_CANAL_VENTA)
           delete dataCabecera.PRODUCTOS
+        },
+        fnError: (err) => {
+          console.log(err)
         }
     });  
   }
@@ -76,6 +79,9 @@ export const PagosPedidoPage = memo(() => {
           setIsSend(Array.from(resp.dataList, el => el.FLG_ENVIADO === true).includes(false) ? false : true)
           agregarModificadores(resp.dataList)
           setLoader(false)
+        },
+        fnError: (err) => {
+          console.log(err)
         }
     });  
   }

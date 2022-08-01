@@ -45,10 +45,12 @@ export default function EmisionCredito({ setIsPagado, dataCabecera, isPagado }) 
       queryId: 370,
       params: { ID_PEDIDO: dataCabecera.ID_PEDIDO },
       fnOk: (resp) => {
-        setLoader(false)
-        console.log(resp)
         setDataEmision(resp.dataObject)
+        setLoader(false)
       },
+      fnError: (err) => {
+        console.log(err)
+      }
     });  
   }
 

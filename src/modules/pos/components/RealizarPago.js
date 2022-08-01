@@ -281,11 +281,11 @@ export default function TomaPedido({productos, dataCabecera, precioPedido, actua
           >
             <Stack direction="row" justifyContent="flex-end" spacing={3} sx={{ padding: "0 5px" }}>
               <span>SUB TOTAL: </span>
-              <span>S/{ComponentsUtil.formatMoney(0)}</span>
+              <span>S/{ComponentsUtil.formatMoney(precioPedido.SUBTOTAL || 0)}</span>
             </Stack>
             <Stack direction="row" justifyContent="flex-end" spacing={3} sx={{ padding: "0 5px" }}>
               <span>IGV: </span>
-              <span>S/{ComponentsUtil.formatMoney(0)}</span>
+              <span>S/{ComponentsUtil.formatMoney(precioPedido.IGV || 0)}</span>
             </Stack>
             <Stack direction="row" justifyContent="flex-end" spacing={3} sx={{ padding: "0 5px" }}>
               <span><b>TOTAL:</b> </span>

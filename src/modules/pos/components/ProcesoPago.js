@@ -85,14 +85,24 @@ export default function ProcesoPago({
       queryId: 370,
       params: { ID_PEDIDO: dataCabecera.ID_PEDIDO },
       fnOk: (resp) => {
-        let arrDocDetalle = resp.dataObject.DOCUMENTO_DETALLE ? JSON.parse(resp.dataObject.DOCUMENTO_DETALLE) : [];
+        let arrDocDetalle = resp.dataObject && resp.dataObject.DOCUMENTO_DETALLE ? JSON.parse(resp.dataObject.DOCUMENTO_DETALLE) : [];
         const arrDocumentoDetalleLocal = documentoDetalleLocal;
 
         setDataProcesoPago(resp.dataObject)
-        setTipoEmision(resp.dataObject && resp.dataObject.TIPO_EMISION === "BOLETA" ? 1 : resp.dataObject.TIPO_EMISION === "BOLETA CON DNI" ? 2 : resp.dataObject.TIPO_EMISION === "FACTURA" ? 3 : null)
+        setTipoEmision(
+          (resp.dataObject && resp.dataObject.TIPO_EMISION === "BOLETA")
+            ? 1 
+            : (resp.dataObject && resp.dataObject.TIPO_EMISION === "BOLETA CON DNI") 
+              ? 2 
+              : (resp.dataObject && resp.dataObject.TIPO_EMISION === "FACTURA")
+                ? 3 
+                : 1)
         setDocumentoDetalle([...arrDocDetalle, ...arrDocumentoDetalleLocal])
         setLoader(false)
       },
+      fnError: (err) => {
+        console.log(err)
+      }
     });  
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }
@@ -126,7 +136,6 @@ export default function ProcesoPago({
   const eliminarDocumentoDetalle = (id, value) => {
     // value -> true si existe id_documento_detalle 
     // value -> false no existe id_documento_detalle => index
-
     
     if (value) {
       setLoader(true)

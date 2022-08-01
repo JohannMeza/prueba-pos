@@ -13,6 +13,7 @@ import Divider from '@mui/material/Divider';
 import { Stack, Grid, Paper } from '@mui/material';
 import { ICON } from '../../../../framework/components/form/icons/Icons';
 import Chip from '@mui/material/Chip';
+import { ComponentsUtil } from "../../../../util/ComponentsUtil";
 
 const CardPedidoComponent = memo(({idx,row}) => {
   const theme = useTheme();
@@ -110,7 +111,7 @@ const CardPedidoComponent = memo(({idx,row}) => {
 
               <Grid item xs={2} sm={2} md={2} lg={2} xl={2} xxl={2} alignSelf="center">
                 <Stack direction="row" spacing={0.5}>
-                  <Typography variant="subtitle2" gutterBottom  component="div">{row.MONTO}</Typography>                  
+                  <Typography variant="subtitle2" gutterBottom  component="div">S/{ComponentsUtil.formatMoney(row.MONTO)}</Typography>                  
                 </Stack>
               </Grid>
 
