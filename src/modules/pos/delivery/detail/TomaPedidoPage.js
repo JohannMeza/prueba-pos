@@ -540,16 +540,8 @@ export const TomaPedidoPage = memo(() => {
 
   const agregarComboModificadores = (el) => {
     if (el.INGREDIENTES) {
-      let modificadorSin = {
-        DESCRIPCION_MODIFI: "SIN",
-        ID_MODIFICADOR: 29,
-        INCRE_DISM: "1",
-        NOMBRE_MODIFI: "SIN",
-        INGRESO_CANT: 0,
-        VARIANTES: el.LIST_INGREDIENTES ? JSON.parse(el.LIST_INGREDIENTES) : [],
-      };
       let modificadoresCombo = el.MODIFICADORES ? [...JSON.parse(el.MODIFICADORES)] : [];
-      setListModificadores([modificadorSin, ...modificadoresCombo]);
+      setListModificadores([...modificadoresCombo]);
     } else {
       setListModificadores(JSON.parse(el.MODIFICADORES));
     }
@@ -570,16 +562,8 @@ export const TomaPedidoPage = memo(() => {
         if (el.MODIFICADORES && typeof el.MODIFICADORES !== "string") {
           setListModificadores(el.MODIFICADORES || []);
         } else {
-          let modificadorSin = {
-            DESCRIPCION_MODIFI: "SIN",
-            ID_MODIFICADOR: 29,
-            INCRE_DISM: "1",
-            NOMBRE_MODIFI: "SIN",
-            VARIANTES: el.LIST_INGREDIENTES ? JSON.parse(el.LIST_INGREDIENTES) : [],
-          }
-
           let arrModifi = typeof el.MODIFICADORES === "string" ? JSON.parse(el.MODIFICADORES) : el.MODIFICADORES || []
-          let arrModifiWithSin = [modificadorSin, ...arrModifi]
+          let arrModifiWithSin = [...arrModifi]
           setListModificadores(arrModifiWithSin);
         }
         

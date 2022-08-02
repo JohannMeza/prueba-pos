@@ -51,14 +51,7 @@ export default function ModificadoresVariantes({
       params: { ID_PRODUCTO: productSelect.ID_PRODUCTO },
       fnOk: (resp) => {
         if (resp.dataList && productSelect.ID_TIPO_PRODUCTO_VENTA === 3) {
-          let modificadorSin = {
-            DESCRIPCION_MODIFI: "SIN",
-            ID_MODIFICADOR: 29,
-            INCRE_DISM: "1",
-            NOMBRE_MODIFI: "SIN",
-          }
-
-          setModificadores([modificadorSin, ...resp.dataList]);
+          setModificadores([...resp.dataList]);
         } else {
           setModificadores(resp.dataList);
         }
