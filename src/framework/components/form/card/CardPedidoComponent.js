@@ -97,11 +97,11 @@ const CardPedidoComponent = memo(({idx,row}) => {
 
               <Grid item xs={3} sm={3} md={3} lg={3} xl={3} xxl={3}>
                 
-              {(row.ID_ESTADO == 4)? 
+              {(row.ID_ESTADO == 8)? 
               (
                 <Stack direction="column" spacing={0.5} alignItems="left" justifyContent="left">
-                  <Chip label="FP: DD/MM/AA HH:MM MM" color="primary" variant="outlined" size="small"/>
-                  <Chip label="FE: DD/MM/AA HH:MM MM" color="warning" variant="outlined" size="small"/>                  
+                  <Chip label={`FP: ${row.DESDE}`} color="primary" variant="outlined" size="small"/>
+                  <Chip label={`FE: ${row.HASTA}`} color="warning" variant="outlined" size="small"/>                  
                 </Stack>
                 )
               : null
@@ -111,7 +111,8 @@ const CardPedidoComponent = memo(({idx,row}) => {
 
               <Grid item xs={2} sm={2} md={2} lg={2} xl={2} xxl={2} alignSelf="center">
                 <Stack direction="row" spacing={0.5}>
-                  <Typography variant="subtitle2" gutterBottom  component="div">S/{ComponentsUtil.formatMoney(row.MONTO)}</Typography>                  
+                  {/* <Typography variant="subtitle2" gutterBottom  component="div">S/{ComponentsUtil.formatMoney(row.MONTO)}</Typography>                   */}
+                  <Typography variant="subtitle2" gutterBottom  component="div">{row.MONTO}</Typography>                  
                 </Stack>
               </Grid>
 

@@ -21,11 +21,14 @@ export const DeliveryAdminPage = memo(() => {
     const [nameInputNumeric, setNameInputNumeric] = useState(null); // name del input
     const [ list, setList ] = useState([]);
     const [ pedido, setPedidos] = useState([]);
+    const [ totalPedido, setTotalPedidos] = useState(0);
+
 
     const [estadosCanal, setEstadosCanal] = useState({})
 
     const changeTipoListado = (ID_TIPO_LISTADO) => {
         setData({...form, ID_TIPO_LISTADO: ID_TIPO_LISTADO});
+        getEstadoPedidos(ID_TIPO_LISTADO);
     }; 
 
     const handleOpenModal = (value, type) => {
@@ -34,12 +37,12 @@ export const DeliveryAdminPage = memo(() => {
         setTypeTecladoNumerico(type); // tipo de teclado default es number
     };
 
-    const getEstadoPedidos = () => {
+    const getEstadoPedidos = (ID = form.ID_TIPO_LISTADO) => {
         setLoader(true);
         LoadUtil.loadByQueryId({
             url: EnvConstants.GET_FW_FORM_URL_LIST_BASE(),
             queryId: 376,
-            params: { ID_TIPO_LISTADO: form.ID_TIPO_LISTADO },
+            params: { ID_TIPO_LISTADO: ID },
             fnOk: (resp) => {         
                 let hash = {};
                 let cantidad = resp.dataObject.CANTIDAD ? JSON.parse(resp.dataObject.CANTIDAD) : []
@@ -47,12 +50,10 @@ export const DeliveryAdminPage = memo(() => {
                 cantidad.forEach(el => hash[el.ID_ESTADO] = el.CANT)
 
                 setEstadosCanal({
-                    TOTAL: resp.dataObject.TOTAL,
+                    TOTAL: 0,
                     ESTADOS: estadosAll,
                     CANTIDAD: hash
                 })
-
-                console.log(estadosCanal)
 
                 setLoader(false);
             }
@@ -65,8 +66,9 @@ export const DeliveryAdminPage = memo(() => {
             url: EnvConstants.GET_FW_FORM_URL_LIST_BASE(),
             queryId: 352,
             params: {...form},
-            fnOk: (resp) => {                
+            fnOk: (resp) => {       
                 setPedidos(resp.dataList);
+                setTotalPedidos(resp.dataList.length)
                 setLoader(false);
             }
         });
@@ -81,10 +83,9 @@ export const DeliveryAdminPage = memo(() => {
     useEffect(() => {       
         searchPedidos();
     }, [form.ID_TIPO_LISTADO, form.ID_TIPO_ORDEN, form.NUMERO_CUENTA]);
-
+    
     useEffect(() => {       
         if (Object.entries(estadosCanal).length !== 0) return  
-        console.log(estadosCanal);
     }, [estadosCanal]);
 
     return (
@@ -129,7 +130,7 @@ export const DeliveryAdminPage = memo(() => {
 
                 <Grid item xs={12}>
                     <Stack direction="row" spacing={2} alignItems="center" className="color-principal" sx={{ padding: "0 20px" }}>
-                        <Box>{estadosCanal && (estadosCanal.TOTAL || 0)} pedidos ingresos</Box>
+                        <Box>{totalPedido} pedidos ingresos</Box>
                         
                         {
                             (Object.entries(estadosCanal).length !== 0 && estadosCanal.ESTADOS) && estadosCanal.ESTADOS.map((el, index) => 

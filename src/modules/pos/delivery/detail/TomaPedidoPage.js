@@ -154,7 +154,7 @@ export const TomaPedidoPage = memo(() => {
         ID_PEDIDO_PRODUCTO: product.ID_PEDIDO_PRODUCTO,
       },
       fnOk: (resp) => {
-        getProductos();
+        getDataCabecera();
         setLoader(false);
         MessageUtil("success", "En hora buena!!", resp.message);
       },
@@ -179,7 +179,7 @@ export const TomaPedidoPage = memo(() => {
         if (multiProductos.length === 0) {
           push(frontPath.DELIVERY_ADMIN);
         } else {
-          getProductos();
+          getDataCabecera();
         }
         setLoader(false);
         MessageUtil("success", "En hora buena!!", resp.message);
@@ -259,13 +259,14 @@ export const TomaPedidoPage = memo(() => {
       SUBTOTAL: subtotal + product.PRECIO_BASE,
       TOTAL: (subtotal + product.PRECIO_BASE) * (cantidad || parseInt(product.CANT) || 1),
     };
+    // console.log(updateProduct);
     setLoader(true);
     LoadUtil.loadByQueryId({
       url: EnvConstants.GET_FW_FORM_URL_SAVE_BASE(),
       queryId: 363,
       params: { ...updateProduct },
       fnOk: (resp) => {
-        getProductos();
+        getDataCabecera();
         agregarModificadores()
         setProductSelect(null);
         setLoader(false);
@@ -288,6 +289,7 @@ export const TomaPedidoPage = memo(() => {
       },
       fnOk: (resp) => {
         MessageUtil("success", "En hora buena!!", resp.message);
+        getDataCabecera()
         setLoader(false);
       },
     });
@@ -304,7 +306,7 @@ export const TomaPedidoPage = memo(() => {
         PRODUCTOS_DESAGRUPADOS: productsDesagrupados,
       },
       fnOk: (resp) => {
-        getProductos();
+        getDataCabecera();
         setLoader(false);
       },
     });
@@ -546,7 +548,8 @@ export const TomaPedidoPage = memo(() => {
         INGRESO_CANT: 0,
         VARIANTES: el.LIST_INGREDIENTES ? JSON.parse(el.LIST_INGREDIENTES) : [],
       };
-      setListModificadores([modificadorSin, ...JSON.parse(el.MODIFICADORES)]);
+      let modificadoresCombo = el.MODIFICADORES ? [...JSON.parse(el.MODIFICADORES)] : [];
+      setListModificadores([modificadorSin, ...modificadoresCombo]);
     } else {
       setListModificadores(JSON.parse(el.MODIFICADORES));
     }
@@ -555,7 +558,7 @@ export const TomaPedidoPage = memo(() => {
   const handleClickModificador = (el) => {
     setModificadorSelect(el);
     setListVariantes(
-      typeof el.VARIANTES === "string" ? JSON.parse(el.VARIANTES) : el.VARIANTES
+      typeof el.VARIANTES === "string" ? JSON.parse(el.VARIANTES) : el.VARIANTES || []
     );
   };
 
@@ -564,8 +567,8 @@ export const TomaPedidoPage = memo(() => {
     if (el && el.MODIFICABLE && el.TIPO_PRODUCTO_VENTA !== "Combo") {
       setIsGrupoSelect(true);
       if (el.TIPO_PRODUCTO_VENTA === "Decarga por Receta") {
-        if (typeof el.MODIFICADORES !== "string") {
-          setListModificadores(el.MODIFICADORES);
+        if (el.MODIFICADORES && typeof el.MODIFICADORES !== "string") {
+          setListModificadores(el.MODIFICADORES || []);
         } else {
           let modificadorSin = {
             DESCRIPCION_MODIFI: "SIN",
@@ -1474,7 +1477,7 @@ const ModificadoresComponent = ({
       }}
     >
       <Stack direction="row" sx={{ flexWrap: "wrap" }}>
-        {listModificadores.map((el, index) => (
+        {listModificadores && listModificadores.map((el, index) => (
           <Box
             key={index}
             onClick={() => handleClickModificador(el)}
@@ -1522,7 +1525,7 @@ const ModificadoresComponent = ({
                   }}
                 >
                   {comboProductSelect.NOMBRE}{" "}
-                  {listModificadores.map((modificador, index) => (
+                  {listModificadores && listModificadores.map((modificador, index) => (
                     <span key={index}>
                       <br />
                       {modificador.VARIANTES_SELECT &&

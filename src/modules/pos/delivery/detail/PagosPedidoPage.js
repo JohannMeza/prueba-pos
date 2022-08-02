@@ -34,7 +34,7 @@ export const PagosPedidoPage = memo(() => {
   </Stack>;
 
   const agregarModificadores = (productosAñadidos = productos) => {
-    if (productosAñadidos.length !== 0) {
+    if (productosAñadidos && productosAñadidos.length !== 0) {
       let arrProducts = productosAñadidos;
 
       arrProducts.forEach(product => {
@@ -76,7 +76,7 @@ export const PagosPedidoPage = memo(() => {
         params: { ID_PEDIDO: id, ID_CANAL_VENTA: idCanalVenta },
         fnOk: (resp) => {
           setProductos(resp.dataList || [])
-          setIsSend(Array.from(resp.dataList, el => el.FLG_ENVIADO === true).includes(false) ? false : true)
+          resp.dataList && setIsSend(Array.from(resp.dataList, el => el.FLG_ENVIADO === true).includes(false) ? false : true)
           agregarModificadores(resp.dataList)
           setLoader(false)
         },
