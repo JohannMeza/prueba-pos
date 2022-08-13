@@ -9,9 +9,9 @@ const VitrinaRoutes = () => {
     return (
         <Switch>
             <Route exact path="/pos/vitrina/vitrina-admin" component={VitrinaAdminPage} />
-            <Route path="/pos/vitrina/vitrina-toma-pedido" component={TomaPedidoPage} />
-            <Route path="/pos/vitrina/vitrina-programar-pedido" component={ProgramarPedidoPage} />
-            <Route path="/pos/vitrina/vitrina-pagos-pedido" component={PagosPedidoPage} />
+            <Route path="/pos/vitrina/vitrina-toma-pedido/:id" component={TomaPedidoPage} />
+            <Route path="/pos/vitrina/vitrina-programar-pedido/:id" component={ProgramarPedidoPage} />
+            <Route path="/pos/vitrina/vitrina-pagos-pedido/:id" component={PagosPedidoPage} />
         </Switch>
     )
 }

@@ -467,25 +467,21 @@ export default function TecladoAlfanumerico({
 }
 
   const handleMoveElements = () => {
-    if ((document.querySelectorAll(nameElementsScroll).length === 0)) return;
+    if ((document.querySelectorAll(nameElementsScroll).length === 0)) 
+      return setDataElementSelect && setDataElementSelect(null);
     
     const heightElement = document.querySelectorAll(nameElementsScroll)[positionInitial].scrollHeight
       
+    if (document.querySelector(`${selectorElementos}.elementSelect`)) 
+      document.querySelector(`${selectorElementos}.elementSelect`).classList.remove("elementSelect");
+    
 
-    if (document.querySelector(`${selectorElementos}[style]`)) {
-      document
-        .querySelector(`${selectorElementos}[style]`)
-        .removeAttribute("style");
-    }
-
-
-    document.querySelectorAll(selectorElementos)[positionInitial].style.background = "#070942";
-    document.querySelectorAll(selectorElementos)[positionInitial].style.color = "white";
+    document.querySelectorAll(selectorElementos)[positionInitial].classList.add("elementSelect")
 
     let stringDataset = nameElementsScroll.substring(1, nameElementsScroll.length - 1).split("-");
     stringDataset.shift()
     let nameDataSet = camelCase(stringDataset.join(" ")).split(" ").join("");
-    let data = document.querySelector(`${selectorElementos}[style]`).dataset[nameDataSet];
+    let data = document.querySelector(`${selectorElementos}.elementSelect`).dataset[nameDataSet];
     setDataElementSelect(JSON.parse(data))
 
     if (document.querySelector(`${selectorElementos}.card-azul`)) {
@@ -623,8 +619,13 @@ export default function TecladoAlfanumerico({
       ? form[nameInputFocus.input].length 
       : form[nameInputFocus.list][nameInputFocus.index][nameInputFocus.input].length || 0);
 
-   
   }, [nameInputFocus]);
+
+
+  // DESMONTAJE
+  useEffect(() => {
+    return () => handleMoveElements();
+  }, [nameInputFocus])
 
   useEffect(() => {
     handleBarraCharacter();

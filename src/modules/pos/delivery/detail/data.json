@@ -1,0 +1,65 @@
+[
+  {
+    "ID_PRODUCTO_COMBO_GRUPO": 22,
+    "NOMBRE_GRUPO": "Chocolate",
+    "ID_PRODUCTO": 74,
+    "MINIMO_PRODUCTOS": 1,
+    "MAXIMO_PRODUCTOS": 1,
+    "CONFIGURACION_COMBO": [
+      {
+        "ID_PRODUCTO_COMBO_GRUPO": 22,
+        "NOMBRE": "brownie roots x 8 unidades zero gluten",
+        "ID_PRODUCTO": 109,
+        "INDISPENSABLE": true,
+        "ELIMINABLE": false,
+        "AUMENTO_VALOR_COMBO": true,
+        "MODIFICABLE": true,
+        "CANTIDAD_PERMITIDA": 3,
+        "TIPO_PRODUCTO_VENTA": "Decarga por Receta",
+        "PRECIO_BASE": 15.0,
+        "INGREDIENTES": true,
+        "MODIFICADORES": "[{\"ID_MODIFICADOR\":35,\"ID_PRODUCTO\":109,\"NOMBRE_MODIFI\":\"Dulce\",\"DESCRICPION_MODIFI\":\"Dulce\",\"INCRE_DISM\":true,\"NUMERO_VARIANTES\":2,\"INGRESO_CANT\":false,\"VARIANTES_OBLIGATORIAS\":1,\"VARIANTES\":null}]",
+        "LIST_INGREDIENTES": "[{\"ID_PRODUCTO_MASTER\":109,\"ID_PRODUCTO\":29,\"NOMBRE\":\"aliño mayonesa cesar´s\",\"CANTIDAD\":1,\"ESTADO\":true,\"ID_CANAL_VENTA\":3,\"TIPO\":\"PRODUCTO\",\"INGRESO_CANT\":0,\"ID_AREA_DESCARGA\":null}]"
+      }
+    ]
+  },
+  {
+    "ID_PRODUCTO_COMBO_GRUPO": 23,
+    "NOMBRE_GRUPO": "cafe",
+    "ID_PRODUCTO": 74,
+    "MINIMO_PRODUCTOS": 2,
+    "MAXIMO_PRODUCTOS": 2,
+    "CONFIGURACION_COMBO": [
+      {
+        "ID_PRODUCTO_COMBO_GRUPO": 23,
+        "NOMBRE": "cafe san antonio en grano descafeinado x 250gr",
+        "ID_PRODUCTO": 114,
+        "INDISPENSABLE": true,
+        "ELIMINABLE": false,
+        "AUMENTO_VALOR_COMBO": true,
+        "MODIFICABLE": true,
+        "CANTIDAD_PERMITIDA": 2,
+        "TIPO_PRODUCTO_VENTA": "Decarga por Receta",
+        "PRECIO_BASE": 10.0,
+        "INGREDIENTES": true,
+        "MODIFICADORES": "[{\"ID_MODIFICADOR\":28,\"ID_PRODUCTO\":114,\"NOMBRE_MODIFI\":\"Pan\",\"DESCRICPION_MODIFI\":\"1\",\"INCRE_DISM\":true,\"NUMERO_VARIANTES\":4,\"INGRESO_CANT\":true,\"VARIANTES_OBLIGATORIAS\":1,\"VARIANTES\":null}]",
+        "LIST_INGREDIENTES": "[{\"ID_PRODUCTO_MASTER\":114,\"ID_PRODUCTO\":94,\"NOMBRE\":\"bolsa p\\/pan de molde ppp c\\/imp.\",\"CANTIDAD\":5,\"ESTADO\":true,\"ID_CANAL_VENTA\":3,\"TIPO\":\"PRODUCTO\",\"INGRESO_CANT\":0,\"ID_AREA_DESCARGA\":null}]"
+      },
+      {
+        "ID_PRODUCTO_COMBO_GRUPO": 23,
+        "NOMBRE": "cafe san antonio molido fino x 250gr",
+        "ID_PRODUCTO": 117,
+        "INDISPENSABLE": true,
+        "ELIMINABLE": false,
+        "AUMENTO_VALOR_COMBO": true,
+        "MODIFICABLE": true,
+        "CANTIDAD_PERMITIDA": 2,
+        "TIPO_PRODUCTO_VENTA": "Decarga por Receta",
+        "PRECIO_BASE": null,
+        "INGREDIENTES": true,
+        "MODIFICADORES": "[{\"ID_MODIFICADOR\":28,\"ID_PRODUCTO\":117,\"NOMBRE_MODIFI\":\"Pan\",\"DESCRICPION_MODIFI\":\"1\",\"INCRE_DISM\":true,\"NUMERO_VARIANTES\":4,\"INGRESO_CANT\":true,\"VARIANTES_OBLIGATORIAS\":1,\"VARIANTES\":null}]",
+        "LIST_INGREDIENTES": "[{\"ID_PRODUCTO_MASTER\":117,\"ID_PRODUCTO\":499,\"NOMBRE\":\"mazapan taller rb\",\"CANTIDAD\":5,\"ESTADO\":true,\"ID_CANAL_VENTA\":3,\"TIPO\":\"PRODUCTO\",\"INGRESO_CANT\":0,\"ID_AREA_DESCARGA\":null}]"
+      }
+    ]
+  }
+]

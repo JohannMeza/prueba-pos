@@ -13,7 +13,7 @@
   padding: 15px 0;
   display: grid;
   grid-template-columns: 1fr 1fr;
-  grid-template-rows: 80px 1fr;
+  grid-template-rows: 70px 1fr;
   grid-gap: 15px;
   grid-template-areas:  "cantidad   delete"
                         "numeros    enter";

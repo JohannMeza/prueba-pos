@@ -13,6 +13,7 @@ import Divider from '@mui/material/Divider';
 import { Stack, Grid, Paper } from '@mui/material';
 import { ICON } from '../../../../framework/components/form/icons/Icons';
 import Chip from '@mui/material/Chip';
+import { ComponentsUtil } from "../../../../util/ComponentsUtil";
 
 const CardPedidoComponent = memo(({idx,row}) => {
   const theme = useTheme();
@@ -25,7 +26,26 @@ const CardPedidoComponent = memo(({idx,row}) => {
         
         <Grid item xs={1} sm={1} md={1} lg={1} xl={1} xxl={1} alignSelf="center" textAlign="center"
         sx={{paddingTop:6,paddingBottom:4,marginBottom:'-2rem'}}
-        className={(row.ID_ESTADO == 2 ? 'card-azul' : row.ID_ESTADO == 3 ? 'card-gray' : row.ID_ESTADO == 8 ? 'card-anaranjado' : '')}>        
+        className={(
+          row.ID_ESTADO === 1 // ORDEN VACIA
+          ? "" 
+          : row.ID_ESTADO === 2 // ORDEN INCOMPLETA
+          ? "card-celeste-claro" 
+          : row.ID_ESTADO === 3 // ORDEN ENVIADA
+          ? "card-azul" 
+          : row.ID_ESTADO === 4 // PEDIDO SIN MOVIMIENTO
+          ? ""
+          :  row.ID_ESTADO === 5 // ORDEN CERRADA
+          ? "card-gray"
+          :  row.ID_ESTADO === 6 // ORDEN UNIDAD TRANSFERIDA
+          ? ""
+          : row.ID_ESTADO === 7 // ORDEN ANULADA
+          ? "card-black"
+          : row.ID_ESTADO === 8 // ORDEN DIFERIDA
+          ? "card-anaranjado"
+          : ""
+        )}
+        >
           <Typography           
           sx={{
             height:'100%', 
@@ -34,7 +54,7 @@ const CardPedidoComponent = memo(({idx,row}) => {
           variant="subtitle2" 
           gutterBottom  
           component="div">
-            {idx + 1}
+            {row.ID_PEDIDO}
             </Typography>          
         </Grid>
 
@@ -77,11 +97,11 @@ const CardPedidoComponent = memo(({idx,row}) => {
 
               <Grid item xs={3} sm={3} md={3} lg={3} xl={3} xxl={3}>
                 
-              {(row.ID_ESTADO == 4)? 
+              {(row.ID_ESTADO == 8)? 
               (
                 <Stack direction="column" spacing={0.5} alignItems="left" justifyContent="left">
-                  <Chip label="FP: DD/MM/AA HH:MM MM" color="primary" variant="outlined" size="small"/>
-                  <Chip label="FE: DD/MM/AA HH:MM MM" color="warning" variant="outlined" size="small"/>                  
+                  <Chip label={`FP: ${row.DESDE}`} color="primary" variant="outlined" size="small"/>
+                  <Chip label={`FE: ${row.HASTA}`} color="warning" variant="outlined" size="small"/>                  
                 </Stack>
                 )
               : null
@@ -91,6 +111,7 @@ const CardPedidoComponent = memo(({idx,row}) => {
 
               <Grid item xs={2} sm={2} md={2} lg={2} xl={2} xxl={2} alignSelf="center">
                 <Stack direction="row" spacing={0.5}>
+                  {/* <Typography variant="subtitle2" gutterBottom  component="div">S/{ComponentsUtil.formatMoney(row.MONTO)}</Typography>                   */}
                   <Typography variant="subtitle2" gutterBottom  component="div">{row.MONTO}</Typography>                  
                 </Stack>
               </Grid>

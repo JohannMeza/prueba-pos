@@ -1,11 +1,11 @@
 import React, { useEffect, useState, useContext, memo } from 'react';
 import { useHistory  } from 'react-router-dom';
 import { Context } from '../../../../framework/layout/ContainerLayout';
-import { Paper, Box, Button, ButtonGroup, Card, CardActions, CardContent, CardHeader, Grid, Typography, Stack } from '@mui/material';
+import { Box, ButtonGroup, Grid, Typography, Stack, TableRow, TableCell, Card, Chip } from '@mui/material';
 import { useForm } from '../../../../hooks/useForm';
 import { LoadUtil } from '../../../../framework/util/LoadUtil';
 import { EnvConstants } from '../../../../EnvConstants';
-import {DateUtil} from '../../../../util/DateUtil';
+import { DateUtil } from '../../../../util/DateUtil';
 import Controls from '../../../../framework/components/Controls';
 import { ICON } from '../../../../framework/components/form/icons/Icons';
 import IndexLayout from '../../../../framework/layout/dashboard-layout/IndexLayout';
@@ -15,25 +15,29 @@ import CssBaseline from "@mui/material/CssBaseline";
 import { Global } from "@emotion/react";
 import PersonIcon from '@mui/icons-material/Person';
 import SquareIcon from '@mui/icons-material/Square';
-import TimerOutlinedIcon from '@mui/icons-material/TimerOutlined';
-import ListAltIcon from '@mui/icons-material/ListAlt';
 import GroupIcon from '@mui/icons-material/Group';
 import { UserUtil } from '../../../../util/UserUtil';
 import { KeyNumeric } from '../../../../framework/components/keys/numeric/KeyNumeric';
+import CardPedidoComponent from "../../../../framework/components/form/card/CardPedidoComponent";
+import { MessageUtil } from '../../../../util/MessageUtil';
+import { FooterComponent } from './FooterComponent';
 
 export const SalonAdminPage = memo((props) => {
     const { setLoader } = useContext(Context);
     const { push } = useHistory();
-    const [ form, handleInputChange, reset, setData ] = useForm({ID_TIENDA:0, DESDE: DateUtil.getFirstDate, HASTA: DateUtil.getDateFormat(0), ID_TIENDA_AREA_ALMACEN: 0, ID_ESTADO: 1});
-    
+    const [ form, handleInputChange, reset, setData ] = useForm({ ID_TIPO_LISTADO:2, ID_TIPO_FILTRO: 1, DESCRIPCION: '', TEXTO_BUSQUEDA: '', NUMERO_CUENTA: '', ID_TIPO_ORDEN: 1});
     const [ mesaSelect, setMesaSelect ] = useState({});
     const [ openTeclado, setOpenTeclado ] = useState(false);
+    const [openModal, setOpenModal] = useState(null); // modal
+    const [typeTecladoNumerico, setTypeTecladoNumerico] = useState("number"); // typo de teclado numerico o decimal
+    const [nameInputNumeric, setNameInputNumeric] = useState(null); // name del input
 
     const [ listPisos, setListPisos ] = useState([]);
     const [ listAmbientes, setListAmbientes ] = useState([]);
     const [ piso, setPiso ] = useState(null);
-    const [ listAsignacionMesas, setListAsignacionMesas ] = useState([]);
+    // const [ listAsignacionMesas, setListAsignacionMesas ] = useState([]);
 
+    const [ pedido, setPedidos] = useState([]);
     const { window } = props;
     const [open, setOpen] = useState(false);
 
@@ -52,13 +56,19 @@ export const SalonAdminPage = memo((props) => {
         loadAmbientesByPiso(value);
     }
 
+    const changeTipoListado = (ID_TIPO_LISTADO) => {
+        setData({...form, ID_TIPO_LISTADO: ID_TIPO_LISTADO});
+    }; 
+
     const loadPisosByTienda = () => {
         LoadUtil.loadByQueryId({
             url: EnvConstants.GET_FW_FORM_URL_LIST_BASE(),
             queryId: 315,
-            params: {ID_TIENDA: 3},
             fnOk: (resp) => {
-                setListPisos(resp.dataList)
+                console.log('list',resp?.dataList)
+                setListPisos(resp?.dataList || [])
+                setPiso(resp?.dataList[0]?.ID_PISO || 0)
+                loadAmbientesByPiso(resp?.dataList[0]?.ID_PISO || 0)
             }
         });  
     }
@@ -76,15 +86,15 @@ export const SalonAdminPage = memo((props) => {
         });  
     }
 
-    const loadAsignacionMesas = () => {
-        LoadUtil.loadByQueryId({
-            url: EnvConstants.GET_FW_FORM_URL_LIST_BASE(),
-            queryId: 349,
-            fnOk: (resp) => {
-                setListAsignacionMesas(resp.dataList || [])
-            }
-        });  
-    }
+    // const loadAsignacionMesas = () => {
+    //     LoadUtil.loadByQueryId({
+    //         url: EnvConstants.GET_FW_FORM_URL_LIST_BASE(),
+    //         queryId: 349,
+    //         fnOk: (resp) => {
+    //             setListAsignacionMesas(resp.dataList || [])
+    //         }
+    //     });  
+    // }
 
     const addMesa = (obj) => {
         LoadUtil.loadByQueryId({
@@ -92,25 +102,46 @@ export const SalonAdminPage = memo((props) => {
             queryId: 348,
             params: {...obj},
             fnOk: (resp) => {
-                loadAsignacionMesas();
+                searchPedidos();
                 setOpen(false);
                 setOpenTeclado(false);
             }
         });  
     }
 
-    const nuevoPedido = () => {
-        push(`/pos/salon/nuevo-pedido`);
+    const searchPedidos = () => {
+        setLoader(true);
+        LoadUtil.loadByQueryId({
+            url: EnvConstants.GET_FW_FORM_URL_LIST_BASE(),
+            queryId: 352,
+            params: {...form},
+            fnOk: (resp) => {                
+                setPedidos(resp.dataList);
+                setLoader(false);
+            }
+        });
     };
 
     const asignarMesa = (param) => {
-        setOpenTeclado(true);
-        setMesaSelect(param)
+        if(!param.ESTADO){
+            setOpenTeclado(true);
+            setMesaSelect(param)
+        }
     }
 
+    const handleOpenModal = (value, type) => {
+        setNameInputNumeric(value); // name del input
+        setOpenModal(true); // modal true o false
+        setTypeTecladoNumerico(type); // tipo de teclado default es number
+    };
+
     useEffect(() => {
-        loadAsignacionMesas();
+        searchPedidos();
     }, [])
+
+    useEffect(() => {       
+        searchPedidos();
+    }, [form.ID_TIPO_ORDEN, form.NUMERO_CUENTA]);
 
     const headerBar = 
     <Stack spacing={2} justifyContent="center" alignItems="center" direction="row">
@@ -118,28 +149,9 @@ export const SalonAdminPage = memo((props) => {
         <Box>  CERRAR MESAS </Box>
     </Stack>;
 
-    const footerBar = 
-    <Stack spacing={1} justifyContent="flex-start" alignItems="center" direction="row">
-        <Box sx={{width: '85%'}}>
-            <Stack spacing={1} justifyContent="flex-start" alignItems="center" direction="row" sx={{p:1, overflowX: 'auto'}}>
-                <Box sx={{minWidth: '155px', minHeight: '35px', border: 1, borderColor: 'white', textAlign: 'center', alignItems: 'center', cursor: 'pointer'}}> <Typography sx={{marginTop: '5px'}}> OPCION 1 </Typography> </Box> 
-                <Box sx={{minWidth: '155px', minHeight: '35px', border: 1, borderColor: 'white', textAlign: 'center', alignItems: 'center', cursor: 'pointer'}}> <Typography sx={{marginTop: '5px'}}> OPCION 2 </Typography> </Box>
-                <Box sx={{minWidth: '155px', minHeight: '35px', border: 1, borderColor: 'white', textAlign: 'center', alignItems: 'center', cursor: 'pointer'}}> <Typography sx={{marginTop: '5px'}}> OPCION 3 </Typography> </Box>
-                <Box sx={{minWidth: '155px', minHeight: '35px', border: 1, borderColor: 'white', textAlign: 'center', alignItems: 'center', cursor: 'pointer'}}> <Typography sx={{marginTop: '5px'}}> OPCION 4 </Typography> </Box>
-            </Stack>
-        </Box>
-        <Box sx={{width: '15%'}}>
-            <Stack spacing={1} justifyContent="flex-start" alignItems="center" direction="row" sx={{p:1}}>
-                <Box sx={{width: '155px', height: '35px', border: 1, backgroundColor: 'white', color: '#00011F', textAlign: 'center', alignItems: 'center', cursor: 'pointer'}} onClick={nuevoPedido}> 
-                    <Typography sx={{marginTop: '5px'}}> NUEVO PEDIDO </Typography> 
-                </Box>
-            </Stack>
-        </Box>
-    </Stack>;
-
 
     return (
-        <IndexLayout headerBar={(open) && headerBar} footerBar={(listAsignacionMesas.length > 0) && (!open) && footerBar}>
+        <IndexLayout headerBar={(open) && headerBar} footerBar={(pedido.length > 0) && (!open) && <FooterComponent />}>
             <Box sx={{mt: -3}}>
                 <CssBaseline />
                 <Global styles={{ ".MuiDrawer-root > .MuiPaper-root": { height: "100%",  overflow: "visible" } }} />
@@ -150,62 +162,23 @@ export const SalonAdminPage = memo((props) => {
                     <Box onClick={toggleDrawer(true)}> { ICON.KEY_DOWN_DOUBLE } </Box>
                 </Box>
                 <br/>
-                <Grid container spacing={2} >
-                    <Grid item xs={12} >
-                        <Box>
-                            <Grid container spacing={1}>
-                                <Grid item xs={12} sm={6} md={4} lg={3} xl={3} xxl={3}>    
-                                    MESAS
-                                </Grid>                                                      
-                                <Grid item xs={12} sm={6} md={3} lg={2} xl={2} xxl={2}>
-                                    <Controls.SelectComponent className="css-bg-white" label="" list={List_Filtros.Vitrina} name="ID_TIPO_ORDEN" primaryItem="ORDENAR POR..." onChange={handleInputChange} value={form.ID_TIPO_ORDEN}/>
-                                </Grid>
-                                <Grid item xs={12} sm={6} md={5} lg={4} xl={4} xxl={4}>
-                                    <Controls.InputSearchComponent label="Ingresa Mesa o N° de cuenta" name="TEXTO_BUSQUEDA" onChange={handleInputChange} value={form.TEXTO_BUSQUEDA} icon={ICON.SEARCH}/>
-                                </Grid>
+                <Grid item xs={12}>
+                    <Box>
+                        <Grid container spacing={1}>
+                            <Grid item xs={12} sm={6} md={4} lg={3} xl={3} xxl={3}>    
+                                MESAS
+                            </Grid>                                                      
+                            <Grid item xs={12} sm={6} md={3} lg={2} xl={2} xxl={2}>
+                                <Controls.SelectComponent className="css-bg-white" label="" list={List_Filtros.Salon} name="ID_TIPO_ORDEN" primaryItem="ORDENAR POR..." onChange={handleInputChange} value={form.ID_TIPO_ORDEN}/>
                             </Grid>
-                        </Box>
-                    </Grid>
-                </Grid>
-                <br/>
-                <Grid container justifyContent="center" sx={{ padding: "5px", gap: "25px", maxHeight: "520px", overflow: "auto" }} className="scrollbar-box">
-                    {
-                        (listAsignacionMesas.length > 0) &&
-                        listAsignacionMesas.map((x,i) => (
-                        <Grid item xs={12} key={i} sx={{ height: '90px', borderRadius: "15px", boxShadow: "0 4px 4px 0 rgba(0,0,0,.25)", border: "1px solid #ccc" }}>
-                            <Grid container className="color-principal">
-                                <Grid item xs={6}>
-                                    <Grid container>
-                                    <Grid item xs={2} sx={{ display: "flex", justifyContent: "center", alignItems: "center", borderRight: "1px solid #ccc" }}>{[i+1]}</Grid>
-                                    <Grid item xs={8} sx={{ padding: "10px" }}>
-                                        <Box className="color-principal">{x.CORRELATIVO}</Box>
-                                        <Box className="color-principal" sx={{ display: "flex", alignItems: "center", gap: "5px" }}>{ICON.PERSON}{x.CAMARERO}</Box>
-                                    </Grid>
-                                    <Grid item xs={2} sx={{ padding: "10px" }}>
-                                        {/* <Controls.ButtonIconComponent icon={ICON.EDIT} title="Editar" onClick={() => setOpenModalCamareros(true)} /> */}
-                                    </Grid>
-                                    </Grid> 
-                                </Grid> 
-                
-                                <Grid item xs={6}>
-                                    <Grid container>
-                                    <Grid item xs={5} sx={{ padding: "10px" }}>
-                                        <Box className="color-principal" sx={{ display: "flex", alignItems: "center", gap: "5px" }}>{ICON.TIMER_OUTLINE} {x.HORA}h {x.MINUTOS} min</Box>
-                                        <Box className="color-principal" sx={{ display: "flex", alignItems: "center", gap: "5px" }}>{ICON.PERSON}{x.CANTIDAD_PRODUCTOS}</Box>
-                                    </Grid>
-                                    <Grid item xs={3} sx={{ display: "flex", padding: "10px", alignItems: "center" }}>
-                                        <Box className="color-principal" sx={{ display: "flex", alignItems: "center", gap: "5px" }}>{ICON.PERSON}{x.CANTIDAD_CLIENTES}</Box>
-                                    </Grid>
-                                    <Grid item xs={4} sx={{ display: "flex", padding: "10px", alignItems: "center" }}>
-                                        <Box className="color-principal"> S/ {x.TOTAL}</Box>
-                                    </Grid>
-                                    </Grid> 
-                                </Grid> 
+                            <Grid item xs={12} sm={6} md={5} lg={4} xl={4} xxl={4}>
+                                <Controls.InputSearchComponent label="Ingresa Mesa o N° de cuenta" name="NUMERO_CUENTA" onChange={handleInputChange} value={form.NUMERO_CUENTA} icon={ICON.SEARCH} onClick={() => handleOpenModal("NUMERO_CUENTA")}/>
                             </Grid>
                         </Grid>
-                        ))
-                    }
-                    
+                    </Box>
+                </Grid>
+                <Grid item xs={12}>
+                    <TableListaPedidos data={pedido} />
                 </Grid>
 
                 <SwipeableDrawer
@@ -257,13 +230,13 @@ export const SalonAdminPage = memo((props) => {
                                                         (JSON.parse(x?.MESAS).length > 0) &&
                                                         JSON.parse(x?.MESAS).map((m) => (
                                                             <Grid key={UserUtil.getKey()} item xs={12} sm={6} md={3} lg={3} xl={3} xxl={3}>
-                                                                <Box key={UserUtil.newId()} sx={{ width: '100px', height: '60px', border: 1, borderColor: '#C4C4C4', borderRadius: '10px 10px 10px 10px', textAlign: 'center', alignItems: 'center', p: 1 }} onClick={ () => asignarMesa(m)}>
-                                                                    <Box key={UserUtil.newId()} sx={{fontSize: '18px', textAlign: 'center', alignItems: 'center', fontWeight: '500', fontStyle: 'bold', color: '#070942'}}>
+                                                                <Box key={UserUtil.newId()} sx={{ width: '100px', height: '60px', border: 1, cursor: (m.ESTADO) ? 'not-allowed' : 'pointer', backgroundColor: (m.ESTADO) ? '#070942' : '#F5F5F5', borderColor: '#C4C4C4', borderRadius: '10px 10px 10px 10px', textAlign: 'center', alignItems: 'center', p: 1 }} onClick={ () => asignarMesa(m)}>
+                                                                    <Box key={UserUtil.newId()} sx={{fontSize: '18px', textAlign: 'center', alignItems: 'center', fontWeight: '500', fontStyle: 'bold', color: (m.ESTADO) ? 'white' :'#070942'}}>
                                                                         {m.NOMBRE}
                                                                     </Box>
-                                                                    <Box key={UserUtil.newId()} sx={{fontSize: '12px', textAlign: 'center', alignItems: 'center', color: '#333333'}}>
+                                                                    <Box key={UserUtil.newId()} sx={{fontSize: '12px', textAlign: 'center', alignItems: 'center', color: (m.ESTADO) ? 'white' :'#333333'}}>
                                                                         <Stack spacing={1} justifyContent="center" alignItems="center" direction="row">
-                                                                            <PersonIcon sx={{fontSize: '12px', color: '#333333'}}/> {m.CANTIDAD}
+                                                                            <PersonIcon sx={{fontSize: '12px', color: (m.ESTADO) ? 'white' :'#333333'}}/> {m.CANTIDAD}
                                                                         </Stack>
                                                                     </Box>
                                                                 </Box>
@@ -281,7 +254,7 @@ export const SalonAdminPage = memo((props) => {
                         <br/>
                         <Box sx={{fontSize: '12px', textAlign: 'center', alignItems: 'center'}}>
                             <Stack spacing={1} justifyContent="center" alignItems="center" direction="row">
-                                <SquareIcon size="small" sx={{ color: '#F5F5F5' }}/> Mesa Disponible
+                                <SquareIcon size="small" sx={{ color: '#F5F5F5', borderColor: 'gray' }}/> Mesa Disponible
                                 <SquareIcon size="small" sx={{ color: '#070942' }}/> Mesa Ocupada
                                 <SquareIcon size="small" sx={{ color: '#333333' }}/> Mesa Bloqueada
                             </Stack>
@@ -301,12 +274,24 @@ export const SalonAdminPage = memo((props) => {
             </Box>
 
             <ModalElegirMesa handleOpen={openTeclado} handleClose={() => setOpenTeclado(false)} params={mesaSelect} addMesa={e => addMesa(e)}/>
+
+            {nameInputNumeric && openModal && (
+            <ModalSearchCuenta
+                openModalTecladoNumerico={openModal}
+                setOpenModalTecladoNumerico={setOpenModal}
+                type={typeTecladoNumerico}
+                formNumeric={form}
+                setFormNumeric={setData}
+                nameInputNumeric={nameInputNumeric}
+                setNameInputNumeric={setNameInputNumeric}
+                />
+            )}
         </IndexLayout>
     );
 });
 
 const ModalElegirMesa = ({handleOpen, handleClose, params, addMesa}) => {
-    const [ data, setData ] = useState({ID_CANAL_VENTA: 0, CANTIDAD_CLIENTES: 0});
+    const [ data, setData ] = useState({ID_CANAL_VENTA: 1, CANTIDAD_CLIENTES: 0});
     const [ canalVenta, setCanalVenta ] = useState([]);
 
     const loadCanalVenta = () => {
@@ -356,5 +341,161 @@ const ModalElegirMesa = ({handleOpen, handleClose, params, addMesa}) => {
             
         </Controls.ModalComponent>
         
+    )
+}
+
+const TableListaPedidos = ({ data }) => {
+    const { push } = useHistory();
+    
+    const dirigirPedidos = (row) => {
+        if (row.ID_ESTADO === 5) {
+            push(`/pos/salon/pagos-pedido/${row.ID_PEDIDO}`);
+        }  else if (row.ID_ESTADO === 7) {
+            push(`/pos/salon/pedido-anulado/${row.ID_PEDIDO}`);
+        } else {
+            push(`/pos/salon/pedido/${row.ID_PEDIDO}`);
+        }
+    }
+
+
+    return (
+        <Box sx={{ width: '100%', overflow: "auto", height: "520px" }} className="scrollbar-box">
+        {(data?.length > 0) ? data.map((row,i) => (
+            <Box sx={{ padding: "5px",paddingBottom: 1, cursor: 'pointer'}} key={i} onClick={() => dirigirPedidos(row)}>
+                <CardPedidoComponent idx={i} row={row}/>
+            </Box>                                       
+        )) : (
+            <TableRow>
+                <TableCell p={10} colSpan={12} align="center">
+                No existen resultados en la búsqueda realizada
+                </TableCell>
+            </TableRow>
+            )}
+        </Box>
+    )
+}
+
+const numbers = [
+    { id: "NUMBER", value: "7" },
+    { id: "NUMBER", value: "8" },
+    { id: "NUMBER", value: "9" },
+    { id: "NUMBER", value: "4" },
+    { id: "NUMBER", value: "5" },
+    { id: "NUMBER", value: "6" },
+    { id: "NUMBER", value: "1" },
+    { id: "NUMBER", value: "2" },
+    { id: "NUMBER", value: "3" },
+    { id: "NUMBER", value: "0" },
+]
+
+const ModalSearchCuenta = ({ 
+    openModalTecladoNumerico: openModal, 
+    setOpenModalTecladoNumerico: setOpenModal,
+    type = "number",
+    formNumeric,
+    setFormNumeric,
+    nameInputNumeric,
+    setNameInputNumeric,
+ }) => {
+    const [enteredNumber, setEnteredNumber] = useState();
+    const actionTeclas = (value, number) => {
+      if (value === "NUMBER") {
+        if (type === "number") {
+          let numeroEntero = enteredNumber
+          setEnteredNumber(numeroEntero.toString() + number)
+        }
+  
+        if (type === "decimal") {
+          const unirTodosNumeros = enteredNumber.split(".").join("") + number;
+          let separarNumerosBeforePoint = unirTodosNumeros.split("")
+    
+          if (separarNumerosBeforePoint[0] === "0") {
+            separarNumerosBeforePoint = separarNumerosBeforePoint.slice(1, unirTodosNumeros.split("").length - 2).join("")
+          } else {
+            separarNumerosBeforePoint = separarNumerosBeforePoint.slice(0, unirTodosNumeros.split("").length - 2).join("")
+          }
+    
+          let separarNumerosAfterPoint = unirTodosNumeros.split("").slice(unirTodosNumeros.split("").length - 2, unirTodosNumeros.split("").length).join("")
+          let numeroFinal = separarNumerosBeforePoint + "." + separarNumerosAfterPoint;
+    
+          setEnteredNumber(numeroFinal)
+        }
+      }
+    }
+  
+    const handleDelete = () => {
+      if (type === "number") {
+        const arrNumbers = enteredNumber.toString().split("");
+        arrNumbers.splice(-1, 1)
+        setEnteredNumber(arrNumbers.join("") || "")
+      }
+  
+      if (type === "decimal") {
+        const unirTodosNumeros = enteredNumber.split(".").join("");
+        let longTotal = unirTodosNumeros.split("").length;
+        let separarNumerosBeforePoint = unirTodosNumeros.split("").slice(0, longTotal - 3).join("") || "0"
+    
+        let separarNumerosAfterPoint = unirTodosNumeros.split("").slice(longTotal - 3, longTotal)
+        separarNumerosAfterPoint.pop()
+        let numeroFinal = separarNumerosBeforePoint + "." + separarNumerosAfterPoint.join("");
+        
+        setEnteredNumber(numeroFinal)
+      }
+    }
+  
+    const closeModal = () => {
+      setOpenModal(false)
+      setNameInputNumeric(false)
+      if (type === "number") {
+        setEnteredNumber("0")
+      }
+  
+      if (type === "decimal") {
+        setEnteredNumber("0.00")
+      }
+    }
+  
+    const handleEnter = () => {
+      setOpenModal(false)
+      setNameInputNumeric(false)
+      setFormNumeric({ ...formNumeric, [nameInputNumeric]: enteredNumber })
+    }
+  
+    useEffect(() => {
+      if (type === "number") {
+        setEnteredNumber("0")
+      }
+  
+      if (type === "decimal") {
+        setEnteredNumber("0.00")
+      }
+    }, [])
+  
+    useEffect(() => {
+      setEnteredNumber(formNumeric[nameInputNumeric])
+    }, [nameInputNumeric])
+  
+    return (
+      <Controls.ModalComponent handleOpen={openModal} handleClose={closeModal} maxWidth="xs" title={"Ingresa Número de Mesa o Cuenta"} >
+        <Controls.InputComponent value={enteredNumber} name="NUMERO_CUENTA" label="Número de cuenta"/>
+
+        <div className='tecladoNumerico'>
+            <div className="teclado__delete tecladoNumerico__button" onClick={handleDelete}><span>{ICON.BACKSPACE}</span></div>
+            
+            <div className="teclado__numeros">
+                { numbers && 
+                numbers.map(el => 
+                <div key={`number_${el.value}`} onClick={() => actionTeclas(el.id, el.value)} className="tecladoNumerico__button" >
+                    {el.value}
+                </div>
+                )}
+            </div>
+    
+            <div className="teclado__enter tecladoNumerico__button" onClick={handleEnter}>
+                <span>ENTER </span>
+                <span>{ICON.ENTER}</span>
+            </div>
+        </div>
+      </Controls.ModalComponent>
     )
 }

@@ -60,3 +60,12 @@
   align-items: center;
   gap: 10px;
 }
+
+.elementSelect {
+  background: #070942;
+  color: white
+}
+
+.elementSelect * {
+  filter: brightness(0) invert(1);
+}

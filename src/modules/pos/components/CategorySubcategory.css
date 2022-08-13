@@ -19,6 +19,16 @@
 }
 
 
+.box-content-grupo-combo {
+  display: flex;
+}
+
+.box-content-grupo-combo > div {
+  width: 124px;
+  height: 77px;
+}
+
+
 
 
 .box-content-subcategorias {
@@ -53,6 +63,15 @@
 .box-content-productos > div {
   width: 100%;
   height: 100%;
+}
+
+.box-content-productos-combo {
+  display: flex;
+}
+
+.box-content-productos-combo > div {
+  width: 124px;
+  height: 77px;
 }
 
 

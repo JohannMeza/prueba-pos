@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useContext, useEffect, useRef, useState } from "react";
 import {
   Button,
   FormControlLabel,
@@ -19,6 +19,10 @@ import {
 import Controls from "../../../framework/components/Controls";
 import { Box } from "@mui/system";
 import { ICON } from "../../../framework/components/form/icons/Icons";
+import { EnvConstants } from "../../../EnvConstants";
+import { LoadUtil } from "../../../framework/util/LoadUtil";
+import { Context } from "../../../framework/layout/ContainerLayout";
+import { DateUtil } from "../../../util/DateUtil";
 
 const dataInitial = [
   { METODO_PAGO: "EFECTIVO", MONTO: "S/. 100.00" },
@@ -28,9 +32,32 @@ const dataInitial = [
   { METODO_PAGO: "GIFT CARD PSA", MONTO: "S/. 100.00" },
 ];
 
-export default function EmisionCredito() {
+export default function EmisionCredito({ setIsPagado, dataCabecera, isPagado }) {
   const [openModal, setOpenModal] = useState(null);
+  const [cliente] = useState(dataCabecera.PEDIDO_PROGRAMADO ? JSON.parse(dataCabecera.PEDIDO_PROGRAMADO)[0] : {})
+  const { setLoader } = useContext(Context);
+  const [dataEmision, setDataEmision] = useState({})
 
+  const getDocumentoDetalle = () => {
+    setLoader(true)
+    LoadUtil.loadByQueryId({
+      url: EnvConstants.GET_FW_FORM_URL_SEARCH_BASE(),
+      queryId: 370,
+      params: { ID_PEDIDO: dataCabecera.ID_PEDIDO },
+      fnOk: (resp) => {
+        setDataEmision(resp.dataObject)
+        setLoader(false)
+      },
+      fnError: (err) => {
+        console.log(err)
+      }
+    });  
+  }
+
+  useEffect(() => {
+    getDocumentoDetalle()
+  }, [])
+  
   return (
     <Grid item xs={6} sx={{ height: "80vh" }}>
       <Paper
@@ -39,7 +66,7 @@ export default function EmisionCredito() {
         }}
       >
         <h2 className="css-font-blue" style={{ textAlign: "center" }}>
-          BOLETA ELECTRÓNICA <br /> EB002-00000012345
+          {dataEmision.TIPO_EMISION === "BOLETA" || dataEmision.TIPO_EMISION === "BOLETA CON DNI" ? "BOLETA" : "FACTURA"} ELECTRÓNICA <br /> EB002-00000012345
         </h2>
 
         <br />
@@ -68,21 +95,19 @@ export default function EmisionCredito() {
                 </TableRow>
                 <TableRow>
                   <TableCell sx={{ padding: "5px" }}>CLIENTE</TableCell>
-                  <TableCell sx={{ padding: "5px" }}>
-                    MARTIN L. FLORES ARÉVALO
-                  </TableCell>
+                  <TableCell sx={{ padding: "5px" }}>{dataEmision.NOMBRE_CLIENTE}</TableCell>
                 </TableRow>
                 <TableRow>
                   <TableCell sx={{ padding: "5px" }}>DNI</TableCell>
-                  <TableCell sx={{ padding: "5px" }}>76890596</TableCell>
+                  <TableCell sx={{ padding: "5px" }}>{cliente.DNI}</TableCell>
                 </TableRow>
                 <TableRow>
                   <TableCell sx={{ padding: "5px" }}>CONCEPTO</TableCell>
-                  <TableCell sx={{ padding: "5px" }}>CONSUMO</TableCell>
+                  <TableCell sx={{ padding: "5px" }}>{dataEmision.CONCEPTO}</TableCell>
                 </TableRow>
                 <TableRow>
                   <TableCell sx={{ padding: "5px" }}>MONTO</TableCell>
-                  <TableCell sx={{ padding: "5px" }}>S/ 134.00</TableCell>
+                  <TableCell sx={{ padding: "5px" }}>S/{dataEmision.MONTO_PAGAR}</TableCell>
                 </TableRow>
                 <TableRow>
                   <TableCell sx={{ padding: "5px" }}>MÉTODO DE PAGO</TableCell>
@@ -90,11 +115,11 @@ export default function EmisionCredito() {
                 </TableRow>
                 <TableRow>
                   <TableCell sx={{ padding: "5px" }}>ESTADO</TableCell>
-                  <TableCell sx={{ padding: "5px" }}>POR COBRAR</TableCell>
+                  <TableCell sx={{ padding: "5px" }}>{dataEmision.ESTADO}</TableCell>
                 </TableRow>
                 <TableRow>
                   <TableCell sx={{ padding: "5px" }}>FECHA Y HORA</TableCell>
-                  <TableCell sx={{ padding: "5px" }}>22/12/2021</TableCell>
+                  <TableCell sx={{ padding: "5px" }}>{ new Date(dataEmision.FECHA_MODIFICACION).toLocaleString()}</TableCell>
                 </TableRow>
               </TableBody>
             </Table>
@@ -122,7 +147,7 @@ export default function EmisionCredito() {
               </Stack>
             </Button>
 
-            <Button variant="outlined">
+            <Button variant="outlined" onClick={() => setIsPagado(!isPagado)}>
               <Stack direction="column" spacing={0}>
                 <span>{ICON.DELETE}</span>
                 <span>EDITAR</span>
