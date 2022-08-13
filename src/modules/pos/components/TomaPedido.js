@@ -49,7 +49,8 @@ export default function TomaPedido({
   desagruparProductos,
   comboSelect,
   setComboSelect,
-  actualizarPedido
+  actualizarPedido,
+  setListProductsSelect
 }) {
   const [openModalDelete, setOpenModalDelete] = useState();
   const [openModal, setOpenModal] = useState();
@@ -142,12 +143,13 @@ export default function TomaPedido({
   };
 
   const handleClickProduct = (el, index) => {
-    if (el.ID_TIPO_PRODUCTO_VENTA === 4) {
+    if (el.ID_TIPO_PRODUCTO_VENTA === 4) { // PRODUCTO COMBO
       if (el.FLG_ENVIADO) {
         handleMultiSelectProduct(el.ID_PEDIDO_PRODUCTO) 
       } else {
         setComboSelect(true)
         setProductSelect({...el, index})
+        setListProductsSelect(el.COMBOS_ADD || []) // Agregamos productos combo
       }
     } else {
       setComboSelect(null)
@@ -271,9 +273,10 @@ export default function TomaPedido({
               <Box sx={{ width: "100%" }}>
                 <Stack direction="row" spacing={2} justifyContent="space-between" alignItems="center">
                   <Box>
-                    <Box>Nombre del Producto</Box>
-                    <Box>Nombre del Producto</Box>
-                    <Box>Nombre del Producto</Box>
+                    {el.COMBOS_ADD !== null && 
+                    (typeof el.COMBOS_ADD === "string" ? JSON.parse(el.COMBOS_ADD) : el.COMBOS_ADD).map((producto, index) => 
+                      <Box key={index}>{producto.NOMBRE}</Box>
+                    )}
                   </Box>
                   <Stack direction="row" spacing={2}>
                     <Typography variant="subtitle2" component="span">S/{ComponentsUtil.formatMoney(el.SUB_TOTAL)}</Typography>

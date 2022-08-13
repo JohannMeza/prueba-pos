@@ -68,7 +68,7 @@ export const DeliveryAdminPage = memo(() => {
             params: {...form},
             fnOk: (resp) => {       
                 setPedidos(resp.dataList);
-                setTotalPedidos(resp.dataList.length)
+                setTotalPedidos(resp.dataList ? resp.dataList.length : 0)
                 setLoader(false);
             }
         });
@@ -83,10 +83,6 @@ export const DeliveryAdminPage = memo(() => {
     useEffect(() => {       
         searchPedidos();
     }, [form.ID_TIPO_LISTADO, form.ID_TIPO_ORDEN, form.NUMERO_CUENTA]);
-    
-    useEffect(() => {       
-        if (Object.entries(estadosCanal).length !== 0) return  
-    }, [estadosCanal]);
 
     return (
         <IndexLayout footerBar={<FooterComponent />}>

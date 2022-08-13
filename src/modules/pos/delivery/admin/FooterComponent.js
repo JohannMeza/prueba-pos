@@ -1,14 +1,19 @@
-import React, { useContext } from 'react';
-import { Stack, Box, Typography } from '@mui/material'
+import React, { useContext, useRef, useState } from 'react';
+import { Stack, Box, Typography, Grid } from '@mui/material'
 import { MessageUtil } from '../../../../util/MessageUtil';
 import { useHistory  } from 'react-router-dom';
 import { LoadUtil } from '../../../../framework/util/LoadUtil';
 import { EnvConstants } from '../../../../EnvConstants';
 import { Context } from "../../../../framework/layout/ContainerLayout";
+import Controls from '../../../../framework/components/Controls';
+import { useFormTeclado } from '../../../../hooks/useFormTeclado';
+import { useFormValidation } from '../../../../hooks/useFormValidation';
+import TecladoAlfanumerico from '../../components/TecladoAlfanumerico';
 
 export default function FooterComponent({ idPedido }) {
   const { push } = useHistory();
   const { setLoader } = useContext(Context);
+  const [ openModal, setOpenModal ] = useState();
   
   const nuevoPedido = () => {
     setLoader(true)
@@ -67,9 +72,7 @@ export default function FooterComponent({ idPedido }) {
               textAlign: "center",
               alignItems: "center",
             }}
-            onClick={() =>
-              MessageUtil("warning", "Advertencia", "Trabajando...")
-            }
+            onClick={() => setOpenModal(true)}
           >
             <Typography sx={{ marginTop: "5px" }}> UNIR CUENTA </Typography>
           </Box>
@@ -129,6 +132,90 @@ export default function FooterComponent({ idPedido }) {
           </Box>
         </Stack>
       </Box>
+      {openModal && 
+      <AccesoAdminModal openModal={openModal} setOpenModal={setOpenModal} />
+      }
     </Stack>
   );
+}
+
+
+const AccesoAdminModal = ({ openModal, setOpenModal }) => {
+  const { push } = useHistory();
+  const {data, handleInputFormChange, resetForm} = useFormValidation({ USER_ACCESS: "", PASS_ACCESS: "" }); // STATE DE INPUTS AL ESCRIBIR
+  const {
+    nameInputFocus,
+    setNameInputFocus,
+    handleInputTeclado,
+    dataForm,
+    setDataForm,
+  } = useFormTeclado(data, true, {
+    name: "[data-products]",
+    table: useRef(null),
+  });
+
+  return (
+    <Controls.ModalComponent
+      handleOpen={openModal}
+      handleClose={() => setOpenModal(false)}
+      maxWidth="xl"
+    >
+      <Box>
+        <Typography 
+        variant="h6" 
+        component="div"
+        sx={{ textAlign: "center" }}
+        >Requerimos Validar tu Identidad</Typography>
+        <br />
+        <Grid container direction="row" spacing={3} justifyContent="center">
+          <Grid item xs={8}>
+            <Controls.InputComponent 
+              label="Usuario"
+              name="USER_ACCESS"
+              value={dataForm.USER_ACCESS}
+              onClick={() => handleInputTeclado("USER_ACCESS")}
+              />
+          </Grid>
+          <Grid item xs={8}>
+            <Controls.InputComponent 
+              label="Contraseña"
+              name="PASS_ACCESS"
+              type="password"
+              value={dataForm.PASS_ACCESS}
+              onClick={() => handleInputTeclado("PASS_ACCESS")}
+            />
+          </Grid>
+          <Grid item xs={8}>
+            <Stack
+              spacing={2}
+              direction="row"
+              justifyContent="center"
+              alignItems="center"
+            >
+              <Controls.ButtonComponent
+                title="CANCELAR"
+                className={"button-secondary"}
+                onClick={() => setOpenModal(false)}
+              />
+              <Controls.ButtonComponent
+                title="CONFIRMAR"
+                onClick={() =>  push(`/pos/delivery/delivery-admin`)}
+                className={"button-principal"}
+              />
+            </Stack>
+          </Grid>
+        </Grid>
+        <br />
+      </Box>
+      
+      {nameInputFocus && (
+        <TecladoAlfanumerico
+          nameInputFocus={nameInputFocus}
+          setNameInputFocus={setNameInputFocus}
+          form={dataForm}
+          setForm={setDataForm}
+        />
+      )}
+    </Controls.ModalComponent>
+  )
 }

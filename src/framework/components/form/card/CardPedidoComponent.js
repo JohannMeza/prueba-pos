@@ -14,6 +14,7 @@ import { Stack, Grid, Paper } from '@mui/material';
 import { ICON } from '../../../../framework/components/form/icons/Icons';
 import Chip from '@mui/material/Chip';
 import { ComponentsUtil } from "../../../../util/ComponentsUtil";
+import Controls from '../../Controls';
 
 const CardPedidoComponent = memo(({idx,row}) => {
   const theme = useTheme();
@@ -116,6 +117,9 @@ const CardPedidoComponent = memo(({idx,row}) => {
                 </Stack>
               </Grid>
 
+              <Grid item sx={1}>
+                <Controls.CheckComponent />
+              </Grid>
             </Grid>
 
           </Grid>

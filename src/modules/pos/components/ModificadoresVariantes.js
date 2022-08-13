@@ -142,6 +142,7 @@ export default function ModificadoresVariantes({
           if (modificador_db.ID_MODIFICADOR === modificador_save.ID_MODIFICADOR) {
             let cantidadVariantes = {};
             modificador_db.VARIANTES = JSON.parse(modificador_save.VARIANTES);
+            console.log(modificador_save)
             JSON.parse(modificador_save.VARIANTES).forEach(variante => cantidadVariantes[variante.ID_VARIANTE] = variante.CANTIDAD)
             modificador_db.CANTIDAD = cantidadVariantes
           }

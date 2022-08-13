@@ -7,7 +7,7 @@ import { EnvConstants } from '../../../../EnvConstants';
 import { Context } from "../../../../framework/layout/ContainerLayout";
 
 
-export default function FooterComponent() {
+export default function FooterComponent({ idPedido }) {
   const { push } = useHistory();
   const { setLoader } = useContext(Context);
   
@@ -53,7 +53,7 @@ export default function FooterComponent() {
               textAlign: "center",
               alignItems: "center",
             }}
-            onClick={() => push(`/pos/vitrina/vitrina-programar-pedido`)}
+            onClick={() => push(`/pos/vitrina/vitrina-programar-pedido/${idPedido}`)}
           >
             <Typography sx={{ marginTop: "5px" }}> PROGRAMAR </Typography>
           </Box>

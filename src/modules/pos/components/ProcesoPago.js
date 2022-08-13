@@ -26,6 +26,7 @@ import { EnvConstants } from "../../../EnvConstants";
 import { LoadUtil } from "../../../framework/util/LoadUtil";
 import { useFormTeclado } from "../../../hooks/useFormTeclado";
 import { ComponentsUtil } from "../../../util/ComponentsUtil";
+import { MessageUtil } from "../../../util/MessageUtil";
 
 export default function ProcesoPago({ 
   precioPedido, 
@@ -108,8 +109,8 @@ export default function ProcesoPago({
   }
 
   const pagarPedido = () => {
-    if (tipoEmision !== 1 && Object.entries(dataCliente).length === 0) return alert("No hay cliente ingresado");
-    if (dataPagoEfectuado.MONTO_INGRESADO < precioPedido.TOTAL) return alert("El dinero ingresado no es suficiente");
+    if (tipoEmision !== 1 && Object.entries(dataCliente).length === 0) return MessageUtil("warning", "Advertencia!!", "No hay cliente ingresado")
+    if (dataPagoEfectuado.MONTO_INGRESADO < precioPedido.TOTAL) return MessageUtil("warning", "Advertencia!!", "El dinero ingresado no es suficiente")
     setLoader(true)
     LoadUtil.loadByQueryId({
       url: EnvConstants.GET_FW_FORM_URL_SAVE_BASE(),
@@ -1085,8 +1086,8 @@ const ModalTarjeta = ({ openModal, setOpenModal, type = "decimal", saveTarjeta }
   }
 
   const handleEnter = () => {
-    if (!form["CONSUMO"] || parseFloat(form["CONSUMO"]) === 0.00) return alert("Ingresa CONSUMO")
-    if (!form["TARJETA"] || parseInt(form["TARJETA"]) === 0) return alert("Ingresa numero de Tarjeta")
+    if (!form["CONSUMO"] || parseFloat(form["CONSUMO"]) === 0.00) return MessageUtil("warning", "Advertencia!!", "Ingresa CONSUMO")
+    if (!form["TARJETA"] || parseInt(form["TARJETA"]) === 0) return MessageUtil("warning", "Advertencia!!", "Ingresa numero de Tarjeta")
     setOpenModal(false)
     setMonto(enteredNumber)
     saveTarjeta(form)

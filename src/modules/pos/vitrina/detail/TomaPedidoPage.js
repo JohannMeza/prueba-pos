@@ -177,7 +177,7 @@ export const TomaPedidoPage = memo(() => {
       },
       fnOk: (resp) => {
         if (multiProductos.length === 0) {
-          push("/pos/delivery/delivery-admin");
+          push("/pos/vitrina/vitrina-admin");
         } else {
           getProductos();
         }
@@ -359,7 +359,7 @@ export const TomaPedidoPage = memo(() => {
   };
 
   const pagarPedido = () => {
-    push(`/pos/delivery/delivery-pagos-pedido/${dataCabecera.ID_PEDIDO}`);
+    push(`/pos/vitrina/vitrina-pagos-pedido/${dataCabecera.ID_PEDIDO}`);
   };
 
   // LOGICA DEL COMBO

@@ -27,6 +27,8 @@ export const VitrinaAdminPage = memo(() => {
     const [ pagination, setPagination ] = useState( { rowsPerPage: 10, page: 0, total: 0 } );
     const [ ambiente, setAmbiente ] = useState(1);
     const { push } = useHistory();
+    const [estadosCanal, setEstadosCanal] = useState({})
+    const [ totalPedido, setTotalPedidos] = useState(0);
 
     // TECLADO DE BUSQUEDA
     const [openModal, setOpenModal] = useState(null); // modal
@@ -39,6 +41,11 @@ export const VitrinaAdminPage = memo(() => {
         setTypeTecladoNumerico(type); // tipo de teclado default es number
     };
 
+    const changeTipoListado = (ID_TIPO_LISTADO) => {
+        setData({...form, ID_TIPO_LISTADO: ID_TIPO_LISTADO});
+        getEstadoPedidos(ID_TIPO_LISTADO);
+    }; 
+
     const searchPedidos = () => {
         setLoader(true);
         LoadUtil.loadByQueryId({
@@ -47,6 +54,7 @@ export const VitrinaAdminPage = memo(() => {
             params: {...form},
             fnOk: (resp) => {               
                 setPedidos(resp.dataList);
+                setTotalPedidos(resp.dataList ? resp.dataList.length : 0)
                 setLoader(false);
             }
         });
@@ -63,6 +71,29 @@ export const VitrinaAdminPage = memo(() => {
                 }
             }
         });  
+    };
+
+    const getEstadoPedidos = (ID = form.ID_TIPO_LISTADO) => {
+        setLoader(true);
+        LoadUtil.loadByQueryId({
+            url: EnvConstants.GET_FW_FORM_URL_LIST_BASE(),
+            queryId: 376,
+            params: { ID_TIPO_LISTADO: ID },
+            fnOk: (resp) => {         
+                let hash = {};
+                let cantidad = resp.dataObject.CANTIDAD ? JSON.parse(resp.dataObject.CANTIDAD) : []
+                let estadosAll = resp.dataObject.ESTADOS ? JSON.parse(resp.dataObject.ESTADOS) : []
+                cantidad.forEach(el => hash[el.ID_ESTADO] = el.CANT)
+
+                setEstadosCanal({
+                    TOTAL: 0,
+                    ESTADOS: estadosAll,
+                    CANTIDAD: hash
+                })
+
+                setLoader(false);
+            }
+        });
     };
 
     const searchAreabyTienda = (ID_TIENDA) => {
@@ -171,16 +202,16 @@ export const VitrinaAdminPage = memo(() => {
                             <Grid item xs={12} sm={6} md={4} lg={3} xl={3} xxl={3} >                                
                                 <ButtonGroup variant="contained" aria-label="outlined primary button group" sx={{ width: '100%',textAlign: 'center',display: 'flex',flexDirection: 'row',}}>
                                     <Grid item xs={12} sm={6} md={4} lg={4} xl={4} xxl={4} >
-                                        <Controls.ButtonComponent title="PEDIDOS" className={(ambiente == 1 ? "button-secondary" : "button-light-blue")} size={"medium"} sx={{ width: '100%'}}
-                                        onClick={() => setAmbiente(1)}/>
+                                        <Controls.ButtonComponent title="PEDIDOS" className={(form.ID_TIPO_LISTADO == 1 ? "button-secondary" : "button-light-blue")} size={"medium"} sx={{ width: '100%'}}
+                                        onClick={() => changeTipoListado(1)}/>
                                     </Grid>
                                     <Grid item xs={12} sm={6} md={4} lg={4} xl={4} xxl={4}>
-                                        <Controls.ButtonComponent title="SALÓN" className={(ambiente == 2 ? "button-secondary" : "button-light-blue")} size={"medium"} sx={{ width: '100%'}}
-                                        onClick={() => setAmbiente(2)}/>
+                                        <Controls.ButtonComponent title="SALÓN" className={(form.ID_TIPO_LISTADO == 2 ? "button-secondary" : "button-light-blue")} size={"medium"} sx={{ width: '100%'}}
+                                        onClick={() => changeTipoListado(2)}/>
                                     </Grid>
                                     <Grid item xs={12} sm={6} md={4} lg={4} xl={4} xxl={4}>
-                                        <Controls.ButtonComponent title="DIFERIDOS" className={(ambiente == 3 ? "button-secondary" : "button-light-blue")} size={"medium"} sx={{ width: '100%'}}
-                                        onClick={() => setAmbiente(3)}/>
+                                        <Controls.ButtonComponent title="DIFERIDOS" className={(form.ID_TIPO_LISTADO == 3 ? "button-secondary" : "button-light-blue")} size={"medium"} sx={{ width: '100%'}}
+                                        onClick={() => changeTipoListado(3)}/>
                                     </Grid>
                                 </ButtonGroup>
                             </Grid>                                                                                  
@@ -203,36 +234,16 @@ export const VitrinaAdminPage = memo(() => {
 
                 <Grid item xs={12}>
                     <Stack direction="row" spacing={1} alignItems="center" justifyContent="left">
-                        <Grid item xs={2} sm={2} md={2} lg={2} xl={2} xxl={2}>
-                            <Stack direction="row" spacing={1}>
-                                <Typography variant="subtitle2" gutterBottom  component="div">00</Typography>
-                                <Typography variant="subtitle2" gutterBottom  component="div">Pedidos Ingresados</Typography>
-                            </Stack>
-                        </Grid>
-                        <Grid item xs={2} sm={2} md={2} lg={2} xl={2} xxl={2}>
-                            <Stack direction="row" spacing={1}>
-                                <Typography variant="subtitle2" className='button-light-blue' gutterBottom  component="div">00</Typography>
-                                <Typography variant="subtitle2" gutterBottom  component="div">Status 1</Typography>
-                            </Stack>
-                        </Grid>
-                        <Grid item xs={2} sm={2} md={2} lg={2} xl={2} xxl={2}>
-                            <Stack direction="row" spacing={1}>
-                                <Typography variant="subtitle2" className='button-light-blue' gutterBottom  component="div">00</Typography>
-                                <Typography variant="subtitle2" gutterBottom  component="div">Status 2</Typography>
-                            </Stack>
-                        </Grid>
-                        <Grid item xs={2} sm={2} md={2} lg={2} xl={2} xxl={2}>
-                            <Stack direction="row" spacing={1}>
-                                <Typography variant="subtitle2" className='button-light-blue' gutterBottom  component="div">00</Typography>
-                                <Typography variant="subtitle2" gutterBottom  component="div">Status 3</Typography>
-                            </Stack>
-                        </Grid>
-                        <Grid item xs={2} sm={2} md={2} lg={2} xl={2} xxl={2}>
-                            <Stack direction="row" spacing={1}>
-                                <Typography variant="subtitle2" className='button-light-blue' gutterBottom  component="div">00</Typography>
-                                <Typography variant="subtitle2" gutterBottom  component="div">Status 4</Typography>
-                            </Stack>
-                        </Grid>
+                        <Box>{totalPedido} pedidos ingresos</Box>
+                        
+                        {
+                            (Object.entries(estadosCanal).length !== 0 && estadosCanal.ESTADOS) && estadosCanal.ESTADOS.map((el, index) => 
+                                <Box sx={{ display: "flex", gap: "5px", alignItems: "center" }} key={index}>
+                                    <Box sx={{ p: 1 }} className="css-bg-celeste">{estadosCanal.CANTIDAD[el.ID_ESTADO] || 0}</Box>
+                                    <Box>{el.DESCRIPCION}</Box>
+                                </Box>
+                            )
+                        }
                     </Stack>
                 </Grid>
 

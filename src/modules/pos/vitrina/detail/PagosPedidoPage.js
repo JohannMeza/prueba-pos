@@ -25,7 +25,7 @@ export const PagosPedidoPage = memo(() => {
   const [isPagado, setIsPagado] = useState(true)
 
   const toggleDrawer = (newOpen) => () => {
-    push("/pos/delivery/delivery-admin")
+    push("/pos/vitrina/vitrina-admin")
   };
 
   const headerBar = 
