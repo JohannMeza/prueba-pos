@@ -64,7 +64,7 @@ const BotoneraSubCategoriesDetailPage = ({
         setListSubCategories(resp.dataList);
       }
     });  
-  }
+  };
 
   const checkOrdenSubCategorie = (subcategorie) => {
     const idSubCategories = [];
@@ -181,7 +181,7 @@ const BotoneraSubCategoriesDetailPage = ({
   useEffect(() => {
     loadListSubCategorie();
     loadListTableSubCategories(pagination.rowsPerPage, pagination.page, 0);
-  }, [])
+  }, []);
 
   return (
     <>
