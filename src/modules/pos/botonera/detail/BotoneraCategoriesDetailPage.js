@@ -103,10 +103,6 @@ const BotoneraCategoriesDetailPage = ({
     loadListTableCategories(ev?.target?.value, 0, 0);
   }
 
-  const handleInputChange = () => {
-
-  }
-
   const confirmCategories = () => {
     const newCategorieTable = categoriesTemporary.map(categorie => {
       return {
@@ -143,7 +139,7 @@ const BotoneraCategoriesDetailPage = ({
                   <Controls.Title>Filtros de Búsqueda</Controls.Title>                                                 
                   <Grid container spacing={2}>
                     <Grid item xs={12} sm={6} md={4} lg={3} xl={3} xxl={2}>
-                      <Controls.InputComponent label="Tipo de producto" name="ID_TIPO_PRODUCTO" onChange={(e) => handleInputChange(e)} value='Ventas' disabled={true} />
+                      <Controls.InputComponent label="Tipo de producto" name="ID_TIPO_PRODUCTO" value='Ventas' disabled={true} />
                     </Grid>  
                     <Grid item xs={12} sm={6} md={4} lg={3} xl={3} xxl={2}>
                       <Controls.SearchComponent
@@ -236,7 +232,7 @@ const TableCategories = ({
     let idCAtegoria = new_list[index]['ID_CATEGORIA'];
 
     if (checked) {
-      if (countSelectedCategories == 3)
+      if (countSelectedCategories === 9)
         return MessageUtil("warning","Alerta", "No es posible agregar mas categorias!");
 
       setCategoriesTemporary([...categoriesTemporary, {...row, CHECK_ORDEN: checked}])

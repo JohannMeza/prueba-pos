@@ -45,6 +45,7 @@ const BotoneraProductsDetailPage = ({
   handleClose, 
   products, 
   setProducts, 
+  countSelectedProducts,
   setCountSelectedProducts,
   categorieRow,
   subCategorieRow,
@@ -53,8 +54,8 @@ const BotoneraProductsDetailPage = ({
   const [ listProductsTable, setListProductsTable ] = useState([]);
   const [ subProductsTemporary, setProductsTemporary ] = useState([]);
   const [ idProductsCanceled, setIdProductsCanceled ] = useState([]);
+  const [ registro, setRegistro ] = useState([]);
   const [ subCategorieSelected, setSubCategorieSelected ] = useState(0);
-  const [countSelectedProductsModal, setCountSelectedProductsModal] = useState(0);
   const [ pagination, setPagination ] = useState( { rowsPerPage: 10, page: 0, total: 0 } );
 
   const loadListProducts = () => {
@@ -73,10 +74,6 @@ const BotoneraProductsDetailPage = ({
 
   const checkOrdenProducts = (productsFetch) => {
     const idProducts = [];
-    
-    //Insertamos los IDS de las products a idProducts
-    // products.forEach(product => idProducts.push(product.ID_PRODUCTO));
-
     //Insertamos los IDS de las products a idProducts
     products.forEach(subcategorie => {
       if(!idProductsCanceled.includes(subcategorie.ID_PRODUCTO)) 
@@ -163,21 +160,33 @@ const BotoneraProductsDetailPage = ({
 
   const confirmSubCategories = () => {
     const productsFilter = [];
+    const subCategorieFilterExistente = [];
     
     // Retiramos las subcategorias de "subCategories"
     products.forEach(product => {
-      if((product.ID_CATEGORIA !== categorieRow.ID_CATEGORIA) && (product.ID_SUB_CATEGORIA !== subCategorieRow.ID_SUB_CATEGORIA)) {
+      if((product.ID_CATEGORIA !== categorieRow.ID_CATEGORIA) && (product.ID_SUB_CATEGORIA !== subCategorieRow.ID_SUB_CATEGORIA)) 
         productsFilter.push({...product});
-      }
+      else
+        subCategorieFilterExistente.push({...product});
     });
 
-    const newCategorieTable = subProductsTemporary.map(product => {
-      return {
-        ...product,
-        BOTON: 0,
-        CHECK_ORDEN: true
-      }
-    });
+    // const newCategorieTable = subProductsTemporary.map(product => {
+    //   return {
+    //     ...product,
+    //     BOTON: 0,
+    //     CHECK_ORDEN: true
+    //   }
+    // });
+
+    const newSubCategorieTableA = []
+    subCategorieFilterExistente.forEach(registro => {
+      subProductsTemporary.forEach(subcategorie => {
+        if(registro?.ID_PRODUCTO == subcategorie?.ID_PRODUCTO) 
+          newSubCategorieTableA.push({...registro});
+      });
+    })
+
+    const newCategorieTable = [...newSubCategorieTableA, ...registro ];   
 
     const unionProducts = [...productsFilter, ...newCategorieTable ]; 
 
@@ -284,14 +293,17 @@ const BotoneraProductsDetailPage = ({
             page={pagination.page}
             onChangePage={onChangePage}
             onChangeRow={onChangeRow}
-            setCountSelectedProductsModal={setCountSelectedProductsModal}
+            countSelectedProducts={countSelectedProducts}
+            setCountSelectedProducts={setCountSelectedProducts}
             subProductsTemporary={subProductsTemporary}
             setProductsTemporary={setProductsTemporary}
             idProductsCanceled={idProductsCanceled}
             setIdProductsCanceled={setIdProductsCanceled}
+            registro={registro}
+            setRegistro={setRegistro}
           />
           <Stack spacing={1} justifyContent="flex-start" alignItems="center" direction="row" style={{ margin: 'auto', marginTop: '15px', marginBottom: '40px', width: '97%'}} >
-            <span style={{ fontWeight: '500', fontSize: '20px' }}>{`(${countSelectedProductsModal === 0 ? '000' : '0' + countSelectedProductsModal})`}</span>
+            <span style={{ fontWeight: '500', fontSize: '20px' }}>{`(${countSelectedProducts === 0 ? '000' : '0' + countSelectedProducts})`}</span>
             <Typography variant='body2' sx={{ fontSize: '16px' }}>Productos seleccionados de</Typography> 
             <span style={{ fontWeight: '500', fontSize: '20px' }}>(14)</span>
           </Stack>
@@ -324,11 +336,14 @@ const TableProducts = ({
   total, 
   onChangePage, 
   onChangeRow, 
-  setCountSelectedProductsModal, 
+  countSelectedProducts,
+  setCountSelectedProducts, 
   subProductsTemporary,
   setProductsTemporary,
   idProductsCanceled,
-  setIdProductsCanceled
+  setIdProductsCanceled,
+  registro,
+  setRegistro
 }) => {
   const [ checkAll, setCheckAll ] = useState(false);
   const classes = useStyles();
@@ -348,16 +363,19 @@ const TableProducts = ({
     let idProducto = new_list[index]['ID_PRODUCTO'];
 
     if (checked) {
-      // if (setCountSelectedProductsModal === 9)
-      //   return MessageUtil("warning","Alerta", "No es posible agregar mas subcategorias!");
+      // if (countSelectedProducts === 14)
+      //   return MessageUtil("warning","Alerta", "No es posible agregar mas productos!");
 
-      setProductsTemporary([...subProductsTemporary, {...row, CHECK_ORDEN: checked}])
-      setCountSelectedProductsModal(subProductsTemporary.length + 1);
+      setProductsTemporary([...subProductsTemporary, {...row, CHECK_ORDEN: checked, BOTON: 0}]);
+      setRegistro([...registro, {...row, CHECK_ORDEN: checked, BOTON: 0}]);
+      setCountSelectedProducts(subProductsTemporary.length + 1);
     }
     else {
       const subCategoriesSelected = subProductsTemporary.filter(categorie => categorie.ID_PRODUCTO != idProducto);
+      const productosSelectedRegistro = registro.filter(categorie => categorie.ID_PRODUCTO != idProducto);
       setProductsTemporary(subCategoriesSelected);
-      setCountSelectedProductsModal(subCategoriesSelected.length);
+      setRegistro(productosSelectedRegistro);
+      setCountSelectedProducts(subCategoriesSelected.length);
     }
 
     setIdProductsCanceled([...idProductsCanceled, ...idProductsCanceledSelected]);

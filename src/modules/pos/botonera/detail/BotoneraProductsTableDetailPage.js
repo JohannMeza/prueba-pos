@@ -112,7 +112,6 @@ const BotoneraProductsTableDetailPage = ({
             <Box style={{ width: '510px' }}>
               <Grid item xs={12} sm={6} md={4} lg={12} xl={12} xxl={12}>
                 <TableProducts
-                  countSelectedProducts={countSelectedProducts}
                   setCountSelectedProducts={setCountSelectedProducts}
                   categorieRow={categorieRow}
                   subCategorieRow={subCategorieRow}
@@ -155,6 +154,7 @@ const BotoneraProductsTableDetailPage = ({
         handleClose={handleCloseProduct}
         products={products}
         setProducts={setProducts}
+        countSelectedProducts={countSelectedProducts}
         setCountSelectedProducts={setCountSelectedProducts}
         categorieRow={categorieRow}
         subCategorieRow={subCategorieRow}

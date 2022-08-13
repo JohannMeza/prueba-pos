@@ -37,7 +37,7 @@ export const PedidosCajaDetailPage = memo(() => {
   const classes = useStyles();
   //Con el context accederemos a los permisos o roles, tambien al loader general para cargas
   const { setLoader } = useContext(Context);
-  const [form, setForm] = useState({ID_AREA: 0, ID_ESTADO: 0, DESCRIPCION: '', ID_TIPO_ORDEN: 1});
+  const [form, setForm] = useState({ID_AREA: 0, ID_ESTADO: 0, DESCRIPCION: ''});
   const [canalVenta, setCanalVenta] = useState([]);
   const [estados, setEstados] = useState([]);
   const [pedido, setPedidos] = useState([]);
@@ -56,8 +56,7 @@ export const PedidosCajaDetailPage = memo(() => {
       url: EnvConstants.GET_FW_FORM_URL_LIST_BASE(),
       queryId: 365,
       params: {...formulario},
-      fnOk: (resp) => {           
-        console.log(resp)     
+      fnOk: (resp) => {                
         setPedidos(resp.dataList);
         setLoader(false);
       }
@@ -118,7 +117,7 @@ export const PedidosCajaDetailPage = memo(() => {
                 </Box>
               </Grid>                                                                                  
               <Grid item xs={12} sm={6} md={3} lg={2} xl={2} xxl={2}>
-                <Controls.SelectComponent className={classes.selectFiltro} list={List_Filtros.Vitrina} name="ID_TIPO_ORDEN" onChange={handleInputChange} value={form.ID_TIPO_ORDEN}/>
+                <Controls.SelectComponent className={classes.selectFiltro} list={List_Filtros.Vitrina} name="ID_TIPO_ORDEN" primaryItem="ORDENAR POR..." onChange={handleInputChange} value={form.ID_TIPO_ORDEN}/>
               </Grid>
               <Grid item xs={12} sm={6} md={5} lg={4} xl={4} xxl={4}>
                 <Controls.InputSearchComponent label="Ingresa Texto de Búsqueda" className={classes.selectFiltro} name="TEXTO_BUSQUEDA" onChange={handleInputChange} value={form.TEXTO_BUSQUEDA} icon={ICON.SEARCH}/>
