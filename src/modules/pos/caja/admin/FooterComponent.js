@@ -11,22 +11,20 @@ export default function FooterComponent() {
   const { setLoader } = useContext(Context);
   
   const nuevoPedido = () => {
-    // setLoader(true)
-    // LoadUtil.loadByQueryId({
-    //   url: EnvConstants.GET_FW_FORM_URL_SAVE_BASE(),
-    //   queryId: 350,
-    //   params: {
-    //     ID_PEDIDO: null,
-    //     ID_CANAL_VENTA: 2,
-    //   },
-    //   fnOk: (resp) => {
-    //     setLoader(false)
-    //     MessageUtil("success", "En hora buena!!", resp.message)
-        // push(`/pos/caja/caja-toma-pedido/${resp.dataObject.ID_PEDIDO}`)
-      // }
-    // });  
-        push(`/pos/caja/caja-nuevo-pedido/4`);
-    // alert("Hola mundo")
+    setLoader(true)
+    LoadUtil.loadByQueryId({
+      url: EnvConstants.GET_FW_FORM_URL_SAVE_BASE(),
+      queryId: 380,
+      params: {
+        ID_PEDIDO: null,
+        ID_CANAL_VENTA: 2,
+      },
+      fnOk: (resp) => {
+        setLoader(false)
+        MessageUtil("success", "En hora buena!!", resp.message)
+        push(`/pos/caja/caja-nuevo-pedido/${resp.dataObject.ID_PEDIDO}`)
+      }
+    });  
   }
   
   return (
