@@ -28,17 +28,7 @@ import { LoadUtil } from "../../../../framework/util/LoadUtil";
 import { EnvConstants } from "../../../../EnvConstants";
 import { Context } from "../../../../framework/layout/ContainerLayout";
 import { MessageUtil } from '../../../../util/MessageUtil';
-
-const dataDescuento = [
-  { nombre: "Nombre del descuento, Nombre del descuento", dsct: "0000%" },
-  { nombre: "Nombre del descuento, Nombre del descuento", dsct: "0000%" },
-  { nombre: "Nombre del descuento, Nombre del descuento", dsct: "0000%" },
-  { nombre: "Nombre del descuento, Nombre del descuento", dsct: "0000%" },
-  { nombre: "Nombre del descuento, Nombre del descuento", dsct: "S/. 0000%" },
-  { nombre: "Nombre del descuento, Nombre del descuento", dsct: "S/. 0000%" },
-  { nombre: "Nombre del descuento, Nombre del descuento", dsct: "S/. 0000%" },
-];
-
+import { ComponentsUtil } from "../../../../util/ComponentsUtil";
 
 export default function TomaPedido({
   productos,
@@ -49,16 +39,19 @@ export default function TomaPedido({
   deleteProducto,
   dataCabecera,
   updateCanalVenta,
-  sendProductos,
+  sendProductos, //BOTON ENVIAR NO EXISTE
   eliminarMultiProductos,
   precioPedido,
   aplicarDescuento,
   actualizarEstadoPedido,
-  isSend,
+  isSend, //PARA EL BOTON ENVIAR 
   pagarPedido,
   desagruparProductos,
   comboSelect,
-  setComboSelect
+  setComboSelect,
+  actualizarPedido,
+  setListProductsSelect,
+  actualizarCantProducto
 }) {
   const [openModalDelete, setOpenModalDelete] = useState();
   const [openModal, setOpenModal] = useState();
@@ -69,13 +62,34 @@ export default function TomaPedido({
   
   const [modalEditClient, setModalEditClient] = useState(false);
   const [modalObservaciones, setModalObservaciones] = useState(false);
-  const {data, setData, handleInputFormChange, resetForm} = useFormValidation({ OBSERVACION: "" }); 
-
+  const {data, setData, handleInputFormChange} = useFormValidation({ OBSERVACION: "" }); 
   const [multiSelectProduct, setMultiSelectProduct] = useState([])
 
-  const addQuantity = () => {
+  const [productoSelectForCantidad, setProductoSelectForCantidad] = useState(null)
+
+  const actualizarCantidadProducto = (productoSeleccionado = productoSelectForCantidad) => {
+    if (form.cantidad === 0 || form.cantidad === '0') return 
+    let newCant = form.cantidad;
+
+    const productsAddQuantity = productos.map((product, index) => {
+      if(index === productoSeleccionado.index) 
+        return { ...product, CANT: newCant }
+       else 
+        return { ...product }
+    })
+
+    setProductos(productsAddQuantity);
+    setProductSelect({ ...productoSeleccionado, CANT: newCant })
+    setForm({ cantidad: 0, desagrupar: 0})
+    actualizarCantProducto(productoSeleccionado, newCant)
+  }
+
+  const addQuantity = (isSend, data, event) => {
+    if (isSend) return;
+    event.stopPropagation()
     setOpenTeclado(true);
     setNameInputNumeric("cantidad")
+    setProductoSelectForCantidad(data)
   }
 
   const handleMultiSelectProduct = (idPedidoProduct) => {
@@ -98,6 +112,23 @@ export default function TomaPedido({
     let cantOrigen = productSelect.CANTIDAD;
     let i = 0;
     const newProducts = [];
+    let SIN = [];
+    let variantes = [];
+
+    productSelect.MODIFICADORES &&
+    productSelect.MODIFICADORES.forEach((modificador) => {
+      modificador.ID_PRODUCTO = productSelect.ID_PRODUCTO;
+
+      modificador.VARIANTES.forEach((variante) => {
+        variante.ID_MODIFICADOR = modificador.ID_MODIFICADOR;
+        variante.ID_PRODUCTO_PADRE = productSelect.ID_PRODUCTO;
+        variante.PRODUCTOS_COMPOSION_VARIANTE = 
+          variante.COMPOSICION_VARIANTE && typeof variante.COMPOSICION_VARIANTE === "string"
+            ? JSON.parse(variante.COMPOSICION_VARIANTE) 
+            : variante.COMPOSICION_VARIANTE;
+        variante.ID_VARIANTE ? variantes.push(variante) : SIN.push(variante);
+      });
+    }); 
 
     while(i < cantOrigen) {
       let newM = productSelect.MODIFICADORES 
@@ -109,15 +140,23 @@ export default function TomaPedido({
           ID_PRODUCTO: productSelect.ID_PRODUCTO, 
           ID_SUB_CATEGORIA: productSelect.ID_SUB_CATEGORIA,
           NOMBRE: productSelect.NOMBRE,
+          INGREDIENTES: productSelect.CONFIGURACION_VENTA !== "Sin Configuracion de venta"
+            ? productSelect.CONFIGURACION_VENTA
+            : [],
+          SIN: JSON.stringify(SIN),
+          VARIANTES: JSON.stringify(variantes),
+          INDISPENSABLE: 0,
           MODIFICADORES: newM,
           PRECIO: productSelect.PRECIO_BASE,
           OBSERVACION: productSelect.OBSERVACION || "",
-          CANTIDAD: 1 
+          CANTIDAD: 1,
+          IGV: productSelect.IGV,
+          SUB_TOTAL: productSelect.SUB_TOTAL,
+          TOTAL: productSelect.TOTAL
         }
       );
       i++;
     }
-
     desagruparProductos(productSelect, newProducts)
   };
 
@@ -126,12 +165,13 @@ export default function TomaPedido({
   };
 
   const handleClickProduct = (el, index) => {
-    if (el.ID_TIPO_PRODUCTO_VENTA === 4) {
+    if (el.ID_TIPO_PRODUCTO_VENTA === 4) { // PRODUCTO COMBO
       if (el.FLG_ENVIADO) {
         handleMultiSelectProduct(el.ID_PEDIDO_PRODUCTO) 
       } else {
         setComboSelect(true)
         setProductSelect({...el, index})
+        setListProductsSelect((typeof el.COMBOS_ADD === "string" ? JSON.parse(el.COMBOS_ADD): el.COMBOS_ADD) || []) // Agregamos productos combo
       }
     } else {
       setComboSelect(null)
@@ -159,7 +199,7 @@ export default function TomaPedido({
                 padding: "8px 10px",
                 borderRadius: "5px",
               }}
-              onClick={addQuantity}
+              onClick={(e) => addQuantity(el.FLG_ENVIADO, el, e)}
             >
               {el.CANTIDAD || "01"}
             </span>
@@ -167,14 +207,14 @@ export default function TomaPedido({
           <TableCell sx={{ padding: "5px 16px", width: "120px" }}>
             {el.NOMBRE}
             {el.MODIFICADORES &&
-              el.MODIFICADORES.map((modificador, index) => (
+              (typeof el.MODIFICADORES === "string" ? JSON.parse(el.MODIFICADORES) : el.MODIFICADORES).map((modificador, index) => (
                 <React.Fragment key={index}>
                   <span key={index}>
                     {modificador.VARIANTES &&
                       modificador.VARIANTES.map((variante, index) => (
                         <React.Fragment key={index}>
                           <br />
-                          <span>{modificador.NOMBRE_MODIFI} {variante.NOMBRE} {variante.CANTIDAD} <span style={{ color: "#00930f" }}>+S/{variante.PRECIO || 0}</span></span>
+                          <span>{modificador.NOMBRE_MODIFI} {variante.NOMBRE} {variante.TIPO === "VARIANTE" && variante.CANTIDAD} <span style={{ color: "#00930f" }}>{(variante.PRECIO !== undefined && variante.PRECIO !== null) && `+S/${variante.PRECIO}`}</span></span>
                         </React.Fragment>
                       ))}
                   </span>
@@ -182,17 +222,17 @@ export default function TomaPedido({
               ))}
             <Typography variant="subtitle2" component="div" sx={{ display: "flex", gap: "3px", alignItems: "center" }} className="css-font-blue-light">{el.OBSERVACION && ICON.INFO}{el.OBSERVACION}</Typography>
           </TableCell>
-          <TableCell sx={{ padding: "5px 16px" }}>S/{el.SUB_TOTAL}</TableCell>
+          <TableCell sx={{ padding: "5px 16px" }}>S/{ComponentsUtil.formatMoney(el.SUB_TOTAL)}</TableCell>
           <TableCell sx={{ padding: "5px 16px" }}>
             <Stack direction="row" alignItems="center" spacing={2}>
               { 
-              el.TOTAL !== el.PRECIO_BASE 
+              parseFloat(el.TOTAL) !== el.SUB_TOTAL * (el.CANTIDAD || 1)
               ? 
                 <Box>
-                  <Typography variant="subtitle2" component="div" sx={{ textDecoration: "line-through" }}>S/{el.PRECIO_BASE}</Typography>
-                  <Typography variant="subtitle2" component="div" sx={{ color: "red" }}>S/{el.TOTAL}</Typography>
+                  <Typography variant="subtitle2" component="div" sx={{ textDecoration: "line-through" }}>S/{ComponentsUtil.formatMoney(el.SUB_TOTAL * (el.CANTIDAD || 1))}</Typography>
+                  <Typography variant="subtitle2" component="div" sx={{ color: "red" }}>S/{ComponentsUtil.formatMoney(el.TOTAL)}</Typography>
                 </Box>
-              : <Typography variant="subtitle2" component="div">S/{el.TOTAL}</Typography>
+              : <Typography variant="subtitle2" component="div">S/{ComponentsUtil.formatMoney(el.TOTAL)}</Typography>
               }
 
               {el.FLG_ENVIADO ? (
@@ -207,7 +247,7 @@ export default function TomaPedido({
             </Stack>
           </TableCell>
         </TableRow>
-        {el.CANTIDAD > 1 && 
+        {(el.CANTIDAD > 1 && !el.FLG_ENVIADO) && 
           <tr>
             <td 
               colSpan={4} 
@@ -247,7 +287,7 @@ export default function TomaPedido({
                   borderRadius: "5px",
                   height: "34px"
                 }}
-                onClick={addQuantity}
+                onClick={(e) => addQuantity(el.FLG_ENVIADO, el, e)}
               >
                 {el.CANTIDAD || "01"}
               </span>
@@ -255,54 +295,31 @@ export default function TomaPedido({
               <Box sx={{ width: "100%" }}>
                 <Stack direction="row" spacing={2} justifyContent="space-between" alignItems="center">
                   <Box>
-                    <Box>Nombre del Producto</Box>
-                    <Box>Nombre del Producto</Box>
-                    <Box>Nombre del Producto</Box>
+                    {(el.COMBOS_ADD && el.COMBOS_ADD !== null) && 
+                    (typeof el.COMBOS_ADD === "string" ? JSON.parse(el.COMBOS_ADD) : el.COMBOS_ADD).map((producto, index) => 
+                      <Box key={index}>{producto.NOMBRE}</Box>
+                    )}
                   </Box>
                   <Stack direction="row" spacing={2}>
-                    <Typography variant="subtitle2" component="span">S/{el.SUB_TOTAL}</Typography>
-                    <Typography variant="subtitle2" component="div">S/{el.PRECIO_BASE}</Typography>
+                    <Typography variant="subtitle2" component="span">S/{ComponentsUtil.formatMoney(el.SUB_TOTAL)}</Typography>
+                    <Typography variant="subtitle2" component="div">S/{ComponentsUtil.formatMoney(el.TOTAL)}</Typography>
                   </Stack>
                 </Stack>
               </Box>
             </Stack>
           </TableCell>
         </TableRow>
-        {el.CANTIDAD > 1 && 
-          <tr>
-            <td 
-              colSpan={4} 
-              className={"table-btn-desagrupar"} 
-              onClick={() => {
-                setConfirmUngroup(true);
-                setProductSelect({...el, index});
-              }}
-            >
-              DESAGRUPAR
-            </td>
-          </tr>
-        } 
       </>
     )
   }
 
   useEffect(() => {
-    if (form.cantidad === 0 || form.cantidad === '0') return 
-    let newCant = form.cantidad;
-
-    const productsAddQuantity = productos.map((product, index) => {
-      if(index === productSelect.index) 
-        return { ...product, CANT: newCant }
-       else 
-        return { ...product }
-    })
-
-    setProductos(productsAddQuantity);
-    setProductSelect({ ...productSelect, CANT: newCant })
-    setForm({ cantidad: 0, desagrupar: 0})
-    actualizarProducto(productSelect, newCant)
-  // eslint-disable-next-line react-hooks/exhaustive-deps
+    actualizarCantidadProducto(productoSelectForCantidad)
   }, [form.cantidad]); 
+
+  useEffect(() => {
+    dataCabecera.OBSERVACION && setData({OBSERVACION: dataCabecera.OBSERVACION || ""})
+  }, [dataCabecera]); 
 
   return (
     <Grid item xs={6} sx={{ height: "80vh" }}>
@@ -383,7 +400,7 @@ export default function TomaPedido({
                       width: "100%",
                     }}
                   >
-                    {ICON.PERSON} 01 Hr 30 min
+                    {ICON.TIMER_OUTLINE} {dataCabecera.TIEMPO || ''}
                   </Box>
                   <Box
                     sx={{
@@ -393,7 +410,7 @@ export default function TomaPedido({
                       width: "100%",
                     }}
                   >
-                    {ICON.PERSON} N° 1025551154
+                    {ICON.GROUP} {dataCabecera.COMENSALES || ''}
                   </Box>
                 </>
               }
@@ -463,7 +480,7 @@ export default function TomaPedido({
             alignItems="center"
             sx={{ paddingRight: 3, background: "#EBECFF" }}
           >
-            <h2 style={{ margin: "0px" }}>TOTAL: S/{precioPedido.TOTAL || 0}</h2>
+            <h2 style={{ margin: "0px" }}>TOTAL: S/{ComponentsUtil.formatMoney(precioPedido.TOTAL) || 0}</h2>
           </Stack>
 
           <Stack
@@ -495,9 +512,16 @@ export default function TomaPedido({
               </Stack>
             </Button>
 
-            <Button variant="outlined" onClick={() => {
+            {/* <Button variant="outlined" onClick={() => {
               productos.length === 0 ? alert("No tienes productos guardados para elimnarlos") : setOpenModalDelete(true)
             }}>
+              <Stack direction="column" spacing={0}>
+                <span>{ICON.DELETE}</span>
+                <span>ELIMINAR</span>
+              </Stack>
+            </Button> */}
+
+            <Button variant="outlined" onClick={() => setOpenModalDelete(true)}>
               <Stack direction="column" spacing={0}>
                 <span>{ICON.DELETE}</span>
                 <span>ELIMINAR</span>
@@ -515,7 +539,7 @@ export default function TomaPedido({
           </Stack>
 
           {openModal && (
-            <ModalDSCT openModal={openModal} setOpenModal={setOpenModal} aplicarDescuento={aplicarDescuento} />
+            <ModalDSCT openModal={openModal} setOpenModal={setOpenModal} aplicarDescuento={aplicarDescuento} dataCabecera={dataCabecera} />
           )}
 
           {openModalDelete && (
@@ -565,6 +589,8 @@ export default function TomaPedido({
           data={data}
           setData={setData}
           handleInputFormChange={handleInputFormChange}
+          actualizarPedido={actualizarPedido}
+          dataCabecera={dataCabecera}
         />
       }
     </Grid>
@@ -579,6 +605,8 @@ const ModalObservacion = ({
   data,
   setData,
   handleInputFormChange,
+  actualizarPedido,
+  dataCabecera
 }) => {
   const {
     nameInputFocus,
@@ -604,6 +632,8 @@ const ModalObservacion = ({
   const guardarObservacion = () => {
     setData(dataForm)
     setOpenModal(false)
+    dataCabecera.OBSERVACION = dataForm.OBSERVACION
+    actualizarPedido(dataCabecera)
   }
 
   return (
@@ -730,9 +760,9 @@ const ConfirmUngroup = ({ handleClose, handleOpen, productUngroup, actualizarPro
   )
 };
 
-const ModalDSCT = ({ openModal, setOpenModal, aplicarDescuento }) => {
-  const ToolTipText =
-    "Aquí mostraremos una breve descripción que complemente la idea del descuento, deberá ser muy breve";
+const ModalDSCT = ({ openModal, setOpenModal, aplicarDescuento, dataCabecera }) => {
+  const {setLoader} = useContext(Context);
+  const [dataDescuento, setDataDescuento] = useState([]);
 
   const [form, setForm] = useState({ SEARCH_DESCTO: "" });
   const {
@@ -751,6 +781,35 @@ const ModalDSCT = ({ openModal, setOpenModal, aplicarDescuento }) => {
     table: useRef(null),
   });
 
+  const getDescuentos = () => {
+    setLoader(true)
+    LoadUtil.loadByQueryId({
+      url: EnvConstants.GET_FW_FORM_URL_LIST_BASE(),
+      queryId: 374,
+      params: { NOMBRE_DESCUENTO: dataForm.SEARCH_DESCTO },
+      fnOk: (resp) => {
+        setDataDescuento(resp.dataList || [])
+        setLoader(false)
+        resetNameInput()
+
+        let desctoIngresado = resp.dataList.filter(el => el.ID_PEDIDOS_DESCUENTOS === dataCabecera.ID_PEDIDOS_DESCUENTOS)
+        setDataElementSelect(desctoIngresado[0])
+      }
+    });  
+  }
+
+  const handleClickSelect = () => {
+    aplicarDescuento({
+      DESCUENTO: dataElementSelect ? dataElementSelect.DESCUENTO : 0,
+      ID_PEDIDOS_DESCUENTOS: dataElementSelect ? dataElementSelect.ID_PEDIDOS_DESCUENTOS : null, 
+    })
+    setOpenModal(false);
+  };
+
+  useEffect(() => {
+    getDescuentos()
+  }, [])
+  
   return (
     <Controls.ModalComponent
       handleOpen={openModal}
@@ -766,6 +825,7 @@ const ModalDSCT = ({ openModal, setOpenModal, aplicarDescuento }) => {
             value={dataForm.SEARCH_DESCTO}
             icon={ICON.SEARCH}
             onClick={() => handleInputTeclado("SEARCH_DESCTO")}
+            onClickIcon={getDescuentos}
           />
         </Grid>
 
@@ -774,7 +834,7 @@ const ModalDSCT = ({ openModal, setOpenModal, aplicarDescuento }) => {
 
         <Grid item xs={12}>
           <TableContainer
-            sx={{ height: 200 }}
+            sx={{ height: 280 }}
             ref={tableRef}
             className="scrollbar-box"
           >
@@ -784,7 +844,16 @@ const ModalDSCT = ({ openModal, setOpenModal, aplicarDescuento }) => {
                   dataDescuento.map((el, index) => (
                     <TableRow key={index}>
                       <TableCell
-                        sx={{ padding: "10px 0", position: "relative" }}
+                        sx={{ padding: "2px 0", position: "relative" }}
+                        onClick={() => {
+                          (dataElementSelect === el) ? setDataElementSelect(null) : setDataElementSelect(el);
+
+                          if (document.querySelector(`[data-dscto][style]`)) {
+                            document
+                              .querySelector(`[data-dscto][style]`)
+                              .removeAttribute("style");
+                          }
+                        }}
                       >
                         <Stack
                           direction="row"
@@ -792,26 +861,30 @@ const ModalDSCT = ({ openModal, setOpenModal, aplicarDescuento }) => {
                           alignItems="center"
                           spacing={3}
                           data-dscto={JSON.stringify(el)}
+                          className={
+                            dataElementSelect && dataElementSelect === el
+                              ? "elementSelect"
+                              : ""
+                          }
                           sx={{
                             padding: "5px 15px",
                             border: "solid 1px #ccc",
                             borderRadius: "5px",
                             position: "relative",
                             zIndex: "100",
-                            background: "#FFF",
                           }}
                         >
-                          <span>{el.nombre}</span>
+                          <span>{el.NOMBRE_DESCUENTO}</span>
 
                           <Stack
                             direction="row"
                             alignItems="center"
                             spacing={3}
                           >
-                            <Box>{el.dsct}</Box>
+                            <Box>{ComponentsUtil.formatMoney(el.DESCUENTO)} %</Box>
                             <Controls.ButtonIconComponent
                               icon={ICON.INFO}
-                              title={ToolTipText}
+                              title={el.DESCRIPCION_DESCUENTO}
                             />
                           </Stack>
                         </Stack>
@@ -842,7 +915,7 @@ const ModalDSCT = ({ openModal, setOpenModal, aplicarDescuento }) => {
               title="CONFIRMAR"
               className={"button-principal"}
               onClick={() => {
-                aplicarDescuento()
+                handleClickSelect()
                 setOpenModal(false)
               }}
             />
@@ -869,7 +942,6 @@ const ModalDSCT = ({ openModal, setOpenModal, aplicarDescuento }) => {
 const ModalDelete = ({ openModalDelete, setOpenModalDelete, multiSelectProduct, setMultiSelectProduct, eliminarMultiProductos }) => {
   const [openModalMotivo, setOpenModalMotivo] = useState();
   const handleModalMotivo = () => {
-    // setOpenModalDelete(false)
     setOpenModalMotivo(true);
   };
 
