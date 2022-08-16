@@ -28,9 +28,9 @@ export const SalonAdminPage = memo((props) => {
     const [ form, handleInputChange, reset, setData ] = useForm({ ID_TIPO_LISTADO:2, ID_TIPO_FILTRO: 1, DESCRIPCION: '', TEXTO_BUSQUEDA: '', NUMERO_CUENTA: '', ID_TIPO_ORDEN: 1});
     const [ mesaSelect, setMesaSelect ] = useState({});
     const [ openTeclado, setOpenTeclado ] = useState(false);
-    const [openModal, setOpenModal] = useState(null); // modal
-    const [typeTecladoNumerico, setTypeTecladoNumerico] = useState("number"); // typo de teclado numerico o decimal
-    const [nameInputNumeric, setNameInputNumeric] = useState(null); // name del input
+    const [ openModal, setOpenModal ] = useState(null); // modal
+    const [ typeTecladoNumerico, setTypeTecladoNumerico ] = useState("number"); // typo de teclado numerico o decimal
+    const [ nameInputNumeric, setNameInputNumeric ] = useState(null); // name del input
 
     const [ listPisos, setListPisos ] = useState([]);
     const [ listAmbientes, setListAmbientes ] = useState([]);
@@ -39,7 +39,8 @@ export const SalonAdminPage = memo((props) => {
 
     const [ pedido, setPedidos] = useState([]);
     const { window } = props;
-    const [open, setOpen] = useState(false);
+    const [ open, setOpen ] = useState(false);
+    const [ totalPedido, setTotalPedidos ] = useState(0);
 
     const toggleDrawer = (newOpen) => () => {
         setOpen(newOpen);
@@ -117,6 +118,7 @@ export const SalonAdminPage = memo((props) => {
             params: {...form},
             fnOk: (resp) => {                
                 setPedidos(resp.dataList);
+                setTotalPedidos(resp.dataList ? resp.dataList.length : 0)
                 setLoader(false);
             }
         });
@@ -145,7 +147,7 @@ export const SalonAdminPage = memo((props) => {
 
     const headerBar = 
     <Stack spacing={2} justifyContent="center" alignItems="center" direction="row">
-        <Box sx={{ width: '58px', height: '40px', borderRadius: '10px', textAlign: "center", alignItems: 'center', pt: 1, backgroundColor: "white", color: '#00011F'}} onClick={toggleDrawer(false)}>  { ICON.BACK } </Box> 
+        <Box sx={{ width: '58px', height: '40px', borderRadius: '10px', textAlign: "center", alignItems: 'center', pt: 1, backgroundColor: "white", color: '#00011F', '&:hover': { cursor: 'pointer' }}} onClick={toggleDrawer(false)}>  { ICON.BACK } </Box> 
         <Box>  CERRAR MESAS </Box>
     </Stack>;
 
@@ -178,6 +180,8 @@ export const SalonAdminPage = memo((props) => {
                     </Box>
                 </Grid>
                 <Grid item xs={12}>
+                    
+                    <Box>{totalPedido} pedidos ingresos</Box>
                     <TableListaPedidos data={pedido} />
                 </Grid>
 
@@ -350,8 +354,6 @@ const TableListaPedidos = ({ data }) => {
     const dirigirPedidos = (row) => {
         if (row.ID_ESTADO === 5) {
             push(`/pos/salon/pagos-pedido/${row.ID_PEDIDO}`);
-        }  else if (row.ID_ESTADO === 7) {
-            push(`/pos/salon/pedido-anulado/${row.ID_PEDIDO}`);
         } else {
             push(`/pos/salon/pedido/${row.ID_PEDIDO}`);
         }
