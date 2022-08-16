@@ -79,7 +79,7 @@ export default function TomaPedido({
     })
 
     setProductos(productsAddQuantity);
-    setProductSelect({ ...productoSeleccionado, CANT: newCant })
+    // setProductSelect({ ...productoSeleccionado, CANT: newCant })
     setForm({ cantidad: 0, desagrupar: 0})
     actualizarCantProducto(productoSeleccionado, newCant)
   }
@@ -302,7 +302,15 @@ export default function TomaPedido({
                   </Box>
                   <Stack direction="row" spacing={2}>
                     <Typography variant="subtitle2" component="span">S/{ComponentsUtil.formatMoney(el.SUB_TOTAL)}</Typography>
-                    <Typography variant="subtitle2" component="div">S/{ComponentsUtil.formatMoney(el.TOTAL)}</Typography>
+                    { 
+                    parseFloat(el.TOTAL) !== el.SUB_TOTAL * (el.CANTIDAD || 1)
+                    ? 
+                      <Box>
+                        <Typography variant="subtitle2" component="div" sx={{ textDecoration: "line-through" }}>S/{ComponentsUtil.formatMoney(el.SUB_TOTAL * (el.CANTIDAD || 1))}</Typography>
+                        <Typography variant="subtitle2" component="div" sx={{ color: "red" }}>S/{ComponentsUtil.formatMoney(el.TOTAL)}</Typography>
+                      </Box>
+                    : <Typography variant="subtitle2" component="div">S/{ComponentsUtil.formatMoney(el.TOTAL)}</Typography>
+                    }
                   </Stack>
                 </Stack>
               </Box>

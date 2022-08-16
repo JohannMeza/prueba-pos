@@ -137,7 +137,7 @@ export default function ModificadoresVariantes({
   useEffect(() => {
     if (productSelect.MODIFICADORES_ADD) {
       let modificadoresGuardados = JSON.parse(productSelect.MODIFICADORES_ADD);
-      modificadores.forEach(modificador_db => {
+      modificadores && modificadores.forEach(modificador_db => {
         modificadoresGuardados.forEach(modificador_save => {
           if (modificador_db.ID_MODIFICADOR === modificador_save.ID_MODIFICADOR) {
             let cantidadVariantes = {};
