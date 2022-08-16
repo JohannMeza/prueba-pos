@@ -50,7 +50,8 @@ export default function TomaPedido({
   comboSelect,
   setComboSelect,
   actualizarPedido,
-  setListProductsSelect
+  setListProductsSelect,
+  actualizarCantProducto
 }) {
   const [openModalDelete, setOpenModalDelete] = useState();
   const [openModal, setOpenModal] = useState();
@@ -64,10 +65,31 @@ export default function TomaPedido({
   const {data, setData, handleInputFormChange} = useFormValidation({ OBSERVACION: "" }); 
   const [multiSelectProduct, setMultiSelectProduct] = useState([])
 
-  const addQuantity = (isSend) => {
+  const [productoSelectForCantidad, setProductoSelectForCantidad] = useState(null)
+
+  const actualizarCantidadProducto = (productoSeleccionado = productoSelectForCantidad) => {
+    if (form.cantidad === 0 || form.cantidad === '0') return 
+    let newCant = form.cantidad;
+
+    const productsAddQuantity = productos.map((product, index) => {
+      if(index === productoSeleccionado.index) 
+        return { ...product, CANT: newCant }
+       else 
+        return { ...product }
+    })
+
+    setProductos(productsAddQuantity);
+    setProductSelect({ ...productoSeleccionado, CANT: newCant })
+    setForm({ cantidad: 0, desagrupar: 0})
+    actualizarCantProducto(productoSeleccionado, newCant)
+  }
+
+  const addQuantity = (isSend, data, event) => {
     if (isSend) return;
+    event.stopPropagation()
     setOpenTeclado(true);
     setNameInputNumeric("cantidad")
+    setProductoSelectForCantidad(data)
   }
 
   const handleMultiSelectProduct = (idPedidoProduct) => {
@@ -149,7 +171,7 @@ export default function TomaPedido({
       } else {
         setComboSelect(true)
         setProductSelect({...el, index})
-        setListProductsSelect(el.COMBOS_ADD || []) // Agregamos productos combo
+        setListProductsSelect((typeof el.COMBOS_ADD === "string" ? JSON.parse(el.COMBOS_ADD): el.COMBOS_ADD) || []) // Agregamos productos combo
       }
     } else {
       setComboSelect(null)
@@ -177,7 +199,7 @@ export default function TomaPedido({
                 padding: "8px 10px",
                 borderRadius: "5px",
               }}
-              onClick={() => addQuantity(el.FLG_ENVIADO)}
+              onClick={(e) => addQuantity(el.FLG_ENVIADO, el, e)}
             >
               {el.CANTIDAD || "01"}
             </span>
@@ -265,7 +287,7 @@ export default function TomaPedido({
                   borderRadius: "5px",
                   height: "34px"
                 }}
-                onClick={addQuantity}
+                onClick={(e) => addQuantity(el.FLG_ENVIADO, el, e)}
               >
                 {el.CANTIDAD || "01"}
               </span>
@@ -273,7 +295,7 @@ export default function TomaPedido({
               <Box sx={{ width: "100%" }}>
                 <Stack direction="row" spacing={2} justifyContent="space-between" alignItems="center">
                   <Box>
-                    {el.COMBOS_ADD !== null && 
+                    {(el.COMBOS_ADD && el.COMBOS_ADD !== null) && 
                     (typeof el.COMBOS_ADD === "string" ? JSON.parse(el.COMBOS_ADD) : el.COMBOS_ADD).map((producto, index) => 
                       <Box key={index}>{producto.NOMBRE}</Box>
                     )}
@@ -287,40 +309,12 @@ export default function TomaPedido({
             </Stack>
           </TableCell>
         </TableRow>
-        {el.CANTIDAD > 1 && 
-          <tr>
-            <td 
-              colSpan={4} 
-              className={"table-btn-desagrupar"} 
-              onClick={() => {
-                setConfirmUngroup(true);
-                setProductSelect({...el, index});
-              }}
-            >
-              DESAGRUPAR
-            </td>
-          </tr>
-        } 
       </>
     )
   }
 
   useEffect(() => {
-    if (form.cantidad === 0 || form.cantidad === '0') return 
-    let newCant = form.cantidad;
-
-    const productsAddQuantity = productos.map((product, index) => {
-      if(index === productSelect.index) 
-        return { ...product, CANT: newCant }
-       else 
-        return { ...product }
-    })
-
-    setProductos(productsAddQuantity);
-    setProductSelect({ ...productSelect, CANT: newCant })
-    setForm({ cantidad: 0, desagrupar: 0})
-    actualizarProducto(productSelect, newCant)
-  // eslint-disable-next-line react-hooks/exhaustive-deps
+    actualizarCantidadProducto(productoSelectForCantidad)
   }, [form.cantidad]); 
 
   useEffect(() => {
