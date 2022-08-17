@@ -142,7 +142,8 @@ export default function FooterComponent({ idPedido }) {
 
 const AccesoAdminModal = ({ openModal, setOpenModal }) => {
   const { push } = useHistory();
-  const {data, handleInputFormChange, resetForm} = useFormValidation({ USER_ACCESS: "", PASS_ACCESS: "" }); // STATE DE INPUTS AL ESCRIBIR
+  const { setLoader } = useContext(Context);
+  const {data, handleInputFormChange, resetForm} = useFormValidation({ USERNAME: "", PASSWORD: "" }); // STATE DE INPUTS AL ESCRIBIR
   const {
     nameInputFocus,
     setNameInputFocus,
@@ -153,6 +154,23 @@ const AccesoAdminModal = ({ openModal, setOpenModal }) => {
     name: "[data-products]",
     table: useRef(null),
   });
+
+  const loginAdmin = async (e) => {
+    setLoader(true);
+    LoadUtil.loadByQueryId({
+        url: EnvConstants.GET_FW_FORM_URL_LIST_BASE(),
+        queryId: 383,
+        params: {...dataForm},
+        fnOk: (resp) => {       
+          setLoader(false);
+          if (resp.error) {
+            MessageUtil("warning", "Advertencia", resp.error)
+          } else {
+            MessageUtil("success", "Advertencia", resp.message)
+          }
+        }
+    });
+  }
 
   return (
     <Controls.ModalComponent
@@ -171,18 +189,18 @@ const AccesoAdminModal = ({ openModal, setOpenModal }) => {
           <Grid item xs={8}>
             <Controls.InputComponent 
               label="Usuario"
-              name="USER_ACCESS"
-              value={dataForm.USER_ACCESS}
-              onClick={() => handleInputTeclado("USER_ACCESS")}
+              name="USERNAME"
+              value={dataForm.USERNAME}
+              onClick={() => handleInputTeclado("USERNAME")}
               />
           </Grid>
           <Grid item xs={8}>
             <Controls.InputComponent 
               label="Contraseña"
-              name="PASS_ACCESS"
-              type="password"
-              value={dataForm.PASS_ACCESS}
-              onClick={() => handleInputTeclado("PASS_ACCESS")}
+              name="PASSWORD"
+              type="PASSWORD"
+              value={dataForm.PASSWORD}
+              onClick={() => handleInputTeclado("PASSWORD")}
             />
           </Grid>
           <Grid item xs={8}>
@@ -199,7 +217,7 @@ const AccesoAdminModal = ({ openModal, setOpenModal }) => {
               />
               <Controls.ButtonComponent
                 title="CONFIRMAR"
-                onClick={() =>  push(`/pos/delivery/delivery-admin`)}
+                onClick={(e) => loginAdmin(e)}
                 className={"button-principal"}
               />
             </Stack>

@@ -80,8 +80,8 @@ export default function TomaPedido({
 
     setProductos(productsAddQuantity);
     // setProductSelect({ ...productoSeleccionado, CANT: newCant })
-    setForm({ cantidad: 0, desagrupar: 0})
     actualizarCantProducto(productoSeleccionado, newCant)
+    setForm({ cantidad: 0, desagrupar: 0})
   }
 
   const addQuantity = (isSend, data, event) => {
