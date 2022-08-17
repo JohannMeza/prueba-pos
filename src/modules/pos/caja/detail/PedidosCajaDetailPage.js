@@ -33,7 +33,7 @@ const useStyles = makeStyles({
 
 });
 
-export const PedidosCajaDetailPage = memo(() => {
+export const PedidosCajaDetailPage = () => {
   const classes = useStyles();
   //Con el context accederemos a los permisos o roles, tambien al loader general para cargas
   const { setLoader } = useContext(Context);
@@ -41,26 +41,36 @@ export const PedidosCajaDetailPage = memo(() => {
   const [canalVenta, setCanalVenta] = useState([]);
   const [estados, setEstados] = useState([]);
   const [pedido, setPedidos] = useState([]);
+  const [totalEstados, setTotalEstados] = useState({});
   const [ totalPedido, setTotalPedidos] = useState(0);
 
   const handleInputChange = ({target}) => {
     let { value, name } = target;
     let formTemporal = form;
     formTemporal = {...form, [name]: value };
-    console.log(formTemporal);
     searchPedidos(formTemporal);
     setForm({...form, [name]: value });
   }
 
   const searchPedidos = (formulario) => {
     setLoader(true);
+    console.log(formulario);
     LoadUtil.loadByQueryId({
       url: EnvConstants.GET_FW_FORM_URL_LIST_BASE(),
       queryId: 365,
       params: {...formulario},
-      fnOk: (resp) => {           
-        setPedidos(resp.dataList);
-        setTotalPedidos(resp.dataList ? resp.dataList.length : 0)
+      fnOk: ({dataObject}) => {     
+        console.log(dataObject);      
+        setPedidos(dataObject.PEDIDOS);
+        setTotalPedidos(dataObject.PEDIDOS ? dataObject.PEDIDOS.length : 0);
+        setTotalEstados({
+          ORDEN_ANULADA: dataObject.ORDEN_ANULADA,
+          ORDEN_CERRADA: dataObject.ORDEN_CERRADA,
+          ORDEN_DIFERIDA: dataObject.ORDEN_DIFERIDA,
+          ORDEN_ENVIADA: dataObject.ORDEN_ENVIADA,
+          ORDEN_INCOMPLETA: dataObject.ORDEN_INCOMPLETA,
+          ORDEN_VACIA: dataObject.ORDEN_VACIA
+        })
         setLoader(false);
       }
     });
@@ -132,20 +142,28 @@ export const PedidosCajaDetailPage = memo(() => {
           <Stack direction="row" spacing={2} alignItems="center" className="color-principal" sx={{ padding: "0 20px" }}>
             <Box>{totalPedido} pedidos ingresos</Box>
             <Box sx={{ display: "flex", gap: "5px", alignItems: "center" }}>
-              <Box sx={{ p: 1 }} className="css-bg-celeste">00</Box>
-              <Box>Status 01</Box>
+              <Box sx={{ p: 1 }} className="css-bg-celeste">{totalEstados.ORDEN_VACIA}</Box>
+              <Box>ORDEN VACÍA</Box>
             </Box>
             <Box sx={{ display: "flex", gap: "5px", alignItems: "center" }}>
-              <Box sx={{ p: 1 }} className="css-bg-celeste">00</Box>
-              <Box>Status 02</Box>
+              <Box sx={{ p: 1 }} className="css-bg-celeste">{totalEstados.ORDEN_INCOMPLETA}</Box>
+              <Box>ORDEN INCOMPLETA</Box>
             </Box>
             <Box sx={{ display: "flex", gap: "5px", alignItems: "center" }}>
-              <Box sx={{ p: 1 }} className="css-bg-celeste">00</Box>
-              <Box>Status 03</Box>
+              <Box sx={{ p: 1 }} className="css-bg-celeste">{totalEstados.ORDEN_ENVIADA}</Box>
+              <Box>ORDEN ENVIADA</Box>
             </Box>
             <Box sx={{ display: "flex", gap: "5px", alignItems: "center" }}>
-              <Box sx={{ p: 1 }} className="css-bg-celeste">00</Box>
-              <Box>Status 04</Box>
+              <Box sx={{ p: 1 }} className="css-bg-celeste">{totalEstados.ORDEN_CERRADA}</Box>
+              <Box>ORDEN CERRADA</Box>
+            </Box>
+            <Box sx={{ display: "flex", gap: "5px", alignItems: "center" }}>
+              <Box sx={{ p: 1 }} className="css-bg-celeste">{totalEstados.ORDEN_ANULADA}</Box>
+              <Box>ORDEN ANULADA</Box>
+            </Box>
+            <Box sx={{ display: "flex", gap: "5px", alignItems: "center" }}>
+              <Box sx={{ p: 1 }} className="css-bg-celeste">{totalEstados.ORDEN_DIFERIDA}</Box>
+              <Box>ORDEN DIFERIDA</Box>
             </Box>
           </Stack>
         </Grid>
@@ -159,7 +177,7 @@ export const PedidosCajaDetailPage = memo(() => {
       </Grid>
     </IndexLayout>
   );
-});
+};
 
 const TableListaPedidos = ({title, rowsPerPage, page, total, onChangePage, onChangeRow, filter, data}) => {
     const { push } = useHistory();

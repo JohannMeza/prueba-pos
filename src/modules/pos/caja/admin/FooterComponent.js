@@ -57,8 +57,8 @@ export default function FooterComponent() {
               textAlign: "center",
               alignItems: "center",
             }}
-            // onClick={() => push(`/pos/caja/caja-cierre-caja`)}
-            onClick={() => alert('Cierre de caja')}
+            onClick={() => push(`/pos/caja/caja-cierre-caja`)}
+            // onClick={() => alert('Cierre de caja')}
           >
             <Typography sx={{ marginTop: "5px" }}> CIERRE DE CAJA </Typography>
           </Box>
