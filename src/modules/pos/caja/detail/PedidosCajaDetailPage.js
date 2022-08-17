@@ -37,15 +37,17 @@ export const PedidosCajaDetailPage = memo(() => {
   const classes = useStyles();
   //Con el context accederemos a los permisos o roles, tambien al loader general para cargas
   const { setLoader } = useContext(Context);
-  const [form, setForm] = useState({ID_AREA: 0, ID_ESTADO: 0, DESCRIPCION: '', ID_TIPO_ORDEN: 1});
+  const [form, setForm] = useState({ID_AREA: 0, ID_ESTADO: 0, DESCRIPCION: '', ID_TIPO_ORDEN: 2, TEXTO_BUSQUEDA: ''});
   const [canalVenta, setCanalVenta] = useState([]);
   const [estados, setEstados] = useState([]);
   const [pedido, setPedidos] = useState([]);
+  const [ totalPedido, setTotalPedidos] = useState(0);
 
   const handleInputChange = ({target}) => {
     let { value, name } = target;
     let formTemporal = form;
     formTemporal = {...form, [name]: value };
+    console.log(formTemporal);
     searchPedidos(formTemporal);
     setForm({...form, [name]: value });
   }
@@ -57,8 +59,8 @@ export const PedidosCajaDetailPage = memo(() => {
       queryId: 365,
       params: {...formulario},
       fnOk: (resp) => {           
-        console.log(resp)     
         setPedidos(resp.dataList);
+        setTotalPedidos(resp.dataList ? resp.dataList.length : 0)
         setLoader(false);
       }
     });
@@ -128,7 +130,7 @@ export const PedidosCajaDetailPage = memo(() => {
         </Grid>
         <Grid item xs={12}>
           <Stack direction="row" spacing={2} alignItems="center" className="color-principal" sx={{ padding: "0 20px" }}>
-            <Box>000 pedidos ingresos</Box>
+            <Box>{totalPedido} pedidos ingresos</Box>
             <Box sx={{ display: "flex", gap: "5px", alignItems: "center" }}>
               <Box sx={{ p: 1 }} className="css-bg-celeste">00</Box>
               <Box>Status 01</Box>
