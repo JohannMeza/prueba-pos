@@ -166,6 +166,7 @@ const AccesoAdminModal = ({ openModal, setOpenModal }) => {
           if (resp.error) {
             MessageUtil("warning", "Advertencia", resp.error)
           } else {
+            setOpenModal(false)
             MessageUtil("success", "Advertencia", resp.message)
           }
         }
