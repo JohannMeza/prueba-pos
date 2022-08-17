@@ -107,13 +107,22 @@ export default function TomaPedido({productos, dataCabecera, precioPedido, actua
             <Box sx={{ width: "100%" }}>
               <Stack direction="row" spacing={2} justifyContent="space-between" alignItems="center">
                 <Box>
-                  <Box>Nombre del Producto</Box>
-                  <Box>Nombre del Producto</Box>
-                  <Box>Nombre del Producto</Box>
+                    {(el.COMBOS_ADD && el.COMBOS_ADD !== null) && 
+                    (typeof el.COMBOS_ADD === "string" ? JSON.parse(el.COMBOS_ADD) : el.COMBOS_ADD).map((producto, index) => 
+                      <Box key={index}>{producto.NOMBRE}</Box>
+                    )}
                 </Box>
                 <Stack direction="row" spacing={2}>
-                  <Typography variant="subtitle2" component="span">S/{ComponentsUtil.formatMoney(el.SUB_TOTAL)}</Typography>
-                  <Typography variant="subtitle2" component="div">S/{ComponentsUtil.formatMoney(el.TOTAL)}</Typography>
+                    <Typography variant="subtitle2" component="span">S/{ComponentsUtil.formatMoney(el.SUB_TOTAL)}</Typography>
+                    { 
+                    parseFloat(el.TOTAL) !== el.SUB_TOTAL * (el.CANTIDAD || 1)
+                    ? 
+                      <Box>
+                        <Typography variant="subtitle2" component="div" sx={{ textDecoration: "line-through" }}>S/{ComponentsUtil.formatMoney(el.SUB_TOTAL * (el.CANTIDAD || 1))}</Typography>
+                        <Typography variant="subtitle2" component="div" sx={{ color: "red" }}>S/{ComponentsUtil.formatMoney(el.TOTAL)}</Typography>
+                      </Box>
+                    : <Typography variant="subtitle2" component="div">S/{ComponentsUtil.formatMoney(el.TOTAL)}</Typography>
+                    }
                 </Stack>
               </Stack>
             </Box>
@@ -185,38 +194,42 @@ export default function TomaPedido({productos, dataCabecera, precioPedido, actua
               </Box>
             </Stack>
 
-            <Stack direction="row" className={"header-table"}>
+            <Stack direction="row" justifyContent="space-between" className={"header-table"}>
               <Box
                 sx={{
                   display: "flex",
                   alignItems: "center",
                   justifyContent: "center",
-                  width: "50%",
                   textTransform: "uppercase"
                 }}
               >
                 {ICON.PERSON} {dataCabecera.NOMBRE_CANAL_VENTA}
               </Box>
-              <Box
-                sx={{
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                  width: "100%",
-                }}
-              >
-                {ICON.PERSON} 01 Hr 30 min
-              </Box>
-              <Box
-                sx={{
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                  width: "100%",
-                }}
-              >
-                {ICON.PERSON} N° 1025551154
-              </Box>
+              {
+                dataCabecera.NOMBRE_CANAL_VENTA === "Salon" &&
+                <>
+                  <Box
+                    sx={{
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "center",
+                      width: "100%",
+                    }}
+                  >
+                    {ICON.TIMER_OUTLINE} {dataCabecera.TIEMPO || ''}
+                  </Box>
+                  <Box
+                    sx={{
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "center",
+                      width: "100%",
+                    }}
+                  >
+                    {ICON.GROUP} {dataCabecera.COMENSALES || ''}
+                  </Box>
+                </>
+              }
               <Box
                 sx={{
                   display: "flex",
