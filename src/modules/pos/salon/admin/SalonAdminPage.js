@@ -1,7 +1,7 @@
 import React, { useEffect, useState, useContext, memo } from 'react';
 import { useHistory  } from 'react-router-dom';
 import { Context } from '../../../../framework/layout/ContainerLayout';
-import { Box, ButtonGroup, Grid, Typography, Stack, TableRow, TableCell, Card, Chip } from '@mui/material';
+import { Box, ButtonGroup, Grid, Typography, Stack, TableRow, TableCell, Card, Chip, Table, TableHead } from '@mui/material';
 import { useForm } from '../../../../hooks/useForm';
 import { LoadUtil } from '../../../../framework/util/LoadUtil';
 import { EnvConstants } from '../../../../EnvConstants';
@@ -165,7 +165,7 @@ export const SalonAdminPage = memo((props) => {
                 </Box>
                 <br/>
                 <Grid item xs={12}>
-                    <Box>
+                    <Box sx={{p:1}}>
                         <Grid container spacing={1}>
                             <Grid item xs={12} sm={6} md={4} lg={3} xl={3} xxl={3}>    
                                 MESAS
@@ -180,9 +180,10 @@ export const SalonAdminPage = memo((props) => {
                     </Box>
                 </Grid>
                 <Grid item xs={12}>
-                    
-                    <Box>{totalPedido} pedidos ingresos</Box>
-                    <TableListaPedidos data={pedido} />
+                    <Box sx={{p:1}}>
+                        <Box>{totalPedido} pedidos ingresos</Box>
+                        <TableListaPedidos data={pedido} />
+                    </Box>
                 </Grid>
 
                 <SwipeableDrawer
@@ -202,7 +203,7 @@ export const SalonAdminPage = memo((props) => {
                     <Box sx={{ width: "100%", mt: 7, pl: 1, pr: 1 }}>
                         <Grid container spacing={2} >
                             <Grid item xs={12} >
-                                <Box>
+                                <Box sx={{p:1}}>
                                     <Grid container spacing={1}>
                                         <Grid item xs={12} sm={6} md={6} lg={6} xl={6} xxl={6} >    
                                             <ButtonGroup variant="outlined" sx={{ width: '100%', textAlign: 'center'}}>
@@ -221,44 +222,46 @@ export const SalonAdminPage = memo((props) => {
                         <br/>
                         <Grid container spacing={1}>
                             <Box key={UserUtil.getKey()} sx={{ width: '100%',height: '460px', ml: 1, overflowX: 'auto', border: 1, borderColor: '#C4C4C4', borderRadius: '15px 15px 15px 15px', textAlign: 'center', alignItems: 'center', p: 1 }}>
-                                {
-                                    ( listAmbientes?.length > 0 ) &&
-                                    listAmbientes?.map((x, i) => (
-                                        <Grid key={UserUtil.getKey()} item xs={12} sm={6} md={6} lg={6} xl={6} xxl={6}>
-                                            <Box key={UserUtil.newId()} sx={{ height: '40px', border: 1, borderColor: '#C4C4C4', borderRadius: '15px 15px 0px 0px', textAlign: 'center', alignItems: 'center', p: 1 }}>
-                                                { x.NOMBRE }
-                                            </Box>
-                                            <Box key={UserUtil.newId()} sx={{ height: '400px', border: 1, borderColor: '#C4C4C4', borderRadius: '0px 0px 15px 15px', textAlign: 'center', alignItems: 'center', p: 1, overflow: 'auto' }}>
-                                                <Grid container spacing={2}>
-                                                    {
-                                                        (JSON.parse(x?.MESAS).length > 0) &&
-                                                        JSON.parse(x?.MESAS).map((m) => (
-                                                            <Grid key={UserUtil.getKey()} item xs={12} sm={6} md={3} lg={3} xl={3} xxl={3}>
-                                                                <Box key={UserUtil.newId()} sx={{ width: '100px', height: '60px', border: 1, cursor: (m.ESTADO) ? 'not-allowed' : 'pointer', backgroundColor: (m.ESTADO) ? '#070942' : '#F5F5F5', borderColor: '#C4C4C4', borderRadius: '10px 10px 10px 10px', textAlign: 'center', alignItems: 'center', p: 1 }} onClick={ () => asignarMesa(m)}>
-                                                                    <Box key={UserUtil.newId()} sx={{fontSize: '18px', textAlign: 'center', alignItems: 'center', fontWeight: '500', fontStyle: 'bold', color: (m.ESTADO) ? 'white' :'#070942'}}>
-                                                                        {m.NOMBRE}
+                                <Grid container spacing={1}>
+                                    {
+                                        ( listAmbientes?.length > 0 ) &&
+                                        listAmbientes?.map((x, i) => (
+                                            <Grid key={UserUtil.getKey()} item xs={12} sm={6} md={6} lg={6} xl={6} xxl={6}>
+                                                <Box key={UserUtil.newId()} sx={{ height: '40px', border: 1, borderColor: '#C4C4C4', borderRadius: '15px 15px 0px 0px', textAlign: 'center', alignItems: 'center', p: 1 }}>
+                                                    { x.NOMBRE }
+                                                </Box>
+                                                <Box key={UserUtil.newId()} sx={{ height: '400px', border: 1, borderColor: '#C4C4C4', borderRadius: '0px 0px 15px 15px', textAlign: 'center', alignItems: 'center', p: 1, overflow: 'auto' }}>
+                                                    <Grid container spacing={2}>
+                                                        {
+                                                            (JSON.parse(x?.MESAS).length > 0) &&
+                                                            JSON.parse(x?.MESAS).map((m) => (
+                                                                <Grid key={UserUtil.getKey()} item xs={4} sm={4} md={3} lg={3} xl={3} xxl={3}>
+                                                                    <Box key={UserUtil.newId()} sx={{ width: '100px', height: '60px', border: 1, cursor: (m.ESTADO) ? 'not-allowed' : 'pointer', backgroundColor: (m.ESTADO) ? '#070942' : '#F5F5F5', borderColor: '#C4C4C4', borderRadius: '10px 10px 10px 10px', textAlign: 'center', alignItems: 'center', p: 1 }} onClick={ () => asignarMesa(m)}>
+                                                                        <Box key={UserUtil.newId()} sx={{fontSize: '18px', textAlign: 'center', alignItems: 'center', fontWeight: '500', fontStyle: 'bold', color: (m.ESTADO) ? 'white' :'#070942'}}>
+                                                                            {m.NOMBRE}
+                                                                        </Box>
+                                                                        <Box key={UserUtil.newId()} sx={{fontSize: '12px', textAlign: 'center', alignItems: 'center', color: (m.ESTADO) ? 'white' :'#333333'}}>
+                                                                            <Stack spacing={1} justifyContent="center" alignItems="center" direction="row">
+                                                                                <PersonIcon sx={{fontSize: '12px', color: (m.ESTADO) ? 'white' :'#333333'}}/> {m.CANTIDAD}
+                                                                            </Stack>
+                                                                        </Box>
                                                                     </Box>
-                                                                    <Box key={UserUtil.newId()} sx={{fontSize: '12px', textAlign: 'center', alignItems: 'center', color: (m.ESTADO) ? 'white' :'#333333'}}>
-                                                                        <Stack spacing={1} justifyContent="center" alignItems="center" direction="row">
-                                                                            <PersonIcon sx={{fontSize: '12px', color: (m.ESTADO) ? 'white' :'#333333'}}/> {m.CANTIDAD}
-                                                                        </Stack>
-                                                                    </Box>
-                                                                </Box>
-                                                            </Grid>
-                                                        ))
-                                                    }
-                                                </Grid>
-                                            </Box>
-                                        </Grid>
-                                    ))
-                                }
+                                                                </Grid>
+                                                            ))
+                                                        }
+                                                    </Grid>
+                                                </Box>
+                                            </Grid>
+                                        ))
+                                    }
+                                </Grid>
                             </Box>
                             
                         </Grid>
                         <br/>
                         <Box sx={{fontSize: '12px', textAlign: 'center', alignItems: 'center'}}>
                             <Stack spacing={1} justifyContent="center" alignItems="center" direction="row">
-                                <SquareIcon size="small" sx={{ color: '#F5F5F5', borderColor: 'gray' }}/> Mesa Disponible
+                                <SquareIcon size="small" sx={{ color: '#F5F5F5', borderColor: 'black' }}/> Mesa Disponible
                                 <SquareIcon size="small" sx={{ color: '#070942' }}/> Mesa Ocupada
                                 <SquareIcon size="small" sx={{ color: '#333333' }}/> Mesa Bloqueada
                             </Stack>
@@ -363,15 +366,20 @@ const TableListaPedidos = ({ data }) => {
     return (
         <Box sx={{ width: '100%', overflow: "auto", height: "520px" }} className="scrollbar-box">
         {(data?.length > 0) ? data.map((row,i) => (
-            <Box sx={{ padding: "5px",paddingBottom: 1, cursor: 'pointer'}} key={i} onClick={() => dirigirPedidos(row)}>
+            <Box sx={{ padding: "5px", pb: 1, cursor: 'pointer'}} key={i} onClick={() => dirigirPedidos(row)}>
                 <CardPedidoComponent idx={i} row={row}/>
             </Box>                                       
         )) : (
-            <TableRow>
-                <TableCell p={10} colSpan={12} align="center">
-                No existen resultados en la búsqueda realizada
-                </TableCell>
-            </TableRow>
+            <Table>
+                <TableHead>
+                    <TableRow>
+                        <TableCell p={10} align="center">
+                        No existen resultados en la búsqueda realizada
+                        </TableCell>
+                    </TableRow>
+                </TableHead>
+            </Table>
+            
             )}
         </Box>
     )
@@ -445,6 +453,19 @@ const ModalSearchCuenta = ({
       }
     }
   
+    const handleClickOperation = (value) => {
+      if (type === "number") {
+        if (parseInt(enteredNumber) === 0 && value === -1) return; 
+        setEnteredNumber((parseInt(enteredNumber) + value))
+      }
+  
+      if (type === "decimal") {
+        if (parseInt(enteredNumber) === 0 && value === -1) return; 
+        setEnteredNumber((parseFloat(enteredNumber) + value).toFixed(2))
+      }
+      
+    }
+  
     const closeModal = () => {
       setOpenModal(false)
       setNameInputNumeric(false)
@@ -478,8 +499,18 @@ const ModalSearchCuenta = ({
     }, [nameInputNumeric])
   
     return (
-      <Controls.ModalComponent handleOpen={openModal} handleClose={closeModal} maxWidth="xs" title={"Ingresa Número de Mesa o Cuenta"} >
-        <Controls.InputComponent value={enteredNumber} name="NUMERO_CUENTA" label="Número de cuenta"/>
+      <Controls.ModalComponent
+        handleOpen={openModal}
+        handleClose={closeModal}
+        maxWidth="xs"
+        title={"Ingresa Número de cuenta"}
+      >
+        <Controls.InputComponent 
+            value={enteredNumber}
+            type="number"
+            name="NUMERO_CUENTA"
+            label="Número de cuenta"
+        />
 
         <div className='tecladoNumerico'>
             <div className="teclado__delete tecladoNumerico__button" onClick={handleDelete}><span>{ICON.BACKSPACE}</span></div>
