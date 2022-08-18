@@ -107,6 +107,18 @@ export const PedidoPage = memo(() => {
     }
   }
 
+  const calcularPrecioVariantes = () => {
+    let suma = 0;
+
+    productSelect.MODIFICADORES(modificador => {
+      modificador.VARIANTES.forEach(variante => {
+        suma += variante.PRECIO
+      })
+    })
+
+    return suma;
+  }
+
   const getDataCabecera = () => {
     setLoader(true);
     LoadUtil.loadByQueryId({
@@ -190,15 +202,20 @@ export const PedidoPage = memo(() => {
   };
 
   const guardarProducto = (product) => {
+    let suma_precios = 0;
+    product.ID_TIPO_PRODUCTO_VENTA === 4 && JSON.parse(product.COMBO_PRODUCTO).forEach(el => {
+      suma_precios += el.PRECIO;
+    })
+
     let saveProduct = {
       ID_PEDIDO: dataCabecera.ID_PEDIDO,
       ID_DETALLE: 0,
       ID_PRODUCTO: product.ID_PRODUCTO,
       NOMBRE: product.NOMBRE,
       CANTIDAD: product.CANT || 1,
-      PRECIO: product.ID_TIPO_PRODUCTO_VENTA === 4 ? 0 : product.PRECIO || 0,
-      SUB_TOTAL: product.ID_TIPO_PRODUCTO_VENTA === 4 ? 0 : product.PRECIO || 0,
-      TOTAL: product.ID_TIPO_PRODUCTO_VENTA === 4 ? 0 : product.PRECIO || 0,
+      PRECIO: product.ID_TIPO_PRODUCTO_VENTA === 4 ? suma_precios : product.PRECIO || 0,
+      SUB_TOTAL: product.ID_TIPO_PRODUCTO_VENTA === 4 ? suma_precios : product.PRECIO || 0,
+      TOTAL: product.ID_TIPO_PRODUCTO_VENTA === 4 ? suma_precios : product.PRECIO || 0,
       OBSERVACION: product.OBSERVACION || "",
       ID_TIPO_PRODUCTO: 1,
       MODIFICADORES: product.MODIFICADORES || [],
@@ -228,7 +245,7 @@ export const PedidoPage = memo(() => {
     let variantes = [];
     let modificadores = [];
     let SIN = [];
-    let subtotal = 0;
+    let subtotal_variante = 0;
     
     product.MODIFICADORES &&
       product.MODIFICADORES.forEach((modificador) => {
@@ -249,24 +266,24 @@ export const PedidoPage = memo(() => {
         });
       });    
 
-    variantes.forEach(variante => { // calcular el subtotal
-      subtotal += (variante.PRECIO * variante.CANTIDAD)
-    })
+      variantes.forEach(variante => { // calcular el subtotal
+        subtotal_variante += (variante.PRECIO * variante.CANTIDAD)
+      })
 
-    let updateProduct = {
-      ID_PEDIDO: dataCabecera.ID_PEDIDO,
-      ID_PEDIDO_PRODUCTO: product.ID_PEDIDO_PRODUCTO,
-      INGREDIENTES: product.CONFIGURACION_VENTA !== "Sin Configuracion de venta"
-        ? JSON.parse(product.CONFIGURACION_VENTA)
-        : [],
-      MODIFICADORES: modificadores,
-      SIN: SIN,
-      VARIANTES: variantes,
-      CANTIDAD: cantidad || parseInt(product.CANT) || 1,
-      OBSERVACION: product.OBSERVACION || "",
-      SUBTOTAL: subtotal + product.PRECIO_BASE,
-      TOTAL: (subtotal + product.PRECIO_BASE) * (cantidad || parseInt(product.CANT) || 1),
-    };
+      let updateProduct = {
+        ID_PEDIDO: dataCabecera.ID_PEDIDO,
+        ID_PEDIDO_PRODUCTO: product.ID_PEDIDO_PRODUCTO,
+        INGREDIENTES: product.CONFIGURACION_VENTA !== "Sin Configuracion de venta"
+          ? JSON.parse(product.CONFIGURACION_VENTA)
+          : [],
+        MODIFICADORES: modificadores,
+        SIN: SIN,
+        VARIANTES: variantes,
+        CANTIDAD: cantidad || parseInt(product.CANT) || 1,
+        OBSERVACION: product.OBSERVACION || "",
+        SUBTOTAL: subtotal_variante + product.PRECIO_BASE,
+        TOTAL: (subtotal_variante + product.PRECIO_BASE) * (cantidad || parseInt(product.CANT) || 1),
+      };
     setLoader(true);
     LoadUtil.loadByQueryId({
       url: EnvConstants.GET_FW_FORM_URL_SAVE_BASE(),
@@ -558,7 +575,8 @@ export const PedidoPage = memo(() => {
 
     let total_combo = productos[productSelect.index].TOTAL_COMBO
 
-    productos[productSelect.index].TOTAL = total_combo + productos[productSelect.index].PRECIO_BASE
+    productos[productSelect.index].SUBTOTAL = productos[productSelect.index].SUB_TOTAL
+    productos[productSelect.index].TOTAL = total_combo
     productos[productSelect.index].OBSERVACION = productSelect.OBSERVACION || ""
     let updateProductCombo = productos[productSelect.index]
     console.log(updateProductCombo)
@@ -1362,8 +1380,8 @@ const ComboModifiVariComponent = ({
     listProductsSelect[indice].MODIFICADORES = JSON.parse(JSON.stringify(listModificadores || []));
     listProductsSelect[indice].OBSERVACION = comboProductSelect.OBSERVACION;
     listProductsSelect[indice].CANT = cantProduct;
-    listProductsSelect[indice].SUB_TOTAL = precioBase + subtotal
-    listProductsSelect[indice].TOTAL = parseInt(cantProduct) * listProductsSelect[indice].SUB_TOTAL
+    listProductsSelect[indice].SUB_TOTAL += precioBase + subtotal
+    listProductsSelect[indice].TOTAL += parseInt(cantProduct) * listProductsSelect[indice].SUB_TOTAL
     listProductsSelect.forEach((el) => total += el.TOTAL) // CALCULAR PRECIO TOTAL DEL COMBO  
     calcularCantidadProductos() // CALCULAR CANTIDAD TOTAL DE PRODUCTOS INGRESADOS
     calcularPreciosOrden(listProductsSelect[indice])
