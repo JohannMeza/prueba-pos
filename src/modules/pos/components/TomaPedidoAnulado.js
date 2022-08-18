@@ -28,6 +28,7 @@ import { LoadUtil } from "../../../framework/util/LoadUtil";
 import { EnvConstants } from "../../../EnvConstants";
 import { Context } from "../../../framework/layout/ContainerLayout";
 import { MessageUtil } from '../../../util/MessageUtil';
+import { ComponentsUtil } from "../../../util/ComponentsUtil";
 
 const dataDescuento = [
   { nombre: "Nombre del descuento, Nombre del descuento", dsct: "0000%" },
@@ -57,7 +58,8 @@ export default function TomaPedido({
   pagarPedido,
   desagruparProductos,
   comboSelect,
-  setComboSelect
+  setComboSelect,
+  setListProductsSelect
 }) {
   const [openTeclado, setOpenTeclado] = useState(false);
   const [nameInputNumeric, setNameInputNumeric] = useState('');
@@ -85,6 +87,7 @@ export default function TomaPedido({
     if (el.ID_TIPO_PRODUCTO_VENTA === 4) {
       setComboSelect(true)
       setProductSelect({...el, index})
+      setListProductsSelect((typeof el.COMBOS_ADD === "string" ? JSON.parse(el.COMBOS_ADD): el.COMBOS_ADD) || []) // Agregamos productos combo
     } else {
       setComboSelect(null)
       setProductSelect({...el, index})
@@ -106,7 +109,6 @@ export default function TomaPedido({
                 padding: "8px 10px",
                 borderRadius: "5px",
               }}
-              onClick={addQuantity}
             >
               {el.CANTIDAD || "01"}
             </span>
@@ -178,7 +180,6 @@ export default function TomaPedido({
                   borderRadius: "5px",
                   height: "34px"
                 }}
-                onClick={addQuantity}
               >
                 {el.CANTIDAD || "01"}
               </span>
@@ -186,13 +187,22 @@ export default function TomaPedido({
               <Box sx={{ width: "100%" }}>
                 <Stack direction="row" spacing={2} justifyContent="space-between" alignItems="center">
                   <Box>
-                    <Box>Nombre del Producto</Box>
-                    <Box>Nombre del Producto</Box>
-                    <Box>Nombre del Producto</Box>
+                    {(el.COMBOS_ADD && el.COMBOS_ADD !== null) && 
+                    (typeof el.COMBOS_ADD === "string" ? JSON.parse(el.COMBOS_ADD) : el.COMBOS_ADD).map((producto, index) => 
+                      <Box key={index}>{producto.NOMBRE}</Box>
+                    )}
                   </Box>
                   <Stack direction="row" spacing={2}>
-                    <Typography variant="subtitle2" component="span">S/{el.SUB_TOTAL}</Typography>
-                    <Typography variant="subtitle2" component="div">S/{el.PRECIO_BASE}</Typography>
+                    <Typography variant="subtitle2" component="span">S/{ComponentsUtil.formatMoney(el.SUB_TOTAL)}</Typography>
+                    { 
+                    parseFloat(el.TOTAL) !== el.SUB_TOTAL * (el.CANTIDAD || 1)
+                    ? 
+                      <Box>
+                        <Typography variant="subtitle2" component="div" sx={{ textDecoration: "line-through" }}>S/{ComponentsUtil.formatMoney(el.SUB_TOTAL * (el.CANTIDAD || 1))}</Typography>
+                        <Typography variant="subtitle2" component="div" sx={{ color: "red" }}>S/{ComponentsUtil.formatMoney(el.TOTAL)}</Typography>
+                      </Box>
+                    : <Typography variant="subtitle2" component="div">S/{ComponentsUtil.formatMoney(el.TOTAL)}</Typography>
+                    }
                   </Stack>
                 </Stack>
               </Box>
