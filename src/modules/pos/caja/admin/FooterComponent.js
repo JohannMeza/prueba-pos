@@ -1,4 +1,4 @@
-import React, { useContext, useState, useRef } from 'react';
+import React, { useContext, useState, useRef, memo, useEffect } from 'react';
 import { Stack, Box, Typography, Grid } from '@mui/material'
 import { MessageUtil } from '../../../../util/MessageUtil';
 import { useHistory  } from 'react-router-dom';
@@ -9,12 +9,15 @@ import Controls from '../../../../framework/components/Controls';
 import { useFormTeclado } from '../../../../hooks/useFormTeclado';
 import { useFormValidation } from '../../../../hooks/useFormValidation';
 import TecladoAlfanumerico from '../../components/TecladoAlfanumerico';
+import ValidarBotonContext from "../context/ValidarBotonContext";
 
-export default function FooterComponent() {
+function FooterComponent () {
+  // const {validate} = useContext(ValidarBotonContext);
   const { push } = useHistory();
   const { setLoader } = useContext(Context);
   const [ openModal, setOpenModal ] = useState();
-  
+  const [validate, setValidate] = useState(false);
+
   const nuevoPedido = () => {
     setLoader(true)
     LoadUtil.loadByQueryId({
@@ -31,6 +34,11 @@ export default function FooterComponent() {
       }
     });  
   }
+
+  useEffect(() => {
+    let value = window.sessionStorage.getItem('validarBoton');
+    setValidate(JSON.parse(value));
+  });
   
   return (
     <Stack
@@ -140,7 +148,13 @@ export default function FooterComponent() {
               textAlign: "center",
               alignItems: "center",
             }}
-            onClick={nuevoPedido}
+            onClick={() => {
+              if (validate) 
+                // nuevoPedido()
+                alert('Entro')
+              else 
+                alert('Se debe aperturar la caja')
+            }}
           >
             <Typography sx={{ marginTop: "5px" }}> NUEVO PEDIDO </Typography>
           </Box>
@@ -232,3 +246,5 @@ const AccesoAdminModal = ({ openModal, setOpenModal }) => {
     </Controls.ModalComponent>
   )
 }
+
+export default memo(FooterComponent); 

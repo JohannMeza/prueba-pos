@@ -1,4 +1,4 @@
-import React, { memo, useState } from "react";
+import React, { memo, useState, useContext } from "react";
 import {
   Box,
   Grid,
@@ -16,13 +16,29 @@ import FooterComponent from "./FooterComponent";
 import { ICON } from "../../../../framework/components/form/icons/Icons";
 import {  BootstrapDialog } from "../../../../framework/components/form/modal/ModalComponent";
 import IconButton from '@mui/material/IconButton';
+import ValidarBotonContext from "../context/ValidarBotonContext";
+import { useEffect } from "react";
 
-export const CajaAdminPage = memo(() => {
+export const CajaAdminPage = () => {
+  const {validate, handleValidate} = useContext(ValidarBotonContext);
   const [openKeyboard, setOpenKeyboard] = useState(false);
   const [openModal, setOpenModal] = useState(false);
   const [form, setForm] = useState({ PRECIO_VENTA: '0', PRECIO_COMPRA: '0', INGRESO_MONEDA1: '0', INGRESO_MONEDA2: '0'}); 
   const [nameInputNumeric, setNameInputNumeric] = useState('');
   const { push } = useHistory();
+
+  const confirmar = () => {
+    
+  }
+
+  const continuar = () => {
+    window.sessionStorage.setItem('validarBoton', JSON.stringify(true));
+    push('/pos/caja/caja-pedido');
+  };
+
+  useEffect(() => {
+    window.sessionStorage.setItem('validarBoton', JSON.stringify(false));
+  }, []);
 
   return (
     <IndexLayout footerBar={<FooterComponent />} >
@@ -39,6 +55,7 @@ export const CajaAdminPage = memo(() => {
                 <Grid item xs={4}>
                   <span className="color-principal">MONEDA PRINCIPAL</span>
                 </Grid>
+                {}
                 <Grid item xs={6}>
                   <Controls.InputComponent value="SOLES" disabled={true} />
                 </Grid>
@@ -165,14 +182,15 @@ export const CajaAdminPage = memo(() => {
       <ConfirmOpening
         handleOpen={openModal}
         handleClose={() => setOpenModal(false)}
+        continuar={continuar}
         push={push}
       />
       }
     </IndexLayout>
   );
-});
+};
 
-const ConfirmOpening = ({ handleClose, handleOpen, push }) => {
+const ConfirmOpening = ({ handleClose, handleOpen, push, continuar }) => {
   return (
     <>
       <BootstrapDialog
@@ -216,10 +234,11 @@ const ConfirmOpening = ({ handleClose, handleOpen, push }) => {
               <Button
                 className="button-principal"
                 variant="contained"
-                onClick={() => {
-                  handleClose();
-                  push('/pos/caja/caja-pedido');
-                }}
+                // onClick={() => {
+                //   handleClose();
+                //   push('/pos/caja/caja-pedido');
+                // }}
+                onClick={continuar}
               >
                 CONTINUAR
               </Button>
