@@ -18,6 +18,8 @@ import {  BootstrapDialog } from "../../../../framework/components/form/modal/Mo
 import IconButton from '@mui/material/IconButton';
 import ValidarBotonContext from "../context/ValidarBotonContext";
 import { useEffect } from "react";
+// const { networkInterfaces } = require('os');
+// import { networkInterfaces } from 'os';
 
 export const CajaAdminPage = () => {
   const {validate, handleValidate} = useContext(ValidarBotonContext);
@@ -38,6 +40,10 @@ export const CajaAdminPage = () => {
 
   useEffect(() => {
     window.sessionStorage.setItem('validarBoton', JSON.stringify(false));
+  }, []);
+
+  useEffect(() => {
+    // console.log(networkInterfaces);
   }, []);
 
   return (
