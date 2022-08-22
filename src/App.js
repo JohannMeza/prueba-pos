@@ -4,6 +4,7 @@ import { BrowserRouter } from 'react-router-dom';
 import { Provider } from 'react-redux';
 import { store } from './store/store';
 import { AppRouter } from './routers/AppRouter';
+import { EstacionProvider } from './context/EstacionContext';
 
 
 const App = () => {
@@ -12,7 +13,9 @@ const App = () => {
   return (
       <Provider store={ store }>
         <BrowserRouter>
-          <AppRouter/>
+          <EstacionProvider>
+            <AppRouter/>
+          </EstacionProvider>
         </BrowserRouter>
       </Provider>
   )

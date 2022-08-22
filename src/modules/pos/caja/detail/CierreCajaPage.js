@@ -1,4 +1,4 @@
-import React, { memo, useState } from "react";
+import React, { memo, useState, useContext } from "react";
 import { useHistory } from "react-router-dom";
 import {
   Stack,
@@ -19,11 +19,16 @@ import {
 import IndexLayout from "../../../../framework/layout/dashboard-layout/IndexLayout";
 import { MessageUtil } from "../../../../util/MessageUtil";
 import ResumenTurno from "../../components/ResumenTurno";
+import { Context } from '../../../../framework/layout/ContainerLayout';
+import { LoadUtil } from '../../../../framework/util/LoadUtil';
+import { EnvConstants } from '../../../../EnvConstants';
 import { ICON } from "../../../../framework/components/form/icons/Icons";
 import Controls from "../../../../framework/components/Controls";
 import FooterComponent from '../admin/FooterComponent';
+import { useEffect } from "react";
 
 export const CierreCajaPage = memo(() => {
+  const { setLoader } = useContext(Context);
   const [groupComponent, setGroupComponent] = useState();
   const [tipoPago, setTipoPago] = useState(null);
 
@@ -40,6 +45,25 @@ export const CierreCajaPage = memo(() => {
       zIndex: "10",
     },
   };
+
+  const searchTurno = (ID_TURNO) => {
+    setLoader(true);
+    LoadUtil.loadByQueryId({
+      url: EnvConstants.GET_FW_FORM_URL_LIST_BASE(),
+      queryId: 391,
+      params: {ID_TURNO},
+      fnOk: ({dataList}) => {     
+        console.log(dataList);
+        
+        setLoader(false);
+      }
+    });
+  };
+
+  useEffect(() => {
+    let estacion = JSON.parse(window.sessionStorage.getItem("Estacion"));
+    searchTurno(estacion?.ID_TURNO);
+  }, []);
 
   return (
     <IndexLayout footerBar={<FooterComponent />}>

@@ -63,7 +63,6 @@ export const PedidosCajaDetailPage = () => {
 
   const searchPedidos = (formulario) => {
     setLoader(true);
-    console.log(formulario);
     LoadUtil.loadByQueryId({
       url: EnvConstants.GET_FW_FORM_URL_LIST_BASE(),
       queryId: 365,

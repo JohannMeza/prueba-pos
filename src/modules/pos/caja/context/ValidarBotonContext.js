@@ -1,8 +1,8 @@
-import { createContext, useState } from 'react';
+import { createContext, useState } from "react";
 
 const ValidarBotonContext = createContext();
 
-const ValidarBotonProvider = ({children}) => {
+const ValidarBotonProvider = ({ children }) => {
   const [validate, setValidate] = useState(false);
 
   const handleValidate = (e) => {
@@ -11,8 +11,12 @@ const ValidarBotonProvider = ({children}) => {
 
   const data = { validate, handleValidate };
 
-  return <ValidarBotonContext.Provider value={data}>{children}</ValidarBotonContext.Provider>;
-}
+  return (
+    <ValidarBotonContext.Provider value={data}>
+      {children}
+    </ValidarBotonContext.Provider>
+  );
+};
 
 export { ValidarBotonProvider };
 export default ValidarBotonContext;
