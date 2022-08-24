@@ -1298,8 +1298,11 @@ const TomaPedidoCombo = ({
     setNameInputNumeric("cantidad");
   };
 
-  const deleteProductoCombo = (productCombo) => {
-    console.log(productCombo)
+  const deleteProductoCombo = (event, positionArr) => {
+    event.stopPropagation()
+    let arrListProductosCombo = listProductsSelect.filter((el, index) => index !== positionArr)
+    setListProductsSelect([...arrListProductosCombo])
+    calcularPreciosOrden(arrListProductosCombo)
   }
 
   useEffect(() => {
@@ -1480,7 +1483,7 @@ const TomaPedidoCombo = ({
                                 <Controls.ButtonIconComponent
                                   icon={ICON.DELETE}
                                   title="Eliminar"
-                                  onClick={() => deleteProductoCombo(el)}
+                                  onClick={(e) => deleteProductoCombo(e, index)}
                                 />
                               )}
                             </Stack>
