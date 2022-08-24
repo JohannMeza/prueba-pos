@@ -31,6 +31,13 @@ import { ComponentsUtil } from "../../../util/ComponentsUtil";
 import { MessageUtil } from "../../../util/MessageUtil";
 import { useFormValidation } from "../../../hooks/useFormValidation";
 
+
+const dataInitial = {
+  MONTO_INGRESADO: 0,
+  MONTO_RESTANTE: 0,
+  VUELTO: 0
+}
+
 export default function ProcesoPago({ 
   precioPedido, 
   dataCabecera, 
@@ -41,6 +48,7 @@ export default function ProcesoPago({
   const [openModalCortesias, setOpenModalCortesias] = useState(null);
   const [openModalNombreCliente, setOpenModalNombreClientes] = useState(null);
   const [openModalDinero, setOpenModalDinero] = useState(null);
+  const [openModalDineroDolar, setOpenModalDineroDolar] = useState(null);
   const [openModalTarjeta, setOpenModalTarjeta] = useState(null);
   
   const [dataProcesoPago, setDataProcesoPago] = useState([])
@@ -53,17 +61,15 @@ export default function ProcesoPago({
   const [dataCliente, setDataCliente] = useState({})
   const {setLoader} = useContext(Context);
 
+  const [tipoDocumentos, setTipoDocumentos] = useState([])
+  const [tipoCambio, setTipoCambio] = useState(null)
+
   const [openModalSearchCliente, setOpenModalSearchCliente] = useState(null);
   const [isSave, setIsSave] = useState(null);
-
-  const [dataPagoEfectuado, setDataPagoEfectuado] = useState({
-    MONTO_INGRESADO: 0,
-    MONTO_RESTANTE: 0,
-    VUELTO: 0
-  }) 
+  const [dataPagoEfectuado, setDataPagoEfectuado] = useState(dataInitial) 
 
   const calcularPago = useCallback(() => {
-    if (documentoDetalle.length === 0) return
+    if (documentoDetalle.length === 0) return setDataPagoEfectuado(dataInitial)
     const montoIngresado = documentoDetalle.map(el => parseFloat(el.CONSUMO)).reduce((prev, curr) => parseFloat(prev) + parseFloat(curr), 0);
     setDataPagoEfectuado({
       MONTO_INGRESADO: montoIngresado,
@@ -74,12 +80,11 @@ export default function ProcesoPago({
 
   const saveTarjeta = (data) => {
     if (parseFloat(data.CONSUMO) === 0) return setTipoPago(null)
-
     data.TIPO_PAGO = tipoPago
     data.MODO_PAGO = pagoEfectuado
     setDocumentoDetalle([ ...documentoDetalle, data])
 
-    let docDetalle = JSON.parse(JSON.stringify([ ...documentoDetalleLocal, data]));
+    let docDetalle = JSON.parse(JSON.stringify([ ...documentoDetalleLocal, data])); 
     setDocumentoDetalleLocal(docDetalle)
 
     setTipoPago(null)
@@ -96,6 +101,12 @@ export default function ProcesoPago({
         const arrDocumentoDetalleLocal = documentoDetalleLocal;
         setDataCliente({ ID_CLIENTE: resp.dataObject?.ID_CLIENTE, NOMBRE: resp.dataObject?.NOMBRE_CLIENTE })
         setDataProcesoPago(resp.dataObject)
+        setTipoDocumentos(JSON.parse(resp.dataObject?.TIPO_DOCUMENTOS || '[]'))
+
+        // VALIDACION TIPO CAMBIO
+        setTipoCambio(resp.dataObject?.TIPO_CAMBIO)
+        if (!resp.dataObject?.TIPO_CAMBIO) return MessageUtil("warning", "Advertencia!!", "No se agregó tipo cambio")
+        
         setTipoEmision(
           (resp.dataObject && resp.dataObject.TIPO_EMISION === "BOLETA")
             ? 1 
@@ -117,7 +128,9 @@ export default function ProcesoPago({
   const pagarPedido = () => {
     if (tipoEmision !== 1 && Object.entries(dataCliente).length === 0) return MessageUtil("warning", "Advertencia!!", "No hay cliente ingresado")
     if (dataPagoEfectuado.MONTO_INGRESADO < precioPedido.TOTAL) return MessageUtil("warning", "Advertencia!!", "El dinero ingresado no es suficiente")
+    if (!tipoCambio) return MessageUtil("warning", "Advertencia!!", "No se agregó tipo cambio")
 
+    let tipoDocumento = (tipoEmision === 1 || tipoEmision === 2 ? tipoDocumentos[1] : tipoEmision === 3 ? tipoDocumentos[0] : null)
     setLoader(true)
     LoadUtil.loadByQueryId({
       url: EnvConstants.GET_FW_FORM_URL_SAVE_BASE(),
@@ -131,9 +144,10 @@ export default function ProcesoPago({
         TIPO_EMISION: tipoEmision === 1 ? "BOLETA" : tipoEmision === 2 ? "BOLETA CON DNI" : tipoEmision === 3 ? "FACTURA" : "",
         MONTO_PAGAR: precioPedido.TOTAL,
         MONTO_INGRESADO: dataPagoEfectuado.MONTO_INGRESADO,
-        DOCUMENTO_DETALLE: documentoDetalle
+        DOCUMENTO_DETALLE: documentoDetalle,
+        ID_TIPO_DOCUMENTO: tipoDocumento.ID_TIPO_DOCUMENTO
       },
-      fnOk: (resp) => {
+      fnOk: () => {
         getDataCabecera()
         setIsPagado(true)
         setLoader(false)
@@ -221,14 +235,24 @@ export default function ProcesoPago({
                 }}>
                   SOLES
                 </Button>
-                <Button sx={{ width: "50%", outline: "1px solid #ccc" }}>
+                <Button 
+                  sx={{ width: "50%", outline: "1px solid #ccc" }}
+                  onClick={() => {
+                    setOpenModalDineroDolar(true)
+                    setTipoPago("DOLARES")
+                    setPagoEfectuado("EFECTIVO")
+                  }}
+                >
                   DÓLARES
                 </Button>
-                <Button sx={{ width: "50%", outline: "1px solid #ccc" }} onClick={() => {
-                  setOpenModalCortesias(true)
-                  setTipoPago("CORTESIAS")
-                  setPagoEfectuado("TARJETA")
-                }}>
+                <Button 
+                  sx={{ width: "50%", outline: "1px solid #ccc" }} 
+                  onClick={() => {
+                    setOpenModalCortesias(true)
+                    setTipoPago("CORTESIAS")
+                    setPagoEfectuado("TARJETA")
+                  }}
+                >
                   COSTESÍAS
                 </Button>
                 <Button
@@ -375,6 +399,15 @@ export default function ProcesoPago({
           openModal={openModalDinero}
           setOpenModal={setOpenModalDinero}
           saveTarjeta={saveTarjeta}
+        />
+      )}
+
+      {openModalDineroDolar && (
+        <ModalDineroDolar
+          openModal={openModalDineroDolar}
+          setOpenModal={setOpenModalDineroDolar}
+          saveTarjeta={saveTarjeta}
+          tipoCambio={tipoCambio}
         />
       )}
 
@@ -1531,7 +1564,7 @@ const ModalDinero = ({ openModal, setOpenModal, type = "decimal", saveTarjeta })
   const handleEnter = () => {
     setOpenModal(false)
     setMonto(enteredNumber)
-    saveTarjeta({ CONSUMO: enteredNumber })
+    saveTarjeta({ CONSUMO: enteredNumber, MONEDA: "SOLES" })
   }
 
   useEffect(() => {
@@ -1561,7 +1594,112 @@ const ModalDinero = ({ openModal, setOpenModal, type = "decimal", saveTarjeta })
       <div className='tecladoNumerico'>
         <div className="teclado__delete tecladoNumerico__button" onClick={handleDelete}><span>{ICON.BACKSPACE}</span></div>
         
-        <div className="teclado__numeros">
+        <div className="teclado__numeros__proceso_pago">
+          { numbers && 
+            numbers.map(el => 
+            <div key={`number_${el.value}`} onClick={() => actionTeclas(el.id, el.value)} className="tecladoNumerico__button" >
+              {el.value}
+            </div>
+          )}
+        </div>
+
+        <div className="teclado__enter tecladoNumerico__button" onClick={handleEnter}>
+          <span>ENTER </span>
+          <span>{ICON.ENTER}</span>
+        </div>
+      </div>
+    </Controls.ModalComponent>
+  )
+}
+
+const ModalDineroDolar = ({ openModal, setOpenModal, type = "decimal", saveTarjeta, tipoCambio }) => {
+  const [enteredNumber, setEnteredNumber] = useState();
+  const [, setMonto] = useState();
+
+  const actionTeclas = (value, number) => {
+    if (value === "NUMBER") {
+      if (type === "decimal") {
+        const unirTodosNumeros = enteredNumber.split(".").join("") + number;
+        let separarNumerosBeforePoint = unirTodosNumeros.split("")
+  
+        if (separarNumerosBeforePoint[0] === "0") {
+          separarNumerosBeforePoint = separarNumerosBeforePoint.slice(1, unirTodosNumeros.split("").length - 2).join("")
+        } else {
+          separarNumerosBeforePoint = separarNumerosBeforePoint.slice(0, unirTodosNumeros.split("").length - 2).join("")
+        }
+  
+        let separarNumerosAfterPoint = unirTodosNumeros.split("").slice(unirTodosNumeros.split("").length - 2, unirTodosNumeros.split("").length).join("")
+        let numeroFinal = separarNumerosBeforePoint + "." + separarNumerosAfterPoint;
+  
+        setEnteredNumber(numeroFinal)
+      }
+    }
+  }
+
+  const handleDelete = () => {
+    if (type === "number") {
+      const arrNumbers = enteredNumber.toString().split("");
+      arrNumbers.splice(-1, 1)
+      setEnteredNumber(arrNumbers.join("") || "0")
+    }
+
+    if (type === "decimal") {
+      const unirTodosNumeros = enteredNumber.split(".").join("");
+      let longTotal = unirTodosNumeros.split("").length;
+      let separarNumerosBeforePoint = unirTodosNumeros.split("").slice(0, longTotal - 3).join("") || "0"
+  
+      let separarNumerosAfterPoint = unirTodosNumeros.split("").slice(longTotal - 3, longTotal)
+      separarNumerosAfterPoint.pop()
+      let numeroFinal = separarNumerosBeforePoint + "." + separarNumerosAfterPoint.join("");
+      
+      setEnteredNumber(numeroFinal)
+    }
+  }
+
+  const closeModal = () => {
+    setOpenModal(false)
+  }
+
+  const handleEnter = () => {
+    if (!tipoCambio) {
+      setOpenModal(false)
+      return MessageUtil("warning", "Advertencia!!", "No se agregó tipo cambio")
+    }
+    
+    let conversionSoles = enteredNumber * tipoCambio
+    setOpenModal(false)
+    setMonto(conversionSoles)
+    saveTarjeta({ CONSUMO: conversionSoles, MONEDA: "DOLARES" })
+  }
+
+  useEffect(() => {
+    if (type === "decimal") {
+      setEnteredNumber("0.00")
+    }
+  }, [type])
+
+  return (
+    <Controls.ModalComponent
+      handleOpen={openModal}
+      handleClose={closeModal}
+      maxWidth="xs"
+      title={"Ingresa Cantidad"}
+    >
+      <div className="teclado__result">
+        $ {enteredNumber}
+      </div>
+      
+      <div className="teclado__button-def">
+        <div onClick={() => setEnteredNumber("10.00")} >$ 10</div>
+        <div onClick={() => setEnteredNumber("20.00")} >$ 20</div>
+        <div onClick={() => setEnteredNumber("50.00")} >$ 50</div>
+        <div onClick={() => setEnteredNumber("100.00")} >$ 100</div>
+      </div>
+
+      <div className='tecladoNumerico'>
+        <div className="teclado__delete tecladoNumerico__button" onClick={handleDelete}><span>{ICON.BACKSPACE}</span></div>
+        
+        <div className="teclado__numeros__proceso_pago">
           { numbers && 
             numbers.map(el => 
             <div key={`number_${el.value}`} onClick={() => actionTeclas(el.id, el.value)} className="tecladoNumerico__button" >
@@ -1580,7 +1718,7 @@ const ModalDinero = ({ openModal, setOpenModal, type = "decimal", saveTarjeta })
 }
 
 const ModalTarjeta = ({ openModal, setOpenModal, type = "decimal", saveTarjeta }) => {
-  const dataInitialTarjeta = { TARJETA: "", CONSUMO: "0.00", PROPINA: "0.00" }
+  const dataInitialTarjeta = { TARJETA: "", CONSUMO: "0.00", PROPINA: "0.00", MONEDA: "SOLES" }
   
   const [, setMonto] = useState();
   const [tipoPago, setTipoPago] = useState(1);

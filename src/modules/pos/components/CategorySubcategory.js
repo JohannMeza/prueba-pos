@@ -223,10 +223,6 @@ export default function CategorySubcategory({ productos, setProductos, guardarPr
                   key={index}
                   onClick={() => {
                     setIdProducto(el.ID_PRODUCTO)
-                    setProductos([
-                      ...productos,
-                      el
-                    ])
                     guardarProducto(el)
                   }}
                   >
@@ -319,10 +315,6 @@ const ModalSearchProduct = ({ openModal, setOpenModal, config, productos, setPro
     if (!dataElementSelect) return;
     const { select, type } = config;
     if (type === "producto") {
-      setProductos([
-        ...productos,
-        dataElementSelect
-      ])
       guardarProducto(dataElementSelect)
     }
 

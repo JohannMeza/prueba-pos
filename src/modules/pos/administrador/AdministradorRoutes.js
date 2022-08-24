@@ -1,12 +1,18 @@
 import React from 'react'
 import { Route, Switch } from 'react-router-dom'
 import AdministradorAdminPage from './admin/AdministradorAdminPage';
+import ComprobantesPage from './admin/ComprobantesPage';
+import DocumentosPage from './admin/DocumentosPage';
+import NotaCreditoPage from './admin/NotaCreditoPage';
 
 
 const AdministradorRoutes = () => {
     return (
         <Switch>
-            <Route exact path="/pos/delivery/delivery-admin" component={AdministradorAdminPage} />
+            {/* <Route exact path="/pos/delivery/delivery-admin" component={AdministradorAdminPage} /> */}
+            <Route path="/pos/administrador/documentos" component={DocumentosPage} />
+            <Route path="/pos/administrador/emision_nota_credito" component={NotaCreditoPage} />
+            <Route path="/pos/administrador/comprobantes" component={ComprobantesPage} />
         </Switch>
     )
 }

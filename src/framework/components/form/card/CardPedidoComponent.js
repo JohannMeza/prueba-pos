@@ -15,14 +15,15 @@ import { ICON } from '../../../../framework/components/form/icons/Icons';
 import Chip from '@mui/material/Chip';
 import { ComponentsUtil } from "../../../../util/ComponentsUtil";
 import Controls from '../../Controls';
+import useAdminContext from '../../../../hooks/useAdminContext';
 
-const CardPedidoComponent = memo(({idx,row}) => {
+const CardPedidoComponent = memo(({idx,row, pedidosSeleccionados = []}) => {
   const theme = useTheme();
+  const { isAdmin, optionsAdmin } = useAdminContext();
 
   return (
     <Card key={`${row?.ID_PEDIDO}_${idx}`} sx={{display: "flex", flexDirection: "column", borderRadius: '0.9rem'}} elevation={6}> 
       <Grid container spacing={2} sx={{paddingBottom: 0, paddingTop: 0}}>
-        
         <Grid item xs={1} sm={1} md={1} lg={1} xl={1} xxl={1} alignSelf="center" textAlign="center"
         sx={{paddingTop:6,paddingBottom:4,marginBottom:'-2rem'}}
         className={(
@@ -115,20 +116,19 @@ const CardPedidoComponent = memo(({idx,row}) => {
                 </Stack>
               </Grid>
 
-              <Grid item sx={1}>
-                <Controls.CheckComponent />
-              </Grid>
+              {
+                (optionsAdmin.UNIR_CUENTA || optionsAdmin.SEPERACION_CUENTA || optionsAdmin.TRANSFERIR_PRODUCTOS) && 
+                <Grid item xs={1} alignItems="center">
+                  <Controls.CheckComponent checked={(pedidosSeleccionados.find(el => el.ID_PEDIDO === row.ID_PEDIDO ) ? true : false )} />
+                </Grid>
+              }
             </Grid>
 
           </Grid>
         </Grid>
-
-
       </Grid>
     </Card>
-
   );
-
 });
 
 

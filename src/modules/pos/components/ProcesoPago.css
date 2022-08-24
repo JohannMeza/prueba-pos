@@ -60,6 +60,11 @@
     grid-row: 1 / 2 span;
   }
 
+  .teclado_numeros {
+    grid-row: 1 / -1;
+
+  }
+
   .teclado__numeros > div {
     width: 100%;
     height: 80px;
