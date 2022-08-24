@@ -907,7 +907,7 @@ export const TomaPedidoPage = memo(() => {
 
       setDataLocalContext({
         ...dataLocalContext,
-        PEDIDOS_SELECT: arrPedidosContext
+        PEDIDOS_SELECT: JSON.parse(JSON.stringify(arrPedidosContext))
       })
 
       precioPedido.TOTAL = calcularCantidadSeparacion(productosPedido)
@@ -925,18 +925,19 @@ export const TomaPedidoPage = memo(() => {
       })
 
       // Guardamos los productos al context
-      let arrPedidosContext = dataLocalContext.PEDIDOS_SELECT;
-      arrPedidosContext.forEach(pedido => {
+      let arrPedidosContext = dataLocalContext.PEDIDOS_SELECT.map(pedido => {
         if (parseInt(pedido.ID_PEDIDO) === pedidoVisible.ID_PEDIDO) {
           pedido = pedidoVisible
           pedido.PRODUCTOS = arrProductos
           pedido.TOTAL = calcularCantidadSeparacion(arrProductos)
         }
+
+        return pedido
       })
 
       setDataLocalContext({
         ...dataLocalContext,
-        PEDIDOS_SELECT: arrPedidosContext
+        PEDIDOS_SELECT: JSON.parse(JSON.stringify(arrPedidosContext))
       })
 
       precioPedido.TOTAL = calcularCantidadSeparacion(productoQuitar)
@@ -3087,7 +3088,8 @@ const ListasCuentasDesplazables = ({
   const {dataLocalContext} = useAdminContext();
   const [cuentasSeleccionadas, setCuentasSeleccionadas] = useState(dataLocalContext?.PEDIDOS_SELECT || []);
   const [numeroPedidoVisible, setNumeroPedidoVisible] = useState(0)
-  
+  const [openModal, setOpenModal] = useState(false)
+
   //  CARD DE PRODUCTOS - DESCARGA DIRECTA || COMBO
   const ProductoDescargaDirecta = ({ el, index }) => {
     return (
@@ -3221,12 +3223,22 @@ const ListasCuentasDesplazables = ({
   }
 
   const movePedidos = (value) => {
+    console.log(JSON.parse(dataLocalContext.PEDIDOS_SELECT[0]?.PRODUCTOS))
     setNumeroPedidoVisible(numeroPedidoVisible + value)
   }
 
   const btnCancelarProductos = () => {
     setIsSeparacionCuentas(true)
     handleCloseSepararProductos()
+  }
+
+  const handleConfirmar = () => {
+    let cuentasVacias = cuentasSeleccionadas.filter(cuenta => JSON.parse(cuenta.PRODUCTOS || '[]').length === 0)
+    if (cuentasVacias.length === 0) {
+      separarCuentas()
+    } else {
+      setOpenModal(true)
+    }
   }
 
   useEffect(() => {
@@ -3238,6 +3250,13 @@ const ListasCuentasDesplazables = ({
     if (numeroPedidoVisible >= dataLocalContext.PEDIDOS_SELECT.length) return setNumeroPedidoVisible(dataLocalContext.PEDIDOS_SELECT.length)
     setPedidoVisible(cuentasSeleccionadas[numeroPedidoVisible])
   }, [numeroPedidoVisible])
+
+  useEffect(() => {
+    setCuentasSeleccionadas(JSON.parse(JSON.stringify(dataLocalContext.PEDIDOS_SELECT)))
+  }, [dataLocalContext])
+
+  useEffect(() => {
+  }, [cuentasSeleccionadas])
 
   return (
     <Grid item xs={6} sx={{ height: "80vh" }}>
@@ -3360,11 +3379,20 @@ const ListasCuentasDesplazables = ({
             <Controls.ButtonComponent
               title="CONFIRMAR"
               className={"button-principal"}
-              onClick={() => separarCuentas()}
+              onClick={() => handleConfirmar()}
             />
           </Stack>
         </React.Fragment>
       </Paper>
+
+      {openModal && 
+      <ModalDeleteCuentasVacias
+        openModal={openModal}
+        setOpenModal={setOpenModal}
+        cuentasSeleccionadas={cuentasSeleccionadas}
+        separarCuentas={separarCuentas}
+        />
+      }
     </Grid>
   );
 };
@@ -3433,3 +3461,49 @@ const ModalEditClientes = ({
     </Controls.ModalComponent>
   );
 };
+
+const ModalDeleteCuentasVacias = ({openModal, setOpenModal, cuentasSeleccionadas, separarCuentas}) => {
+  const [cuentasVacias, setCuentasVacias] = useState(0) 
+
+  const eliminarCuentasVacias = () => {
+    setOpenModal(false)
+    separarCuentas()
+  }
+
+  useEffect(() => {
+    let arrCuentasVacias = cuentasSeleccionadas.filter(cuenta => JSON.parse(cuenta.PRODUCTOS || '[]').length === 0)
+    setCuentasVacias(arrCuentasVacias)
+  }, [])
+
+  return (
+    <Controls.ModalComponent
+    handleOpen={openModal}
+    handleClose={() => setOpenModal(false)}
+    maxWidth="xs"
+  >
+    <Grid container spacing={2} direction="row" justifyContent="center">
+      <h3 style={{ textAlign: "center" }}>Existen {cuentasVacias.length || 0} Cuentas vacías. ¿Deseas Eliminarlas?</h3>
+
+      <Grid item xs={12}>
+        <Stack
+          spacing={2}
+          direction="row"
+          justifyContent="center"
+          alignItems="center"
+        >
+          <Controls.ButtonComponent
+            title="CANCELAR"
+            className={"button-secondary"}
+            onClick={() => setOpenModal(false)}
+          />
+          <Controls.ButtonComponent
+            title="CONFIRMAR"
+            className={"button-principal"}
+            onClick={() => eliminarCuentasVacias()}
+          />
+        </Stack>
+      </Grid>
+    </Grid>    
+  </Controls.ModalComponent>
+  );
+}
