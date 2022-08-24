@@ -1,4 +1,4 @@
-import React, { useContext, useState, useRef } from 'react';
+import React, { useContext, useState, useRef, memo, useEffect } from 'react';
 import { Stack, Box, Typography, Grid } from '@mui/material'
 import { MessageUtil } from '../../../../util/MessageUtil';
 import { useHistory  } from 'react-router-dom';
@@ -9,28 +9,44 @@ import Controls from '../../../../framework/components/Controls';
 import { useFormTeclado } from '../../../../hooks/useFormTeclado';
 import { useFormValidation } from '../../../../hooks/useFormValidation';
 import TecladoAlfanumerico from '../../components/TecladoAlfanumerico';
+import ValidarBotonContext from "../context/ValidarBotonContext";
 
-export default function FooterComponent() {
+function FooterComponent () {
+  // const {validate} = useContext(ValidarBotonContext);
   const { push } = useHistory();
   const { setLoader } = useContext(Context);
   const [ openModal, setOpenModal ] = useState();
+
+  const {FLG_ESTADO_TURNO} = JSON.parse(window.sessionStorage.getItem('Estacion'));
   
   const nuevoPedido = () => {
-    setLoader(true)
-    LoadUtil.loadByQueryId({
-      url: EnvConstants.GET_FW_FORM_URL_SAVE_BASE(),
-      queryId: 350,
-      params: {
-        ID_PEDIDO: null,
-        ID_CANAL_VENTA: 2,
-      },
-      fnOk: (resp) => {
-        setLoader(false);
-        MessageUtil("success", "En hora buena!!", resp.message);
-        push(`/pos/caja/caja-nuevo-pedido/${resp.dataObject.ID_PEDIDO}`);
-      }
-    });  
+    if (FLG_ESTADO_TURNO) {
+      MessageUtil('success', 'caja abierta', '');
+      // setLoader(true)
+      // LoadUtil.loadByQueryId({
+      //   url: EnvConstants.GET_FW_FORM_URL_SAVE_BASE(),
+      //   queryId: 350,
+      //   params: {
+      //     ID_PEDIDO: null,
+      //     ID_CANAL_VENTA: 2,
+      //   },
+      //   fnOk: (resp) => {
+      //     setLoader(false);
+      //     MessageUtil("success", "En hora buena!!", resp.message);
+      //     push(`/pos/caja/caja-nuevo-pedido/${resp.dataObject.ID_PEDIDO}`);
+      //   }
+      // });  
+    } else {
+      MessageUtil('warning', 'Debes aperturar la caja', '');
+    }
   }
+
+  const cierreCaja = () => {
+    if (FLG_ESTADO_TURNO)
+      push(`/pos/caja/caja-cierre-caja`);
+    else 
+      return MessageUtil('warning', 'Debes aperturar la caja', '');
+  };
   
   return (
     <Stack
@@ -57,8 +73,7 @@ export default function FooterComponent() {
               textAlign: "center",
               alignItems: "center",
             }}
-            // onClick={() => push(`/pos/caja/caja-cierre-caja`)}
-            onClick={() => alert('Cierre de caja')}
+            onClick={cierreCaja}
           >
             <Typography sx={{ marginTop: "5px" }}> CIERRE DE CAJA </Typography>
           </Box>
@@ -232,3 +247,5 @@ const AccesoAdminModal = ({ openModal, setOpenModal }) => {
     </Controls.ModalComponent>
   )
 }
+
+export default memo(FooterComponent); 

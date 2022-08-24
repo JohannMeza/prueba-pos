@@ -1,4 +1,4 @@
-import React, { memo, useState } from "react";
+import React, { memo, useState, useContext } from "react";
 import { useHistory } from "react-router-dom";
 import {
   Stack,
@@ -18,14 +18,56 @@ import {
 } from "@mui/material";
 import IndexLayout from "../../../../framework/layout/dashboard-layout/IndexLayout";
 import { MessageUtil } from "../../../../util/MessageUtil";
-import ResumenTurno from "../../components/ResumenTurno";
+import ResumenTurno from "../components/ResumenTurno";
+import { Context } from "../../../../framework/layout/ContainerLayout";
+import { LoadUtil } from "../../../../framework/util/LoadUtil";
+import { EnvConstants } from "../../../../EnvConstants";
 import { ICON } from "../../../../framework/components/form/icons/Icons";
 import Controls from "../../../../framework/components/Controls";
-import FooterComponent from '../admin/FooterComponent';
+import FooterComponent from "../admin/FooterComponent";
+import TecladoNumerico from "../components/TecladoNumerico";
+import { useEffect } from "react";
 
-export const CierreCajaPage = memo(() => {
+export const CierreCajaPage = () => {
+  const { setLoader } = useContext(Context);
   const [groupComponent, setGroupComponent] = useState();
-  const [tipoPago, setTipoPago] = useState(null);
+  const [tipoPago, setTipoPago] = useState(1);
+  const [openModalTeclado, setOpenModalTeclado] = useState(false);
+  const [nameInputNumeric, setNameInputNumeric] = useState("");
+  const [data, setData] = useState({
+    MONTO_APERTURA_1: "0.000",
+    MONTO_APERTURA_2: "0.000",
+    MONTO_EFECTIVO_1: "0.000",
+    MONTO_EFECTIVO_2: "0.000",
+    MONTO_TARJETA_1: "0.000",
+    MONTO_TARJETA_2: "0.000",
+    MONTO_DEPOSITO_1: "0.000",
+    MONTO_DEPOSITO_2: "0.000",
+    MONTO_PUNTOS_1: "0.000",
+    MONTO_PUNTOS_2: "0.000",
+    MONTO_OTROS_1: "0.000",
+    MONTO_OTROS_2: "0.000",
+    TOTAL_1: "0.000",
+    TOTAL_2: "0.000",
+  });
+  const [montos, setMontos] = useState({
+    MONTO_VISA_1: "0.00",
+    MONTO_VISA_2: "0.00",
+    MONTO_VISA_1_PROPINA: "0.00",
+    MONTO_VISA_2_PROPINA: "0.00",
+    MONTO_MASTERCARD_1: "0.00",
+    MONTO_MASTERCARD_2: "0.00",
+    MONTO_MASTERCARD_1_PROPINA: "0.00",
+    MONTO_MASTERCARD_2_PROPINA: "0.00",
+    MONTO_AMERICAN_EXPRESS_1: "0.00",
+    MONTO_AMERICAN_EXPRESS_2: "0.00",
+    MONTO_AMERICAN_EXPRESS_1_PROPINA: "0.00",
+    MONTO_AMERICAN_EXPRESS_2_PROPINA: "0.00",
+    MONTO_DINERS_CLUB_1: "0.00",
+    MONTO_DINERS_CLUB_2: "0.00",
+    MONTO_DINERS_CLUB_1_PROPINA: "0.00",
+    MONTO_DINERS_CLUB_2_PROPINA: "0.00",
+  });
 
   const styleButtonTeclado = {
     width: "100%",
@@ -41,12 +83,89 @@ export const CierreCajaPage = memo(() => {
     },
   };
 
+  const addTotal = () => {
+    let total1 = 0;
+    let total2 = 0;
+    Object.entries(data).forEach(([key, value]) => {
+      if (/1/.test(key)) if (/[^TOTAL_1]/.test(key)) total1 += Number(value);
+      if (/2/.test(key)) if (/[^TOTAL_2]/.test(key)) total2 += Number(value);
+    });
+
+    console.log("total 1: " + total1);
+    console.log("total 2: " + total2);
+    return {
+      total1,
+      total2,
+    };
+  };
+
+  const handleImputChange = ({ target }) => {
+    let { name } = target;
+    console.log(name);
+    setNameInputNumeric(name);
+    setOpenModalTeclado(true);
+  };
+
+  const searchTurno = (ID_TURNO) => {
+    setLoader(true);
+    LoadUtil.loadByQueryId({
+      url: EnvConstants.GET_FW_FORM_URL_LIST_BASE(),
+      queryId: 391,
+      params: { ID_TURNO },
+      fnOk: ({ dataList }) => {
+        console.log(dataList);
+        setData({
+          ...data,
+          MONTO_APERTURA_1: dataList[0].MONTO_APERTURA_1,
+          MONTO_APERTURA_2: dataList[0].MONTO_APERTURA_2,
+          TOTAL_1: dataList[0].MONTO_APERTURA_1,
+          TOTAL_2: dataList[0].MONTO_APERTURA_2,
+        });
+        setLoader(false);
+      },
+    });
+  };
+
+  const guardarTarjetaVentas = () => {
+    let totalMonto1 = 0;
+    let totalMonto2 = 0;
+
+    Object.entries(montos).forEach(([key, value]) => {
+      if (/1/.test(key)) totalMonto1 += Number(value);
+
+      if (/2/.test(key)) totalMonto2 += Number(value);
+    });
+
+    console.log("monto 1: " + totalMonto1);
+    console.log("monto 2: " + totalMonto2);
+    setData({
+      ...data,
+      MONTO_TARJETA_1: totalMonto1,
+      MONTO_TARJETA_2: totalMonto2,
+    });
+  };
+
+  const nameImput = (name) => {
+    return tipoPago === 1 ? name : name + "_PROPINA";
+  };
+
+  useEffect(() => {
+    // addTotal();
+  }, [openModalTeclado]);
+
+  useEffect(() => {
+    let estacion = JSON.parse(window.sessionStorage.getItem("Estacion"));
+    searchTurno(estacion?.ID_TURNO);
+  }, []);
+
   return (
     <IndexLayout footerBar={<FooterComponent />}>
       <Grid container spacing={2}>
         <ResumenTurno
           groupComponent={groupComponent}
           setGroupComponent={setGroupComponent}
+          data={data}
+          setData={setData}
         />
         <Grid item xs={6} sx={{ height: "80vh" }}>
           <Stack
@@ -85,19 +204,21 @@ export const CierreCajaPage = memo(() => {
           </Stack>
 
           <br />
-
+          {/* EFECTIVO APERTURA */}
           {groupComponent === 1 && (
             <Container component="div">
               <Typography
                 variant="subtitle1"
                 sx={{ textTransform: "uppercase" }}
                 component="span"
+                onClick={addTotal}
               >
                 Efectivo apertura
               </Typography>
             </Container>
           )}
-          {groupComponent === 2 && (
+          {/* EFECTIVO VENTAS */}
+          {/* {groupComponent === 2 && (
             <Container component="div">
               <Typography
                 variant="subtitle1"
@@ -275,7 +396,8 @@ export const CierreCajaPage = memo(() => {
                 </Grid>
               </Grid>
             </Container>
-          )}
+          )} */}
+          {/* TARJETA VENTAS */}
           {groupComponent === 3 && (
             <Container component="div">
               <Typography
@@ -336,10 +458,26 @@ export const CierreCajaPage = memo(() => {
                         </Paper>
                       </TableCell>
                       <TableCell sx={{ padding: "8px" }}>
-                        <Controls.InputComponent />
+                        <Controls.InputComponent
+                          name={nameImput("MONTO_VISA_1")}
+                          onClick={handleImputChange}
+                          value={
+                            tipoPago === 1
+                              ? montos.MONTO_VISA_1
+                              : montos.MONTO_VISA_1_PROPINA
+                          }
+                        />
                       </TableCell>
                       <TableCell sx={{ padding: "8px" }}>
-                        <Controls.InputComponent />
+                        <Controls.InputComponent
+                          name={nameImput("MONTO_VISA_2")}
+                          onClick={handleImputChange}
+                          value={
+                            tipoPago === 1
+                              ? montos.MONTO_VISA_2
+                              : montos.MONTO_VISA_2_PROPINA
+                          }
+                        />
                       </TableCell>
                     </TableRow>
                     <TableRow>
@@ -349,10 +487,26 @@ export const CierreCajaPage = memo(() => {
                         </Paper>
                       </TableCell>
                       <TableCell sx={{ padding: "8px" }}>
-                        <Controls.InputComponent />
+                        <Controls.InputComponent
+                          name={nameImput("MONTO_MASTERCARD_1")}
+                          onClick={handleImputChange}
+                          value={
+                            tipoPago === 1
+                              ? montos.MONTO_MASTERCARD_1
+                              : montos.MONTO_MASTERCARD_1_PROPINA
+                          }
+                        />
                       </TableCell>
                       <TableCell sx={{ padding: "8px" }}>
-                        <Controls.InputComponent />
+                        <Controls.InputComponent
+                          name={nameImput("MONTO_MASTERCARD_2")}
+                          onClick={handleImputChange}
+                          value={
+                            tipoPago === 1
+                              ? montos.MONTO_MASTERCARD_2
+                              : montos.MONTO_MASTERCARD_2_PROPINA
+                          }
+                        />
                       </TableCell>
                     </TableRow>
                     <TableRow>
@@ -362,23 +516,55 @@ export const CierreCajaPage = memo(() => {
                         </Paper>
                       </TableCell>
                       <TableCell sx={{ padding: "8px" }}>
-                        <Controls.InputComponent />
+                        <Controls.InputComponent
+                          name={nameImput("MONTO_AMERICAN_EXPRESS_1")}
+                          onClick={handleImputChange}
+                          value={
+                            tipoPago === 1
+                              ? montos.MONTO_AMERICAN_EXPRESS_1
+                              : montos.MONTO_AMERICAN_EXPRESS_1_PROPINA
+                          }
+                        />
                       </TableCell>
                       <TableCell sx={{ padding: "8px" }}>
-                        <Controls.InputComponent />
+                        <Controls.InputComponent
+                          name={nameImput("MONTO_AMERICAN_EXPRESS_2")}
+                          onClick={handleImputChange}
+                          value={
+                            tipoPago === 1
+                              ? montos.MONTO_AMERICAN_EXPRESS_2
+                              : montos.MONTO_AMERICAN_EXPRESS_2_PROPINA
+                          }
+                        />
                       </TableCell>
                     </TableRow>
                     <TableRow>
                       <TableCell sx={{ padding: "5px" }}>
                         <Paper sx={{ textAlign: "center", padding: "8px" }}>
-                          DINERS CULB
+                          DINERS CLUB
                         </Paper>
                       </TableCell>
                       <TableCell sx={{ padding: "8px" }}>
-                        <Controls.InputComponent />
+                        <Controls.InputComponent
+                          name={nameImput("MONTO_DINERS_CLUB_1")}
+                          onClick={handleImputChange}
+                          value={
+                            tipoPago === 1
+                              ? montos.MONTO_DINERS_CLUB_1
+                              : montos.MONTO_DINERS_CLUB_1_PROPINA
+                          }
+                        />
                       </TableCell>
                       <TableCell sx={{ padding: "8px" }}>
-                        <Controls.InputComponent />
+                        <Controls.InputComponent
+                          name={nameImput("MONTO_DINERS_CLUB_2")}
+                          onClick={handleImputChange}
+                          value={
+                            tipoPago === 1
+                              ? montos.MONTO_DINERS_CLUB_2
+                              : montos.MONTO_DINERS_CLUB_2_PROPINA
+                          }
+                        />
                       </TableCell>
                     </TableRow>
                   </TableBody>
@@ -398,7 +584,11 @@ export const CierreCajaPage = memo(() => {
                   </Stack>
                 </Button>
 
-                <Button variant="outlined" className="button-principal">
+                <Button
+                  variant="outlined"
+                  className="button-principal"
+                  onClick={guardarTarjetaVentas}
+                >
                   <Stack direction="column" spacing={0}>
                     <span>{ICON.CHECK}</span>
                     <span>Guardar</span>
@@ -407,6 +597,7 @@ export const CierreCajaPage = memo(() => {
               </Stack>
             </Container>
           )}
+          {/* DEPOSITOS */}
           {groupComponent === 4 && (
             <Container component="div">
               <Typography
@@ -538,6 +729,7 @@ export const CierreCajaPage = memo(() => {
               </Stack>
             </Container>
           )}
+          {/* PUNTOS VIDA */}
           {groupComponent === 5 && (
             <Container component="div">
               <Typography
@@ -549,6 +741,7 @@ export const CierreCajaPage = memo(() => {
               </Typography>
             </Container>
           )}
+          {/* OTROS */}
           {groupComponent === 6 && (
             <Container component="div">
               <Typography
@@ -573,6 +766,17 @@ export const CierreCajaPage = memo(() => {
           )}
         </Grid>
       </Grid>
+      {openModalTeclado && (
+        <TecladoNumerico
+          openModalTecladoNumerico={openModalTeclado}
+          setOpenModalTecladoNumerico={setOpenModalTeclado}
+          type={"decimal"}
+          formNumeric={montos}
+          setFormNumeric={setMontos}
+          nameInputNumeric={nameInputNumeric}
+          setNameInputNumeric={setNameInputNumeric}
+        />
+      )}
     </IndexLayout>
   );
-});
+};

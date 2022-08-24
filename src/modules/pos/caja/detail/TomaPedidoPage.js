@@ -77,7 +77,7 @@ export const TomaPedidoPage = memo(() => {
           backgroundColor: "white",
           color: "#00011F",
         }}
-        onClick={toggleDrawer(false)}
+        onClick={toggleDrawer}
       >
         {" "}
         {ICON.BACK}{" "}
@@ -87,7 +87,7 @@ export const TomaPedidoPage = memo(() => {
       </Box>
     </Stack>
   );
-
+  // #### VALORES QUE CAMBIA POR MODULO ####
 
 
   const agregarModificadores = (productosAñadidos = productos) => {
@@ -107,8 +107,7 @@ export const TomaPedidoPage = memo(() => {
             product.COMBOS_ADD.forEach(producto_combo => {
               if (product.MODIFICADORES_ADD) {
                 producto_combo.MODIFICADORES = typeof producto_combo.MODIFICADORES === "string" ? JSON.parse(producto_combo.MODIFICADORES) : producto_combo.MODIFICADORES
-
-                producto_combo.MODIFICADORES.forEach(modificador => {
+                producto_combo.MODIFICADORES && producto_combo.MODIFICADORES.forEach(modificador => {
                   modificador.VARIANTES = typeof modificador.VARIANTES === "string" ? JSON.parse(modificador.VARIANTES) || [] : modificador.VARIANTES
 
                   producto_combo.MODIFICADORES_ADD.forEach(modificador_add => {
@@ -135,6 +134,19 @@ export const TomaPedidoPage = memo(() => {
     } catch (error) {
       console.log(error)
     }
+  }
+
+  const calcularPrecioVariantes = () => {
+    let suma = 0;
+    
+    productSelect.MODIFICADORES && productSelect.MODIFICADORES.forEach(modificador => {
+      modificador.VARIANTES && modificador.VARIANTES.forEach(variante => {
+        suma += variante.PRECIO
+      })
+    })
+    
+    console.log(suma)
+    return suma;
   }
 
   const getDataCabecera = () => {
@@ -185,6 +197,8 @@ export const TomaPedidoPage = memo(() => {
       },
       fnOk: (resp) => {
         getDataCabecera();
+        setIsGrupoSelect(false);
+        setProductSelect(null)
         setLoader(false);
         MessageUtil("success", "En hora buena!!", resp.message);
       },
@@ -218,18 +232,26 @@ export const TomaPedidoPage = memo(() => {
   };
 
   const guardarProducto = (product) => {
+    let suma_precios = 0;
+    product.ID_TIPO_PRODUCTO_VENTA === 4 && JSON.parse(product.COMBO_PRODUCTO).forEach(el => {
+      suma_precios += el.PRECIO;
+    })
+
     let saveProduct = {
       ID_PEDIDO: dataCabecera.ID_PEDIDO,
       ID_DETALLE: 0,
       ID_PRODUCTO: product.ID_PRODUCTO,
       NOMBRE: product.NOMBRE,
       CANTIDAD: product.CANT || 1,
-      PRECIO: product.PRECIO || 0,
+      PRECIO: product.ID_TIPO_PRODUCTO_VENTA === 4 ? suma_precios : product.PRECIO || 0,
+      SUB_TOTAL: product.ID_TIPO_PRODUCTO_VENTA === 4 ? suma_precios : product.PRECIO || 0,
+      TOTAL: product.ID_TIPO_PRODUCTO_VENTA === 4 ? suma_precios : product.PRECIO || 0,
       OBSERVACION: product.OBSERVACION || "",
       ID_TIPO_PRODUCTO: 1,
-      MODIFICADORES: product.MODIFICADORES,
+      MODIFICADORES: product.MODIFICADORES || [],
+      COMBO_PRODUCTO: product.COMBO_PRODUCTO && JSON.parse(product.COMBO_PRODUCTO)
     };
-    
+
     setLoader(true);
     LoadUtil.loadByQueryId({
       url: EnvConstants.GET_FW_FORM_URL_SAVE_BASE(),
@@ -253,7 +275,7 @@ export const TomaPedidoPage = memo(() => {
     let variantes = [];
     let modificadores = [];
     let SIN = [];
-    let subtotal = 0;
+    let subtotal_variante = 0;
     
     product.MODIFICADORES &&
       product.MODIFICADORES.forEach((modificador) => {
@@ -275,9 +297,9 @@ export const TomaPedidoPage = memo(() => {
       });    
 
     variantes.forEach(variante => { // calcular el subtotal
-      subtotal += (variante.PRECIO * variante.CANTIDAD)
+      subtotal_variante += (variante.PRECIO * variante.CANTIDAD)
     })
-
+console.log(subtotal_variante + product.PRECIO_BASE, (cantidad || parseInt(product.CANT) || 1))
     let updateProduct = {
       ID_PEDIDO: dataCabecera.ID_PEDIDO,
       ID_PEDIDO_PRODUCTO: product.ID_PEDIDO_PRODUCTO,
@@ -289,9 +311,10 @@ export const TomaPedidoPage = memo(() => {
       VARIANTES: variantes,
       CANTIDAD: cantidad || parseInt(product.CANT) || 1,
       OBSERVACION: product.OBSERVACION || "",
-      SUBTOTAL: subtotal + product.PRECIO_BASE,
-      TOTAL: (subtotal + product.PRECIO_BASE) * (cantidad || parseInt(product.CANT) || 1),
+      SUBTOTAL: subtotal_variante + product.PRECIO_BASE,
+      TOTAL: (subtotal_variante + product.PRECIO_BASE) * (cantidad || parseInt(product.CANT) || 1),
     };
+    console.log(updateProduct)
     setLoader(true);
     LoadUtil.loadByQueryId({
       url: EnvConstants.GET_FW_FORM_URL_SAVE_BASE(),
@@ -306,7 +329,7 @@ export const TomaPedidoPage = memo(() => {
       }
     });
   };
-
+  
   const actualizarCantProducto = (product, cantidad = 1) => {
     setLoader(true);
     LoadUtil.loadByQueryId({
@@ -519,20 +542,17 @@ export const TomaPedidoPage = memo(() => {
   };
   
   const guardarCombo = () => {
-    
-    let subtotal = 0;
-
     let productosCombo = [];
     // productos[productSelect.index].PRODUCTOS_COMBO = listProductsSelect
     productos[productSelect.index].TOTAL_COMBO = precioCombo.TOTAL_COMBO
     productos[productSelect.index].TOTAL_ORDEN = precioCombo.TOTAL_ORDEN
     productosCombo = JSON.parse(JSON.stringify(listProductsSelect))
-    
     productosCombo.forEach(combo => {
       let variantes = [];
+      let subtotal = 0;
       let modificadores = [];
       let SIN = [];
-      combo.MODIFICADORES && 
+      (combo.MODIFICADORES && combo.MODIFICADORES !== "Sin Modificadores") && 
       (typeof combo.MODIFICADORES === "string" 
       ? JSON.parse(combo.MODIFICADORES) : combo.MODIFICADORES)
       .forEach(modificador => {
@@ -548,17 +568,22 @@ export const TomaPedidoPage = memo(() => {
           variante.ID_MODIFICADOR = modificador.ID_MODIFICADOR;
           variante.ID_PRODUCTO_PADRE = productos[productSelect.index].ID_PRODUCTO;
           variante.PRODUCTOS_COMPOSION_VARIANTE = typeof variante.COMPOSICION_VARIANTE === "string" ? JSON.parse(variante.COMPOSICION_VARIANTE) : variante.COMPOSICION_VARIANTE || null;
+
+          subtotal += (variante.PRECIO * variante.CANTIDAD) // calcular el subtotal
           variante.ID_VARIANTE ? variantes.push(variante) : SIN.push(variante);
           // ACTUALIZAR PRECIOS POR COMBO
         })
       })
-      combo.INGREDIENTES = combo.INGREDIENTES ? JSON.parse(combo.INGREDIENTES) : [];
+      
+      // debugger;
+      combo.INGREDIENTES = combo.INGREDIENTES !== "Sin Ingredientes" ?  combo.INGREDIENTES !== "Sin configuracion venta" ? JSON.parse(combo.INGREDIENTES) : [] : [];
       combo.CANTIDAD = parseInt(combo.CANT) || 1
       combo.VARIANTES = variantes
       combo.MODIFICADORES = modificadores
       combo.PRECIO_BASE = combo.PRECIO_BASE || 0
-      combo.SUB_TOTAL = combo.SUB_TOTAL || 0
-      combo.TOTAL = combo.TOTAL || 0
+
+      combo.SUBTOTAL = subtotal + combo.PRECIO_BASE
+      combo.TOTAL = (subtotal + combo.PRECIO_BASE) * (parseInt(combo.CANTIDAD) || 1)
       combo.SIN = SIN
 
       delete combo.CANT;
@@ -575,9 +600,12 @@ export const TomaPedidoPage = memo(() => {
       delete el.MINIMO_PRODUCTOS;
       delete el.MODIFICABLE;
     })
-
     productos[productSelect.index].PRODUCTOS_COMBO = productosCombo
-    productos[productSelect.index].TOTAL = productos[productSelect.index].TOTAL_COMBO
+
+    let total_combo = productos[productSelect.index].TOTAL_COMBO
+
+    productos[productSelect.index].SUBTOTAL = productos[productSelect.index].SUB_TOTAL
+    productos[productSelect.index].TOTAL = total_combo
     productos[productSelect.index].OBSERVACION = productSelect.OBSERVACION || ""
     let updateProductCombo = productos[productSelect.index]
     console.log(updateProductCombo)
@@ -679,8 +707,9 @@ export const TomaPedidoPage = memo(() => {
 
   useEffect(() => {
     if (comboProductSelect && comboProductSelect.MODIFICADORES_ADD) {
+      
       let modificadoresGuardados = JSON.parse(JSON.stringify(comboProductSelect.MODIFICADORES_ADD));
-      comboProductSelect.MODIFICADORES.forEach(modificador_db => {
+      comboProductSelect.MODIFICADORES && comboProductSelect.MODIFICADORES.forEach(modificador_db => {
         modificadoresGuardados.forEach(modificador_save => {
           if (modificador_db.ID_MODIFICADOR === modificador_save.ID_MODIFICADOR) {
             let cantidadVariantes = {};
@@ -707,8 +736,10 @@ export const TomaPedidoPage = memo(() => {
       setTodosProductos(arrSoloProductos)
     }
 
+    setCantidadProductsCombo(listProductsSelect.length)
     setPrecioCombo({
       ...precioCombo,
+      TOTAL_COMBO: productSelect.TOTAL,
       TOTAL_ORDEN: precioPedido.TOTAL
     })
   }, [productSelect]);
@@ -1371,7 +1402,7 @@ const ComboModifiVariComponent = ({
       });
     });
 
-    
+    console.log(listProductsSelect[indice])
     listProductsSelect[indice].MODIFICADORES = JSON.parse(JSON.stringify(listModificadores || []));
     listProductsSelect[indice].OBSERVACION = comboProductSelect.OBSERVACION;
     listProductsSelect[indice].CANT = cantProduct;

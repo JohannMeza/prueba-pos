@@ -22,10 +22,8 @@ const CardPedidoComponent = memo(({idx,row, pedidosSeleccionados = []}) => {
   const { isAdmin, optionsAdmin } = useAdminContext();
 
   return (
-    <>
-    <Card key={`${row?.ID}_${idx}`} sx={{display: "flex", flexDirection: "column", borderRadius: '0.9rem'}} elevation={6}> 
-      <Grid container spacing={2} sx={{ padding:"0 auto 0" }}>
-        
+    <Card key={`${row?.ID_PEDIDO}_${idx}`} sx={{display: "flex", flexDirection: "column", borderRadius: '0.9rem'}} elevation={6}> 
+      <Grid container spacing={2} sx={{paddingBottom: 0, paddingTop: 0}}>
         <Grid item xs={1} sm={1} md={1} lg={1} xl={1} xxl={1} alignSelf="center" textAlign="center"
         sx={{paddingTop:6,paddingBottom:4,marginBottom:'-2rem'}}
         className={(
@@ -56,7 +54,7 @@ const CardPedidoComponent = memo(({idx,row, pedidosSeleccionados = []}) => {
           variant="subtitle2" 
           gutterBottom  
           component="div">
-            {row.ID_PEDIDO}
+            {(row.NRO_MESA || row.NRO_MESA === '') ? row.NRO_MESA : row.ID_PEDIDO}
             </Typography>          
         </Grid>
 
@@ -128,20 +126,9 @@ const CardPedidoComponent = memo(({idx,row, pedidosSeleccionados = []}) => {
 
           </Grid>
         </Grid>
-
-
       </Grid>
-    </Card> 
-    </>
-
-
-
-
-
-
-
+    </Card>
   );
-
 });
 
 

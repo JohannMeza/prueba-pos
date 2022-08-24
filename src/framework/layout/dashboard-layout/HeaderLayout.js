@@ -40,6 +40,7 @@ const HeaderLayout = ({open, setOpen, title, headerBar}) => {
     const [ anchorEl, setAnchorEl ] = React.useState(null);
     const [timer, setTimer] = React.useState({HORA: '',FECHA: ''});
     const [toggle, setToggle] = React.useState(true);
+    const [nombreEstacion, setNombreEstacion] = React.useState('');
 
     const handleClose = () => {
         setAnchorEl(null);
@@ -81,6 +82,11 @@ const HeaderLayout = ({open, setOpen, title, headerBar}) => {
         };
     }, [toggle]);
 
+    React.useEffect(() => {
+        let estacion = JSON.parse(window.sessionStorage.getItem('Estacion'));
+        setNombreEstacion(estacion?.NOMBRE_ESTACION);
+    }, []);
+
     return (
         <AppBar position="absolute" open={open}>             
             <Toolbar sx={{ pr: '24px', }} variant="dense">
@@ -109,7 +115,8 @@ const HeaderLayout = ({open, setOpen, title, headerBar}) => {
                         </Typography>
                         
                         <Typography variant="body2" color="inherit">
-                        PV12345
+                        {/* PV12345 */}
+                        {nombreEstacion}
                         </Typography>
                     </Stack>
 

@@ -1,0 +1,251 @@
+import React, { useState } from "react";
+import {
+  Button,
+  Grid,
+  Paper,
+  Stack,
+  Table,
+  TableBody,
+  TableCell,
+  TableContainer,
+  TableHead,
+  TableRow,
+  Typography,
+} from "@mui/material";
+import Controls from "../../../../framework/components/Controls";
+import { Box } from "@mui/system";
+import { ICON } from "../../../../framework/components/form/icons/Icons";
+import TecladoNumerico from "../components/TecladoNumerico";
+
+export default function ResumenTurno({ groupComponent, setGroupComponent, data, setData }) {
+  const [openModal, setOpenModal] = useState(null);
+  const [openModalTeclado, setOpenModalTeclado] = useState(false);
+  const [nameInputNumeric, setNameInputNumeric] = useState("");
+
+  const handleImputChange = ({target}) => {
+    let {name} = target;
+    setNameInputNumeric(name);
+    setOpenModalTeclado(true);
+  };
+
+  return (
+    <Grid item xs={6} sx={{ height: "80vh" }}>
+      <Paper
+        sx={{
+          height: "100%",
+        }}
+      >
+        <h2 className="css-font-blue" style={{ textAlign: "center" }}>
+          RESUMEN TURNO
+        </h2>
+
+        <TableContainer sx={{ padding: "0 15px" }}>
+          <Table>
+            <TableHead>
+              <TableRow>
+                <TableCell></TableCell>
+                <TableCell className="css-bg-celeste">SOLES</TableCell>
+                <TableCell className="css-bg-celeste">DÓLARES</TableCell>
+              </TableRow>
+            </TableHead>
+            <TableBody>
+              <TableRow>
+                <TableCell sx={{ padding: "5px" }}>
+                  <Paper 
+                    sx={{ textAlign: "center", padding: "8px" }} 
+                    className={groupComponent === 1 ? "button-blue" : ""}
+                    onClick={() => setGroupComponent(1)}
+                  >
+                    Efectivo Apertura
+                  </Paper>
+                </TableCell>
+                <TableCell sx={{ padding: "8px" }}>
+                  <Controls.InputComponent name="MONTO_APERTURA_1" value={data.MONTO_APERTURA_1}/>
+                </TableCell>
+                <TableCell sx={{ padding: "8px" }}>
+                  <Controls.InputComponent name="MONTO_APERTURA_2" value={data.MONTO_APERTURA_2}/>
+                </TableCell>
+              </TableRow>
+              <TableRow>
+                <TableCell sx={{ padding: "5px" }}>
+                  <Paper 
+                  sx={{ textAlign: "center", padding: "8px" }}
+                  className={groupComponent === 2 ? "button-blue" : ""}
+                  onClick={() => setGroupComponent(2)}
+                  >
+                    EFECTIVO VENTAS
+                  </Paper>
+                </TableCell>
+                <TableCell sx={{ padding: "8px" }}>
+                  <Controls.InputComponent name="MONTO_EFECTIVO_1" onClick={handleImputChange} value={data.MONTO_EFECTIVO_1}/>
+                </TableCell>
+                <TableCell sx={{ padding: "8px" }}>
+                  <Controls.InputComponent name="MONTO_EFECTIVO_2" onClick={handleImputChange} value={data.MONTO_EFECTIVO_2}/>
+                </TableCell>
+              </TableRow>
+              <TableRow>
+                <TableCell sx={{ padding: "5px" }}>
+                  <Paper 
+                  sx={{ textAlign: "center", padding: "8px" }}
+                  className={groupComponent === 3 ? "button-blue" : ""}
+                  onClick={() => setGroupComponent(3)}
+                  >
+                    TARJETA VENTAS
+                  </Paper>
+                </TableCell>
+                <TableCell sx={{ padding: "8px" }}>
+                  <Controls.InputComponent name="MONTO_TARJETA_1" value={data.MONTO_TARJETA_1}/>
+                </TableCell>
+                <TableCell sx={{ padding: "8px" }}>
+                  <Controls.InputComponent name="MONTO_TARJETA_2" value={data.MONTO_TARJETA_2}/>
+                </TableCell>
+              </TableRow>
+              <TableRow>
+                <TableCell sx={{ padding: "5px" }}>
+                  <Paper 
+                  sx={{ textAlign: "center", padding: "8px" }}
+                  className={groupComponent === 4 ? "button-blue" : ""}
+                  onClick={() => setGroupComponent(4)}
+                  >
+                    DEPÓSITOS
+                  </Paper>
+                </TableCell>
+                <TableCell sx={{ padding: "8px" }}>
+                  <Controls.InputComponent name="MONTO_DEPOSITO_1" value={data.MONTO_DEPOSITO_1}/>
+                </TableCell>
+                <TableCell sx={{ padding: "8px" }}>
+                  <Controls.InputComponent name="MONTO_DEPOSITO_2" value={data.MONTO_DEPOSITO_2}/>
+                </TableCell>
+              </TableRow>
+              <TableRow>
+                <TableCell sx={{ padding: "5px" }}>
+                  <Paper 
+                  sx={{ textAlign: "center", padding: "8px" }}
+                  className={groupComponent === 5 ? "button-blue" : ""}
+                  onClick={() => setGroupComponent(5)}
+                  >
+                    PUNTOS VIDA
+                  </Paper>
+                </TableCell>
+                <TableCell sx={{ padding: "8px" }}>
+                  <Controls.InputComponent name="MONTO_PUNTOS_1" value={data.MONTO_PUNTOS_1}/>
+                </TableCell>
+                <TableCell sx={{ padding: "8px" }}>
+                  <Controls.InputComponent name="MONTO_PUNTOS_2" value={data.MONTO_PUNTOS_2}/>
+                </TableCell>
+              </TableRow>
+              <TableRow>
+                <TableCell sx={{ padding: "5px" }}>
+                  <Paper 
+                  sx={{ textAlign: "center", padding: "8px" }}
+                  className={groupComponent === 6 ? "button-blue" : ""}
+                  onClick={() => setGroupComponent(6)}
+                  >
+                    OTROS
+                  </Paper>
+                </TableCell>
+                <TableCell sx={{ padding: "8px" }}>
+                  <Controls.InputComponent name="MONTO_OTROS_1" value={data.MONTO_OTROS_1}/>
+                </TableCell>
+                <TableCell sx={{ padding: "8px" }}>
+                  <Controls.InputComponent name="MONTO_OTROS_2" value={data.MONTO_OTROS_2}/>
+                </TableCell>
+              </TableRow>
+              <TableRow>
+                <TableCell sx={{ padding: "5px" }}>
+                  <Paper 
+                  sx={{ textAlign: "center", padding: "8px" }}
+                  className={groupComponent === 7 ? "button-blue" : ""}
+                  onClick={() => setGroupComponent(7)}
+                  >
+                    MONTO FINAL EN CAJA
+                  </Paper>
+                </TableCell>
+                <TableCell sx={{ padding: "8px" }}>
+                  <Controls.InputComponent name="TOTAL_1" value={data.TOTAL_1}/>
+                </TableCell>
+                <TableCell sx={{ padding: "8px" }}>
+                  <Controls.InputComponent name="TOTAL_2" value={data.TOTAL_2}/>
+                </TableCell>
+              </TableRow>
+            </TableBody>
+          </Table>
+        </TableContainer>
+        
+        <br />
+
+        <Grid item xs={12}>
+          <Stack
+            spacing={2}
+            direction="row"
+            justifyContent="center"
+            alignItems="center"
+          >
+            <Controls.ButtonComponent
+              title="VOLVER"
+              className={"button-secondary"}
+            />
+            <Controls.ButtonComponent
+              title="CONFIRMAR"
+              className={"button-principal"}
+              onClick={() => setOpenModal(true)}
+            />
+          </Stack>
+        </Grid>
+
+        {openModal && (
+          <ModalEmisionCredito
+            openModal={openModal}
+            setOpenModal={setOpenModal}
+          />
+        )}
+        {openModalTeclado && (
+        <TecladoNumerico
+          openModalTecladoNumerico={openModalTeclado}
+          setOpenModalTecladoNumerico={setOpenModalTeclado}
+          type={"decimal"}
+          formNumeric={data}
+          setFormNumeric={setData}
+          nameInputNumeric={nameInputNumeric}
+          setNameInputNumeric={setNameInputNumeric}
+        />
+      )}
+      </Paper>
+    </Grid>
+  );
+}
+
+const ModalEmisionCredito = ({ openModal, setOpenModal }) => {
+  return (
+    <Controls.ModalComponent
+      handleOpen={openModal}
+      handleClose={() => setOpenModal(false)}
+      maxWidth="xs"
+    >
+      <Grid container spacing={2} direction="column">
+        <Grid item xs={12}>
+          <Box sx={{ width: "380px" }}>
+            <h3 style={{ textAlign: "center" }} className="css-font-blue">
+              Cierre de Turno exitoso
+            </h3>
+
+            <br />
+
+            <Stack
+              spacing={2}
+              direction="row"
+              justifyContent="center"
+              alignItems="center"
+            >
+              <Controls.ButtonComponent
+                title="CONFIRMAR"
+                className={"button-principal"}
+                onClick={() => setOpenModal(false)}
+              />
+            </Stack>
+          </Box>
+        </Grid>
+      </Grid>
+    </Controls.ModalComponent>
+  );
+};

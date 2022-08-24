@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useContext } from 'react';
 import { SecurityUtil } from '../../util/SecurityUtil';
 import Avatar from '@material-ui/core/Avatar';
 import Button from '@material-ui/core/Button';
@@ -12,6 +12,9 @@ import { MessageUtil } from '../../util/MessageUtil';
 import  {useForm}  from './../../hooks/useForm';
 import Controls from './../../framework/components/Controls';
 import ImageListItem from '@material-ui/core/ImageListItem';
+import { LoadUtil } from '../../framework/util/LoadUtilCaja';
+import { EnvConstants } from '../../EnvConstants';
+import EstacionContext from '../../context/EstacionContext';
 
 const useStyles = makeStyles((theme) => ({
   paper: {
@@ -49,7 +52,7 @@ const useStyles = makeStyles((theme) => ({
 
 const LoginPage = (props) => {
   const classes = useStyles();
-
+  const {setEstacion} = useContext(EstacionContext);
   const [ loader, setLoader ] = React.useState(false);
   const [ loginForm, handleInputChange ] = useForm( {username: '', password: ''} );
   
@@ -73,6 +76,32 @@ const LoginPage = (props) => {
       return MessageUtil('warning','Ingrese Usuario y Contraseña','');
 		}
 }
+
+const obtenerIp = async () => {
+  const res = await fetch('http://localhost:4000/');
+  let ipFetch = await res.json();
+  let ipLocal = ipFetch["Wi-Fi"][0];
+  searchEstacion(ipLocal);
+};
+
+const searchEstacion = (IP) => {
+  LoadUtil.loadByQueryId({
+    url: EnvConstants.GET_FW_FORM_URL_LIST_BASE(),
+    queryId: 388,
+    params: {IP},
+    fnOk: (resp) => {     
+      console.log(resp);      
+      // setEstacion(resp.dataList[0]);
+      let estacionPorIP = resp?.dataList[0];   
+      window.sessionStorage.setItem('Estacion', JSON.stringify(estacionPorIP));
+      window.sessionStorage.setItem("aperturaCaja", JSON.stringify(false));
+    }
+  });
+};
+
+  useEffect(() => {
+    obtenerIp();
+  }, []);
 
   return (
     <Container component="main" maxWidth="xs" className={classes.fondo}>

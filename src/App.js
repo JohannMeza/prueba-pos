@@ -5,6 +5,7 @@ import { Provider } from 'react-redux';
 import { store } from './store/store';
 import { AppRouter } from './routers/AppRouter';
 import AdminContextProvider from "./framework/context/AdminContext"
+import { EstacionProvider } from './context/EstacionContext';
 
 
 const App = () => {
@@ -14,7 +15,9 @@ const App = () => {
     <AdminContextProvider>
       <Provider store={ store }>
         <BrowserRouter>
-          <AppRouter/>
+          <EstacionProvider>
+            <AppRouter/>
+          </EstacionProvider>
         </BrowserRouter>
       </Provider>
     </AdminContextProvider>
