@@ -77,6 +77,13 @@ const LoginPage = (props) => {
 		}
 }
 
+const obtenerIp = async () => {
+  const res = await fetch('http://localhost:4000/');
+  let ipFetch = await res.json();
+  let ipLocal = ipFetch["Wi-Fi"][0];
+  searchEstacion(ipLocal);
+};
+
 const searchEstacion = (IP) => {
   LoadUtil.loadByQueryId({
     url: EnvConstants.GET_FW_FORM_URL_LIST_BASE(),
@@ -93,7 +100,7 @@ const searchEstacion = (IP) => {
 };
 
   useEffect(() => {
-    searchEstacion('192.168.52.36')
+    obtenerIp();
   }, []);
 
   return (

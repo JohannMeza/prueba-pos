@@ -17,7 +17,7 @@ function FooterComponent () {
   const { setLoader } = useContext(Context);
   const [ openModal, setOpenModal ] = useState();
 
-  const {ID_TURNO, FLG_ESTADO_TURNO, ID_ESTACION} = JSON.parse(window.sessionStorage.getItem('Estacion'));
+  const {FLG_ESTADO_TURNO} = JSON.parse(window.sessionStorage.getItem('Estacion'));
   
   const nuevoPedido = () => {
     if (FLG_ESTADO_TURNO) {
