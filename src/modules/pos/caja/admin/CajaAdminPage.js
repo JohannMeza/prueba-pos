@@ -9,6 +9,7 @@ import {
   Typography,
 } from "@mui/material";
 import { useHistory } from "react-router";
+import { MessageUtil } from '../../../../util/MessageUtil';
 import Controls from "../../../../framework/components/Controls";
 import IndexLayout from "../../../../framework/layout/dashboard-layout/IndexLayout";
 import TecladoNumerico from "../components/TecladoNumerico";
@@ -67,9 +68,10 @@ export const CajaAdminPage = () => {
         FLG_ESTADO: data.FLG_ESTADO,
       },
       fnOk: ({dataObject}) => {
-        let updateSeason = {...estacion, ID_TURNO: dataObject?.ID_TURNO}
+        let updateSeason = {...estacion, ID_TURNO: dataObject?.ID_TURNO, FLG_ESTADO_TURNO: dataObject?.FLG_ESTADO_TURNO}
         window.sessionStorage.setItem("Estacion", JSON.stringify(updateSeason))
         console.log(updateSeason);
+        MessageUtil('success', 'Caja aperturada', '');
       },
     });
   };
@@ -80,7 +82,6 @@ export const CajaAdminPage = () => {
   };
 
   const continuar = () => {
-    window.sessionStorage.setItem("validarBoton", JSON.stringify(true));
     push("/pos/caja/caja-pedido");
   };
 
@@ -97,14 +98,14 @@ export const CajaAdminPage = () => {
           PRECIO_VENTA: tipoCambio?.VALOR_VENTA,
           PRECIO_COMPRA: tipoCambio?.VALOR_COMPRA,
         });
-        setLoader(false);
       },
     });
+    setLoader(false);
   };
 
   useEffect(() => {
     loadTipoCAmbio();
-    window.sessionStorage.setItem("validarBoton", JSON.stringify(false));
+    // window.sessionStorage.setItem("validarBoton", JSON.stringify(false));
   }, []);
 
   return (

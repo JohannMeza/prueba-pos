@@ -87,6 +87,7 @@ const searchEstacion = (IP) => {
       // setEstacion(resp.dataList[0]);
       let estacionPorIP = resp?.dataList[0];   
       window.sessionStorage.setItem('Estacion', JSON.stringify(estacionPorIP));
+      window.sessionStorage.setItem("aperturaCaja", JSON.stringify(false));
     }
   });
 };
