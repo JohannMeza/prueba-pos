@@ -117,7 +117,9 @@ export const ProgramarPedidoPage = memo(() => {
     });
   };
 
-  const deleteProducto = (product) => {
+  const deleteProducto = (event, product) => {
+    event.stopPropagation()
+
     setLoader(true);
     LoadUtil.loadByQueryId({
       url: EnvConstants.GET_FW_FORM_URL_SAVE_BASE(),
@@ -127,7 +129,7 @@ export const ProgramarPedidoPage = memo(() => {
         ID_PEDIDO_PRODUCTO: product.ID_PEDIDO_PRODUCTO,
       },
       fnOk: (resp) => {
-        getProductos();
+        getDataCabecera();
         setLoader(false);
         MessageUtil("success", "En hora buena!!", resp.message);
       },
@@ -215,6 +217,24 @@ export const ProgramarPedidoPage = memo(() => {
         getProductos();
         agregarModificadores()
         setProductSelect(null);
+        setLoader(false);
+        MessageUtil("success", "En hora buena!!", resp.message);
+      },
+    });
+  };
+
+  const actualizarCantProducto = (product, cantidad = 1) => {
+    setLoader(true);
+    LoadUtil.loadByQueryId({
+      url: EnvConstants.GET_FW_FORM_URL_SAVE_BASE(),
+      queryId: 382,
+      params: {
+        CANTIDAD: cantidad,
+        ID_PEDIDO: product.ID_PEDIDO,
+        ID_PEDIDO_PRODUCTO: product.ID_PEDIDO_PRODUCTO,
+      },
+      fnOk: (resp) => {
+        getDataCabecera();
         setLoader(false);
         MessageUtil("success", "En hora buena!!", resp.message);
       },
@@ -370,6 +390,7 @@ export const ProgramarPedidoPage = memo(() => {
           pagarPedido={pagarPedido}
           desagruparProductos={desagruparProductos}
           actualizarPedido={actualizarPedido}
+          actualizarCantProducto={actualizarCantProducto}
         />
         <FechaEntregaPedido dataCabecera={dataCabecera} toggleDrawer={toggleDrawer} />
       </Grid>

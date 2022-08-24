@@ -1,22 +1,26 @@
-import React, { useContext, useRef, useState } from 'react';
-import { Stack, Box, Typography, Grid } from '@mui/material'
-import { MessageUtil } from '../../../../util/MessageUtil';
-import { useHistory  } from 'react-router-dom';
-import { LoadUtil } from '../../../../framework/util/LoadUtil';
-import { EnvConstants } from '../../../../EnvConstants';
+import React, { useContext, useRef, useState } from "react";
+import { Stack, Box, Typography, Grid } from "@mui/material";
+import { MessageUtil } from "../../../../util/MessageUtil";
+import { useHistory, useParams } from "react-router-dom";
+import { LoadUtil } from "../../../../framework/util/LoadUtil";
+import { EnvConstants } from "../../../../EnvConstants";
 import { Context } from "../../../../framework/layout/ContainerLayout";
-import Controls from '../../../../framework/components/Controls';
-import { useFormTeclado } from '../../../../hooks/useFormTeclado';
-import { useFormValidation } from '../../../../hooks/useFormValidation';
-import TecladoAlfanumerico from '../../components/TecladoAlfanumerico';
+import Controls from "../../../../framework/components/Controls";
+import { useFormTeclado } from "../../../../hooks/useFormTeclado";
+import { useFormValidation } from "../../../../hooks/useFormValidation";
+import TecladoAlfanumerico from "../../components/TecladoAlfanumerico";
+import useAdminContext from "../../../../hooks/useAdminContext";
 
-export default function FooterComponent({ idPedido }) {
+export default function FooterComponent({ idPedido, page }) {
   const { push } = useHistory();
   const { setLoader } = useContext(Context);
-  const [ openModal, setOpenModal ] = useState();
-  
+  const [openModal, setOpenModal] = useState();
+  const { isAdmin, openOptionsAdmin, setDataLocalContext, dataLocalContext } =
+    useAdminContext();
+  const { id } = useParams();
+
   const nuevoPedido = () => {
-    setLoader(true)
+    setLoader(true);
     LoadUtil.loadByQueryId({
       url: EnvConstants.GET_FW_FORM_URL_SAVE_BASE(),
       queryId: 350,
@@ -25,12 +29,192 @@ export default function FooterComponent({ idPedido }) {
         ID_CANAL_VENTA: 3,
       },
       fnOk: (resp) => {
-        setLoader(false)
-        MessageUtil("success", "En hora buena!!", resp.message)
-        push(`/pos/delivery/delivery-toma-pedido/${resp.dataObject.ID_PEDIDO}`)
-      }
-    });  
-  }
+        setLoader(false);
+        MessageUtil("success", "En hora buena!!", resp.message);
+        push(`/pos/delivery/delivery-toma-pedido/${resp.dataObject.ID_PEDIDO}`);
+      },
+    });
+  };
+
+  const openOptionAdmin = (option, redirectHome) => {
+    if (!isAdmin) return setOpenModal(true);
+    if (option === "UNIR_CUENTA") {
+      openOptionsAdmin({ UNIR_CUENTA: true });
+      setDataLocalContext(null);
+      redirectHome && id && push(`/pos/delivery/delivery-admin`);
+    } else if (option === "SEPERACION_CUENTA" && id) {
+      setDataLocalContext({
+        ...dataLocalContext,
+        ID_PEDIDO: id,
+      });
+      openOptionsAdmin({ SEPERACION_CUENTA: true });
+    } else if (option === "TRANSFERIR_PRODUCTOS" && id) {
+      setDataLocalContext({
+        ...dataLocalContext,
+        ID_PEDIDO: id,
+      });
+      openOptionsAdmin({ TRANSFERIR_PRODUCTOS: true });
+    }
+  };
+
+  const FooterDelivery = () => {
+    return (
+      <Stack
+        spacing={1}
+        justifyContent="flex-start"
+        alignItems="center"
+        direction="row"
+        sx={{ p: 1, overflowX: "auto" }}
+      >
+        <Box
+          sx={{
+            minWidth: "155px",
+            minHeight: "35px",
+            border: 1,
+            borderColor: "white",
+            textAlign: "center",
+            alignItems: "center",
+          }}
+          onClick={() =>
+            push(`/pos/delivery/delivery-programar-pedido/${idPedido}`)
+          }
+        >
+          <Typography sx={{ marginTop: "5px" }}> PROGRAMAR </Typography>
+        </Box>
+        <Box
+          sx={{
+            minWidth: "155px",
+            minHeight: "35px",
+            border: 1,
+            borderColor: "white",
+            textAlign: "center",
+            alignItems: "center",
+          }}
+          onClick={() => openOptionAdmin("UNIR_CUENTA", true)}
+        >
+          <Typography sx={{ marginTop: "5px" }}> UNIR CUENTA </Typography>
+        </Box>
+        <Box
+          sx={{
+            minWidth: "155px",
+            minHeight: "35px",
+            border: 1,
+            borderColor: "white",
+            textAlign: "center",
+            alignItems: "center",
+          }}
+          onClick={() => openOptionAdmin("TRANSFERIR_PRODUCTOS", false)}
+        >
+          <Typography sx={{ marginTop: "5px" }}> TRANSFERIR P. </Typography>
+        </Box>
+        <Box
+          sx={{
+            minWidth: "155px",
+            minHeight: "35px",
+            border: 1,
+            borderColor: "white",
+            textAlign: "center",
+            alignItems: "center",
+          }}
+          onClick={() => openOptionAdmin("SEPERACION_CUENTA", false)}
+        >
+          <Typography sx={{ marginTop: "5px" }}> SEPARACION </Typography>
+        </Box>
+      </Stack>
+    );
+  };
+
+  const FooterAdministradores = () => {
+    return (
+      <Stack
+        spacing={1}
+        justifyContent="flex-start"
+        alignItems="center"
+        direction="row"
+        sx={{ p: 1, overflowX: "auto" }}
+      >
+        <Box
+          sx={{
+            minWidth: "155px",
+            minHeight: "35px",
+            border: 1,
+            borderColor: "white",
+            textAlign: "center",
+            alignItems: "center",
+          }}
+        >
+          <Typography sx={{ marginTop: "5px" }}> CIERRE TURNO </Typography>
+        </Box>
+        <Box
+          sx={{
+            minWidth: "155px",
+            minHeight: "35px",
+            border: 1,
+            borderColor: "white",
+            textAlign: "center",
+            alignItems: "center",
+          }}
+          onClick={() =>
+            push(`/pos/delivery/delivery-programar-pedido/${idPedido}`)
+          }
+        >
+          <Typography sx={{ marginTop: "5px" }}> PROGRAMAR </Typography>
+        </Box>
+        <Box
+          sx={{
+            minWidth: "155px",
+            minHeight: "35px",
+            border: 1,
+            borderColor: "white",
+            textAlign: "center",
+            alignItems: "center",
+          }}
+          onClick={() => openOptionAdmin("UNIR_CUENTA", true)}
+        >
+          <Typography sx={{ marginTop: "5px" }}> UNIR CUENTA </Typography>
+        </Box>
+        <Box
+          sx={{
+            minWidth: "155px",
+            minHeight: "35px",
+            border: 1,
+            borderColor: "white",
+            textAlign: "center",
+            alignItems: "center",
+          }}
+          onClick={() => openOptionAdmin("TRANSFERIR_PRODUCTOS", false)}
+        >
+          <Typography sx={{ marginTop: "5px" }}> TRANSFERIR P. </Typography>
+        </Box>
+        <Box
+          sx={{
+            minWidth: "155px",
+            minHeight: "35px",
+            border: 1,
+            borderColor: "white",
+            textAlign: "center",
+            alignItems: "center",
+          }}
+          onClick={() => openOptionAdmin("SEPERACION_CUENTA", false)}
+        >
+          <Typography sx={{ marginTop: "5px" }}> SEPARACION </Typography>
+        </Box>
+        <Box
+          sx={{
+            minWidth: "155px",
+            minHeight: "35px",
+            border: 1,
+            borderColor: "white",
+            textAlign: "center",
+            alignItems: "center",
+          }}
+          onClick={() => push(`/pos/administrador/documentos`)}
+        >
+          <Typography sx={{ marginTop: "5px" }}> DOCUMENTOS </Typography>
+        </Box>
+      </Stack>
+    );
+  };
 
   return (
     <Stack
@@ -40,73 +224,7 @@ export default function FooterComponent({ idPedido }) {
       direction="row"
     >
       <Box sx={{ width: "85%" }}>
-        <Stack
-          spacing={1}
-          justifyContent="flex-start"
-          alignItems="center"
-          direction="row"
-          sx={{ p: 1, overflowX: "auto" }}
-          
-        >
-          <Box
-            sx={{
-              minWidth: "155px",
-              minHeight: "35px",
-              border: 1,
-              borderColor: "white",
-              textAlign: "center",
-              alignItems: "center",
-            }}
-            
-            onClick={() => push(`/pos/delivery/delivery-programar-pedido/${idPedido}`)}
-          >
-            <Typography sx={{ marginTop: "5px" }}> PROGRAMAR </Typography>
-          </Box>
-          
-          <Box
-            sx={{
-              minWidth: "155px",
-              minHeight: "35px",
-              border: 1,
-              borderColor: "white",
-              textAlign: "center",
-              alignItems: "center",
-            }}
-            onClick={() => setOpenModal(true)}
-          >
-            <Typography sx={{ marginTop: "5px" }}> UNIR CUENTA </Typography>
-          </Box>
-          <Box
-            sx={{
-              minWidth: "155px",
-              minHeight: "35px",
-              border: 1,
-              borderColor: "white",
-              textAlign: "center",
-              alignItems: "center",
-            }}
-            onClick={() =>
-              MessageUtil("warning", "Advertencia", "Trabajando...")
-            }
-          >
-            <Typography sx={{ marginTop: "5px" }}> TRANSFERIR P. </Typography>
-          </Box>
-          <Box
-            sx={{
-              minWidth: "155px",
-              minHeight: "35px",
-              border: 1,
-              borderColor: "white",
-              textAlign: "center",
-              alignItems: "center",
-            }}
-            onClick={() =>
-              MessageUtil("warning", "Advertencia", "Trabajando...")
-            }
-          >
-            <Typography sx={{ marginTop: "5px" }}> SEPARACION </Typography>
-          </Box>
-        </Stack>
+        {isAdmin ? <FooterAdministradores /> : <FooterDelivery />}
       </Box>
       <Box sx={{ width: "15%" }}>
         <Stack
@@ -132,18 +250,21 @@ export default function FooterComponent({ idPedido }) {
           </Box>
         </Stack>
       </Box>
-      {openModal && 
-      <AccesoAdminModal openModal={openModal} setOpenModal={setOpenModal} />
-      }
+      {openModal && (
+        <AccesoAdminModal openModal={openModal} setOpenModal={setOpenModal} />
+      )}
     </Stack>
   );
 }
 
-
 const AccesoAdminModal = ({ openModal, setOpenModal }) => {
   const { push } = useHistory();
+  const { openOptionsAdmin } = useAdminContext();
   const { setLoader } = useContext(Context);
-  const {data, handleInputFormChange, resetForm} = useFormValidation({ USERNAME: "", PASSWORD: "" }); // STATE DE INPUTS AL ESCRIBIR
+  const { data, handleInputFormChange, resetForm } = useFormValidation({
+    USERNAME: "",
+    PASSWORD: "",
+  }); // STATE DE INPUTS AL ESCRIBIR
   const {
     nameInputFocus,
     setNameInputFocus,
@@ -158,20 +279,21 @@ const AccesoAdminModal = ({ openModal, setOpenModal }) => {
   const loginAdmin = async (e) => {
     setLoader(true);
     LoadUtil.loadByQueryId({
-        url: EnvConstants.GET_FW_FORM_URL_LIST_BASE(),
-        queryId: 383,
-        params: {...dataForm},
-        fnOk: (resp) => {       
-          setLoader(false);
-          if (resp.error) {
-            MessageUtil("warning", "Advertencia", resp.error)
-          } else {
-            setOpenModal(false)
-            MessageUtil("success", "Advertencia", resp.message)
-          }
+      url: EnvConstants.GET_FW_FORM_URL_LIST_BASE(),
+      queryId: 383,
+      params: { ...dataForm },
+      fnOk: (resp) => {
+        setLoader(false);
+        if (resp.error) {
+          MessageUtil("warning", "Advertencia", resp.error);
+        } else {
+          openOptionsAdmin({ UNIR_CUENTA: true });
+          MessageUtil("success", "Advertencia", resp.message);
+          setOpenModal(false);
         }
+      },
     });
-  }
+  };
 
   return (
     <Controls.ModalComponent
@@ -180,23 +302,21 @@ const AccesoAdminModal = ({ openModal, setOpenModal }) => {
       maxWidth="xl"
     >
       <Box>
-        <Typography 
-        variant="h6" 
-        component="div"
-        sx={{ textAlign: "center" }}
-        >Requerimos Validar tu Identidad</Typography>
+        <Typography variant="h6" component="div" sx={{ textAlign: "center" }}>
+          Requerimos Validar tu Identidad
+        </Typography>
         <br />
         <Grid container direction="row" spacing={3} justifyContent="center">
           <Grid item xs={8}>
-            <Controls.InputComponent 
+            <Controls.InputComponent
               label="Usuario"
               name="USERNAME"
               value={dataForm.USERNAME}
               onClick={() => handleInputTeclado("USERNAME")}
-              />
+            />
           </Grid>
           <Grid item xs={8}>
-            <Controls.InputComponent 
+            <Controls.InputComponent
               label="Contraseña"
               name="PASSWORD"
               type="PASSWORD"
@@ -226,7 +346,7 @@ const AccesoAdminModal = ({ openModal, setOpenModal }) => {
         </Grid>
         <br />
       </Box>
-      
+
       {nameInputFocus && (
         <TecladoAlfanumerico
           nameInputFocus={nameInputFocus}
@@ -236,5 +356,5 @@ const AccesoAdminModal = ({ openModal, setOpenModal }) => {
         />
       )}
     </Controls.ModalComponent>
-  )
-}
+  );
+};

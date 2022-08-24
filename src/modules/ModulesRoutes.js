@@ -13,12 +13,12 @@ export const ModulesRoutes = () => {
     const { path } = useRouteMatch();
 
     return (
-         <Suspense fallback={<SimpleBackdrop open={true}/>}>
-                <Switch>
-                    <Route path={`${path}dashboard`} component={DashboardRoutes}/>
-                    <Route path={`${path}pos`} component={PosRoutes}/>                                   
-                </Switch>
-         </Suspense>
+        <Suspense fallback={<SimpleBackdrop open={true}/>}>
+            <Switch>
+                <Route path={`${path}dashboard`} component={DashboardRoutes}/>
+                <Route path={`${path}pos`} component={PosRoutes}/>                                   
+            </Switch>
+        </Suspense>
     )
 }
 

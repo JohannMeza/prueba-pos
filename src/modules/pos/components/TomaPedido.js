@@ -66,7 +66,7 @@ export default function TomaPedido({
   const [multiSelectProduct, setMultiSelectProduct] = useState([])
 
   const [productoSelectForCantidad, setProductoSelectForCantidad] = useState(null)
-
+  const [cantidadProductos, setCantidadProductos] = useState(dataCabecera.CANTIDAD_ITEMS)
   const actualizarCantidadProducto = (productoSeleccionado = productoSelectForCantidad) => {
     if (form.cantidad === 0 || form.cantidad === '0') return 
     let newCant = form.cantidad;
@@ -170,15 +170,15 @@ export default function TomaPedido({
         handleMultiSelectProduct(el.ID_PEDIDO_PRODUCTO) 
       } else {
         setComboSelect(true)
-        setProductSelect({...el, index})
-        setListProductsSelect((typeof el.COMBOS_ADD === "string" ? JSON.parse(el.COMBOS_ADD): el.COMBOS_ADD) || []) // Agregamos productos combo
+        setProductSelect && setProductSelect({...el, index})
+        setListProductsSelect && setListProductsSelect((typeof el.COMBOS_ADD === "string" ? JSON.parse(el.COMBOS_ADD): el.COMBOS_ADD) || []) // Agregamos productos combo
       }
     } else {
       setComboSelect(null)
       if (el.FLG_ENVIADO) {
         handleMultiSelectProduct(el.ID_PEDIDO_PRODUCTO) 
       } else {
-        setProductSelect({...el, index})
+        setProductSelect && setProductSelect({...el, index})
       }
     }
   }
@@ -241,7 +241,7 @@ export default function TomaPedido({
                 <Controls.ButtonIconComponent
                   icon={ICON.DELETE}
                   title="Eliminar"
-                  onClick={(e) => deleteProducto(el)}
+                  onClick={(e) => deleteProducto(e, el)}
                 />
               )}
             </Stack>
@@ -273,47 +273,45 @@ export default function TomaPedido({
           className={el.FLG_ENVIADO && multiSelectProduct.includes(el.ID_PEDIDO_PRODUCTO) ? "css-bg-celeste" : ""}
           onClick={() => handleClickProduct(el, index)}
         >
-          <TableCell colSpan={4} sx={{ padding: "5px 16px" }}>
-            <Stack direction="row" justifyContent="space-between">
-              <Typography variant="subtitle2" component="div" sx={{ color: "#00930F" }}>Producto Indispensable</Typography>
-              <Typography variant="subtitle2" component="div">{el.NOMBRE}</Typography>
-            </Stack>
+          <TableCell sx={{ padding: "5px 16px" }}>
+            <span
+              style={{
+                background: "#EBECFF",
+                padding: "8px 10px",
+                borderRadius: "5px",
+              }}
+              onClick={(e) => addQuantity(el.FLG_ENVIADO, el, e)}
+            >
+              {el.CANTIDAD || "01"}
+            </span>
+          </TableCell>
+          <TableCell sx={{ padding: "5px 16px", width: "120px" }}>
+            <Typography variant="subtitle2" component="div" sx={{ color: "#00930F" }}>Producto Combo</Typography>
+            {el.NOMBRE}
+            <Typography variant="subtitle2" component="div" sx={{ display: "flex", gap: "3px", alignItems: "center" }} className="css-font-blue-light">{el.OBSERVACION && ICON.INFO}{el.OBSERVACION}</Typography>
+          </TableCell>
+          <TableCell sx={{ padding: "5px 16px" }}>S/{ComponentsUtil.formatMoney(el.SUB_TOTAL)}</TableCell>
+          <TableCell sx={{ padding: "5px 16px" }}>
+            <Stack direction="row" alignItems="center" spacing={2}>
+              { 
+              parseFloat(el.TOTAL) !== el.SUB_TOTAL * (el.CANTIDAD || 1)
+              ? 
+                <Box>
+                  <Typography variant="subtitle2" component="div" sx={{ textDecoration: "line-through" }}>S/{ComponentsUtil.formatMoney(el.SUB_TOTAL * (el.CANTIDAD || 1))}</Typography>
+                  <Typography variant="subtitle2" component="div" sx={{ color: "red" }}>S/{ComponentsUtil.formatMoney(el.TOTAL)}</Typography>
+                </Box>
+              : <Typography variant="subtitle2" component="div">S/{ComponentsUtil.formatMoney(el.TOTAL)}</Typography>
+              }
 
-            <Stack direction="row" spacing={2}>
-              <span
-                style={{
-                  background: "#EBECFF",
-                  padding: "8px 10px",
-                  borderRadius: "5px",
-                  height: "34px"
-                }}
-                onClick={(e) => addQuantity(el.FLG_ENVIADO, el, e)}
-              >
-                {el.CANTIDAD || "01"}
-              </span>
-              
-              <Box sx={{ width: "100%" }}>
-                <Stack direction="row" spacing={2} justifyContent="space-between" alignItems="center">
-                  <Box>
-                    {(el.COMBOS_ADD && el.COMBOS_ADD !== null) && 
-                    (typeof el.COMBOS_ADD === "string" ? JSON.parse(el.COMBOS_ADD) : el.COMBOS_ADD).map((producto, index) => 
-                      <Box key={index}>{producto.NOMBRE}</Box>
-                    )}
-                  </Box>
-                  <Stack direction="row" spacing={2}>
-                    <Typography variant="subtitle2" component="span">S/{ComponentsUtil.formatMoney(el.SUB_TOTAL)}</Typography>
-                    { 
-                    parseFloat(el.TOTAL) !== el.SUB_TOTAL * (el.CANTIDAD || 1)
-                    ? 
-                      <Box>
-                        <Typography variant="subtitle2" component="div" sx={{ textDecoration: "line-through" }}>S/{ComponentsUtil.formatMoney(el.SUB_TOTAL * (el.CANTIDAD || 1))}</Typography>
-                        <Typography variant="subtitle2" component="div" sx={{ color: "red" }}>S/{ComponentsUtil.formatMoney(el.TOTAL)}</Typography>
-                      </Box>
-                    : <Typography variant="subtitle2" component="div">S/{ComponentsUtil.formatMoney(el.TOTAL)}</Typography>
-                    }
-                  </Stack>
-                </Stack>
-              </Box>
+              {el.FLG_ENVIADO ? (
+                <Controls.ButtonIconComponent icon={ICON.CHECK} />
+              ) : (
+                <Controls.ButtonIconComponent
+                  icon={ICON.DELETE}
+                  title="Eliminar"
+                  onClick={(e) => deleteProducto(e, el)}
+                />
+              )}
             </Stack>
           </TableCell>
         </TableRow>
@@ -327,6 +325,7 @@ export default function TomaPedido({
 
   useEffect(() => {
     dataCabecera.OBSERVACION && setData({OBSERVACION: dataCabecera.OBSERVACION || ""})
+    setCantidadProductos(dataCabecera.CANTIDAD_ITEMS)
   }, [dataCabecera]); 
 
   return (
@@ -484,10 +483,11 @@ export default function TomaPedido({
 
           <Stack
             direction="row"
-            justifyContent="flex-end"
+            justifyContent="space-between" 
             alignItems="center"
-            sx={{ paddingRight: 3, background: "#EBECFF" }}
+            sx={{ padding: "0 15px", background: "#EBECFF" }}
           >
+            <h2 style={{ margin: "0px" }}>ITEMS: {cantidadProductos}</h2>
             <h2 style={{ margin: "0px" }}>TOTAL: S/{ComponentsUtil.formatMoney(precioPedido.TOTAL) || 0}</h2>
           </Stack>
 

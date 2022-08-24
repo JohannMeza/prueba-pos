@@ -65,7 +65,14 @@
   grid-gap: 10px;
 }
 
-  .teclado__numeros > div {
+.teclado__numeros__proceso_pago {
+  grid-row: 1 / -1;
+  display: grid;
+  grid-template-columns: 80px 80px 80px;
+  grid-gap: 10px;
+}
+
+  .teclado__numeros > div, .teclado__numeros__proceso_pago > div {
     width: 100%;
     height: 80px;
     display: flex;
@@ -74,7 +81,7 @@
     border: 1px solid #ccc;
   }
 
-  .teclado__numeros > div:last-child {
+  .teclado__numeros > div:last-child, .teclado__numeros__proceso_pago > div:last-child {
     grid-column: 1 / 3 span;
   }
 
