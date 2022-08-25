@@ -944,7 +944,7 @@ export const TomaPedidoPage = memo(() => {
     }
   }
 
-  const separarCuentas = () => {
+  const separarCuentas = (cuentasVacias) => {
     let productosPedidoActual = Array.from(productos, producto => { return { ID_PEDIDO_PRODUCTO: producto.ID_PEDIDO_PRODUCTO } });
     let pedido_principal = {
       ID_PEDIDO: dataCabecera.ID_PEDIDO,
@@ -963,10 +963,23 @@ export const TomaPedidoPage = memo(() => {
       return pedido
     })
     
-    let cuentasSeparadas = {
-      PEDIDO_PRINCIPAL: pedido_principal,
-      PEDIDO_SECUNDARIO: pedido_secundarios
-    }
+    setLoader(true);
+    LoadUtil.loadByQueryId({
+      url: EnvConstants.GET_FW_FORM_URL_SAVE_BASE(),
+      queryId: 387,
+      params: {  
+        PEDIDO_PRINCIPAL: pedido_principal,
+        PEDIDO_SECUNDARIO: pedido_secundarios,
+        CUENTAS_VACIAS: cuentasVacias
+      },
+      fnOk: (resp) => {
+        getDataCabecera()
+        setDataLocalContext(null)
+        closeOptionsAdmin()
+        setIsSeparacionCuentas(true)
+        setLoader(false);
+      },
+    });
   }
 
   const handleCloseSepararProductos = () => {
@@ -2484,7 +2497,7 @@ const SepararCuentaPedidos = ({
   const [nameInputNumeric, setNameInputNumeric] = useState("");
   const [form, setForm] = useState({ cantidad: 0, desagrupar: 0 });
   const [, setConfirmUngroup] = useState(false);
-
+  const [cantidadItems, setCantidadItems] = useState(0)
   const [modalEditClient, setModalEditClient] = useState(false);
   const [modalObservaciones, setModalObservaciones] = useState(false);
   const { data, setData } = useFormValidation({
@@ -2495,6 +2508,14 @@ const SepararCuentaPedidos = ({
   const editClient = () => {
     setModalEditClient(true);
   };
+
+  const calcularCantItems = () => {
+    let cant = 0;
+    productos.forEach(el => {
+      cant += el.CANTIDAD
+    })
+    setCantidadItems(cant)
+  }
 
   //  CARD DE PRODUCTOS - DESCARGA DIRECTA || COMBO
   const ProductoDescargaDirecta = ({ el, index }) => {
@@ -2529,8 +2550,8 @@ const SepararCuentaPedidos = ({
               ).map((modificador, index) => (
                 <React.Fragment key={index}>
                   <span key={index}>
-                    {modificador.VARIANTES &&
-                      JSON.parse(modificador?.VARIANTES || "[]").map((variante, index) => (
+                    {(typeof modificador.VARIANTES === "string" ?
+                      JSON.parse(modificador?.VARIANTES || "[]") : modificador?.VARIANTES || []).map((variante, index) => (
                         <React.Fragment key={index}>
                           <br />
                           <span>
@@ -2640,6 +2661,10 @@ const SepararCuentaPedidos = ({
     dataCabecera.OBSERVACION &&
       setData({ OBSERVACION: dataCabecera.OBSERVACION || "" });
   }, [dataCabecera]);
+
+  useEffect(() => {
+    calcularCantItems()
+  }, [productos]);
 
   return (
     <Grid item xs={6} sx={{ height: "80vh" }}>
@@ -2884,7 +2909,7 @@ const SepararCuentaPedidos = ({
             alignItems="center"
             sx={{ padding: "0 15px", background: "#EBECFF" }}
           >
-            <h2 style={{ margin: "0px" }}>ITEMS: {productos?.length || 0}</h2>
+            <h2 style={{ margin: "0px" }}>ITEMS: {cantidadItems || 0}</h2>
             <h2 style={{ margin: "0px" }}>TOTAL: S/{ComponentsUtil.formatMoney(precioPedido.TOTAL) || 0}</h2>
           </Stack>
         </React.Fragment>
@@ -3089,6 +3114,7 @@ const ListasCuentasDesplazables = ({
   const [cuentasSeleccionadas, setCuentasSeleccionadas] = useState(dataLocalContext?.PEDIDOS_SELECT || []);
   const [numeroPedidoVisible, setNumeroPedidoVisible] = useState(0)
   const [openModal, setOpenModal] = useState(false)
+  const [cantidadItems, setCantidadItems] = useState(0)
 
   //  CARD DE PRODUCTOS - DESCARGA DIRECTA || COMBO
   const ProductoDescargaDirecta = ({ el, index }) => {
@@ -3115,8 +3141,8 @@ const ListasCuentasDesplazables = ({
               ).map((modificador, index) => (
                 <React.Fragment key={index}>
                   <span key={index}>
-                    {modificador.VARIANTES &&
-                      JSON.parse(modificador?.VARIANTES || '[]').map((variante, index) => (
+                    {(typeof modificador.VARIANTES === "string" ?
+                      JSON.parse(modificador?.VARIANTES || '[]') : modificador?.VARIANTES || []).map((variante, index) => (
                         <React.Fragment key={index}>
                           <br />
                           <span>
@@ -3180,6 +3206,15 @@ const ListasCuentasDesplazables = ({
     );
   };
 
+  const calcularCantItems = () => {
+    let cant = 0;
+    let arrProductos = JSON.parse(pedidoVisible?.PRODUCTOS || '[]')
+    arrProductos.forEach(el => {
+      cant += el.CANTIDAD
+    })
+    setCantidadItems(cant)
+  }
+
   const ProductoCombo = ({el, index}) => {
     return (
       <>
@@ -3223,7 +3258,6 @@ const ListasCuentasDesplazables = ({
   }
 
   const movePedidos = (value) => {
-    console.log(JSON.parse(dataLocalContext.PEDIDOS_SELECT[0]?.PRODUCTOS))
     setNumeroPedidoVisible(numeroPedidoVisible + value)
   }
 
@@ -3242,6 +3276,10 @@ const ListasCuentasDesplazables = ({
   }
 
   useEffect(() => {
+    calcularCantItems()
+  }, [pedidoVisible])
+
+  useEffect(() => {
     setPedidoVisible(cuentasSeleccionadas[numeroPedidoVisible]);
   }, [])
 
@@ -3252,11 +3290,8 @@ const ListasCuentasDesplazables = ({
   }, [numeroPedidoVisible])
 
   useEffect(() => {
-    setCuentasSeleccionadas(JSON.parse(JSON.stringify(dataLocalContext.PEDIDOS_SELECT)))
+    setCuentasSeleccionadas(JSON.parse(JSON.stringify(dataLocalContext?.PEDIDOS_SELECT || [])))
   }, [dataLocalContext])
-
-  useEffect(() => {
-  }, [cuentasSeleccionadas])
 
   return (
     <Grid item xs={6} sx={{ height: "80vh" }}>
@@ -3361,7 +3396,7 @@ const ListasCuentasDesplazables = ({
             alignItems="center"
             sx={{ padding: "0 15px", background: "#EBECFF" }}
           >
-            <h2 style={{ margin: "0px" }}>ITEMS: {JSON.parse(pedidoVisible?.PRODUCTOS || '[]')?.length || 0}</h2>
+            <h2 style={{ margin: "0px" }}>ITEMS: {cantidadItems || 0}</h2>
             <h2 style={{ margin: "0px" }}>TOTAL: S/{ComponentsUtil.formatMoney(pedidoVisible.TOTAL) || 0}</h2>
           </Stack>
 
@@ -3467,6 +3502,11 @@ const ModalDeleteCuentasVacias = ({openModal, setOpenModal, cuentasSeleccionadas
 
   const eliminarCuentasVacias = () => {
     setOpenModal(false)
+    separarCuentas(cuentasVacias)
+  }
+
+  const noEliminarCuentasVacias = () => {
+    setOpenModal(false)
     separarCuentas()
   }
 
@@ -3494,7 +3534,7 @@ const ModalDeleteCuentasVacias = ({openModal, setOpenModal, cuentasSeleccionadas
           <Controls.ButtonComponent
             title="CANCELAR"
             className={"button-secondary"}
-            onClick={() => setOpenModal(false)}
+            onClick={() => noEliminarCuentasVacias()}
           />
           <Controls.ButtonComponent
             title="CONFIRMAR"

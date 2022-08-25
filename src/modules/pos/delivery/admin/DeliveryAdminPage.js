@@ -310,13 +310,12 @@ const TableListaPedidos = ({
   const unirCuentas = () => {
     if (pedidosSeleccionados.length === 0) return;
     pedidosSeleccionados[0].FLG_PRINCIPAL = true
-
     setLoader(true);
     LoadUtil.loadByQueryId({
       url: EnvConstants.GET_FW_FORM_URL_SAVE_BASE(),
       queryId: 385,
-      params: { pedidosSeleccionados },
-      fnOk: (resp) => {
+      params: { PEDIDOS: pedidosSeleccionados },
+      fnOk: () => {
         searchPedidos();
         setDataLocalContext(null);
         closeOptionsAdmin();
