@@ -23,6 +23,7 @@ import { List_Filtros } from "../../../../constants/combosConstants";
 import CardPedidoComponent from "../../../../framework/components/form/card/CardPedidoComponent";
 import FooterComponent from "./FooterComponent";
 import useAdminContext from "../../../../hooks/useAdminContext";
+import { frontPath } from "../../../../constants/path";
 
 export const DeliveryAdminPage = memo(() => {
   //Con el context accederemos a los permisos o roles, tambien al loader general para cargas
@@ -295,11 +296,11 @@ const TableListaPedidos = ({
       togglePedidos(row)
     } else {
       if (row.ID_ESTADO === 5) {
-        push(`/pos/delivery/delivery-pagos-pedido/${row.ID_PEDIDO}`);
+        push(`${frontPath.DELIVERY_PAGOS_PEDIDO}/${row.ID_PEDIDO}`);
       } else if (row.ID_ESTADO === 7) {
-        push(`/pos/delivery/delivery-pedido-anulado/${row.ID_PEDIDO}`);
+        push(`${frontPath.DELIVERY_PEDIDO_ANULADO}/${row.ID_PEDIDO}`);
       } else {
-        push(`/pos/delivery/delivery-toma-pedido/${row.ID_PEDIDO}`);
+        push(`${frontPath.DELIVERY_TOMA_PEDIDO}/${row.ID_PEDIDO}`);
       }
     }
   };
@@ -335,12 +336,12 @@ const TableListaPedidos = ({
       ID_PEDIDO: idPedidoSeleccionado,
       PEDIDOS_SELECT: [...pedidosSeleccionados],
     });
-    push(`/pos/delivery/delivery-toma-pedido/${idPedidoSeleccionado}`);
+    push(`${frontPath.DELIVERY_TOMA_PEDIDO}/${idPedidoSeleccionado}`);
   };
 
   const cancelarSepararCuentas = () => {
     setPedidosSeleccionados([]);
-    push(`/pos/delivery/delivery-toma-pedido/${idPedidoSeleccionado}`);
+    push(`${frontPath.DELIVERY_TOMA_PEDIDO}/${idPedidoSeleccionado}`);
   }
 
   return (
