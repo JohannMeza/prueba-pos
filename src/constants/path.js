@@ -6,7 +6,7 @@ export const frontPath = {
   DELIVERY_PEDIDO_ANULADO:      "/pos/delivery/delivery-pedido-anulado",
   DELIVERY_PROGRAMAR_PEDIDO:    "/pos/delivery/delivery-programar-pedido",
   DELIVERY_PAGOS_PEDIDO:        "/pos/delivery/delivery-pagos-pedido",
-  // PATH DELIVERY
+  // PATH VITRINA
   VITRINA_ADMIN:               "/pos/vitrina/vitrina-admin",
   VITRINA_TOMA_PEDIDO:         "/pos/vitrina/vitrina-toma-pedido",
   VITRINA_PEDIDO_ANULADO:      "/pos/vitrina/vitrina-pedido-anulado",
