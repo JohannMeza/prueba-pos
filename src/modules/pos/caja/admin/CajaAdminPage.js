@@ -45,8 +45,8 @@ export const CajaAdminPage = () => {
 
     console.log({
       ID_TURNO: data.ID_TURNO,
-      ID_ESTACION: estacion.ID_ESTACION,
-      ID_TIENDA: estacion.ID_TIENDA,
+      ID_ESTACION: estacion?.ID_ESTACION,
+      ID_TIENDA: estacion?.ID_TIENDA,
       PRECIO_VENTA: data.PRECIO_VENTA,
       PRECIO_COMPRA: data.PRECIO_COMPRA,
       MONTO_APERTURA_1: Number(data.MONTO_APERTURA_1),
@@ -59,8 +59,8 @@ export const CajaAdminPage = () => {
       queryId: 390,
       params: {
         ID_TURNO: data.ID_TURNO,
-        ID_ESTACION: estacion.ID_ESTACION,
-        ID_TIENDA: estacion.ID_TIENDA,
+        ID_ESTACION: estacion?.ID_ESTACION,
+        ID_TIENDA: estacion?.ID_TIENDA,
         PRECIO_VENTA: data.PRECIO_VENTA,
         PRECIO_COMPRA: data.PRECIO_COMPRA,
         MONTO_APERTURA_1: Number(data.MONTO_APERTURA_1),

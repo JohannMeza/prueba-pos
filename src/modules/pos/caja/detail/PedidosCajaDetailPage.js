@@ -91,7 +91,7 @@ export const PedidosCajaDetailPage = () => {
       queryId: 366,
       fnOk: ({dataList}) => { 
         const canalVenta = dataList;
-        canalVenta.push({value: 20, label: 'Otros'})
+        // canalVenta.push({value: 20, label: 'Otros'})
         setCanalVenta(canalVenta);
         setLoader(false);
       }

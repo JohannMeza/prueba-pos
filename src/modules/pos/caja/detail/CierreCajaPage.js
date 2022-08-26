@@ -34,6 +34,7 @@ export const CierreCajaPage = () => {
   const [tipoPago, setTipoPago] = useState(1);
   const [openModalTeclado, setOpenModalTeclado] = useState(false);
   const [nameInputNumeric, setNameInputNumeric] = useState("");
+  const [canalVenta, setCanalVenta] = useState();
   const [data, setData] = useState({
     MONTO_APERTURA_1: "0.000",
     MONTO_APERTURA_2: "0.000",
@@ -69,6 +70,8 @@ export const CierreCajaPage = () => {
     MONTO_DINERS_CLUB_2_PROPINA: "0.00",
   });
 
+  const [depositos, setDepositos] = useState({});
+
   const styleButtonTeclado = {
     width: "100%",
     height: "50px",
@@ -101,9 +104,16 @@ export const CierreCajaPage = () => {
 
   const handleImputChange = ({ target }) => {
     let { name } = target;
+    console.log(target);
     console.log(name);
     setNameInputNumeric(name);
     setOpenModalTeclado(true);
+  };
+
+  const handleImputChangeDepositos = (name) => {
+    console.log(name);
+    // setNameInputNumeric(name);
+    // setOpenModalTeclado(true);
   };
 
   const searchTurno = (ID_TURNO) => {
@@ -149,6 +159,41 @@ export const CierreCajaPage = () => {
     return tipoPago === 1 ? name : name + "_PROPINA";
   };
 
+  const listCanalVentas = () => {
+    LoadUtil.loadByQueryId({
+      url: EnvConstants.GET_FW_FORM_URL_LIST_BASE(),
+      queryId: 366,
+      fnOk: ({dataList}) => { 
+        const canalVenta = dataList;
+        let depositos = {};
+        const newCanalVenta = canalVenta.map(canal => {
+          let { label } = canal;
+          let nameOne = 'MONTO_' + label.replace(' ', '_').toUpperCase() + '_1';
+          let nameTwo = 'MONTO_' + label.replace(' ', '_').toUpperCase() + '_2';
+          depositos = {
+            ...depositos,
+            [nameOne]: '0.000',
+            [nameTwo]: '0.000',
+          }
+
+          return {
+            ...canal,
+            MONTO_1: nameOne,
+            MONTO_2: nameTwo
+          }
+        });
+
+        console.log(newCanalVenta);
+        setCanalVenta(canalVenta);
+        setDepositos(depositos)
+      }
+    });
+  };
+
+  const nameImputDeposito = (name) => {
+    return  name ;
+  };
+
   useEffect(() => {
     // addTotal();
   }, [openModalTeclado]);
@@ -156,6 +201,7 @@ export const CierreCajaPage = () => {
   useEffect(() => {
     let estacion = JSON.parse(window.sessionStorage.getItem("Estacion"));
     searchTurno(estacion?.ID_TURNO);
+    listCanalVentas();
   }, []);
 
   return (
@@ -651,7 +697,21 @@ export const CierreCajaPage = () => {
                     </TableRow>
                   </TableHead>
                   <TableBody>
-                    <TableRow>
+                    {canalVenta.length > 0 && canalVenta.map((row, i) => (
+                    <TableRow key={row.value}>
+                      <TableCell sx={{ padding: "5px" }}>
+                        <Paper sx={{ textAlign: "center", padding: "8px" }}>
+                          {row.label.toUpperCase()}
+                        </Paper>
+                      </TableCell>
+                      <TableCell sx={{ padding: "8px" }}>
+                        <Controls.InputComponent name={row.MONTO_1} onClick={() => handleImputChangeDepositos(row.MONTO_1)} />
+                      </TableCell>
+                      <TableCell sx={{ padding: "8px" }}>
+                        <Controls.InputComponent name={row.MONTO_2} onClick={handleImputChange} />
+                      </TableCell>
+                    </TableRow>))}
+                    {/* <TableRow>
                       <TableCell sx={{ padding: "5px" }}>
                         <Paper sx={{ textAlign: "center", padding: "8px" }}>
                           CANAL 1
@@ -702,7 +762,7 @@ export const CierreCajaPage = () => {
                       <TableCell sx={{ padding: "8px" }}>
                         <Controls.InputComponent />
                       </TableCell>
-                    </TableRow>
+                    </TableRow> */}
                   </TableBody>
                 </Table>
               </TableContainer>
