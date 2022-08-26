@@ -284,7 +284,8 @@ const ModalSearchProduct = ({ openModal, setOpenModal, config, productos, setPro
     tableRef, 
     nameElementsScroll,
     dataElementSelect, 
-    setDataElementSelect
+    setDataElementSelect,
+    handleClickCard
   } = useFormTeclado(
     form, 
     true, 
@@ -360,14 +361,7 @@ const ModalSearchProduct = ({ openModal, setOpenModal, config, productos, setPro
                   <TableRow key={index}>
                     <TableCell 
                     sx={{ padding: "2px", position: "relative" }}
-                    onClick={() => {
-                      setDataElementSelect(el)
-                      if (document.querySelector(`[data-products][style]`)) {
-                        document
-                          .querySelector(`[data-products][style]`)
-                          .removeAttribute("style");
-                      }
-                    }}
+                    onClick={() => handleClickCard(el)}
                     >
                       <Stack 
                         direction="row" 

@@ -10,6 +10,7 @@ import { useFormTeclado } from "../../../../hooks/useFormTeclado";
 import { useFormValidation } from "../../../../hooks/useFormValidation";
 import TecladoAlfanumerico from "../../components/TecladoAlfanumerico";
 import useAdminContext from "../../../../hooks/useAdminContext";
+import { frontPath } from "../../../../constants/path";
 
 export default function FooterComponent({ idPedido, page }) {
   const { push } = useHistory();
@@ -31,7 +32,7 @@ export default function FooterComponent({ idPedido, page }) {
       fnOk: (resp) => {
         setLoader(false);
         MessageUtil("success", "En hora buena!!", resp.message);
-        push(`/pos/delivery/delivery-toma-pedido/${resp.dataObject.ID_PEDIDO}`);
+        push(`${frontPath.DELIVERY_TOMA_PEDIDO}/${resp.dataObject.ID_PEDIDO}`);
       },
     });
   };
@@ -41,7 +42,7 @@ export default function FooterComponent({ idPedido, page }) {
     if (option === "UNIR_CUENTA") {
       openOptionsAdmin({ UNIR_CUENTA: true });
       setDataLocalContext(null);
-      redirectHome && id && push(`/pos/delivery/delivery-admin`);
+      redirectHome && id && push(frontPath.DELIVERY_ADMIN);
     } else if (option === "SEPERACION_CUENTA" && id) {
       setDataLocalContext({
         ...dataLocalContext,
@@ -76,7 +77,7 @@ export default function FooterComponent({ idPedido, page }) {
             alignItems: "center",
           }}
           onClick={() =>
-            push(`/pos/delivery/delivery-programar-pedido/${idPedido}`)
+            push(`${frontPath.DELIVERY_PROGRAMAR_PEDIDO}/${idPedido}`)
           }
         >
           <Typography sx={{ marginTop: "5px" }}> PROGRAMAR </Typography>
@@ -155,7 +156,7 @@ export default function FooterComponent({ idPedido, page }) {
             alignItems: "center",
           }}
           onClick={() =>
-            push(`/pos/delivery/delivery-programar-pedido/${idPedido}`)
+            push(`${frontPath.DELIVERY_PROGRAMAR_PEDIDO}/${idPedido}`)
           }
         >
           <Typography sx={{ marginTop: "5px" }}> PROGRAMAR </Typography>

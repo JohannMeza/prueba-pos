@@ -354,7 +354,8 @@ const ModalSearchCliente = ({ openModal, setOpenModal, setData, data, ModalSaveP
     tableRef, 
     nameElementsScroll,
     dataElementSelect, 
-    setDataElementSelect
+    setDataElementSelect,
+    handleClickCard
   } = useFormTeclado(
     dataInitial, 
     true, 
@@ -427,14 +428,7 @@ const ModalSearchCliente = ({ openModal, setOpenModal, setData, data, ModalSaveP
                     <TableRow key={index}>
                       <TableCell
                         sx={{ padding: "10px 0", position: "relative" }}
-                        onClick={() => {
-                          setDataElementSelect(el)
-                          if (document.querySelector(`[data-cliente][style]`)) {
-                            document
-                              .querySelector(`[data-cliente][style]`)
-                              .removeAttribute("style");
-                          }
-                        }}
+                        onClick={() => handleClickCard(el)}
                       >
                         <Stack
                           direction="row"

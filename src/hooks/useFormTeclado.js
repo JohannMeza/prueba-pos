@@ -28,6 +28,23 @@ export const useFormTeclado = (
     }
   }
 
+  const handleClickCard = (el, toggle = null, className = "elementSelect") => {
+    if (toggle) {
+      (dataElementSelect === el) ? setDataElementSelect(null) : setDataElementSelect(el);
+    }  
+
+    if (!toggle) {
+      setDataElementSelect(el)
+    }
+      
+
+    if (document.querySelector(`${nameElementsScroll}.${className}`)) {
+      document
+        .querySelector(`${nameElementsScroll}.${className}`)
+        .classList.remove(`${className}`);
+    }
+  }
+
   const resetNameInput = () => {
     setNameInputFocus(null)
   }
@@ -42,6 +59,7 @@ export const useFormTeclado = (
     tableRef,
     nameElementsScroll,
     dataElementSelect,
-    setDataElementSelect
+    setDataElementSelect,
+    handleClickCard
   };
 };
