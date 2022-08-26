@@ -801,6 +801,7 @@ const ModalDSCT = ({ openModal, setOpenModal, aplicarDescuento, dataCabecera }) 
     nameElementsScroll,
     dataElementSelect,
     setDataElementSelect,
+    handleClickCard
   } = useFormTeclado(form, true, {
     name: "[data-dscto]",
     table: useRef(null),
@@ -870,15 +871,7 @@ const ModalDSCT = ({ openModal, setOpenModal, aplicarDescuento, dataCabecera }) 
                     <TableRow key={index}>
                       <TableCell
                         sx={{ padding: "2px 0", position: "relative" }}
-                        onClick={() => {
-                          (dataElementSelect === el) ? setDataElementSelect(null) : setDataElementSelect(el);
-
-                          if (document.querySelector(`[data-dscto][style]`)) {
-                            document
-                              .querySelector(`[data-dscto][style]`)
-                              .removeAttribute("style");
-                          }
-                        }}
+                        onClick={() => handleClickCard(el, true)}
                       >
                         <Stack
                           direction="row"
@@ -1046,6 +1039,7 @@ const ModalDeleteMotivo = ({
     nameElementsScroll,
     dataElementSelect,
     setDataElementSelect,
+    handleClickCard
   } = useFormTeclado(form, true, {
     name: "[data-motivo]",
     table: useRef(null),
@@ -1105,12 +1099,7 @@ const ModalDeleteMotivo = ({
                     <TableRow key={index}>
                       <TableCell 
                         sx={{ padding: "2px", position: "relative" }}
-                        onClick={() => {
-                          setDataElementSelect(el)
-                          if (document.querySelector(`[data-motivo][style]`)) {
-                            document.querySelector(`[data-motivo][style]`).removeAttribute("style");
-                          }
-                      }}>
+                        onClick={() => handleClickCard(el)}>
                         <Stack
                           direction="row"
                           justifyContent="space-between"
