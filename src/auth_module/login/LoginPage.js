@@ -62,6 +62,7 @@ const LoginPage = (props) => {
     localStorage.clear();
     if (loginForm['username'] !== '' && loginForm['password'] !== '') {
 			try {
+        obtenerIp();
         SecurityUtil.login(loginForm['username'],  loginForm['password']).then( x => {
           setLoader(false);
         })
@@ -98,15 +99,15 @@ const searchEstacion = (IP) => {
       console.log(resp);      
       // setEstacion(resp.dataList[0]);
       let estacionPorIP = resp?.dataList[0];   
-      window.sessionStorage.setItem('Estacion', JSON.stringify(estacionPorIP));
-      window.sessionStorage.setItem("aperturaCaja", JSON.stringify(false));
+      window.localStorage.setItem('Estacion', JSON.stringify(estacionPorIP));
+      window.localStorage.setItem("aperturaCaja", JSON.stringify(false));
     }
   });
 };
 
-  useEffect(() => {
-    obtenerIp();
-  }, []);
+//   useEffect(() => {
+//     obtenerIp();
+//   }, []);
 
   return (
     <Container component="main" maxWidth="xs" className={classes.fondo}>

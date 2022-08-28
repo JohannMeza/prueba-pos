@@ -83,7 +83,7 @@ const HeaderLayout = ({open, setOpen, title, headerBar}) => {
     }, [toggle]);
 
     React.useEffect(() => {
-        let estacion = JSON.parse(window.sessionStorage.getItem('Estacion'));
+        let estacion = JSON.parse(window.localStorage.getItem('Estacion'));
         setNombreEstacion(estacion?.NOMBRE_ESTACION);
     }, []);
 
