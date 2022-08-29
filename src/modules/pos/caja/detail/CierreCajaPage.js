@@ -81,6 +81,7 @@ export const CierreCajaPage = () => {
     TOTAL_1: "0.00",
     TOTAL_2: "0.00",
   });
+  const [tipoDetalle, setTipoDetalle] = useState(1);
   
   const styleButtonTeclado = {
     width: "100%",
@@ -244,28 +245,44 @@ export const CierreCajaPage = () => {
             spacing={1}
             sx={{ padding: "5px 0" }}
           >
-            <Button variant="outlined">
+            <Button 
+              variant="outlined"
+              onClick={() => setGroupComponent(8)}
+              className={groupComponent === 8 ? "button-blue" : ""}
+            >
               <Stack direction="column" spacing={0}>
                 <span>{ICON.PERSON}</span>
                 <span>RESUMEN</span>
               </Stack>
             </Button>
 
-            <Button variant="outlined">
+            <Button 
+              variant="outlined" 
+              onClick={() => setGroupComponent(9)}
+              className={groupComponent === 9 ? "button-blue" : ""}
+            >
               <Stack direction="column" spacing={0}>
                 <span>{ICON.PERSON}</span>
                 <span>DETALLES</span>
               </Stack>
             </Button>
 
-            <Button variant="outlined">
+            <Button 
+              variant="outlined"
+              onClick={() => setGroupComponent(10)}
+              className={groupComponent === 10 ? "button-blue" : ""}
+            >
               <Stack direction="column" spacing={0}>
                 <span>{ICON.PRINT}</span>
                 <span>DESCARGAR</span>
               </Stack>
             </Button>
 
-            <Button variant="outlined">
+            <Button 
+              variant="outlined"
+              onClick={() => setGroupComponent(11)}
+              className={groupComponent === 11 ? "button-blue" : ""}
+            >
               <Stack direction="column" spacing={0}>
                 <span>{ICON.DELETE}</span>
                 <span>OBSERVACION</span>
@@ -872,6 +889,92 @@ export const CierreCajaPage = () => {
               </Typography>
             </Container>
           )} */}
+          {/* DETALLES */}
+          {groupComponent === 9 && (
+            <Container component="div">
+            <ButtonGroup
+              variant="contained"
+              aria-label="outlined primary button group"
+              sx={{
+                width: "100%",
+                textAlign: "center",
+                display: "flex",
+                flexDirection: "row",
+              }}
+            >
+              <Grid item xs={12} sm={6} md={6} lg={6} xl={6} xxl={6}>
+                <Controls.ButtonComponent
+                  title="TIPO DE VENTAS"
+                  className={
+                    tipoDetalle === 1 ? "button-secondary" : "button-light-blue"
+                  }
+                  size={"medium"}
+                  sx={{ width: "100%" }}
+                  onClick={() => setTipoDetalle(1)}
+                />
+              </Grid>
+              <Grid item xs={12} sm={6} md={6} lg={6} xl={6} xxl={6}>
+                <Controls.ButtonComponent
+                  title="VENTA PRODUCTOS"
+                  className={
+                    tipoDetalle === 2 ? "button-secondary" : "button-light-blue"
+                  }
+                  size={"medium"}
+                  sx={{ width: "100%" }}
+                  onClick={() => setTipoDetalle(2)}
+                />
+              </Grid>
+              <Grid item xs={12} sm={6} md={6} lg={6} xl={6} xxl={6}>
+                <Controls.ButtonComponent
+                  title="OTROS"
+                  className={
+                    tipoDetalle === 3 ? "button-secondary" : "button-light-blue"
+                  }
+                  size={"medium"}
+                  sx={{ width: "100%" }}
+                  onClick={() => setTipoDetalle(3)}
+                />
+              </Grid>
+            </ButtonGroup>
+            <br />
+            <TableContainer sx={{ padding: "0 15px" }}>
+              {tipoDetalle === 1 && (
+              <Table>
+                <TableHead>
+                  <TableRow>
+                    <TableCell></TableCell>
+                    <TableCell className="css-bg-celeste">SOLES</TableCell>
+                    <TableCell className="css-bg-celeste">DÓLARES</TableCell>
+                  </TableRow>
+                </TableHead>
+                <TableBody>
+                  {canalVenta.length > 0 &&
+                    canalVenta.map((row, i) => (
+                      <TableRow key={row.value}>
+                        <TableCell sx={{ padding: "5px" }}>
+                          <Paper sx={{ textAlign: "center", padding: "8px" }}>
+                            {row.label.toUpperCase()}
+                          </Paper>
+                        </TableCell>
+                        <TableCell sx={{ padding: "8px" }}>
+                          <Controls.InputComponent
+                            name={row.MONTO_1}
+                            value={depositos?.[row.MONTO_1]}
+                          />
+                        </TableCell>
+                        <TableCell sx={{ padding: "8px" }}>
+                          <Controls.InputComponent
+                            name={row.MONTO_2}
+                            value={depositos?.[row.MONTO_2]}
+                          />
+                        </TableCell>
+                      </TableRow>
+                    ))}
+                </TableBody>
+              </Table>)}
+            </TableContainer>
+          </Container>
+          )}
         </Grid>
       </Grid>
       {openModalTeclado && (
