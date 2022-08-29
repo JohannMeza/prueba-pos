@@ -24,7 +24,6 @@ export const PagosPedidoPage = memo(() => {
   const [precioPedido, setPrecioPedido] = useState({ SUBTOTAL: 0, TOTAL: 0, IGV: 0 })
   const [isSend, setIsSend] = useState(null);
   const [isPagado, setIsPagado] = useState(true)
-
   const toggleDrawer = () => push(`${frontPath.DELIVERY_TOMA_PEDIDO}/${id}`);
 
   const headerBar = 

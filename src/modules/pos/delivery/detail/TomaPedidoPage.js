@@ -210,6 +210,7 @@ export const TomaPedidoPage = memo(() => {
     idCanalVenta = dataCabecera.ID_CANAL_VENTA,
     idTienda = dataCabecera.ID_TIENDA
   ) => {
+    console.log("tienda", idTienda)
     setLoader(true);
     LoadUtil.loadByQueryId({
       url: EnvConstants.GET_FW_FORM_URL_LIST_BASE(),

@@ -30,6 +30,8 @@ import { useFormTeclado } from "../../../hooks/useFormTeclado";
 import { ComponentsUtil } from "../../../util/ComponentsUtil";
 import { MessageUtil } from "../../../util/MessageUtil";
 import { useFormValidation } from "../../../hooks/useFormValidation";
+import { frontPath } from "../../../constants/path";
+import { useHistory } from "react-router";
 
 
 const dataInitial = {
@@ -68,6 +70,9 @@ export default function ProcesoPago({
   const [isSave, setIsSave] = useState(null);
   const [dataPagoEfectuado, setDataPagoEfectuado] = useState(dataInitial) 
 
+  const estacion = JSON.parse(sessionStorage.getItem("Estacion"));
+  const { push } = useHistory();
+
   const calcularPago = useCallback(() => {
     if (documentoDetalle.length === 0) return setDataPagoEfectuado(dataInitial)
     const montoIngresado = documentoDetalle.map(el => parseFloat(el.CONSUMO)).reduce((prev, curr) => parseFloat(prev) + parseFloat(curr), 0);
@@ -102,11 +107,6 @@ export default function ProcesoPago({
         setDataCliente({ ID_CLIENTE: resp.dataObject?.ID_CLIENTE, NOMBRE: resp.dataObject?.NOMBRE_CLIENTE })
         setDataProcesoPago(resp.dataObject)
         setTipoDocumentos(JSON.parse(resp.dataObject?.TIPO_DOCUMENTOS || '[]'))
-
-        // VALIDACION TIPO CAMBIO
-        setTipoCambio(resp.dataObject?.TIPO_CAMBIO)
-        if (!resp.dataObject?.TIPO_CAMBIO) return MessageUtil("warning", "Advertencia!!", "No se agregó tipo cambio")
-        
         setTipoEmision(
           (resp.dataObject && resp.dataObject.TIPO_EMISION === "BOLETA")
             ? 1 
@@ -129,6 +129,7 @@ export default function ProcesoPago({
     if (tipoEmision !== 1 && Object.entries(dataCliente).length === 0) return MessageUtil("warning", "Advertencia!!", "No hay cliente ingresado")
     if (dataPagoEfectuado.MONTO_INGRESADO < precioPedido.TOTAL) return MessageUtil("warning", "Advertencia!!", "El dinero ingresado no es suficiente")
     if (!tipoCambio) return MessageUtil("warning", "Advertencia!!", "No se agregó tipo cambio")
+    if (!estacion?.ID_TURNO) return push(frontPath?.CAJA_ADMIN || "/pos/caja/caja-admin")
 
     let tipoDocumento = (tipoEmision === 1 || tipoEmision === 2 ? tipoDocumentos[1] : tipoEmision === 3 ? tipoDocumentos[0] : null)
     setLoader(true)
@@ -145,7 +146,8 @@ export default function ProcesoPago({
         MONTO_PAGAR: precioPedido.TOTAL,
         MONTO_INGRESADO: dataPagoEfectuado.MONTO_INGRESADO,
         DOCUMENTO_DETALLE: documentoDetalle,
-        ID_TIPO_DOCUMENTO: tipoDocumento.ID_TIPO_DOCUMENTO
+        ID_TIPO_DOCUMENTO: tipoDocumento.ID_TIPO_DOCUMENTO,
+        ID_TURNO: estacion.ID_TURNO
       },
       fnOk: () => {
         getDataCabecera()
@@ -177,6 +179,7 @@ export default function ProcesoPago({
   useEffect(() => {
     calcularPago()
     getDocumentoDetalle()
+    setTipoCambio(dataCabecera?.TIPO_CAMBIO) // VALIDACION TIPO CAMBIO
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [dataCabecera])
 
