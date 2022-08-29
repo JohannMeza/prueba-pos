@@ -21,7 +21,7 @@ import { LoadUtil } from "../../../../framework/util/LoadUtil";
 import { EnvConstants } from "../../../../EnvConstants";
 import { MessageUtil } from "../../../../util/MessageUtil";
 
-export default function ResumenTurno({ groupComponent, setGroupComponent, data, setData, montos, depositos, setForm, setTipo, total }) {
+export default function ResumenTurno({ groupComponent, setGroupComponent, data, setData, montos, depositos, setForm, setTipo, total, observacion }) {
   const [openModal, setOpenModal] = useState(null);
   const [openModalTeclado, setOpenModalTeclado] = useState(false);
   const [nameInputNumeric, setNameInputNumeric] = useState("");
@@ -52,6 +52,7 @@ export default function ResumenTurno({ groupComponent, setGroupComponent, data, 
       TOTAL_1: total.TOTAL_1,
       TOTAL_2: total.TOTAL_2,
       FLG_ESTADO: false,
+      OBSERVACION: observacion.OBSERVACION,
     });
 
     LoadUtil.loadByQueryId({
@@ -72,6 +73,7 @@ export default function ResumenTurno({ groupComponent, setGroupComponent, data, 
         TOTAL_1: total.TOTAL_1,
         TOTAL_2: total.TOTAL_2,
         FLG_ESTADO: false,
+        OBSERVACION: observacion.OBSERVACION,
       },
       fnOk: ({dataObject}) => {
         let {ID_TURNO, FLG_ESTADO_TURNO, ...updateEstacion} = estacion;

@@ -1,4 +1,4 @@
-import React, { memo, useState, useContext } from "react";
+import React, { memo, useState, useContext, useRef } from "react";
 import { useHistory } from "react-router-dom";
 import {
   Stack,
@@ -26,14 +26,18 @@ import Controls from "../../../../framework/components/Controls";
 import FooterComponent from "../admin/FooterComponent";
 import TecladoNumerico from "../components/TecladoNumerico";
 import { useEffect } from "react";
+import { useFormTeclado } from "../../../../hooks/useFormTeclado";
+import TecladoAlfanumerico from "../../components/TecladoAlfanumerico";
 
 export const CierreCajaPage = () => {
   const { setLoader } = useContext(Context);
+  const [modalObservaciones, setModalObservaciones] = useState(false);
   const [groupComponent, setGroupComponent] = useState();
   const [tipoPago, setTipoPago] = useState(1);
   const [openModalTeclado, setOpenModalTeclado] = useState(false);
   const [nameInputNumeric, setNameInputNumeric] = useState("");
   const [canalVenta, setCanalVenta] = useState();
+  const [observacion, setObservacion] = useState({OBSERVACION: ''});
   const [form, setForm] = useState(null);
   const [tipo, setTipo] = useState(0);
   const [data, setData] = useState({
@@ -237,6 +241,7 @@ export const CierreCajaPage = () => {
           setForm={setForm}
           setTipo={setTipo}
           total={total}
+          observacion={observacion}
         />
         <Grid item xs={6} sx={{ height: "80vh" }}>
           <Stack
@@ -280,7 +285,7 @@ export const CierreCajaPage = () => {
 
             <Button 
               variant="outlined"
-              onClick={() => setGroupComponent(11)}
+              onClick={() => {setGroupComponent(11); setModalObservaciones(true);}}
               className={groupComponent === 11 ? "button-blue" : ""}
             >
               <Stack direction="column" spacing={0}>
@@ -988,6 +993,101 @@ export const CierreCajaPage = () => {
           setNameInputNumeric={setNameInputNumeric}
         />
       )}
+      {modalObservaciones && 
+        <ModalObservacion 
+          openModal={modalObservaciones}
+          setOpenModal={setModalObservaciones} 
+          data={observacion}
+          setData={setObservacion}
+        />
+      }
     </IndexLayout>
+  );
+};
+
+const ModalObservacion = ({
+  openModal,
+  setOpenModal,
+  data,
+  setData,
+  handleInputFormChange,
+}) => {
+  const {
+    nameInputFocus,
+    setNameInputFocus,
+    handleInputTeclado,
+    dataForm,
+    setDataForm,
+  } = useFormTeclado(data, true, {
+    name: "[data-products]",
+    table: useRef(null),
+  });
+
+  const textarea = {
+    background: "#EBECFF",
+    border: "none",
+    outline: "none",
+    width: "100%",
+    padding: "15px",
+    fontSize: "18px",
+    fontFamily: "'Roboto', 'Helvetica', 'Arial' sans-serif",
+  }
+
+  const guardarObservacion = () => {
+    setData(dataForm)
+    setOpenModal(false)
+  };
+
+  return (
+    <Controls.ModalComponent
+      handleOpen={openModal}
+      handleClose={() => setOpenModal(false)}
+      maxWidth="xl"
+    >
+      <Grid container>
+        <Grid item xs={12}>
+          <h2 style={{ textAlign: "center" }}>OBSERVACIÓN DE LA ORDEN</h2>
+          <textarea 
+            placeholder="Ingresa aquí alguna observación para la Orden"
+            name="OBSERVACION"
+            value={dataForm.OBSERVACION}
+            onChange={handleInputFormChange}
+            onClick={() => handleInputTeclado("OBSERVACION")}
+            style={textarea}
+          />
+        </Grid>
+
+        <Grid item xs={12}>
+          <Stack
+            spacing={2}
+            direction="row"
+            justifyContent="center"
+            alignItems="center"
+          >
+            <Controls.ButtonComponent
+              title="CANCELAR"
+              className={"button-secondary"}
+              onClick={() => setOpenModal(false)}
+            />
+            <Controls.ButtonComponent
+              title="CONFIRMAR"
+              className={"button-principal"}
+              onClick={guardarObservacion}
+            />
+          </Stack>
+        </Grid>
+      </Grid>
+
+      <br />
+
+      {nameInputFocus && (
+        <TecladoAlfanumerico
+          nameInputFocus={nameInputFocus}
+          setNameInputFocus={setNameInputFocus}
+          form={dataForm}
+          setForm={setDataForm}
+        />
+      )}
+    </Controls.ModalComponent>
   );
 };
