@@ -7,13 +7,15 @@ import { TomaPedidoPage } from './detail/TomaPedidoPage';
 import { PagoProductoPage } from './detail/PagoProductoPage';
 import { CierreCajaPage } from './detail/CierreCajaPage';
 import { PedidosCajaDetailPage } from './detail/PedidosCajaDetailPage';
+import CajaApertura from './admin/CajaApertura';
 
 
 const AdministradorRoutes = () => {
     return (
         // <ValidarBotonProvider>
           <Switch>
-            <Route exact path="/pos/caja/caja-admin" component={CajaAdminPage} />
+            <Route exact path="/pos/caja/caja-admin" component={CajaApertura} />
+            <Route exact path="/pos/caja/caja-apertura" component={CajaAdminPage} />
             <Route path="/pos/caja/caja-pedido" component={PedidosCajaDetailPage} />
             <Route path="/pos/caja/caja-toma-pedido/:id" component={TomaPedidoPage} />
             <Route path="/pos/caja/caja-nuevo-pedido/:id" component={TomaPedidoPage} />

@@ -40,7 +40,7 @@ export const CajaAdminPage = () => {
   const { push } = useHistory();
 
   const save = () => {
-    let estacion = JSON.parse(window.sessionStorage.getItem("Estacion"));
+    let estacion = JSON.parse(window.localStorage.getItem("Estacion"));
     let data = Object.create(form);
 
     console.log({
@@ -69,8 +69,7 @@ export const CajaAdminPage = () => {
       },
       fnOk: ({dataObject}) => {
         let updateSeason = {...estacion, ID_TURNO: dataObject?.ID_TURNO, FLG_ESTADO_TURNO: dataObject?.FLG_ESTADO_TURNO}
-        window.sessionStorage.setItem("Estacion", JSON.stringify(updateSeason))
-        console.log(updateSeason);
+        window.localStorage.setItem("Estacion", JSON.stringify(updateSeason))
         MessageUtil('success', 'Caja aperturada', '');
       },
     });

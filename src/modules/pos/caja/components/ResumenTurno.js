@@ -14,18 +14,72 @@ import {
 } from "@mui/material";
 import Controls from "../../../../framework/components/Controls";
 import { Box } from "@mui/system";
+import { useHistory } from "react-router";
 import { ICON } from "../../../../framework/components/form/icons/Icons";
 import TecladoNumerico from "../components/TecladoNumerico";
+import { LoadUtil } from "../../../../framework/util/LoadUtil";
+import { EnvConstants } from "../../../../EnvConstants";
+import { MessageUtil } from "../../../../util/MessageUtil";
 
-export default function ResumenTurno({ groupComponent, setGroupComponent, data, setData }) {
+export default function ResumenTurno({ groupComponent, setGroupComponent, data, setData, montos, depositos, setForm, setTipo, total }) {
   const [openModal, setOpenModal] = useState(null);
   const [openModalTeclado, setOpenModalTeclado] = useState(false);
   const [nameInputNumeric, setNameInputNumeric] = useState("");
+  const { push } = useHistory();
 
   const handleImputChange = ({target}) => {
     let {name} = target;
     setNameInputNumeric(name);
     setOpenModalTeclado(true);
+  };
+
+  const cierreCaja = () => {
+    let estacion = JSON.parse(window.localStorage.getItem("Estacion"));
+    let form = Object.create(data);
+
+    console.log({
+      ID_TURNO: estacion.ID_TURNO,
+      MONTO_EFECTIVO_1: Number(form.MONTO_EFECTIVO_1),
+      MONTO_EFECTIVO_2: Number(form.MONTO_EFECTIVO_2),
+      MONTO_TARJETA_1: Number(form.MONTO_TARJETA_1),
+      MONTO_TARJETA_2: Number(form.MONTO_TARJETA_2),
+      MONTO_DEPOSITO_1: Number(form.MONTO_DEPOSITO_1),
+      MONTO_DEPOSITO_2: Number(form.MONTO_DEPOSITO_2),
+      MONTO_PUNTOS_1: Number(form.MONTO_PUNTOS_1),
+      MONTO_PUNTOS_2: Number(form.MONTO_PUNTOS_2),
+      MONTO_OTROS_1: Number(form.MONTO_OTROS_1),
+      MONTO_OTROS_2: Number(form.MONTO_OTROS_2),
+      TOTAL_1: total.TOTAL_1,
+      TOTAL_2: total.TOTAL_2,
+      FLG_ESTADO: false,
+    });
+
+    LoadUtil.loadByQueryId({
+      url: EnvConstants.GET_FW_FORM_URL_SAVE_BASE(),
+      queryId: 390,
+      params: {
+        ID_TURNO: estacion.ID_TURNO,
+        MONTO_EFECTIVO_1: Number(form.MONTO_EFECTIVO_1),
+        MONTO_EFECTIVO_2: Number(form.MONTO_EFECTIVO_2),
+        MONTO_TARJETA_1: Number(form.MONTO_TARJETA_1),
+        MONTO_TARJETA_2: Number(form.MONTO_TARJETA_2),
+        MONTO_DEPOSITO_1: Number(form.MONTO_DEPOSITO_1),
+        MONTO_DEPOSITO_2: Number(form.MONTO_DEPOSITO_2),
+        MONTO_PUNTOS_1: Number(form.MONTO_PUNTOS_1),
+        MONTO_PUNTOS_2: Number(form.MONTO_PUNTOS_2),
+        MONTO_OTROS_1: Number(form.MONTO_OTROS_1),
+        MONTO_OTROS_2: Number(form.MONTO_OTROS_2),
+        TOTAL_1: total.TOTAL_1,
+        TOTAL_2: total.TOTAL_2,
+        FLG_ESTADO: false,
+      },
+      fnOk: ({dataObject}) => {
+        let {ID_TURNO, FLG_ESTADO_TURNO, ...updateEstacion} = estacion;
+        window.localStorage.setItem("Estacion", JSON.stringify(updateEstacion))
+        MessageUtil('success', 'Caja cerrada con exito!', '');
+        push("/pos/caja/caja-admin");
+      },
+    });
   };
 
   return (
@@ -88,7 +142,7 @@ export default function ResumenTurno({ groupComponent, setGroupComponent, data, 
                   <Paper 
                   sx={{ textAlign: "center", padding: "8px" }}
                   className={groupComponent === 3 ? "button-blue" : ""}
-                  onClick={() => setGroupComponent(3)}
+                  onClick={() => {setGroupComponent(3); setForm(montos); setTipo(3)}}
                   >
                     TARJETA VENTAS
                   </Paper>
@@ -105,7 +159,7 @@ export default function ResumenTurno({ groupComponent, setGroupComponent, data, 
                   <Paper 
                   sx={{ textAlign: "center", padding: "8px" }}
                   className={groupComponent === 4 ? "button-blue" : ""}
-                  onClick={() => setGroupComponent(4)}
+                  onClick={() => {setGroupComponent(4); setForm(depositos); setTipo(4)}}
                   >
                     DEPÓSITOS
                   </Paper>
@@ -128,10 +182,10 @@ export default function ResumenTurno({ groupComponent, setGroupComponent, data, 
                   </Paper>
                 </TableCell>
                 <TableCell sx={{ padding: "8px" }}>
-                  <Controls.InputComponent name="MONTO_PUNTOS_1" value={data.MONTO_PUNTOS_1}/>
+                  <Controls.InputComponent name="MONTO_PUNTOS_1" onClick={handleImputChange} value={data.MONTO_PUNTOS_1} />
                 </TableCell>
                 <TableCell sx={{ padding: "8px" }}>
-                  <Controls.InputComponent name="MONTO_PUNTOS_2" value={data.MONTO_PUNTOS_2}/>
+                  <Controls.InputComponent name="MONTO_PUNTOS_2" onClick={handleImputChange} value={data.MONTO_PUNTOS_2}/>
                 </TableCell>
               </TableRow>
               <TableRow>
@@ -162,10 +216,10 @@ export default function ResumenTurno({ groupComponent, setGroupComponent, data, 
                   </Paper>
                 </TableCell>
                 <TableCell sx={{ padding: "8px" }}>
-                  <Controls.InputComponent name="TOTAL_1" value={data.TOTAL_1}/>
+                  <Controls.InputComponent name="TOTAL_1" value={total.TOTAL_1}/>
                 </TableCell>
                 <TableCell sx={{ padding: "8px" }}>
-                  <Controls.InputComponent name="TOTAL_2" value={data.TOTAL_2}/>
+                  <Controls.InputComponent name="TOTAL_2" value={total.TOTAL_2}/>
                 </TableCell>
               </TableRow>
             </TableBody>
@@ -188,7 +242,7 @@ export default function ResumenTurno({ groupComponent, setGroupComponent, data, 
             <Controls.ButtonComponent
               title="CONFIRMAR"
               className={"button-principal"}
-              onClick={() => setOpenModal(true)}
+              onClick={() => {setOpenModal(true); cierreCaja();}}
             />
           </Stack>
         </Grid>
@@ -226,11 +280,9 @@ const ModalEmisionCredito = ({ openModal, setOpenModal }) => {
         <Grid item xs={12}>
           <Box sx={{ width: "380px" }}>
             <h3 style={{ textAlign: "center" }} className="css-font-blue">
-              Cierre de Turno exitoso
+              El turno de caja se ha cerrado éxitosamente.
             </h3>
-
             <br />
-
             <Stack
               spacing={2}
               direction="row"
