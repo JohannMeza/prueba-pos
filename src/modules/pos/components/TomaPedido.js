@@ -319,6 +319,25 @@ export default function TomaPedido({
     )
   }
 
+  const printComanda = () => {
+    let comanda = {}, idImpresorasUnique = [];
+    let arrIdImpresoras = Array.from(productos, producto => producto.IMPRESION && Array.from(JSON.parse(producto.IMPRESION || '[]'), impresion => impresion.ID_TIENDA_IMPRESORA ))
+    arrIdImpresoras.forEach(impresora => {
+      impresora.forEach(id => {
+        comanda[id] = {ID_TIENDA_IMPRESION: id}        
+      })
+    });
+
+    productos.forEach(producto => {
+      JSON.parse(producto.IMPRESION || '[]').forEach(impresora => {
+        let productosComanda = comanda[impresora.ID_TIENDA_IMPRESORA]?.PRODUCTOS || []
+        comanda[impresora.ID_TIENDA_IMPRESORA].PRODUCTOS = [...productosComanda, producto]
+      })
+    })
+    
+    console.log(comanda)
+  }
+
   useEffect(() => {
     actualizarCantidadProducto(productoSelectForCantidad)
   }, [form.cantidad]); 
@@ -514,7 +533,7 @@ export default function TomaPedido({
             </Button> */}
 
             <Button variant="outlined">
-              <Stack direction="column" spacing={0}>
+              <Stack direction="column" spacing={0} onClick={() => printComanda()}>
                 <span>{ICON.PRINT}</span>
                 <span>CUENTA</span>
               </Stack>
