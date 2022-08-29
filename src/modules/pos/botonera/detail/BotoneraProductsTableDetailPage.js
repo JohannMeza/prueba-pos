@@ -44,7 +44,8 @@ const BotoneraProductsTableDetailPage = ({
   products, 
   setProducts, 
   categorieRow,
-  subCategorieRow
+  subCategorieRow,
+  save,
 }) => {
   const classes = useStyles();
   const [countSelectedProducts, setCountSelectedProducts] = useState(0);
@@ -144,7 +145,7 @@ const BotoneraProductsTableDetailPage = ({
               handleClose();
               }} 
             />
-            <Controls.ButtonComponent title="GUARDAR" className={"button-principal"} icon={ICON.SAVE} />
+            <Controls.ButtonComponent title="GUARDAR" className={"button-principal"} icon={ICON.SAVE} onClick={save}/>
           </Stack>
         </DialogContent>
       </BootstrapDialog>

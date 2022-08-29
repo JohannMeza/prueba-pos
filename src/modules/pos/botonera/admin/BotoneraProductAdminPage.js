@@ -1,4 +1,4 @@
-import React, { useEffect, useState, memo } from 'react'
+import React, { useEffect, useState, memo, useContext } from 'react'
 import { Table, TableBody, TableCell, TableContainer, TableHead, Stack, TableRow, Paper, Box, Grid, Typography } from '@mui/material';
 import IndexLayout from '../../../../framework/layout/dashboard-layout/IndexLayout';
 import Controls from '../../../../framework/components/Controls';
@@ -15,6 +15,8 @@ import { LoadUtil } from '../../../../framework/util/LoadUtil';
 import { EnvConstants } from '../../../../EnvConstants';
 import { DateUtil } from '../../../../util/DateUtil';
 import BotoneraProductsTableDetailPage from '../detail/BotoneraProductsTableDetailPage';
+import { MessageUtil } from '../../../../util/MessageUtil';
+import { Context } from "../../../../framework/layout/ContainerLayout";
 
 
 const useStyles = makeStyles({
@@ -61,6 +63,7 @@ const BotoneraProductAdminPage = () => {
   const [modalSubCategories, setModalSubCategories] = useState(false);
   const [modalProducts, setModalProducts] = useState(false);
   const [viewSubCategories, setViewSubCategories] = useState(false);
+  const { setLoader } = useContext(Context);
 
   const handleClose = () => {
     setModalCategories(false);
@@ -69,9 +72,8 @@ const BotoneraProductAdminPage = () => {
   }
 
   const save = () => {
-
-
-
+    setLoader(true);
+    
     console.log ({
       FECHA_CREACION: `${DateUtil.getDateFormat()} ${moment().format('HH:mm:ss')}`,
       CATEGORIA: categories,
@@ -89,7 +91,8 @@ const BotoneraProductAdminPage = () => {
         PRODUCTOS: products,
       },
       fnOk: (resp) => {   
-
+        MessageUtil('success', 'Guardado con exito', '');
+        setLoader(false);
       }
     }); 
   }
@@ -267,6 +270,7 @@ const BotoneraProductAdminPage = () => {
               setProducts={setProducts}
               categorieRow={categorieRow}
               subCategorieRow={subCategorieRow}
+              save={save}
             />}
           </Grid>
         </Grid>
