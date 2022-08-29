@@ -55,7 +55,6 @@ export default function ProcesoPago({
   
   const [dataProcesoPago, setDataProcesoPago] = useState([])
   const [documentoDetalle, setDocumentoDetalle] = useState([])
-  const [documentoDetalleLocal, setDocumentoDetalleLocal] = useState([])
 
   const [tipoEmision, setTipoEmision] = useState(1);
   const [pagoEfectuado, setPagoEfectuado] = useState(null)
@@ -70,12 +69,12 @@ export default function ProcesoPago({
   const [isSave, setIsSave] = useState(null);
   const [dataPagoEfectuado, setDataPagoEfectuado] = useState(dataInitial) 
 
-  const estacion = JSON.parse(sessionStorage.getItem("Estacion"));
+  const estacion = JSON.parse(localStorage.getItem("Estacion"));
   const { push } = useHistory();
 
   const calcularPago = useCallback(() => {
     if (documentoDetalle.length === 0) return setDataPagoEfectuado(dataInitial)
-    const montoIngresado = documentoDetalle.map(el => parseFloat(el.CONSUMO)).reduce((prev, curr) => parseFloat(prev) + parseFloat(curr), 0);
+    const montoIngresado = documentoDetalle.map(el => parseFloat(el.MONTO_PAGADO)).reduce((prev, curr) => parseFloat(prev) + parseFloat(curr), 0);
     setDataPagoEfectuado({
       MONTO_INGRESADO: montoIngresado,
       MONTO_RESTANTE: (precioPedido.TOTAL - montoIngresado) > 0 ? (precioPedido.TOTAL - montoIngresado).toFixed(2) : 0,
@@ -84,14 +83,10 @@ export default function ProcesoPago({
   }, [documentoDetalle, precioPedido.TOTAL])
 
   const saveTarjeta = (data) => {
-    if (parseFloat(data.CONSUMO) === 0) return setTipoPago(null)
+    if (parseFloat(data.MONTO_PAGADO) === 0) return setTipoPago(null)
     data.TIPO_PAGO = tipoPago
     data.MODO_PAGO = pagoEfectuado
     setDocumentoDetalle([ ...documentoDetalle, data])
-
-    let docDetalle = JSON.parse(JSON.stringify([ ...documentoDetalleLocal, data])); 
-    setDocumentoDetalleLocal(docDetalle)
-
     setTipoPago(null)
   }
 
@@ -103,7 +98,6 @@ export default function ProcesoPago({
       params: { ID_PEDIDO: dataCabecera.ID_PEDIDO },
       fnOk: (resp) => {
         let arrDocDetalle = resp.dataObject && resp.dataObject.DOCUMENTO_DETALLE ? JSON.parse(resp.dataObject.DOCUMENTO_DETALLE) : [];
-        const arrDocumentoDetalleLocal = documentoDetalleLocal;
         setDataCliente({ ID_CLIENTE: resp.dataObject?.ID_CLIENTE, NOMBRE: resp.dataObject?.NOMBRE_CLIENTE })
         setDataProcesoPago(resp.dataObject)
         setTipoDocumentos(JSON.parse(resp.dataObject?.TIPO_DOCUMENTOS || '[]'))
@@ -115,7 +109,7 @@ export default function ProcesoPago({
               : (resp.dataObject && resp.dataObject.TIPO_EMISION === "FACTURA")
                 ? 3 
                 : 1)
-        setDocumentoDetalle([...arrDocDetalle, ...arrDocumentoDetalleLocal])
+        setDocumentoDetalle([...arrDocDetalle])
         setLoader(false)
       },
       fnError: (err) => {
@@ -130,7 +124,7 @@ export default function ProcesoPago({
     if (dataPagoEfectuado.MONTO_INGRESADO < precioPedido.TOTAL) return MessageUtil("warning", "Advertencia!!", "El dinero ingresado no es suficiente")
     if (!tipoCambio) return MessageUtil("warning", "Advertencia!!", "No se agregó tipo cambio")
     if (!estacion?.ID_TURNO) return push(frontPath?.CAJA_ADMIN || "/pos/caja/caja-admin")
-
+    console.log(documentoDetalle)
     let tipoDocumento = (tipoEmision === 1 || tipoEmision === 2 ? tipoDocumentos[1] : tipoEmision === 3 ? tipoDocumentos[0] : null)
     setLoader(true)
     LoadUtil.loadByQueryId({
@@ -147,7 +141,8 @@ export default function ProcesoPago({
         MONTO_INGRESADO: dataPagoEfectuado.MONTO_INGRESADO,
         DOCUMENTO_DETALLE: documentoDetalle,
         ID_TIPO_DOCUMENTO: tipoDocumento.ID_TIPO_DOCUMENTO,
-        ID_TURNO: estacion.ID_TURNO
+        ID_TURNO: estacion.ID_TURNO,
+        TIPO_CAMBIO: tipoCambio
       },
       fnOk: () => {
         getDataCabecera()
@@ -174,7 +169,7 @@ export default function ProcesoPago({
 
   useEffect(() => {
     calcularPago()
-  }, [calcularPago, documentoDetalle, documentoDetalleLocal])
+  }, [calcularPago, documentoDetalle])
 
   useEffect(() => {
     calcularPago()
@@ -322,7 +317,7 @@ export default function ProcesoPago({
                   </Stack>
 
                   <Stack direction="row" spacing={2}>
-                    <Typography variant="subtitle1" component="div">S/{ComponentsUtil.formatMoney(el.CONSUMO)}</Typography>
+                    <Typography variant="subtitle1" component="div">S/{ComponentsUtil.formatMoney(el.MONTO_PAGADO)}</Typography>
                     <Controls.ButtonIconComponent icon={ICON.DELETE} title="Eliminar" onClick={() => eliminarDocumentoDetalle(el.ID_DOCUMENTO_DETALLE || index, el.ID_DOCUMENTO_DETALLE ? true : false)} />
                   </Stack>
                 </Stack>
@@ -1567,7 +1562,7 @@ const ModalDinero = ({ openModal, setOpenModal, type = "decimal", saveTarjeta })
   const handleEnter = () => {
     setOpenModal(false)
     setMonto(enteredNumber)
-    saveTarjeta({ CONSUMO: enteredNumber, MONEDA: "SOLES" })
+    saveTarjeta({ MONEDA: "SOLES", MONTO_PAGADO: enteredNumber, MONTO_PAGADO_2: enteredNumber })
   }
 
   useEffect(() => {
@@ -1672,7 +1667,7 @@ const ModalDineroDolar = ({ openModal, setOpenModal, type = "decimal", saveTarje
     let conversionSoles = enteredNumber * tipoCambio
     setOpenModal(false)
     setMonto(conversionSoles)
-    saveTarjeta({ CONSUMO: conversionSoles, MONEDA: "DOLARES" })
+    saveTarjeta({ MONEDA: "DOLARES", MONTO_PAGADO: conversionSoles, MONTO_PAGADO_2: parseFloat(enteredNumber) })
   }
 
   useEffect(() => {
@@ -1721,11 +1716,11 @@ const ModalDineroDolar = ({ openModal, setOpenModal, type = "decimal", saveTarje
 }
 
 const ModalTarjeta = ({ openModal, setOpenModal, type = "decimal", saveTarjeta }) => {
-  const dataInitialTarjeta = { TARJETA: "", CONSUMO: "0.00", PROPINA: "0.00", MONEDA: "SOLES" }
+  const dataInitialTarjeta = { TARJETA: "", PROPINA: "0.00", MONEDA: "SOLES", MONTO_PAGADO: "", MONTO_PAGADO_2: "" }
   
   const [, setMonto] = useState();
   const [tipoPago, setTipoPago] = useState(1);
-  const [nameInput, setNameInput] = useState("CONSUMO");
+  const [nameInput, setNameInput] = useState("MONTO_PAGADO");
 
   const [form, setForm] = useState(dataInitialTarjeta)
   const [enteredNumber, setEnteredNumber] = useState();
@@ -1778,11 +1773,12 @@ const ModalTarjeta = ({ openModal, setOpenModal, type = "decimal", saveTarjeta }
   }
 
   const handleEnter = () => {
-    if (!form["CONSUMO"] || parseFloat(form["CONSUMO"]) === 0.00) return MessageUtil("warning", "Advertencia!!", "Ingresa CONSUMO")
-    if (!form["TARJETA"] || parseInt(form["TARJETA"]) === 0) return MessageUtil("warning", "Advertencia!!", "Ingresa numero de Tarjeta")
+    if (!form["MONTO_PAGADO"] || parseFloat(form["MONTO_PAGADO"]) === 0.00) return MessageUtil("warning", "Advertencia!!", "Ingresa MONTO")
+    if (!form["TARJETA"] || parseInt(form["MONTO_PAGADO"]) === 0) return MessageUtil("warning", "Advertencia!!", "Ingresa numero de Tarjeta")
     setOpenModal(false)
     setMonto(enteredNumber)
-    saveTarjeta(form)
+    setForm({ ...form, MONTO_PAGADO_2: form.MONTO_PAGADO })
+    saveTarjeta({ ...form, MONTO_PAGADO_2: form.MONTO_PAGADO })
     setForm(dataInitialTarjeta)
   }
 
@@ -1829,8 +1825,8 @@ const ModalTarjeta = ({ openModal, setOpenModal, type = "decimal", saveTarjeta }
               sx={{ width: '100%'}}
               onClick={() => {
                 setTipoPago(1)
-                setNameInput("CONSUMO")
-                setEnteredNumber(form["CONSUMO"])
+                setNameInput("MONTO_PAGADO")
+                setEnteredNumber(form["MONTO_PAGADO"])
               }}
             />
         </Grid>
@@ -1851,9 +1847,9 @@ const ModalTarjeta = ({ openModal, setOpenModal, type = "decimal", saveTarjeta }
 
       <div className="teclado__result" style={{marginTop: "5px"}}>
         { nameInput === "TARJETA" 
-          ? "S/"+form["CONSUMO"] 
+          ? "S/"+form["MONTO_PAGADO"] 
           : tipoPago === 1 
-            ? "S/"+form["CONSUMO"] 
+            ? "S/"+form["MONTO_PAGADO"] 
             : "S/"+form["PROPINA"]}
       </div>
       
