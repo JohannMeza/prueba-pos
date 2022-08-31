@@ -21,6 +21,8 @@ import { KeyNumeric } from '../../../../framework/components/keys/numeric/KeyNum
 import CardPedidoComponent from "../../../../framework/components/form/card/CardPedidoComponent";
 import { MessageUtil } from '../../../../util/MessageUtil';
 import { FooterComponent } from './FooterComponent';
+import useAdminContext from '../../../../hooks/useAdminContext';
+import { frontPath } from '../../../../constants/path';
 
 export const SalonAdminPage = memo((props) => {
     const { setLoader } = useContext(Context);
@@ -42,8 +44,18 @@ export const SalonAdminPage = memo((props) => {
     const [ open, setOpen ] = useState(false);
     const [ totalPedido, setTotalPedidos ] = useState(0);
 
-    const toggleDrawer = (newOpen) => () => {
+    const { dataLocalContext, setDataLocalContext } = useAdminContext();
+
+    const toggleDrawer = (newOpen) => {
         setOpen(newOpen);
+
+        if (!newOpen) {
+            setDataLocalContext({
+                ...dataLocalContext,
+                ABRIR_MESAS: false
+            })
+        }
+
         if(newOpen){
             loadPisosByTienda();
         }
@@ -145,30 +157,34 @@ export const SalonAdminPage = memo((props) => {
         searchPedidos();
     }, [form.ID_TIPO_ORDEN, form.NUMERO_CUENTA]);
 
+    useEffect(() => {
+        dataLocalContext?.ABRIR_MESAS && toggleDrawer(true)
+    }, [dataLocalContext?.ABRIR_MESAS])
+    
     const headerBar = 
     <Stack spacing={2} justifyContent="center" alignItems="center" direction="row">
-        <Box sx={{ width: '58px', height: '40px', borderRadius: '10px', textAlign: "center", alignItems: 'center', pt: 1, backgroundColor: "white", color: '#00011F', '&:hover': { cursor: 'pointer' }}} onClick={toggleDrawer(false)}>  { ICON.BACK } </Box> 
+        <Box sx={{ width: '58px', height: '40px', borderRadius: '10px', textAlign: "center", alignItems: 'center', pt: 1, backgroundColor: "white", color: '#00011F', '&:hover': { cursor: 'pointer' }}} onClick={() => toggleDrawer(false)}>  { ICON.BACK } </Box> 
         <Box>  CERRAR MESAS </Box>
     </Stack>;
 
 
     return (
-        <IndexLayout headerBar={(open) && headerBar} footerBar={(pedido.length > 0) && (!open) && <FooterComponent />}>
+        <IndexLayout headerBar={(open) && headerBar} footerBar={(pedido?.length > 0) && (!open) && <FooterComponent />}>
             <Box sx={{mt: -3}}>
                 <CssBaseline />
                 <Global styles={{ ".MuiDrawer-root > .MuiPaper-root": { height: "100%",  overflow: "visible" } }} />
                 <Box sx={{ textAlign: "center", alignItems: 'center', pt: 1, backgroundColor: "#00497E", color: 'white', height: '50px' }}>
-                    <Box onClick={toggleDrawer(true)}> Abrir Mesas { ICON.FORK } </Box>
+                    <Box onClick={() => toggleDrawer(true)}> Abrir Mesas { ICON.FORK } </Box>
                 </Box>
                 <Box sx={{textAlign: "center", pt: 1, backgroundColor: "#00497E", marginLeft: "15.85%", marginRight: "15.85%", borderRadius: "0px 0px 15px 15px", color: 'white', height: '50px', '&:hover': { cursor: 'pointer' } }} >
-                    <Box onClick={toggleDrawer(true)}> { ICON.KEY_DOWN_DOUBLE } </Box>
+                    <Box onClick={() => toggleDrawer(true)}> { ICON.KEY_DOWN_DOUBLE } </Box>
                 </Box>
                 <br/>
                 <Grid item xs={12}>
                     <Box sx={{p:1}}>
                         <Grid container spacing={1}>
                             <Grid item xs={12} sm={6} md={4} lg={3} xl={3} xxl={3}>    
-                                MESAS
+                                MIS MESAS
                             </Grid>                                                      
                             <Grid item xs={12} sm={6} md={3} lg={2} xl={2} xxl={2}>
                                 <Controls.SelectComponent className="css-bg-white" label="" list={List_Filtros.Salon} name="ID_TIPO_ORDEN" primaryItem="ORDENAR POR..." onChange={handleInputChange} value={form.ID_TIPO_ORDEN}/>
@@ -182,7 +198,7 @@ export const SalonAdminPage = memo((props) => {
                 <Grid item xs={12}>
                     <Box sx={{p:1}}>
                         <Box>{totalPedido} pedidos ingresos</Box>
-                        <TableListaPedidos data={pedido} />
+                        <TableListaPedidos data={pedido} searchPedidos={searchPedidos} />
                     </Box>
                 </Grid>
 
@@ -190,8 +206,8 @@ export const SalonAdminPage = memo((props) => {
                     container={container}
                     anchor="bottom"
                     open={open}
-                    onClose={toggleDrawer(false)}
-                    onOpen={toggleDrawer(true)}
+                    onClose={() => toggleDrawer(false)}
+                    onOpen={() => toggleDrawer(true)}
                     disableSwipeToOpen={false}
                     disableDiscovery={true}
                     ModalProps={{
@@ -271,10 +287,10 @@ export const SalonAdminPage = memo((props) => {
 
                     <Box sx={{ width: "100%", position: "fixed", bottom: "0" }} >
                         <Box sx={{ textAlign: "center", backgroundColor: "#00497E", marginLeft: "15.85%", marginRight: "15.85%", borderRadius: "15px 15px 0px 0px", color: 'white', height: '50px', '&:hover': { cursor: 'pointer' }  }} >
-                            <Box onClick={toggleDrawer(false)}> { ICON.KEY_UP_DOUBLE } </Box>
+                            <Box onClick={() => toggleDrawer(false)}> { ICON.KEY_UP_DOUBLE } </Box>
                         </Box>
                         <Box sx={{ textAlign: "center", alignItems: 'center', pt: 1, backgroundColor: "#00497E", color: 'white', height: '50px' }}>
-                            <Box onClick={toggleDrawer(false)}> Cerrar Mesas { ICON.FORK }</Box>
+                            <Box onClick={() => toggleDrawer(false)}> Cerrar Mesas { ICON.FORK }</Box>
                         </Box>
                     </Box>
                 </SwipeableDrawer>
@@ -351,37 +367,264 @@ const ModalElegirMesa = ({handleOpen, handleClose, params, addMesa}) => {
     )
 }
 
-const TableListaPedidos = ({ data }) => {
+const TableListaPedidos = ({ data, searchPedidos }) => {
     const { push } = useHistory();
-    
-    const dirigirPedidos = (row) => {
-        if (row.ID_ESTADO === 5) {
-            push(`/pos/salon/pagos-pedido/${row.ID_PEDIDO}`);
-        } else {
-            push(`/pos/salon/pedido/${row.ID_PEDIDO}`);
+    const { setLoader } = useContext(Context);
+    const {
+        isAdmin,
+        closeOptionsAdmin,
+        optionsAdmin,
+        setDataLocalContext,
+        dataLocalContext,
+    } = useAdminContext();
+
+    // VARIABLES DE SEPERACION DE CUENTAS
+    const [idPedidoSeleccionado, setIdPedidoSeleccionado] = useState(dataLocalContext?.ID_PEDIDO || null);
+    const [pedidosSeleccionados, setPedidosSeleccionados] = useState(dataLocalContext?.PEDIDOS_SELECT || []);
+
+
+    const togglePedidos = (row) => {
+        if (dataLocalContext && (row.ID_PEDIDO === parseInt(dataLocalContext.ID_PEDIDO))) return alert("No puedes seleccionar el mismo pedido");
+        
+        if ((pedidosSeleccionados.find(el => el.ID_PEDIDO === row.ID_PEDIDO ) ? true : false )) {
+          
+          const arrPedidos = pedidosSeleccionados.filter(
+            (el) => el.ID_PEDIDO !== row.ID_PEDIDO
+          );
+          return setPedidosSeleccionados(arrPedidos);
         }
+        setPedidosSeleccionados([...pedidosSeleccionados, { CORRELATIVO: row.CORRELATIVO, ID_PEDIDO: row.ID_PEDIDO, ID_CANAL_VENTA: row.ID_CANAL_VENTA }]);
     }
+
+    const dirigirPedidos = (row) => {
+        if (optionsAdmin.UNIR_CUENTA) {
+          if (row.ID_ESTADO === 7) return alert("No puedes agregar productos anulados")
+          togglePedidos(row)
+        } else if (optionsAdmin.SEPERACION_CUENTA) {
+          if (row.ID_ESTADO === 7) return alert("No puedes agregar productos anulados")
+          togglePedidos(row)
+        } else if (optionsAdmin.TRANSFERIR_PRODUCTOS) {
+          if (row.ID_ESTADO === 7) return alert("No puedes agregar productos anulados")
+          togglePedidos(row)
+        } else {
+          if (row.ID_ESTADO === 5) {
+            push(`${frontPath.SALON_PAGOS_PEDIDO}/${row.ID_PEDIDO}`);
+          } else if (row.ID_ESTADO === 7) {
+            push(`${frontPath.SALON_PEDIDO_ANULADO}/${row.ID_PEDIDO}`);
+          } else {
+            push(`${frontPath.SALON_TOMA_PEDIDO}/${row.ID_PEDIDO}`);
+          }
+        }
+    };
+
+    // LOGICA DE UNIR CUENTAS
+    const unirCuentas = () => {
+        if (pedidosSeleccionados.length === 0) return;
+        pedidosSeleccionados[0].FLG_PRINCIPAL = true
+        setLoader(true);
+        LoadUtil.loadByQueryId({
+        url: EnvConstants.GET_FW_FORM_URL_SAVE_BASE(),
+        queryId: 385,
+        params: { PEDIDOS: pedidosSeleccionados },
+        fnOk: () => {
+            searchPedidos();
+            setDataLocalContext(null);
+            closeOptionsAdmin();
+            setLoader(false);
+        },
+        });
+    }
+
+    const handleCancelarSelect = () => {
+        closeOptionsAdmin();
+        setPedidosSeleccionados([]);
+    };
+
+    // LOGICA DE SEPARACION DE CUENTAS
+    const agregarSeparacionCuenta = () => {      
+        setDataLocalContext({
+        ID_PEDIDO: idPedidoSeleccionado,
+        PEDIDOS_SELECT: [...pedidosSeleccionados],
+        });
+        push(`${frontPath.SALON_TOMA_PEDIDO}/${idPedidoSeleccionado}`);
+    };
+
+    const cancelarSepararCuentas = () => {
+        setPedidosSeleccionados([]);
+        push(`${frontPath.SALON_TOMA_PEDIDO}/${idPedidoSeleccionado}`);
+    }
+    
 
 
     return (
-        <Box sx={{ width: '100%', overflow: "auto", height: "520px" }} className="scrollbar-box">
-        {(data?.length > 0) ? data.map((row,i) => (
-            <Box sx={{ padding: "5px", pb: 1, cursor: 'pointer'}} key={i} onClick={() => dirigirPedidos(row)}>
-                <CardPedidoComponent idx={i} row={row}/>
-            </Box>                                       
-        )) : (
-            <Table>
-                <TableHead>
-                    <TableRow>
-                        <TableCell p={10} align="center">
-                        No existen resultados en la búsqueda realizada
-                        </TableCell>
-                    </TableRow>
-                </TableHead>
-            </Table>
-            
+        <>
+            <Box 
+                sx={{
+                    width: "100%",
+                    overflow: "auto",
+                    height:
+                    optionsAdmin.UNIR_CUENTA || optionsAdmin.SEPERACION_CUENTA || optionsAdmin.TRANSFERIR_PRODUCTOS
+                        ? "380px"
+                        : "520px",
+                }}
+                className="scrollbar-box"
+            >
+            {(data?.length > 0) ? data.map((row,i) => (
+                <Box sx={{ padding: "5px", pb: 1, cursor: 'pointer'}} key={i} onClick={() => dirigirPedidos(row)}>
+                    <CardPedidoComponent idx={i} row={row} pedidosSeleccionados={pedidosSeleccionados}/>
+                </Box>                                       
+            )) : (
+                <Table>
+                    <TableHead>
+                        <TableRow>
+                            <TableCell p={10} align="center">
+                            No existen resultados en la búsqueda realizada
+                            </TableCell>
+                        </TableRow>
+                    </TableHead>
+                </Table>
+                
+                )}
+            </Box>
+
+            {optionsAdmin.UNIR_CUENTA && (
+                <Stack
+                direction="row"
+                alignItems="stretch"
+                spacing={2}
+                sx={{ padding: "5px", paddingBottom: 1, height: "140px" }}
+                >
+                <Box
+                    sx={{ width: "70%", overflow: "auto" }}
+                    className="card-celeste-claro"
+                >
+                    <Typography variant="h6" sx={{ padding: "10px" }} component="span">
+                    CUENTAS A UNIR
+                    </Typography>
+                    <Box>
+                    {pedidosSeleccionados.map((nroPedido, index) => (
+                        <Controls.ButtonComponent
+                        title={nroPedido.CORRELATIVO}
+                        key={index}
+                        className="button-secondary"
+                        sx={{ margin: "5px" }}
+                        />
+                    ))}
+                    </Box>
+                </Box>
+                <Stack
+                    direction="column"
+                    spacing={2}
+                    justifyContent="center"
+                    alignItems="center"
+                    sx={{ width: "30%" }}
+                >
+                    <Controls.ButtonComponent
+                    title="Confirmar"
+                    className={"button-principal"}
+                    onClick={unirCuentas}
+                    />
+                    <Controls.ButtonComponent
+                    title="Cancelar"
+                    onClick={handleCancelarSelect}
+                    className={"button-secondary"}
+                    />
+                </Stack>
+                </Stack>
             )}
-        </Box>
+
+            {optionsAdmin.SEPERACION_CUENTA && (
+                <Stack
+                direction="row"
+                alignItems="stretch"
+                spacing={2}
+                sx={{ padding: "5px", paddingBottom: 1, height: "140px" }}
+                >
+                <Box
+                    sx={{ width: "70%", overflow: "auto" }}
+                    className="card-celeste-claro"
+                >
+                    <Typography variant="h6" sx={{ padding: "10px" }} component="span">
+                    SELECCIONAR CUENTAS
+                    </Typography>
+                    <Box>
+                    {pedidosSeleccionados.map((nroPedido, index) => (
+                        <Controls.ButtonComponent
+                        title={nroPedido.CORRELATIVO}
+                        key={index}
+                        className="button-secondary"
+                        sx={{ margin: "5px" }}
+                        />
+                    ))}
+                    </Box>
+                </Box>
+                <Stack
+                    direction="column"
+                    spacing={2}
+                    justifyContent="center"
+                    alignItems="center"
+                    sx={{ width: "30%" }}
+                >
+                    <Controls.ButtonComponent
+                    title="Confirmar"
+                    className={"button-principal"}
+                    onClick={agregarSeparacionCuenta}
+                    />
+                    <Controls.ButtonComponent
+                    title="Cancelar"
+                    onClick={cancelarSepararCuentas}
+                    className={"button-secondary"}
+                    />
+                </Stack>
+                </Stack>
+            )}
+
+            {optionsAdmin.TRANSFERIR_PRODUCTOS && (
+                <Stack
+                direction="row"
+                alignItems="stretch"
+                spacing={2}
+                sx={{ padding: "5px", paddingBottom: 1, height: "140px" }}
+                >
+                <Box
+                    sx={{ width: "70%", overflow: "auto" }}
+                    className="card-celeste-claro"
+                >
+                    <Typography variant="h6" sx={{ padding: "10px" }} component="span">
+                    SELECCIONA CUENTAS PARA REALIZAR TRANSFERENCIAS
+                    </Typography>
+                    <Box>
+                    {pedidosSeleccionados.map((nroPedido, index) => (
+                        <Controls.ButtonComponent
+                        title={nroPedido.CORRELATIVO}
+                        key={index}
+                        className="button-secondary"
+                        sx={{ margin: "5px" }}
+                        />
+                    ))}
+                    </Box>
+                </Box>
+                <Stack
+                    direction="column"
+                    spacing={2}
+                    justifyContent="center"
+                    alignItems="center"
+                    sx={{ width: "30%" }}
+                >
+                    <Controls.ButtonComponent
+                    title="Confirmar"
+                    className={"button-principal"}
+                    onClick={agregarSeparacionCuenta}
+                    />
+                    <Controls.ButtonComponent
+                    title="Cancelar"
+                    onClick={cancelarSepararCuentas}
+                    className={"button-secondary"}
+                    />
+                </Stack>
+                </Stack>
+            )}
+        </>
     )
 }
 
@@ -515,7 +758,7 @@ const ModalSearchCuenta = ({
         <div className='tecladoNumerico'>
             <div className="teclado__delete tecladoNumerico__button" onClick={handleDelete}><span>{ICON.BACKSPACE}</span></div>
             
-            <div className="teclado__numeros">
+            <div className="teclado__numeros__proceso_pago">
                 { numbers && 
                 numbers.map(el => 
                 <div key={`number_${el.value}`} onClick={() => actionTeclas(el.id, el.value)} className="tecladoNumerico__button" >

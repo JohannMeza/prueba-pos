@@ -20,7 +20,6 @@ import useAdminContext from '../../../../hooks/useAdminContext';
 const CardPedidoComponent = memo(({idx,row, pedidosSeleccionados = []}) => {
   const theme = useTheme();
   const { isAdmin, optionsAdmin } = useAdminContext();
-
   return (
     <Card key={`${row?.ID_PEDIDO}_${idx}`} sx={{display: "flex", flexDirection: "column", borderRadius: '0.9rem'}} elevation={6}> 
       <Grid container spacing={2} sx={{paddingBottom: 0, paddingTop: 0}}>
@@ -86,14 +85,17 @@ const CardPedidoComponent = memo(({idx,row, pedidosSeleccionados = []}) => {
                 </Stack>
               </Grid>
 
-              <Grid item xs={1} sm={1} md={1} lg={1} xl={1} xxl={1}>
-                <Stack direction="column" spacing={0.5} alignItems="left" justifyContent="left">
-                  <Stack direction="row" spacing={0.5} alignItems="center" justifyContent="left">
-                    {ICON.GROUP}
-                    <Typography variant="subtitle2" gutterBottom  component="div">{row.COMENSALES}</Typography>
+              {
+                row.COMENSALES !== null && 
+                <Grid item xs={1} sm={1} md={1} lg={1} xl={1} xxl={1}>
+                  <Stack direction="column" spacing={0.5} alignItems="left" justifyContent="left">
+                    <Stack direction="row" spacing={0.5} alignItems="center" justifyContent="left">
+                      {ICON.GROUP}
+                      <Typography variant="subtitle2" gutterBottom  component="div">{row.COMENSALES}</Typography>
+                    </Stack>
                   </Stack>
-                </Stack>
-              </Grid>
+                </Grid>
+              }
 
               <Grid item xs={3} sm={3} md={3} lg={3} xl={3} xxl={3}>
                 

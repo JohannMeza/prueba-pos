@@ -16,9 +16,10 @@ export default function FooterComponent({ idPedido, page }) {
   const { push } = useHistory();
   const { setLoader } = useContext(Context);
   const [openModal, setOpenModal] = useState();
-  const { isAdmin, openOptionsAdmin, setDataLocalContext, dataLocalContext } =
-    useAdminContext();
+  const { isAdmin, openOptionsAdmin, setDataLocalContext, dataLocalContext } = useAdminContext();
   const { id } = useParams();
+  const [openModalCondiciones, setOpenModalCondiciones] = useState(false)
+  const [options, setOptions] = useState(null)
 
   const nuevoPedido = () => {
     setLoader(true);
@@ -42,7 +43,7 @@ export default function FooterComponent({ idPedido, page }) {
     if (option === "UNIR_CUENTA") {
       openOptionsAdmin({ UNIR_CUENTA: true });
       setDataLocalContext(null);
-      redirectHome && id && push(frontPath.DELIVERY_ADMIN);
+      (redirectHome && id) && push(frontPath.DELIVERY_ADMIN);
     } else if (option === "SEPERACION_CUENTA" && id) {
       setDataLocalContext({
         ...dataLocalContext,
@@ -57,6 +58,11 @@ export default function FooterComponent({ idPedido, page }) {
       openOptionsAdmin({ TRANSFERIR_PRODUCTOS: true });
     }
   };
+
+  const handleOpenModalCondiciones = (option) => {
+    setOpenModalCondiciones(true)
+    setOptions(option)
+  }
 
   const FooterDelivery = () => {
     return (
@@ -91,7 +97,8 @@ export default function FooterComponent({ idPedido, page }) {
             textAlign: "center",
             alignItems: "center",
           }}
-          onClick={() => openOptionAdmin("UNIR_CUENTA", true)}
+          // onClick={() => openOptionAdmin("UNIR_CUENTA", true)}
+          onClick={() => handleOpenModalCondiciones({option: "UNIR_CUENTA", redirect: true})}
         >
           <Typography sx={{ marginTop: "5px" }}> UNIR CUENTA </Typography>
         </Box>
@@ -104,7 +111,8 @@ export default function FooterComponent({ idPedido, page }) {
             textAlign: "center",
             alignItems: "center",
           }}
-          onClick={() => openOptionAdmin("TRANSFERIR_PRODUCTOS", false)}
+          // onClick={() => openOptionAdmin("TRANSFERIR_PRODUCTOS", false)}
+          onClick={() => handleOpenModalCondiciones({option: "TRANSFERIR_PRODUCTOS", redirect: false})}
         >
           <Typography sx={{ marginTop: "5px" }}> TRANSFERIR P. </Typography>
         </Box>
@@ -117,7 +125,8 @@ export default function FooterComponent({ idPedido, page }) {
             textAlign: "center",
             alignItems: "center",
           }}
-          onClick={() => openOptionAdmin("SEPERACION_CUENTA", false)}
+          // onClick={() => openOptionAdmin("SEPERACION_CUENTA", false)}
+          onClick={() => handleOpenModalCondiciones({option: "SEPERACION_CUENTA", redirect: false})}
         >
           <Typography sx={{ marginTop: "5px" }}> SEPARACION </Typography>
         </Box>
@@ -170,7 +179,8 @@ export default function FooterComponent({ idPedido, page }) {
             textAlign: "center",
             alignItems: "center",
           }}
-          onClick={() => openOptionAdmin("UNIR_CUENTA", true)}
+          // onClick={() => openOptionAdmin("UNIR_CUENTA", true)}
+          onClick={() => handleOpenModalCondiciones({option: "UNIR_CUENTA", redirect: true})}
         >
           <Typography sx={{ marginTop: "5px" }}> UNIR CUENTA </Typography>
         </Box>
@@ -183,7 +193,8 @@ export default function FooterComponent({ idPedido, page }) {
             textAlign: "center",
             alignItems: "center",
           }}
-          onClick={() => openOptionAdmin("TRANSFERIR_PRODUCTOS", false)}
+          // onClick={() => openOptionAdmin("TRANSFERIR_PRODUCTOS", false)}
+          onClick={() => handleOpenModalCondiciones({option: "TRANSFERIR_PRODUCTOS", redirect: false})}
         >
           <Typography sx={{ marginTop: "5px" }}> TRANSFERIR P. </Typography>
         </Box>
@@ -196,7 +207,8 @@ export default function FooterComponent({ idPedido, page }) {
             textAlign: "center",
             alignItems: "center",
           }}
-          onClick={() => openOptionAdmin("SEPERACION_CUENTA", false)}
+          // onClick={() => openOptionAdmin("SEPERACION_CUENTA", false)}
+          onClick={() => handleOpenModalCondiciones({option: "SEPERACION_CUENTA", redirect: false})}
         >
           <Typography sx={{ marginTop: "5px" }}> SEPARACION </Typography>
         </Box>
@@ -254,15 +266,22 @@ export default function FooterComponent({ idPedido, page }) {
       {openModal && (
         <AccesoAdminModal openModal={openModal} setOpenModal={setOpenModal} />
       )}
+
+      <ModalCondiciones 
+        openModal={openModalCondiciones}
+        setOpenModal={setOpenModalCondiciones}
+        options={options}
+        setOptions={setOptions}
+        openOptionAdmin={openOptionAdmin}
+      />
     </Stack>
   );
 }
 
 const AccesoAdminModal = ({ openModal, setOpenModal }) => {
-  const { push } = useHistory();
   const { openOptionsAdmin } = useAdminContext();
   const { setLoader } = useContext(Context);
-  const { data, handleInputFormChange, resetForm } = useFormValidation({
+  const { data } = useFormValidation({
     USERNAME: "",
     PASSWORD: "",
   }); // STATE DE INPUTS AL ESCRIBIR
@@ -272,10 +291,7 @@ const AccesoAdminModal = ({ openModal, setOpenModal }) => {
     handleInputTeclado,
     dataForm,
     setDataForm,
-  } = useFormTeclado(data, true, {
-    name: "[data-products]",
-    table: useRef(null),
-  });
+  } = useFormTeclado(data);
 
   const loginAdmin = async (e) => {
     setLoader(true);
@@ -359,3 +375,45 @@ const AccesoAdminModal = ({ openModal, setOpenModal }) => {
     </Controls.ModalComponent>
   );
 };
+
+const ModalCondiciones = ({openModal, setOpenModal, options, setOptions, openOptionAdmin }) => {
+
+  const handleClickContinuar = () => {
+    let { option, redirect } = options
+    setOpenModal(false)
+    openOptionAdmin(option, redirect)
+  }
+
+  const closeModal = () => {
+    setOpenModal(false)
+    setOptions(null)
+  }
+  
+  return(
+    <Controls.ModalComponent
+      handleOpen={openModal}
+      handleClose={closeModal}
+      maxWidth="sm"
+    >
+      <Box>
+        <Typography variant="h5" component="div" sx={{ textAlign: "center" }}><b>Las condiciones se aplicarán de acuerdo <br /> a la cuenta de destino</b></Typography>
+      </Box>
+      
+      <ul style={{ margin: "15px 0" }}>
+        <li>
+          <Typography variant="h6" component="div">Los productos deben pertenecer al canal de venta de destino, en caso contrario, no se visualizará.</Typography>
+        </li>
+        <li>
+          <Typography variant="h6" component="div">Se deberá volver a aplicar el descuento si contaba con uno previo</Typography>
+        </li>
+      </ul>
+      <Stack direction="row" justifyContent="center">
+        <Controls.ButtonComponent 
+          title="Continuar"
+          className="button-principal"
+          onClick={handleClickContinuar}
+        />
+      </Stack>
+    </Controls.ModalComponent>
+  )
+}

@@ -16,7 +16,7 @@ import {
 import IndexLayout from "../../../../framework/layout/dashboard-layout/IndexLayout";
 import TomaPedidoAnulado from "../../components/TomaPedidoAnulado";
 import ModificadoresVariantes from "../../components/ModificadoresVariantes";
-import { FooterComponent } from "../admin/FooterComponent";
+import {FooterComponent} from "../admin/FooterComponent";
 import { ICON } from "../../../../framework/components/form/icons/Icons";
 import { useHistory } from "react-router";
 import { LoadUtil } from "../../../../framework/util/LoadUtil";
@@ -30,6 +30,7 @@ import { useFormTeclado } from "../../../../hooks/useFormTeclado";
 import { useFormValidation } from "../../../../hooks/useFormValidation";
 import TecladoNumerico from "../../components/TecladoNumerico";
 import { frontPath } from "../../../../constants/path";
+import { ComponentsUtil } from "../../../../util/ComponentsUtil";
 
 export const PedidoAnuladoPage = memo(() => {
   const [productos, setProductos] = useState([]);
@@ -85,23 +86,60 @@ export const PedidoAnuladoPage = memo(() => {
     </Stack>
   );
 
-  const agregarModificadores = (productosAñadidos = productos) => {
-    if (productosAñadidos.length !== 0) {
-      let arrProducts = productosAñadidos;
-
-      arrProducts.forEach(product => {
-        if (product.MODIFICADORES_ADD) {
-          product.MODIFICADORES = JSON.parse(product.MODIFICADORES_ADD)
-          
-          product.MODIFICADORES.forEach(modificador => {
-            modificador.VARIANTES = JSON.parse(modificador.VARIANTES);
-          })
-        };
-      })   
-      setProductos([...arrProducts]) 
-    }
+    const calcularPreciosOrden = (arrProducts = listProductsSelect) => {
+    let arrPrecio = Array.from(arrProducts, el => el.TOTAL)
+    let precioTotal = arrPrecio.length !== 0 && arrPrecio.reduce((accumulator, curr) => accumulator + curr);
+    setPrecioCombo({
+      TOTAL_COMBO: precioTotal,
+      TOTAL_ORDEN: precioTotal + productSelect.TOTAL
+    })
   }
 
+  const agregarModificadores = (productosAñadidos = productos) => {
+    try {
+      if (productosAñadidos.length !== 0) {
+        let arrProducts = productosAñadidos;
+        arrProducts.forEach(product => {
+          if (product.MODIFICADORES_ADD && product.PRODUCTO_VENTA === "Descarga por Receta") {
+            product.MODIFICADORES = JSON.parse(product.MODIFICADORES_ADD)
+            
+            product.MODIFICADORES.forEach(modificador => {
+              modificador.VARIANTES = JSON.parse(modificador.VARIANTES);
+            })
+          };
+          if (product.MODIFICADORES_ADD && product.PRODUCTO_VENTA === "Combo") {
+            product.COMBOS_ADD = typeof product.COMBOS_ADD === "string" ? JSON.parse(product.COMBOS_ADD) : product.COMBOS_ADD
+            product.COMBOS_ADD.forEach(producto_combo => {
+              if (product.MODIFICADORES_ADD) {
+                producto_combo.MODIFICADORES = typeof producto_combo.MODIFICADORES === "string" ? JSON.parse(producto_combo.MODIFICADORES) : producto_combo.MODIFICADORES
+                producto_combo.MODIFICADORES && producto_combo.MODIFICADORES.forEach(modificador => {
+                  modificador.VARIANTES = typeof modificador.VARIANTES === "string" ? JSON.parse(modificador.VARIANTES) || [] : modificador.VARIANTES
+
+                  producto_combo.MODIFICADORES_ADD.forEach(modificador_add => {
+                    if (modificador.ID_MODIFICADOR === modificador_add.ID_MODIFICADOR) {
+                      modificador.VARIANTES_SELECT = JSON.parse(modificador_add.VARIANTES) || [];     
+                      modificador.VARIANTES.forEach(variante_all => {
+                        JSON.parse(modificador_add.VARIANTES || '[]').forEach(variante_add => {
+                          if (variante_all.ID_VARIANTE === variante_add.ID_VARIANTE) {
+                            variante_all = variante_add
+                          }
+                        })
+                      })
+                    }
+                  })
+                })
+              };
+            })
+          };
+        })   
+        setProductos([...arrProducts]) 
+
+      }
+      
+    } catch (error) {
+      console.log(error)
+    }
+  }
   const getDataCabecera = () => {
     setLoader(true);
     LoadUtil.loadByQueryId({
@@ -157,33 +195,41 @@ export const PedidoAnuladoPage = memo(() => {
 
   const cambiarProducto = (el, index) => {
     setComboProductSelect({ ...el, index });
+    setListProductsSelect(JSON.parse(JSON.stringify(listProductsSelect)))
     if (el && el.MODIFICABLE && el.TIPO_PRODUCTO_VENTA !== "Combo") {
       setIsGrupoSelect(true);
       if (el.TIPO_PRODUCTO_VENTA === "Decarga por Receta") {
-        if (typeof el.MODIFICADORES !== "string") {
-          setListModificadores(el.MODIFICADORES);
+        if (el.MODIFICADORES && typeof el.MODIFICADORES !== "string") {
+          setListModificadores(el.MODIFICADORES || []);
         } else {
-          let modificadorSin = {
-            DESCRIPCION_MODIFI: "SIN",
-            ID_MODIFICADOR: 29,
-            INCRE_DISM: "1",
-            NOMBRE_MODIFI: "SIN",
-            VARIANTES: el.LIST_INGREDIENTES ? JSON.parse(el.LIST_INGREDIENTES) : [],
-          }
-
           let arrModifi = typeof el.MODIFICADORES === "string" ? JSON.parse(el.MODIFICADORES) : el.MODIFICADORES || []
-          let arrModifiWithSin = [modificadorSin, ...arrModifi]
+          let arrModifiWithSin = [...arrModifi]
           setListModificadores(arrModifiWithSin);
         }
-        
       } else {
-        setListModificadores(typeof el.MODIFICADORES === "string" ? JSON.parse(el.MODIFICADORES) : el.MODIFICADORES || []);
+        setListModificadores((typeof el.MODIFICADORES === "string" ? JSON.parse(el.MODIFICADORES) : el.MODIFICADORES) || []);
       }
 
     } else {
       setIsGrupoSelect(false);
     }
   };
+
+  useEffect(() => {
+    if (comboProductSelect && comboProductSelect.MODIFICADORES_ADD) {
+      
+      let modificadoresGuardados = JSON.parse(JSON.stringify(comboProductSelect.MODIFICADORES_ADD));
+      comboProductSelect.MODIFICADORES && comboProductSelect.MODIFICADORES.forEach(modificador_db => {
+        modificadoresGuardados.forEach(modificador_save => {
+          if (modificador_db.ID_MODIFICADOR === modificador_save.ID_MODIFICADOR) {
+            let cantidadVariantes = {};
+            JSON.parse(modificador_save.VARIANTES || '[]').forEach(variante => cantidadVariantes[variante.ID_VARIANTE] = variante.CANTIDAD)
+            modificador_db.CANTIDAD = cantidadVariantes
+          }
+        })
+      })
+    }
+  }, [comboProductSelect]);
 
   useEffect(() => {
     
@@ -227,6 +273,8 @@ export const PedidoAnuladoPage = memo(() => {
             cambiarProducto={cambiarProducto}
             guardarCombo={guardarCombo}
             precioCombo={precioCombo}
+            cantidadProductsCombo={cantidadProductsCombo}
+            calcularPreciosOrden={calcularPreciosOrden}
           />
         ) : (
           <TomaPedidoAnulado
@@ -243,6 +291,7 @@ export const PedidoAnuladoPage = memo(() => {
             dataCabecera={dataCabecera}
             precioPedido={precioPedido}
             isSend={isSend}
+            setListProductsSelect={setListProductsSelect}
           />
         )}
 
@@ -375,6 +424,9 @@ const TomaPedidoCombo = ({
   guardarCombo,
   precioCombo,
   validarIngresoCantidad,
+  calcularCantidadProductos,
+  cantidadProductsCombo,
+  calcularPreciosOrden
 }) => {
   const [modalObservaciones, setModalObservaciones] = useState(false);
   const [openTeclado, setOpenTeclado] = useState(false);
@@ -403,6 +455,8 @@ const TomaPedidoCombo = ({
   
       setListProductsSelect(JSON.parse(JSON.stringify(productsAddQuantity)));
       setComboProductSelect(JSON.parse(JSON.stringify(objComboSelect)))
+      calcularCantidadProductos(JSON.parse(JSON.stringify(productsAddQuantity)))
+      calcularPreciosOrden(JSON.parse(JSON.stringify(productsAddQuantity)))
       setForm({ cantidad: 0, desagrupar: 0})
     } else {
       setForm({ cantidad: 0 })
@@ -463,9 +517,8 @@ const TomaPedidoCombo = ({
                                 padding: "8px 10px",
                                 borderRadius: "5px",
                               }}
-                              onClick={addQuantity}
                             >
-                              {el.CANT || "1"}
+                              {(el.CANT) || "1"}
                             </span>
                           </TableCell>
                           <TableCell sx={{ padding: "5px 16px", width: "120px" }}>
@@ -478,7 +531,7 @@ const TomaPedidoCombo = ({
                                       modificador.VARIANTES_SELECT.map((variante, index) => (
                                         <React.Fragment key={index}>
                                           <br />
-                                          <span>{modificador.NOMBRE_MODIFI} {variante.NOMBRE}</span>
+                                          <span>{modificador.NOMBRE_MODIFI} {variante.NOMBRE} {modificador.CANTIDAD instanceof Object ? modificador.CANTIDAD[variante.ID_VARIANTE] : modificador.CANTIDAD} <span style={{ color: "#00930f" }}>+S/{ComponentsUtil.formatMoney(variante.PRECIO ? ((modificador.CANTIDAD instanceof Object ? modificador.CANTIDAD[variante.ID_VARIANTE] : modificador.CANTIDAD) * variante.PRECIO) : 0)}</span></span>
                                         </React.Fragment>
                                       ))}
                                   </span>
@@ -487,11 +540,11 @@ const TomaPedidoCombo = ({
                             <Typography variant="subtitle2" component="div" sx={{ display: "flex", gap: "3px", alignItems: "center" }} className="css-font-blue-light">{el.OBSERVACION && ICON.INFO}{el.OBSERVACION}</Typography>
                           </TableCell>
                           <TableCell sx={{ padding: "5px 16px" }}>
-                            S/{el.SUB_TOTAL || 0}
+                            S/{ComponentsUtil.formatMoney(el.SUB_TOTAL) || 0}
                           </TableCell>
                           <TableCell sx={{ padding: "5px 16px" }}>
                             <Stack direction="row" spacing={2} alignItems="center">
-                              <span>S/{el.TOTAL || el.PRECIO_BASE || 0}</span>
+                              <span>S/{ComponentsUtil.formatMoney(el.TOTAL) || ComponentsUtil.formatMoney(el.PRECIO_BASE) || 0}</span>
                               {
                                 el.ELIMINABLE &&
                                 <Controls.ButtonIconComponent
@@ -525,7 +578,7 @@ const TomaPedidoCombo = ({
                 component="div"
                 style={{ textAlign: "right", margin: "0px", paddingRight: 3 }}
               >
-                Unidades Ingresadas ({listProductsSelect.length}) de ({productSelect.MAXIMO_UNIDADES_COMBO})
+                Unidades Ingresadas ({cantidadProductsCombo}) de ({productSelect.MAXIMO_UNIDADES_COMBO})
               </Typography>
               <Typography
                 variant="h6"
@@ -533,14 +586,14 @@ const TomaPedidoCombo = ({
                 style={{ textAlign: "right", margin: "0px", paddingRight: 3 }}
                 className="css-bg-stock css-font-blue"
               >
-                TOTAL COMBO: S/{precioCombo.TOTAL_COMBO}
+                TOTAL COMBO: S/{ComponentsUtil.formatMoney(precioCombo.TOTAL_COMBO)}
               </Typography>
               <Typography
                 variant="h6"
                 component="div"
                 style={{ textAlign: "right", margin: "0px", paddingRight: 3 }}
               >
-                TOTAL ORDEN: S/{precioCombo.TOTAL_ORDEN}
+                TOTAL ORDEN: S/{ComponentsUtil.formatMoney(precioCombo.TOTAL_ORDEN)}
               </Typography>
             </Stack>
           </Stack>
@@ -588,6 +641,7 @@ const TomaPedidoCombo = ({
     </Grid>
   );
 };
+
 
 const ModalObservacion = ({
   openModal,
@@ -1028,7 +1082,6 @@ const ModificadoresComponent = ({
           <Button
             variant="outlined"
             className="button-principal"
-            onClick={guardarModificadores}
           >
             <Stack direction="column" spacing={0}>
               <span>{ICON.CHECK}</span>
