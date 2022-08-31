@@ -55,6 +55,8 @@ const LoginPage = (props) => {
   const {setEstacion} = useContext(EstacionContext);
   const [ loader, setLoader ] = React.useState(false);
   const [ loginForm, handleInputChange ] = useForm( {username: '', password: ''} );
+
+  const [turnoLocal, setTurnoLocal] = React.useState({});
   
   const handleLogin = async (e) => {
     setLoader(true);
@@ -62,7 +64,10 @@ const LoginPage = (props) => {
     localStorage.clear();
     if (loginForm['username'] !== '' && loginForm['password'] !== '') {
 			try {
-        obtenerIp();
+        
+        if(turnoLocal) window.localStorage.setItem('Estacion', JSON.stringify(turnoLocal));
+        else obtenerIp();
+        
         SecurityUtil.login(loginForm['username'],  loginForm['password']).then( x => {
           setLoader(false);
         })
@@ -78,36 +83,43 @@ const LoginPage = (props) => {
 		}
 }
 
-const obtenerIp = async () => {
-  const res = await fetch('http://localhost:4000/');
-  let ipFetch = await res.json();
-  let ipLocal = '';
-  // let ipLocal = ipFetch["Wi-Fi"][0];
-  Object.entries(ipFetch).forEach(([key, value]) => {
-    ipLocal += value;
-  });
-  console.log(ipLocal);
-  searchEstacion(ipLocal);
-};
+  const obtenerIp = async () => {
+    const res = await fetch('http://localhost:4000/');
+    let ipFetch = await res.json();
+    let ipLocal = '';
+    // let ipLocal = ipFetch["Wi-Fi"][0];
+    Object.entries(ipFetch).forEach(([key, value]) => {
+      ipLocal += value;
+    });
+    console.log(ipLocal);
+    searchEstacion(ipLocal);
+  };
 
-const searchEstacion = (IP) => {
-  LoadUtil.loadByQueryId({
-    url: EnvConstants.GET_FW_FORM_URL_LIST_BASE(),
-    queryId: 388,
-    params: {IP},
-    fnOk: (resp) => {     
-      console.log(resp);      
-      // setEstacion(resp.dataList[0]);
-      let estacionPorIP = resp?.dataList[0];   
-      window.localStorage.setItem('Estacion', JSON.stringify(estacionPorIP));
-      window.localStorage.setItem("aperturaCaja", JSON.stringify(false));
-    }
-  });
-};
+  const searchEstacion = (IP) => {
+    LoadUtil.loadByQueryId({
+      url: EnvConstants.GET_FW_FORM_URL_LIST_BASE(),
+      queryId: 388,
+      params: {IP},
+      fnOk: (resp) => {     
+        console.log(resp);      
+        // setEstacion(resp.dataList[0]);
+        let estacionPorIP = resp?.dataList[0];   
+        window.localStorage.setItem('Estacion', JSON.stringify(estacionPorIP));
+        window.localStorage.setItem("aperturaCaja", JSON.stringify(false));
+      }
+    });
+  };
 
-//   useEffect(() => {
-//     obtenerIp();
-//   }, []);
+  const validarTurnoAbierto = () => {
+    const estacion = window.localStorage.getItem('Estacion') ? JSON.parse(window.localStorage.getItem('Estacion')) : {FLG_ESTADO_TURNO: false}
+    const {FLG_ESTADO_TURNO} = estacion;
+
+    if (FLG_ESTADO_TURNO) setTurnoLocal(estacion);
+  };
+
+  useEffect(() => {
+    validarTurnoAbierto();
+  }, []);
 
   return (
     <Container component="main" maxWidth="xs" className={classes.fondo}>

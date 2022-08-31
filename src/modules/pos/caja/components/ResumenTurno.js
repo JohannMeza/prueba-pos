@@ -112,7 +112,7 @@ export default function ResumenTurno({ groupComponent, setGroupComponent, data, 
                     className={groupComponent === 1 ? "button-blue" : ""}
                     onClick={() => setGroupComponent(1)}
                   >
-                    Efectivo Apertura
+                    EFECTIVO APERTURA
                   </Paper>
                 </TableCell>
                 <TableCell sx={{ padding: "8px" }}>

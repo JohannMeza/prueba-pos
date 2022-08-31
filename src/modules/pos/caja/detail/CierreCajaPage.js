@@ -28,6 +28,7 @@ import TecladoNumerico from "../components/TecladoNumerico";
 import { useEffect } from "react";
 import { useFormTeclado } from "../../../../hooks/useFormTeclado";
 import TecladoAlfanumerico from "../../components/TecladoAlfanumerico";
+import { DownloadUtil } from '../../../../util/DownloadUtil';
 
 export const CierreCajaPage = () => {
   const { setLoader } = useContext(Context);
@@ -217,6 +218,17 @@ export const CierreCajaPage = () => {
     return type === 3 ? setMontos : setDepositos;
   };
 
+  const searchReportCaja = () => {
+    setLoader(true);
+    
+    DownloadUtil.donwloadPost(
+      EnvConstants.GET_FW_URL_REPORT() + 'Caja', 
+      {queryId: 395, params: {}},
+      `REPORTE_CAJA.pdf`
+    ).then( resp => {
+      setLoader(false)});
+  };
+
   useEffect(() => {
     addTotal();
   }, [data]);
@@ -252,7 +264,7 @@ export const CierreCajaPage = () => {
           >
             <Button 
               variant="outlined"
-              onClick={() => setGroupComponent(8)}
+              onClick={() => {setGroupComponent(8); searchReportCaja();}}
               className={groupComponent === 8 ? "button-blue" : ""}
             >
               <Stack direction="column" spacing={0}>
