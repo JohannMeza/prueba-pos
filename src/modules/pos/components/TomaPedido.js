@@ -450,7 +450,7 @@ export default function TomaPedido({
                       width: "100%",
                     }}
                   >
-                    {ICON.GROUP} {dataCabecera.COMENSALES || ''}
+                    {ICON.GROUP} {dataCabecera.COMENSALES || '0'}
                   </Box>
                 </>
               }
