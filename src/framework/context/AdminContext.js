@@ -3,9 +3,13 @@ import React, { createContext, useCallback, useEffect, useMemo, useState, memo }
 export const AdminContext = createContext();
 
 const stateFunctions = {
+  // ADMINISTRADOR
   UNIR_CUENTA: false,
   TRANSFERIR_PRODUCTOS: false,
-  SEPERACION_CUENTA: false
+  SEPERACION_CUENTA: false,
+
+  // SALON
+  ABRIR_MESAS: false 
 }
 
 const AdminContextProvider = ({children}) => {

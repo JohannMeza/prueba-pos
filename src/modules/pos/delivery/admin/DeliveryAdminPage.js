@@ -281,7 +281,7 @@ const TableListaPedidos = ({
       );
       return setPedidosSeleccionados(arrPedidos);
     }
-    setPedidosSeleccionados([...pedidosSeleccionados, { CORRELATIVO: row.CORRELATIVO, ID_PEDIDO: row.ID_PEDIDO }]);
+    setPedidosSeleccionados([...pedidosSeleccionados, { CORRELATIVO: row.CORRELATIVO, ID_PEDIDO: row.ID_PEDIDO, ID_CANAL_VENTA: row.ID_CANAL_VENTA }]);
   }
 
   const dirigirPedidos = (row) => {

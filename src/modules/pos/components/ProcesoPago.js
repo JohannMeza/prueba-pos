@@ -142,6 +142,8 @@ export default function ProcesoPago({
         DOCUMENTO_DETALLE: documentoDetalle,
         ID_TIPO_DOCUMENTO: tipoDocumento.ID_TIPO_DOCUMENTO,
         ID_TURNO: estacion.ID_TURNO,
+        ID_ESTACION: estacion.ID_ESTACION,
+        ID_TIENDA: estacion.ID_TIENDA,
         TIPO_CAMBIO: tipoCambio
       },
       fnOk: () => {
