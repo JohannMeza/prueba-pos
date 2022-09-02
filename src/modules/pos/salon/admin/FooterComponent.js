@@ -26,6 +26,8 @@ export const FooterComponent = ({ idPedido }) => {
       ...dataLocalContext,
       ABRIR_MESAS: true
     })
+
+    if (id) return push(frontPath.SALON_ADMIN)
   }
 
   const openOptionAdmin = (option, redirectHome) => {

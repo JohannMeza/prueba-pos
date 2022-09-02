@@ -46,6 +46,8 @@ export const SalonAdminPage = memo((props) => {
 
     const { dataLocalContext, setDataLocalContext } = useAdminContext();
 
+    const estacion = JSON.parse(localStorage.getItem("Estacion") || '{}');
+
     const toggleDrawer = (newOpen) => {
         setOpen(newOpen);
 
@@ -78,7 +80,7 @@ export const SalonAdminPage = memo((props) => {
             url: EnvConstants.GET_FW_FORM_URL_LIST_BASE(),
             queryId: 315,
             fnOk: (resp) => {
-                console.log('list',resp?.dataList)
+                // console.log('list',resp?.dataList)
                 setListPisos(resp?.dataList || [])
                 setPiso(resp?.dataList[0]?.ID_PISO || 0)
                 loadAmbientesByPiso(resp?.dataList[0]?.ID_PISO || 0)
@@ -110,10 +112,12 @@ export const SalonAdminPage = memo((props) => {
     // }
 
     const addMesa = (obj) => {
+        if (!estacion.ID_ESTACION || typeof estacion === "string") return alert("No hay estacion")
+
         LoadUtil.loadByQueryId({
             url: EnvConstants.GET_FW_FORM_URL_SAVE_BASE(),
             queryId: 348,
-            params: {...obj},
+            params: {...obj, ID_TIENDA: estacion.ID_TIENDA, ID_ESTACION: estacion.ID_ESTACION},
             fnOk: (resp) => {
                 searchPedidos();
                 setOpen(false);
@@ -190,14 +194,14 @@ export const SalonAdminPage = memo((props) => {
                                 <Controls.SelectComponent className="css-bg-white" label="" list={List_Filtros.Salon} name="ID_TIPO_ORDEN" primaryItem="ORDENAR POR..." onChange={handleInputChange} value={form.ID_TIPO_ORDEN}/>
                             </Grid>
                             <Grid item xs={12} sm={6} md={5} lg={4} xl={4} xxl={4}>
-                                <Controls.InputSearchComponent label="Ingresa Mesa o N° de cuenta" name="NUMERO_CUENTA" onChange={handleInputChange} value={form.NUMERO_CUENTA} icon={ICON.SEARCH} onClick={() => handleOpenModal("NUMERO_CUENTA")}/>
+                                <Controls.InputSearchComponent label="Ingresa Número de mesa" name="NUMERO_CUENTA" onChange={handleInputChange} value={form.NUMERO_CUENTA} icon={ICON.SEARCH} onClick={() => handleOpenModal("NUMERO_CUENTA")}/>
                             </Grid>
                         </Grid>
                     </Box>
                 </Grid>
                 <Grid item xs={12}>
                     <Box sx={{p:1}}>
-                        <Box>{totalPedido} pedidos ingresos</Box>
+                        <Box>{totalPedido} pedidos ingresados</Box>
                         <TableListaPedidos data={pedido} searchPedidos={searchPedidos} />
                     </Box>
                 </Grid>
@@ -746,13 +750,13 @@ const ModalSearchCuenta = ({
         handleOpen={openModal}
         handleClose={closeModal}
         maxWidth="xs"
-        title={"Ingresa Número de cuenta"}
+        title={"Ingresa Número de mesa"}
       >
         <Controls.InputComponent 
             value={enteredNumber}
             type="number"
             name="NUMERO_CUENTA"
-            label="Número de cuenta"
+            label="Número de mesa"
         />
 
         <div className='tecladoNumerico'>

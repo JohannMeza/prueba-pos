@@ -32,6 +32,7 @@ export const ProgramarPedidoPage = memo(() => {
   // #### VALORES QUE CAMBIA POR MODULO ####
   const toggleDrawer = () => push(`${frontPath.DELIVERY_TOMA_PEDIDO}/${id}`)
   const pagarPedido = () => push(`${frontPath.DELIVERY_PAGOS_PEDIDO}/${dataCabecera.ID_PEDIDO}`)
+  const estacion = JSON.parse(localStorage.getItem("Estacion") || '{}')
 
   const headerBar = (
     <Stack
@@ -81,15 +82,17 @@ export const ProgramarPedidoPage = memo(() => {
   }
 
   const getDataCabecera = () => {
+    if (!estacion.ID_ESTACION || typeof estacion === "string") return alert("No hay estacion")
     setLoader(true);
     LoadUtil.loadByQueryId({
       url: EnvConstants.GET_FW_FORM_URL_LIST_BASE(),
       queryId: 351,
       params: { ID_PEDIDO: id },
       fnOk: (resp) => {
-        setDataCabecera({ ...resp.dataObject });
+        let idTienda = estacion.ID_TIENDA;
+        setDataCabecera({ ...resp.dataObject, ID_TIENDA: idTienda });
         setPrecioPedido(JSON.parse(resp.dataObject.TOTAL_PEDIDO)[0] || []);
-        getProductos(resp.dataObject.ID_CANAL_VENTA, resp.dataObject.ID_TIENDA);
+        getProductos(resp.dataObject.ID_CANAL_VENTA, idTienda);
         delete dataCabecera.PRODUCTOS;
         setLoader(false);
       },
@@ -97,6 +100,7 @@ export const ProgramarPedidoPage = memo(() => {
   };
 
   const getProductos = (idCanalVenta = dataCabecera.ID_CANAL_VENTA, idTienda = dataCabecera.ID_TIENDA) => {
+
     setLoader(true);
     LoadUtil.loadByQueryId({
       url: EnvConstants.GET_FW_FORM_URL_LIST_BASE(),
@@ -104,13 +108,7 @@ export const ProgramarPedidoPage = memo(() => {
       params: { ID_PEDIDO: id, ID_CANAL_VENTA: idCanalVenta, ID_TIENDA: idTienda },
       fnOk: (resp) => {
         setProductos(resp.dataList || []);
-        setIsSend(
-          Array.from(resp.dataList, (el) => el.FLG_ENVIADO === true).includes(
-            false
-          )
-            ? false
-            : true
-        );
+        setIsSend(Array.from(resp.dataList, (el) => el.FLG_ENVIADO === true).includes(false)? false: true);
         agregarModificadores(resp.dataList)
         setLoader(false);
       }
