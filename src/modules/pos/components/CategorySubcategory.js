@@ -142,6 +142,22 @@ export default function CategorySubcategory({ productos, setProductos, guardarPr
                   </Box>    
                 ) 
               }
+              {
+                <Box 
+                  className="styleBox styleBoxSubGrupo ver-mas" 
+                  onClick={() => {
+                    setOpenModal(true)
+                    handleClickModal({ 
+                      sqlQuery: 343, 
+                      params: { ID_CATEGORIA: idCategoriaSelect },
+                      select: setIdCategoriaSelect,
+                      type: "categoria",
+                      title: "INGRESA CATEGORIA A BUSCAR"
+                    })
+                  }}>
+                  VER MÁS
+                </Box>
+              }
             </Box>
           </Box>
           <hr style={{ width: "100%" }} />
@@ -315,6 +331,10 @@ const ModalSearchProduct = ({ openModal, setOpenModal, config, productos, setPro
   const handleClickSelect = () => {
     if (!dataElementSelect) return;
     const { select, type } = config;
+    if (type === "categoria") {
+      select(dataElementSelect.ID_CATEGORIA)
+    }
+
     if (type === "producto") {
       guardarProducto(dataElementSelect)
     }

@@ -20,8 +20,11 @@ export default function FooterComponent({ idPedido, page }) {
   const { id } = useParams();
   const [openModalCondiciones, setOpenModalCondiciones] = useState(false)
   const [options, setOptions] = useState(null)
-
+  const estacion = JSON.parse(localStorage.getItem("Estacion") || '{}')
+  
   const nuevoPedido = () => {
+    if (!estacion.ID_ESTACION || typeof estacion === "string") return alert("No hay estacion")
+    
     setLoader(true);
     LoadUtil.loadByQueryId({
       url: EnvConstants.GET_FW_FORM_URL_SAVE_BASE(),
@@ -29,6 +32,8 @@ export default function FooterComponent({ idPedido, page }) {
       params: {
         ID_PEDIDO: null,
         ID_CANAL_VENTA: 3,
+        ID_ESTACION: estacion.ID_ESTACION,
+        ID_TIENDA: estacion.ID_TIENDA
       },
       fnOk: (resp) => {
         setLoader(false);

@@ -32,5 +32,5 @@ export class EnvConstants {
     static GET_FW_URL_REPORT = () => process.env.REACT_APP_URL_BASE_BACKEND + '/api/Report/';
     // static GET_FW_URL_REPORT_STOCK_PRODUCTOS_PDF = () => 'https://localhost:44391/api/Report/ReportStockProductos';
     // static GET_FW_URL_REPORT_BASE = () => 'https://localhost:44391/api/Report/ReportBase';
-
+    static POST_URI_FALECE_DECLARAR = () => "https://demo.docele.pe/doceleol-rest/rest/"
 }

@@ -196,7 +196,7 @@ export const DeliveryAdminPage = memo(() => {
             className="color-principal"
             sx={{ padding: "0 20px" }}
           >
-            <Box>{totalPedido} pedidos ingresos</Box>
+            <Box>{totalPedido} pedidos ingresados</Box>
 
             {Object.entries(estadosCanal).length !== 0 &&
               estadosCanal.ESTADOS &&
