@@ -17,6 +17,7 @@ import { TextField } from '@mui/material';
 import { BootstrapDialog, BootstrapDialogTitle } from "../../../../framework/components/form/modal/ModalComponent";
 import IconButton from "@mui/material/IconButton";
 import PersonIcon from '@mui/icons-material/Person';
+import { MessageUtil } from '../../../../util/MessageUtil';
 
 const useStyles = makeStyles({
   divFiltro: {
@@ -61,6 +62,8 @@ export const PedidosCajaDetailPage = () => {
   const [typeTecladoNumerico, setTypeTecladoNumerico] = useState("number"); // typo de teclado numerico o decimal
   const [modalMoso, setModalMoso] = useState(false);
   const [camarero, setCamarero] = useState([]);
+  const [activeCard, setActiveCard] = useState(0); // Activa la tarjeta del moso seleccionada
+  const [ idPerfil, setIdPerfil ] = useState(0);
 
   const handleOpenModal = (value, type) => {
     setNameInputNumeric(value); // name del input
@@ -73,7 +76,21 @@ export const PedidosCajaDetailPage = () => {
   };
 
   const confirmar = () => {
-
+    let {ID_PEDIDO, ID_PERSONA} = JSON.parse(window.sessionStorage.getItem("CAMARERO"));
+    console.log(ID_PEDIDO);
+    console.log(ID_PERSONA);
+    LoadUtil.loadByQueryId({
+      url: EnvConstants.GET_FW_FORM_URL_SAVE_BASE(),
+      queryId: 397,
+      params: {
+        ID_PEDIDO,
+        ID_PERSONA
+      },
+      fnOk: ({dataObject}) => {
+        handleClose();
+        MessageUtil('success', 'Cambio de camararero realizado con exito!', '');
+      },
+    });
   };
 
   const handleInputChange = ({target}) => {
@@ -135,10 +152,24 @@ export const PedidosCajaDetailPage = () => {
     });
   };
 
+  const searchPerfilUsuario = () => {
+    LoadUtil.loadByQueryId({
+      url: EnvConstants.GET_FW_FORM_URL_LIST_BASE(),
+      // queryId: 329, //8095
+      queryId: 392, //8090
+      params: {},
+      fnOk: ({dataObject}) => {
+        console.log(dataObject);
+        setIdPerfil(dataObject?.ID_PERFIL ? dataObject?.ID_PERFIL : 0)
+      }
+    });
+  };
+
   useEffect(() => {           
     searchPedidos(form);
     listCanalVentas();
     listEstados();
+    searchPerfilUsuario();
   }, []);
 
   useEffect(() => {
@@ -217,9 +248,10 @@ export const PedidosCajaDetailPage = () => {
             title="Ajuste Diario"
             data={pedido}
             setModalMoso={setModalMoso}
+            setActiveCard={setActiveCard}
+            idPerfil={idPerfil}
           />
         </Grid>
-        {/* <Box style={{ height: '51px', width: '100%' }}></Box> */}
       </Grid>
       {nameInputNumeric && openModal && (
         <ModalSearchCuenta
@@ -233,19 +265,21 @@ export const PedidosCajaDetailPage = () => {
             />
         )}
       {modalMoso && (
-        <ConfirmOpening 
+        <ModalCamarero 
           handleOpen={modalMoso}
           handleClose={handleClose}
           confirmar={confirmar}
           camarero={camarero}
           setCamarero={setCamarero}
+          activeCard={activeCard}
+          setActiveCard={setActiveCard}
         />
       )}
     </IndexLayout>
   );
 };
 
-const TableListaPedidos = ({title, rowsPerPage, page, total, onChangePage, onChangeRow, filter, data, setModalMoso}) => {
+const TableListaPedidos = ({title, rowsPerPage, page, total, onChangePage, onChangeRow, filter, data, setModalMoso, setActiveCard, idPerfil}) => {
     const { push } = useHistory();
     const { setLoader } = useContext(Context);
 
@@ -257,7 +291,7 @@ const TableListaPedidos = ({title, rowsPerPage, page, total, onChangePage, onCha
         <Box sx={{ width: '100%', overflow: "auto", height: "520px" }} className="scrollbar-box">
           {(data?.length > 0) ? data.map((row,i) => (
           <Box sx={{ padding: "5px",paddingBottom: 1}} key={i} >
-            <CardPedidoComponent idx={i} row={row} dirigirPedidos={dirigirPedidos} setModalMoso={setModalMoso}/>
+            <CardPedidoComponent idx={i} row={row} dirigirPedidos={dirigirPedidos} setModalMoso={setModalMoso} setActiveCard={setActiveCard} idPerfil={idPerfil}/>
           </Box>                                       
           )) : (
           <TableRow>
@@ -453,23 +487,31 @@ const ModalSearchCuenta = ({
   )
 }
 
-const ConfirmOpening = ({ handleClose, handleOpen, confirmar, camarero, setCamarero}) => {
+const ModalCamarero = ({ handleClose, handleOpen, confirmar, camarero, setCamarero, activeCard, setActiveCard}) => {
   const classes = useStyles();
-  const [activeCard, setActiveCard] = useState(false);
 
-  const listCamarero = () => {
+  const listCamarero = (ID_TIENDA) => {
     LoadUtil.loadByQueryId({
       url: EnvConstants.GET_FW_FORM_URL_LIST_BASE(),
       queryId: 394,
+      params: {ID_TIENDA},
       fnOk: ({dataList}) => { 
         console.log(dataList);
-        // setCamarero(canalVenta);
+        setCamarero(dataList);
       }
     });
   };
 
+  const selectCamarero = (ID_PERSONA) => {
+    let camarero = JSON.parse(window.sessionStorage.getItem("CAMARERO"));
+    window.sessionStorage.setItem("CAMARERO", JSON.stringify({...camarero, ID_PERSONA}));
+    setActiveCard(ID_PERSONA);
+  };
+
   useEffect(() => {
-    listCamarero();
+    const estacion = window.localStorage.getItem('Estacion') ? JSON.parse(window.localStorage.getItem('Estacion')) : {}
+    const {ID_TIENDA} = estacion;
+    listCamarero(ID_TIENDA);
   }, []);
   
   return (
@@ -503,54 +545,27 @@ const ConfirmOpening = ({ handleClose, handleOpen, confirmar, camarero, setCamar
           </IconButton>
         </Box> */}
         <BootstrapDialogTitle
-          // id="customized-dialog-title"
           onClose={handleClose}
         >
           SELECCIONA RESPONSABLE DE MESA
         </BootstrapDialogTitle>
         <DialogContent dividers>
-          {/* <Grid item xs={12} sm={12} md={12} lg={12} xl={12} xxl={12}>
-            <React.Fragment>
-              <Box
-                style={{
-                  textAlign: "center",
-                  margin: "auto",
-                  marginBottom: "20px",
-                  width: "434px",
-                }}
-              >
-                <Typography style={{ fontSize: "24px" }} color="initial">
-                  SELECCIONA RESPONSABLE DE MESA 
-                </Typography>
-              </Box>
-            </React.Fragment>
-          </Grid> */}
           <Card > 
             <Grid container spacing={2} sx={{paddingBottom: 0, paddingTop: 0}}>
 
-              <Grid item xs={3} sm={3} md={3} lg={3} xl={3} xxl={3} onClick={() => setActiveCard(!activeCard)}>
-                <Box className={activeCard ? classes.activeCardCamarero : classes.cardCamarero} >
+              {camarero.length > 0 && 
+              camarero.map((row, i) => (
+              <Grid item xs={3} sm={3} md={3} lg={3} xl={3} xxl={3} onClick={() => selectCamarero(row.ID_PERSONA)} key={row.ID_PERSONA}>
+                <Box className={activeCard === row.ID_PERSONA ? classes.activeCardCamarero : classes.cardCamarero} >
                   <Stack direction="row" spacing={0.5} alignItems="center" justifyContent="center">
-                    <PersonIcon  fontSize='large' style={{ color: activeCard ? 'white' : '#00011F' }}/>
+                    <PersonIcon  fontSize='large' style={{ color: activeCard === row.ID_PERSONA ? 'white' : '#00011F' }}/>
                     <Stack direction="column" spacing={0.5} alignItems="center" justifyContent="left">
-                      <Typography variant="subtitle2" gutterBottom  component="div">{'JUAN BRICEÑO CUEVA'}</Typography>
+                      <Typography variant="subtitle2" gutterBottom  component="div">{row.NOMBRE_COMPLETO}</Typography>
                       <Typography variant="subtitle2" gutterBottom  component="div">{'CAMARERO'}</Typography>
                     </Stack>
                   </Stack>
                 </Box>
-              </Grid>
-
-              <Grid item xs={3} sm={3} md={3} lg={3} xl={3} xxl={3} onClick={() => setActiveCard(!activeCard)}>
-                <Box className={activeCard ? classes.activeCardCamarero : classes.cardCamarero} >
-                  <Stack direction="row" spacing={0.5} alignItems="center" justifyContent="center">
-                    <PersonIcon  fontSize='large' style={{ color: activeCard ? 'white' : '#00011F' }}/>
-                    <Stack direction="column" spacing={0.5} alignItems="center" justifyContent="left">
-                      <Typography variant="subtitle2" gutterBottom  component="div">{'JUAN BRICEÑO CUEVA'}</Typography>
-                      <Typography variant="subtitle2" gutterBottom  component="div">{'CAMARERO'}</Typography>
-                    </Stack>
-                  </Stack>
-                </Box>
-              </Grid>
+              </Grid>))}
 
             </Grid>
           </Card>
@@ -574,7 +589,7 @@ const ConfirmOpening = ({ handleClose, handleOpen, confirmar, camarero, setCamar
             <Button
               className="button-principal"
               variant="contained"
-              onClick={handleClose}
+              onClick={confirmar}
             >
               CONFIRMAR
             </Button>

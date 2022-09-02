@@ -35,10 +35,16 @@ const useStyles = makeStyles({
   }
 });
 
-const CardPedidoComponent = memo(({idx,row, pedidosSeleccionados = [], dirigirPedidos, setModalMoso}) => {
+const CardPedidoComponent = memo(({idx,row, pedidosSeleccionados = [], dirigirPedidos, setModalMoso, setActiveCard, idPerfil}) => {
   const classes = useStyles();
   const theme = useTheme();
   const { isAdmin, optionsAdmin } = useAdminContext();
+
+  const editCamarero = (ID_PEDIDO, ID_PERSONA) => {
+    window.sessionStorage.setItem("CAMARERO", JSON.stringify({ID_PEDIDO}));
+    setActiveCard(ID_PERSONA);
+    setModalMoso(true);
+  };
 
   return (
     <>
@@ -95,7 +101,8 @@ const CardPedidoComponent = memo(({idx,row, pedidosSeleccionados = [], dirigirPe
                     </Stack>
                   </Grid>
                   {/* BOTON EDITAR MOSO */}
-                  <Grid item xs={1} sm={1} md={1} lg={1} xl={1} xxl={1} onClick={() => setModalMoso(true)}>
+                  {row.ID_CANAL_VENTA === 1 && idPerfil === 6 ? (
+                  <Grid item xs={1} sm={1} md={1} lg={1} xl={1} xxl={1} onClick={() => editCamarero(row.ID_PEDIDO, row.USUARIO_CREACION)}>
                     <Stack direction="row" spacing={0.5} alignItems="center" justifyContent="left" style={{ height: '100%', width: 'max-content' }}>
                       <Box className={classes.editMoso}>
                         <IconButton aria-label="edit-moso" size="medium" disableRipple={true} >
@@ -104,6 +111,15 @@ const CardPedidoComponent = memo(({idx,row, pedidosSeleccionados = [], dirigirPe
                       </Box>
                     </Stack>
                   </Grid>
+                  ) : (
+                  <Grid item xs={1} sm={1} md={1} lg={1} xl={1} xxl={1} >
+                    <Stack direction="row" spacing={0.5} alignItems="center" justifyContent="left" style={{ height: '100%', width: 'max-content' }}>
+                      <Box style={{ width: '40px', height: '40px'}}>
+                        
+                      </Box>
+                    </Stack>
+                  </Grid>
+                  )}
 
                   <Grid item xs={2} sm={2} md={2} lg={2} xl={2} xxl={2} onClick={() => dirigirPedidos(row.ID_PEDIDO)}>
                     <Stack direction="column" spacing={0.5} alignItems="left" justifyContent="left">
@@ -118,14 +134,17 @@ const CardPedidoComponent = memo(({idx,row, pedidosSeleccionados = [], dirigirPe
                     </Stack>
                   </Grid>
 
-                  <Grid item xs={1} sm={1} md={1} lg={1} xl={1} xxl={1} onClick={() => dirigirPedidos(row.ID_PEDIDO)}>
-                    <Stack direction="column" spacing={0.5} alignItems="left" justifyContent="left">
-                      <Stack direction="row" spacing={0.5} alignItems="center" justifyContent="left">
-                        {ICON.GROUP}
-                        <Typography variant="subtitle2" gutterBottom  component="div">{row.COMENSALES}</Typography>
+                  {
+                    row.COMENSALES !== null && 
+                    <Grid item xs={1} sm={1} md={1} lg={1} xl={1} xxl={1}>
+                      <Stack direction="column" spacing={0.5} alignItems="left" justifyContent="left">
+                        <Stack direction="row" spacing={0.5} alignItems="center" justifyContent="left">
+                          {ICON.GROUP}
+                          <Typography variant="subtitle2" gutterBottom  component="div">{row.COMENSALES}</Typography>
+                        </Stack>
                       </Stack>
-                    </Stack>
-                  </Grid>
+                    </Grid>
+                  }
 
                   <Grid item xs={3} sm={3} md={3} lg={3} xl={3} xxl={3} onClick={() => dirigirPedidos(row.ID_PEDIDO)}>
                     

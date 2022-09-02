@@ -56,7 +56,7 @@ const LoginPage = (props) => {
   const [ loader, setLoader ] = React.useState(false);
   const [ loginForm, handleInputChange ] = useForm( {username: '', password: ''} );
 
-  const [turnoLocal, setTurnoLocal] = React.useState({});
+  const [turnoLocal, setTurnoLocal] = React.useState(null);
   
   const handleLogin = async (e) => {
     setLoader(true);
@@ -65,7 +65,7 @@ const LoginPage = (props) => {
     if (loginForm['username'] !== '' && loginForm['password'] !== '') {
 			try {
         
-        if(turnoLocal) window.localStorage.setItem('Estacion', JSON.stringify(turnoLocal));
+        if(turnoLocal?.FLG_ESTADO_TURNO) window.localStorage.setItem('Estacion', JSON.stringify(turnoLocal));
         else obtenerIp();
         
         SecurityUtil.login(loginForm['username'],  loginForm['password']).then( x => {
@@ -105,7 +105,6 @@ const LoginPage = (props) => {
         // setEstacion(resp.dataList[0]);
         let estacionPorIP = resp?.dataList[0];   
         window.localStorage.setItem('Estacion', JSON.stringify(estacionPorIP));
-        window.localStorage.setItem("aperturaCaja", JSON.stringify(false));
       }
     });
   };
