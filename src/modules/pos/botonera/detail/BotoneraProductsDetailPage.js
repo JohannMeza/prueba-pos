@@ -51,7 +51,7 @@ const BotoneraProductsDetailPage = ({
   subCategorieRow,
 }) => {
   const [ listSubCategories, setListSubCategories ] = useState([]);
-  const [ listProductsTable, setListProductsTable ] = useState([]);
+  const [ listProductsTable, setListProductsTable ] = useState([]); // Se almacenan las productos de esa vista (10)
   const [ subProductsTemporary, setProductsTemporary ] = useState([]);
   const [ idProductsCanceled, setIdProductsCanceled ] = useState([]);
   const [ registro, setRegistro ] = useState([]);
@@ -164,11 +164,20 @@ const BotoneraProductsDetailPage = ({
     
     // Retiramos las subcategorias de "subCategories"
     products.forEach(product => {
-      if((product.ID_CATEGORIA !== categorieRow.ID_CATEGORIA) && (product.ID_SUB_CATEGORIA !== subCategorieRow.ID_SUB_CATEGORIA)) 
+      // if((product.ID_CATEGORIA !== categorieRow.ID_CATEGORIA) && (product.ID_SUB_CATEGORIA !== subCategorieRow.ID_SUB_CATEGORIA)) 
+      if(product.ID_SUB_CATEGORIA !== subCategorieRow.ID_SUB_CATEGORIA) 
         productsFilter.push({...product});
       else
         subCategorieFilterExistente.push({...product});
     });
+
+    // console.log('Filter');
+    // console.log(productsFilter);
+    // console.log('existente');
+    // console.log(subCategorieFilterExistente);
+    
+    // console.log('temporal');
+    // console.log(subProductsTemporary);
 
     // const newCategorieTable = subProductsTemporary.map(product => {
     //   return {
@@ -185,6 +194,9 @@ const BotoneraProductsDetailPage = ({
           newSubCategorieTableA.push({...registro});
       });
     })
+
+    // console.log('newSubCategorieTableA');
+    // console.log(newSubCategorieTableA);
 
     const newCategorieTable = [...newSubCategorieTableA, ...registro ];   
 
@@ -408,7 +420,7 @@ const TableProducts = ({
 
   const HeaderTableCategories = [
     { name: 'CÓDIGO'},
-    { name: 'CATEGORÍA'}
+    { name: 'PRODUCTO'}
   ]
   
   return (
