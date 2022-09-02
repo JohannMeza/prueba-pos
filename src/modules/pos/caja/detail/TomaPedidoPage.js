@@ -65,6 +65,9 @@ export const TomaPedidoPage = memo(() => {
   const [isSeparacionCuentas, setIsSeparacionCuentas] = useState(true);
   const [pedidoVisible, setPedidoVisible] = useState({})
 
+  // ESTACION
+  const estacion = JSON.parse(localStorage.getItem("Estacion") || '{}')
+
   // #### VALORES QUE CAMBIA POR MODULO ####
   const toggleDrawer = () => {
     closeOptionsAdmin();
@@ -188,19 +191,20 @@ export const TomaPedidoPage = memo(() => {
   };
 
   const getDataCabecera = () => {
+    if (!estacion.ID_ESTACION || typeof estacion === "string") return alert("No hay estacion")
+
     setLoader(true);
     LoadUtil.loadByQueryId({
       url: EnvConstants.GET_FW_FORM_URL_LIST_BASE(),
       queryId: 351,
       params: { ID_PEDIDO: id },
       fnOk: (resp) => {
-        setDataCabecera({ ...resp.dataObject });
-        setPrecioPedido({
-          SUBTOTAL: resp.dataObject.SUB_TOTAL,
-          TOTAL: resp.dataObject.TOTAL,
-        });
-        getProductos(resp.dataObject.ID_CANAL_VENTA, resp.dataObject.ID_TIENDA);
+        let idTienda = estacion.ID_TIENDA;
+        setDataCabecera({ ...resp.dataObject, ID_TIENDA: idTienda });
+        setPrecioPedido({ SUBTOTAL: resp.dataObject.SUB_TOTAL, TOTAL: resp.dataObject.TOTAL});
+        getProductos(resp.dataObject.ID_CANAL_VENTA, idTienda);
         delete dataCabecera.PRODUCTOS;
+        if (!estacion) return alert("No hay Estacion")
         setLoader(false);
       },
     });

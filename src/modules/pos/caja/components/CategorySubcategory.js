@@ -142,6 +142,22 @@ export default function CategorySubcategory({ productos, setProductos, guardarPr
                   </Box>    
                 ) 
               }
+              {
+                <Box 
+                  className="styleBox styleBoxSubGrupo ver-mas" 
+                  onClick={() => {
+                    setOpenModal(true)
+                    handleClickModal({ 
+                      sqlQuery: 343, 
+                      params: { ID_CATEGORIA: idCategoriaSelect },
+                      select: setIdCategoriaSelect,
+                      type: "categoria",
+                      title: "INGRESA CATEGORIA A BUSCAR"
+                    })
+                  }}>
+                  VER MÁS
+                </Box>
+              }
             </Box>
           </Box>
           <hr style={{ width: "100%" }} />
@@ -223,10 +239,6 @@ export default function CategorySubcategory({ productos, setProductos, guardarPr
                   key={index}
                   onClick={() => {
                     setIdProducto(el.ID_PRODUCTO)
-                    setProductos([
-                      ...productos,
-                      el
-                    ])
                     guardarProducto(el)
                   }}
                   >
@@ -269,14 +281,6 @@ export default function CategorySubcategory({ productos, setProductos, guardarPr
             dataCabecera={dataCabecera}
           />
         }
-
-        {/* {
-          openModalBusquedaProduct && 
-          <ModalBusqueda 
-            openModal={openModalBusquedaProduct} 
-            setOpenModal={setOpenModalBusquedaProduct}
-          />
-        } */}
       </Paper>
     </Grid>
   );
@@ -296,7 +300,8 @@ const ModalSearchProduct = ({ openModal, setOpenModal, config, productos, setPro
     tableRef, 
     nameElementsScroll,
     dataElementSelect, 
-    setDataElementSelect
+    setDataElementSelect,
+    handleClickCard
   } = useFormTeclado(
     form, 
     true, 
@@ -326,11 +331,11 @@ const ModalSearchProduct = ({ openModal, setOpenModal, config, productos, setPro
   const handleClickSelect = () => {
     if (!dataElementSelect) return;
     const { select, type } = config;
+    if (type === "categoria") {
+      select(dataElementSelect.ID_CATEGORIA)
+    }
+
     if (type === "producto") {
-      setProductos([
-        ...productos,
-        dataElementSelect
-      ])
       guardarProducto(dataElementSelect)
     }
 
@@ -376,14 +381,7 @@ const ModalSearchProduct = ({ openModal, setOpenModal, config, productos, setPro
                   <TableRow key={index}>
                     <TableCell 
                     sx={{ padding: "2px", position: "relative" }}
-                    onClick={() => {
-                      setDataElementSelect(el)
-                      if (document.querySelector(`[data-products][style]`)) {
-                        document
-                          .querySelector(`[data-products][style]`)
-                          .removeAttribute("style");
-                      }
-                    }}
+                    onClick={() => handleClickCard(el)}
                     >
                       <Stack 
                         direction="row" 
@@ -448,143 +446,3 @@ const ModalSearchProduct = ({ openModal, setOpenModal, config, productos, setPro
   );
 };
 
-// const dataDescuento = [
-//   { nombre: "Nombre del producto", precio: "S/. 0000.00" },
-//   { nombre: "Nombre del producto", precio: "S/. 0000.00" },
-//   { nombre: "Nombre del producto", precio: "S/. 0000.00" },
-//   { nombre: "Nombre del producto", precio: "S/. 0000.00" },
-//   { nombre: "Nombre del producto", precio: "S/. 0000.00" },
-//   { nombre: "Nombre del producto", precio: "S/. 0000.00" },
-//   { nombre: "Nombre del producto", precio: "S/. 0000.00" },
-// ];
-
-// const ModalBusqueda = ({ openModal, setOpenModal }) => {
-//   const [form, setForm] = useState({ SEARCH_PRODUCTS: "" }); // STATE DE INPUTS AL ESCRIBIR
-  
-//   const {
-//     nameInputFocus, 
-//     setNameInputFocus, 
-//     resetNameInput, 
-//     handleInputTeclado, 
-//     dataForm, 
-//     setDataForm, 
-//     tableRef, 
-//     nameElementsScroll,
-//     dataElementSelect, 
-//     setDataElementSelect
-//   } = useFormTeclado(
-//     form, 
-//     true, 
-//     {
-//       name: "[data-products]",
-//       table: useRef(null)
-//     }
-//   )
-
-//   return (
-//     <Controls.ModalComponent
-//       handleOpen={openModal}
-//       handleClose={() => setOpenModal(false)}
-//       maxWidth="lg"
-//     >
-//       <Grid container spacing={2} direction="row" justifyContent="center">
-//         <Grid item xs={6}>
-//           <h2 style={{ textAlign: "center" }}>BÚSQUEDA DE PRODUCTOS</h2>
-//           <Controls.InputSearchComponent
-//             label="Ingresa Texto de Búsqueda"
-//             name="SEARCH_PRODUCTS"
-//             value={dataForm.SEARCH_PRODUCTS}
-//             icon={ICON.SEARCH}
-//             onClick={() => handleInputTeclado("SEARCH_PRODUCTS")}
-//           />
-//         </Grid>
-
-//         <br />
-
-//         <Grid item xs={12}>
-//           <TableContainer
-//             sx={{ height: 200 }}
-//             ref={tableRef}
-//             className="scrollbar-box"
-//           >
-//             <Table>
-//               <TableBody>
-//                 {dataDescuento &&
-//                   dataDescuento.map((el, index) => (
-//                     <TableRow key={index}>
-//                       <TableCell
-//                         sx={{ padding: "5px 0", position: "relative" }}
-//                       >
-//                         <Stack
-//                           direction="row"
-//                           justifyContent="space-between"
-//                           alignItems="center"
-//                           spacing={3}
-//                           data-products={JSON.stringify(el)}
-//                           sx={{
-//                             padding: "10px 15px",
-//                             border: "solid 1px #ccc",
-//                             borderRadius: "5px",
-//                             position: "relative",
-//                             zIndex: "100",
-//                             background: "#FFF",
-//                           }}
-//                         >
-//                           <Box>
-//                             <Typography variant="subtitle" component="span">{el.nombre}</Typography>
-//                           </Box>
-
-//                           <Stack
-//                             direction="row"
-//                             alignItems="center"
-//                             spacing={3}
-//                           >
-//                             <Box>{el.precio}</Box>
-//                           </Stack>
-//                         </Stack>
-//                         {/* <input type="text" style={{ position: "absolute", top: "0", left: "0", width: "100%", height: "100%", zIndex: "1" }} data-id={`descuento_${index}`} /> */}
-//                       </TableCell>
-//                     </TableRow>
-//                   ))}
-//               </TableBody>
-//             </Table>
-//           </TableContainer>
-//         </Grid>
-
-//         <br />
-
-//         <Grid item xs={12}>
-//           <Stack
-//             spacing={2}
-//             direction="row"
-//             justifyContent="center"
-//             alignItems="center"
-//           >
-//             <Controls.ButtonComponent
-//               title="CANCELAR"
-//               className={"button-secondary"}
-//               onClick={() => setOpenModal(false)}
-//             />
-//             <Controls.ButtonComponent
-//               title="CONFIRMAR"
-//               className={"button-principal"}
-//             />
-//           </Stack>
-//         </Grid>
-//       </Grid>
-
-//       {nameInputFocus && (
-//         <TecladoAlfanumerico
-//         nameInputFocus={nameInputFocus}
-//         setNameInputFocus={setNameInputFocus}
-//         form={dataForm}
-//         setForm={setDataForm}
-//         nameElementsScroll={nameElementsScroll}
-//         tableOverflow={tableRef}
-//         dataElementSelect={dataElementSelect}
-//         setDataElementSelect={setDataElementSelect}
-//         />
-//       )}
-//     </Controls.ModalComponent>
-//   );
-// }
