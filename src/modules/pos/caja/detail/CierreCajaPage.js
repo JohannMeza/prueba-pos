@@ -227,10 +227,11 @@ export const CierreCajaPage = () => {
 
   const searchReportCaja = () => {
     setLoader(true);
-    
+    let {ID_TURNO} = JSON.parse(window.localStorage.getItem("Estacion"));
+
     DownloadUtil.donwloadPost(
       EnvConstants.GET_FW_URL_REPORT() + 'Caja', 
-      {queryId: 395, params: {ID_TURNO: 1}},
+      {queryId: 395, params: {ID_TURNO}},
       `REPORTE_CAJA.pdf`
     ).then( resp => {
       setLoader(false)});
@@ -263,6 +264,7 @@ export const CierreCajaPage = () => {
           total={total}
           observacion={observacion}
           tarjetaCredito={tarjetaCredito}
+          searchReportCaja={searchReportCaja}
         />
         <Grid item xs={6} sx={{ height: "80vh" }}>
           <Stack

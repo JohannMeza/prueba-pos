@@ -23,7 +23,7 @@ import { MessageUtil } from "../../../../util/MessageUtil";
 import { SecurityUtil } from '../../../../util/SecurityUtil';
 
 
-export default function ResumenTurno({ groupComponent, setGroupComponent, data, setData, montos, tarjetaCredito, depositos, setForm, setTipo, total, observacion }) {
+export default function ResumenTurno({ groupComponent, setGroupComponent, data, setData, montos, tarjetaCredito, depositos, setForm, setTipo, total, observacion, searchReportCaja }) {
   const [openModal, setOpenModal] = useState(null);
   const [openModalTeclado, setOpenModalTeclado] = useState(false);
   const [nameInputNumeric, setNameInputNumeric] = useState("");
@@ -104,18 +104,13 @@ export default function ResumenTurno({ groupComponent, setGroupComponent, data, 
         TARJETA: updateTarjeta,
       },
       fnOk: ({dataObject}) => {
-        console.log(dataObject);
         if(cierre) return MessageUtil('success', 'Monto ingresado con exito!', '');
+        localStorage.removeItem('Estacion');
         // let {ID_TURNO, FLG_ESTADO_TURNO, ...updateEstacion} = estacion;
         // window.localStorage.setItem("Estacion", JSON.stringify(updateEstacion))
-        // MessageUtil('success', 'Caja cerrada con exito!', '');
-        // push("/pos/caja/caja-admin");
+        MessageUtil('success', 'Caja cerrada con exito!', '');
       }
     });
-  };
-
-  const updateData = () => {
-    MessageUtil('success', 'Monto ingresado con exito!', '');
   };
 
   useEffect(() => {
@@ -283,7 +278,7 @@ export default function ResumenTurno({ groupComponent, setGroupComponent, data, 
             <Controls.ButtonComponent
               title="CONFIRMAR"
               className={"button-principal"}
-              onClick={() => {setOpenModal(true); cierreCaja(false);}}
+              onClick={() => {setOpenModal(true); cierreCaja(false); searchReportCaja();}}
             />
           </Stack>
         </Grid>

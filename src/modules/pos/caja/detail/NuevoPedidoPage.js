@@ -3,7 +3,8 @@ import { useHistory } from "react-router-dom";
 import { Stack, Box, Grid, Typography } from "@mui/material";
 import IndexLayout from "../../../../framework/layout/dashboard-layout/IndexLayout";
 import { MessageUtil } from "../../../../util/MessageUtil";
-import TomaPedido from "../../components/TomaPedido";
+// import TomaPedido from "../../components/TomaPedido";
+import TomaPedido from "../components/TomaPedido";
 import CategorySubcategory from "../../components/CategorySubcategory";
 import FooterComponent from '../admin/FooterComponent';
 

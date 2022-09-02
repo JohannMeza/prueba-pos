@@ -563,23 +563,15 @@ export default function TomaPedido({
                 <span>ELIMINAR</span>
               </Stack>
             </Button>
-
-            {/* <Button variant="outlined" onClick={() => setOpenModalDelete(true)}>
-              <Stack direction="column" spacing={0}>
-                <span>{ICON.DELETE}</span>
-                <span>ELIMINAR</span>
-              </Stack>
-            </Button> */}
-
-            {/* <Button
-              endIcon={ICON.SEND}
-              className="button-principal"
-              variant="outlined"
-              onClick={send}
-            >
-              ENVIAR
-            </Button> */}
-            {isSend ? (
+            <Button
+                endIcon={ICON.SEND}
+                className="button-principal"
+                variant="outlined"
+                onClick={pagarPedido}
+              >
+                PAGAR
+              </Button>
+            {/* {isSend ? (
               <Button
                 endIcon={ICON.SEND}
                 className="button-principal"
@@ -597,7 +589,7 @@ export default function TomaPedido({
               >
                 ENVIAR
               </Button>
-            )}
+            )} */}
           </Stack>
 
           {openModal && (

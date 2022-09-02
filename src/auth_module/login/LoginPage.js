@@ -92,7 +92,7 @@ const LoginPage = (props) => {
       ipLocal += value;
     });
     console.log(ipLocal);
-    searchEstacion(ipLocal);
+    await searchEstacion(ipLocal);
   };
 
   const searchEstacion = (IP) => {
