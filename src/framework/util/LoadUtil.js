@@ -65,8 +65,6 @@ export class LoadUtil {
         }
         LoadUtil.loadByQueryId(loadConfig);
     }
-
-
     static loadStateByQueryId = (api, config, nameDesc) => {   
         const {fnOk, fnError} = config;
         
@@ -118,5 +116,20 @@ export class LoadUtil {
         reqParams.startRow = StartRow;
         reqParams.endRow = EndRow;
         return reqParams;
+    }
+    static requestApi(config) {
+        let { url, method, fnOk, fnError, params } = config;
+        if (!method) method = "GET"
+
+        let options = {
+            'Access-Control-Allow-Origin': '*',
+        }
+
+        let headers = { method, body: JSON.stringify(params || {}), headers: { 'Content-Type': "application/json", ...options  }, mode: "no-cors" }
+        console.log(headers)
+        fetch(url, headers)
+        .then(res => res.ok ? res.json() : Promise.reject(res))
+        .then(resp => fnOk && fnOk(resp))
+        .catch(err => fnError && fnError(err))
     }
 }
