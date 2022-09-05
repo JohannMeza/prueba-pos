@@ -95,6 +95,19 @@ const LoginPage = (props) => {
     await searchEstacion(ipLocal);
   };
 
+  const obtenerIp2 = async (ipPublica) => {
+    const res = await fetch(`http://${ipPublica}:4000/`);
+    let ipFetch = await res.json();
+    let ipLocal = '';
+    // let ipLocal = ipFetch["Wi-Fi"][0];
+    Object.entries(ipFetch).forEach(([key, value]) => {
+      ipLocal += value;
+    });
+    console.log('IP_LOCAL');
+    console.log(ipLocal);
+    // await searchEstacion(ipLocal);
+  };
+
   const searchEstacion = (IP) => {
     LoadUtil.loadByQueryId({
       url: EnvConstants.GET_FW_FORM_URL_LIST_BASE(),
@@ -116,8 +129,17 @@ const LoginPage = (props) => {
     if (FLG_ESTADO_TURNO) setTurnoLocal(estacion);
   };
 
+  const ipPublica = async () => {
+    const res = await fetch('https://api.ipify.org/?format=json');
+    let ipPublica = await res.json();
+    console.log('IP_PUBLICA');
+    console.log(ipPublica.ip);
+    obtenerIp2(ipPublica.ip)
+  }
+
   useEffect(() => {
     validarTurnoAbierto();
+    ipPublica();
   }, []);
 
   return (
