@@ -65,6 +65,9 @@ export const TomaPedidoPage = memo(() => {
   const [isSeparacionCuentas, setIsSeparacionCuentas] = useState(true);
   const [pedidoVisible, setPedidoVisible] = useState({})
 
+  // ESTACION
+  const estacion = JSON.parse(localStorage.getItem("Estacion") || '{}')
+
   // #### VALORES QUE CAMBIA POR MODULO ####
   const toggleDrawer = () => {
     closeOptionsAdmin();
@@ -188,19 +191,20 @@ export const TomaPedidoPage = memo(() => {
   };
 
   const getDataCabecera = () => {
+    if (!estacion.ID_ESTACION || typeof estacion === "string") return alert("No hay estacion")
+
     setLoader(true);
     LoadUtil.loadByQueryId({
       url: EnvConstants.GET_FW_FORM_URL_LIST_BASE(),
       queryId: 351,
       params: { ID_PEDIDO: id },
       fnOk: (resp) => {
-        setDataCabecera({ ...resp.dataObject });
-        setPrecioPedido({
-          SUBTOTAL: resp.dataObject.SUB_TOTAL,
-          TOTAL: resp.dataObject.TOTAL,
-        });
-        getProductos(resp.dataObject.ID_CANAL_VENTA, resp.dataObject.ID_TIENDA);
+        let idTienda = estacion.ID_TIENDA;
+        setDataCabecera({ ...resp.dataObject, ID_TIENDA: idTienda });
+        setPrecioPedido({ SUBTOTAL: resp.dataObject.SUB_TOTAL, TOTAL: resp.dataObject.TOTAL});
+        getProductos(resp.dataObject.ID_CANAL_VENTA, idTienda);
         delete dataCabecera.PRODUCTOS;
+        if (!estacion) return alert("No hay Estacion")
         setLoader(false);
       },
     });
@@ -210,7 +214,6 @@ export const TomaPedidoPage = memo(() => {
     idCanalVenta = dataCabecera.ID_CANAL_VENTA,
     idTienda = dataCabecera.ID_TIENDA
   ) => {
-    console.log("tienda", idTienda)
     setLoader(true);
     LoadUtil.loadByQueryId({
       url: EnvConstants.GET_FW_FORM_URL_LIST_BASE(),
@@ -455,14 +458,16 @@ export const TomaPedidoPage = memo(() => {
     });
   };
 
-  const updateCanalVenta = (canal) => {
+  const updateCanalVenta = ({CANTIDAD_CLIENTES, ID_CANAL_VENTA}) => {
     setLoader(true);
     LoadUtil.loadByQueryId({
       url: EnvConstants.GET_FW_FORM_URL_SAVE_BASE(),
       queryId: 357,
       params: {
         ID_PEDIDO: dataCabecera.ID_PEDIDO,
-        ID_CANAL_VENTA: canal,
+        ID_ASIGNACION_MESAS: dataCabecera.ID_ASIGNACION_MESAS,
+        ID_CANAL_VENTA: ID_CANAL_VENTA,
+        CANTIDAD_CLIENTES: CANTIDAD_CLIENTES
       },
       fnOk: (resp) => {
         setLoader(false);
@@ -882,7 +887,13 @@ export const TomaPedidoPage = memo(() => {
 
   const handleClickProductSepararCuenta = (el, isAdd) => {
     // isAdd -> Valida si se va agregar o quitar a listado principal de productos 
+
     if (isAdd) { // Click -> LADO DERECHO
+      // CANALES DE VENTAS
+      // let canalVentaActual = dataCabecera.ID_CANAL_VENTA;
+      // let arrCanalesVentasClick = Array.from(JSON.parse(el.CANALES_VENTAS), canalVenta => canalVenta.ID_CANAL_VENTA)
+      // if (!arrCanalesVentasClick.includes(canalVentaActual)) return alert("Este producto no se encuentra en ese canal de venta")
+
       let arrProductos = JSON.parse(pedidoVisible.PRODUCTOS);
       let productoQuitar = arrProductos.filter(producto => producto.ID_PEDIDO_PRODUCTO !== el.ID_PEDIDO_PRODUCTO);
       setPedidoVisible({
@@ -913,6 +924,11 @@ export const TomaPedidoPage = memo(() => {
 
       precioPedido.TOTAL = calcularCantidadSeparacion(productosPedido)
     } else { // Click -> LADO IZQUIERDO
+      // CANALES DE VENTAS
+      // let canalVentaActual = pedidoVisible.ID_CANAL_VENTA;
+      // let arrCanalesVentasClick = Array.from(JSON.parse(el.CANALES_VENTAS), canalVenta => canalVenta.ID_CANAL_VENTA)
+      // if (!arrCanalesVentasClick.includes(canalVentaActual)) return alert("Este producto no se encuentra en ese canal de venta")
+
       let productoQuitar = productos.filter(producto => producto.ID_PEDIDO_PRODUCTO !== el.ID_PEDIDO_PRODUCTO);
       setProductos(productoQuitar)
 
@@ -2979,8 +2995,9 @@ const ListasCuentasSelect = ({ dataCabecera, setIsSeparacionCuentas, handleClose
     LoadUtil.loadByQueryId({
       url: EnvConstants.GET_FW_FORM_URL_LIST_BASE(),
       queryId: 384,
-      params: { PEDIDOS: cuentasSeleccionadas },
+      params: { PEDIDOS: cuentasSeleccionadas, ID_TIENDA: dataCabecera.ID_TIENDA },
       fnOk: (resp) => {
+        console.log(resp)
         setDataLocalContext({
           ...dataLocalContext,
           PEDIDOS_SELECT: resp.dataList

@@ -23,12 +23,14 @@ import TecladoNumerico from "./TecladoNumerico";
 import {  BootstrapDialog } from "../../../../framework/components/form/modal/ModalComponent";
 import IconButton from '@mui/material/IconButton';
 import { useFormValidation } from "../../../../hooks/useFormValidation";
+import GroupIcon from '@mui/icons-material/Group';
 import { useParams } from "react-router";
 import { LoadUtil } from "../../../../framework/util/LoadUtil";
 import { EnvConstants } from "../../../../EnvConstants";
 import { Context } from "../../../../framework/layout/ContainerLayout";
 import { MessageUtil } from '../../../../util/MessageUtil';
 import { ComponentsUtil } from "../../../../util/ComponentsUtil";
+import { KeyNumeric } from "../../../../framework/components/keys/numeric/KeyNumeric";
 
 export default function TomaPedido({
   productos,
@@ -83,6 +85,8 @@ export default function TomaPedido({
     actualizarCantProducto(productoSeleccionado, newCant)
     setForm({ cantidad: 0, desagrupar: 0})
   }
+
+  const [modalElegirMesaSalon, setModalElegirMesaSalon] = useState(false);
 
   const addQuantity = (isSend, data, event) => {
     if (isSend) return;
@@ -161,7 +165,13 @@ export default function TomaPedido({
   };
 
   const editClient = () => {
-    setModalEditClient(true);
+    if (dataCabecera.NOMBRE_CANAL_VENTA === "Salon") {
+      setModalElegirMesaSalon(true)
+    }
+    
+    if (dataCabecera.NOMBRE_CANAL_VENTA !== "Salon") {
+      setModalEditClient(true);
+    }
   };
 
   const handleClickProduct = (el, index) => {
@@ -321,14 +331,17 @@ export default function TomaPedido({
 
   const printComanda = () => {
     let comanda = {}, idImpresorasUnique = [];
-    let arrIdImpresoras = Array.from(productos, producto => producto.IMPRESION && Array.from(JSON.parse(producto.IMPRESION || '[]'), impresion => impresion.ID_TIENDA_IMPRESORA ))
+    let arrProductsNotSend = productos.filter(producto => !producto.FLG_ENVIADO && producto.IMPRESION)
+    let arrIdImpresoras = Array.from(arrProductsNotSend, producto => (producto.IMPRESION && !producto.FLG_ENVIADO) && Array.from(JSON.parse(producto.IMPRESION || '[]'), impresion => impresion.ID_TIENDA_IMPRESORA ))
+
     arrIdImpresoras.forEach(impresora => {
-      impresora.forEach(id => {
+      impresora?.forEach(id => {
         comanda[id] = {ID_TIENDA_IMPRESION: id}        
       })
     });
 
     productos.forEach(producto => {
+      if (producto.FLG_ENVIADO) return
       JSON.parse(producto.IMPRESION || '[]').forEach(impresora => {
         let productosComanda = comanda[impresora.ID_TIENDA_IMPRESORA]?.PRODUCTOS || []
         comanda[impresora.ID_TIENDA_IMPRESORA].PRODUCTOS = [...productosComanda, producto]
@@ -336,6 +349,7 @@ export default function TomaPedido({
     })
     
     console.log(comanda)
+    
   }
 
   useEffect(() => {
@@ -448,7 +462,11 @@ export default function TomaPedido({
                   width: "auto",
                 }}
               >
-                <Controls.ButtonComponent title="Editar" icon={ICON.EDIT} onClick={editClient} />
+                <Controls.ButtonComponent 
+                  title="Editar" 
+                  icon={ICON.EDIT} 
+                  onClick={editClient} 
+                />
               </Box>
             </Stack>
 
@@ -545,23 +563,15 @@ export default function TomaPedido({
                 <span>ELIMINAR</span>
               </Stack>
             </Button>
-
-            {/* <Button variant="outlined" onClick={() => setOpenModalDelete(true)}>
-              <Stack direction="column" spacing={0}>
-                <span>{ICON.DELETE}</span>
-                <span>ELIMINAR</span>
-              </Stack>
-            </Button> */}
-
-            {/* <Button
-              endIcon={ICON.SEND}
-              className="button-principal"
-              variant="outlined"
-              onClick={send}
-            >
-              ENVIAR
-            </Button> */}
-            {isSend ? (
+            <Button
+                endIcon={ICON.SEND}
+                className="button-principal"
+                variant="outlined"
+                onClick={pagarPedido}
+              >
+                PAGAR
+              </Button>
+            {/* {isSend ? (
               <Button
                 endIcon={ICON.SEND}
                 className="button-principal"
@@ -579,7 +589,7 @@ export default function TomaPedido({
               >
                 ENVIAR
               </Button>
-            )}
+            )} */}
           </Stack>
 
           {openModal && (
@@ -635,6 +645,17 @@ export default function TomaPedido({
           handleInputFormChange={handleInputFormChange}
           actualizarPedido={actualizarPedido}
           dataCabecera={dataCabecera}
+        />
+      }
+
+      { modalElegirMesaSalon &&
+        <ModalElegirMesa 
+          handleOpen={modalElegirMesaSalon} 
+          handleClose={() => setModalElegirMesaSalon(false)}
+          dataCabecera={dataCabecera}
+          updateCanalVenta={updateCanalVenta} 
+          // params={mesaSelect} 
+          // addMesa={e => addMesa(e)}
         />
       }
     </Grid>
@@ -1222,7 +1243,7 @@ const ModalEditClientes = ({ modalEditClient, setModalEditClient, dataCabecera, 
               title="Confirmar"
               className={"button-principal"}
               onClick={() => {
-                updateCanalVenta(canal)
+                updateCanalVenta({ ID_CANAL_VENTA: canal })
                 setModalEditClient(false)
               }}
             />
@@ -1230,6 +1251,57 @@ const ModalEditClientes = ({ modalEditClient, setModalEditClient, dataCabecera, 
         </Grid>
       </Grid>
       <br />
+    </Controls.ModalComponent>
+  )
+}
+
+const ModalElegirMesa = ({handleOpen, handleClose, dataCabecera, updateCanalVenta}) => {
+  const [ data, setData ] = useState({ID_CANAL_VENTA: 1, CANTIDAD_CLIENTES: 0});
+  const [ canalVenta, setCanalVenta ] = useState([]);
+
+  const loadCanalVenta = () => {
+      LoadUtil.loadByQueryId({
+          url: EnvConstants.GET_FW_FORM_URL_LIST_BASE(),
+          queryId: 117,
+          fnOk: (resp) => {
+              setCanalVenta(resp.dataList)
+          }
+      });  
+  }
+
+  const handleEnter = () => {
+    updateCanalVenta(data)
+    handleClose()
+  }
+
+  useEffect(() => {
+      loadCanalVenta();
+  }, [])
+
+  return (
+    <Controls.ModalComponent maxWidth="xs" title="Elegiste la Mesa" handleOpen={handleOpen} handleClose={handleClose}>
+      <Grid container spacing={2}>
+        <Grid item xs={12}>
+          <Box>
+            <Grid container spacing={1}>
+              <Grid item xs={12} sm={12} md={12} lg={12} xl={12} xxl={12}>    
+                Selecciona Canal de Venta
+              </Grid>                                                      
+              <Grid item xs={12} sm={12} md={12} lg={12} xl={12} xxl={12}>
+                <Controls.SelectComponent sx={{textAlign: 'center', alignItems: 'center'}} className="css-bg-white" label="" list={canalVenta} name="ID_CANAL_VENTA" onChange={({target}) => setData({...data, ID_CANAL_VENTA: target.value})} value={data.ID_CANAL_VENTA}/>
+              </Grid>
+              <Grid item xs={12} sm={12} md={12} lg={12} xl={12} xxl={12}>    
+                <Stack spacing={1} justifyContent="center" alignItems="center" direction="row">
+                  <GroupIcon size="small" /> ¿Cuántos clientes son?
+                </Stack>
+              </Grid> 
+            </Grid>
+          </Box>
+          <Box>
+            <KeyNumeric value={data.CANTIDAD_CLIENTES} onChange={(value) => setData({...data, CANTIDAD_CLIENTES: value})} onEnter={handleEnter}/>
+          </Box>
+        </Grid>
+      </Grid>
     </Controls.ModalComponent>
   )
 }

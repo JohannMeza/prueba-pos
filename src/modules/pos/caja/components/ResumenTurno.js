@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import {
   Button,
   Grid,
@@ -20,8 +20,10 @@ import TecladoNumerico from "../components/TecladoNumerico";
 import { LoadUtil } from "../../../../framework/util/LoadUtil";
 import { EnvConstants } from "../../../../EnvConstants";
 import { MessageUtil } from "../../../../util/MessageUtil";
+import { SecurityUtil } from '../../../../util/SecurityUtil';
 
-export default function ResumenTurno({ groupComponent, setGroupComponent, data, setData, montos, depositos, setForm, setTipo, total, observacion }) {
+
+export default function ResumenTurno({ groupComponent, setGroupComponent, data, setData, montos, tarjetaCredito, depositos, setForm, setTipo, total, observacion, searchReportCaja }) {
   const [openModal, setOpenModal] = useState(null);
   const [openModalTeclado, setOpenModalTeclado] = useState(false);
   const [nameInputNumeric, setNameInputNumeric] = useState("");
@@ -33,9 +35,32 @@ export default function ResumenTurno({ groupComponent, setGroupComponent, data, 
     setOpenModalTeclado(true);
   };
 
-  const cierreCaja = () => {
+  const cierreCaja = (cierre) => {
     let estacion = JSON.parse(window.localStorage.getItem("Estacion"));
     let form = Object.create(data);
+    const updateTarjeta = [];
+    tarjetaCredito.forEach(tarjeta => {
+      let monto1 = 0;
+      let monto2 = 0;
+      let monto1Propina = 0;
+      let monto2Propina = 0;
+
+      Object.entries(montos).forEach(([key, value]) => {
+        if (key === tarjeta.MONTO_1) monto1 = Number(value);
+        if (key === tarjeta.MONTO_2) monto2 = Number(value);
+        if (key === tarjeta.MONTO_1_PROPINA) monto1Propina = Number(value);
+        if (key === tarjeta.MONTO_2_PROPINA) monto2Propina = Number(value);
+      });
+      
+      updateTarjeta.push({
+        ID_TARJETA_BANCARIA: tarjeta.value,
+        DESCRIPCION: tarjeta.label,
+        MONTO_TARJETA_1: monto1,
+        MONTO_TARJETA_2: monto2,
+        MONTO_TARJETA_1_PROPINA: monto1Propina,
+        MONTO_TARJETA_2_PROPINA: monto2Propina,
+      })
+    });
 
     console.log({
       ID_TURNO: estacion.ID_TURNO,
@@ -53,6 +78,7 @@ export default function ResumenTurno({ groupComponent, setGroupComponent, data, 
       TOTAL_2: total.TOTAL_2,
       FLG_ESTADO: false,
       OBSERVACION: observacion.OBSERVACION,
+      TARJETA: updateTarjeta,
     });
 
     LoadUtil.loadByQueryId({
@@ -60,6 +86,7 @@ export default function ResumenTurno({ groupComponent, setGroupComponent, data, 
       queryId: 390,
       params: {
         ID_TURNO: estacion.ID_TURNO,
+        ID_TURNO_TARJETA: estacion.ID_TURNO_TARJETA,
         MONTO_EFECTIVO_1: Number(form.MONTO_EFECTIVO_1),
         MONTO_EFECTIVO_2: Number(form.MONTO_EFECTIVO_2),
         MONTO_TARJETA_1: Number(form.MONTO_TARJETA_1),
@@ -72,17 +99,24 @@ export default function ResumenTurno({ groupComponent, setGroupComponent, data, 
         MONTO_OTROS_2: Number(form.MONTO_OTROS_2),
         TOTAL_1: total.TOTAL_1,
         TOTAL_2: total.TOTAL_2,
-        FLG_ESTADO: false,
+        FLG_ESTADO: cierre,
         OBSERVACION: observacion.OBSERVACION,
+        TARJETA: updateTarjeta,
       },
       fnOk: ({dataObject}) => {
-        let {ID_TURNO, FLG_ESTADO_TURNO, ...updateEstacion} = estacion;
-        window.localStorage.setItem("Estacion", JSON.stringify(updateEstacion))
+        if(cierre) return MessageUtil('success', 'Monto ingresado con exito!', '');
+        localStorage.removeItem('Estacion');
+        // let {ID_TURNO, FLG_ESTADO_TURNO, ...updateEstacion} = estacion;
+        // window.localStorage.setItem("Estacion", JSON.stringify(updateEstacion))
         MessageUtil('success', 'Caja cerrada con exito!', '');
-        push("/pos/caja/caja-admin");
-      },
+      }
     });
   };
+
+  useEffect(() => {
+    cierreCaja(true);
+  }, [total]);
+
 
   return (
     <Grid item xs={6} sx={{ height: "80vh" }}>
@@ -112,7 +146,7 @@ export default function ResumenTurno({ groupComponent, setGroupComponent, data, 
                     className={groupComponent === 1 ? "button-blue" : ""}
                     onClick={() => setGroupComponent(1)}
                   >
-                    Efectivo Apertura
+                    EFECTIVO APERTURA
                   </Paper>
                 </TableCell>
                 <TableCell sx={{ padding: "8px" }}>
@@ -244,7 +278,7 @@ export default function ResumenTurno({ groupComponent, setGroupComponent, data, 
             <Controls.ButtonComponent
               title="CONFIRMAR"
               className={"button-principal"}
-              onClick={() => {setOpenModal(true); cierreCaja();}}
+              onClick={() => {setOpenModal(true); cierreCaja(false); searchReportCaja();}}
             />
           </Stack>
         </Grid>
@@ -294,7 +328,8 @@ const ModalEmisionCredito = ({ openModal, setOpenModal }) => {
               <Controls.ButtonComponent
                 title="CONFIRMAR"
                 className={"button-principal"}
-                onClick={() => setOpenModal(false)}
+                // onClick={() => setOpenModal(false)}
+                onClick={() => SecurityUtil.setLogout()}
               />
             </Stack>
           </Box>

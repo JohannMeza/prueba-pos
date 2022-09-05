@@ -12,6 +12,8 @@ import Controls from '../../components/Controls';
 import { ICON } from '../../components/form/icons/Icons';
 import { makeStyles } from '@material-ui/core/styles';
 import moment from 'moment';
+import { MessageUtil } from '../../../util/MessageUtil';
+
 
 
     const drawerWidth = 260;
@@ -65,7 +67,14 @@ const HeaderLayout = ({open, setOpen, title, headerBar}) => {
         setOpen(!open);
     };
 
-    const logout = () => SecurityUtil.setLogout();
+    const logout = () => {
+        const estacion = window.localStorage.getItem('Estacion') ? JSON.parse(window.localStorage.getItem('Estacion')) : {FLG_ESTADO_TURNO: false}
+        const {FLG_ESTADO_TURNO} = estacion;
+
+        if (FLG_ESTADO_TURNO) return MessageUtil('warning', 'Debes cerrar la caja antes!', '');
+        
+        SecurityUtil.setLogout();
+    }
 
     const refresh = () => window.location.reload(true);
 

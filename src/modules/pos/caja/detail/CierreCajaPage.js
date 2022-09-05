@@ -28,6 +28,7 @@ import TecladoNumerico from "../components/TecladoNumerico";
 import { useEffect } from "react";
 import { useFormTeclado } from "../../../../hooks/useFormTeclado";
 import TecladoAlfanumerico from "../../components/TecladoAlfanumerico";
+import { DownloadUtil } from '../../../../util/DownloadUtil';
 
 export const CierreCajaPage = () => {
   const { setLoader } = useContext(Context);
@@ -36,7 +37,8 @@ export const CierreCajaPage = () => {
   const [tipoPago, setTipoPago] = useState(1);
   const [openModalTeclado, setOpenModalTeclado] = useState(false);
   const [nameInputNumeric, setNameInputNumeric] = useState("");
-  const [canalVenta, setCanalVenta] = useState();
+  const [canalVenta, setCanalVenta] = useState([]);
+  const [tarjetaCredito, setTarjetaCredito] = useState([]);
   const [observacion, setObservacion] = useState({OBSERVACION: ''});
   const [form, setForm] = useState(null);
   const [tipo, setTipo] = useState(0);
@@ -56,25 +58,8 @@ export const CierreCajaPage = () => {
     TOTAL_1: "0.000",
     TOTAL_2: "0.000",
   });
-  const [montos, setMontos] = useState({
-    MONTO_VISA_1: "0.00",
-    MONTO_VISA_2: "0.00",
-    MONTO_VISA_1_PROPINA: "0.00",
-    MONTO_VISA_2_PROPINA: "0.00",
-    MONTO_MASTERCARD_1: "0.00",
-    MONTO_MASTERCARD_2: "0.00",
-    MONTO_MASTERCARD_1_PROPINA: "0.00",
-    MONTO_MASTERCARD_2_PROPINA: "0.00",
-    MONTO_AMERICAN_EXPRESS_1: "0.00",
-    MONTO_AMERICAN_EXPRESS_2: "0.00",
-    MONTO_AMERICAN_EXPRESS_1_PROPINA: "0.00",
-    MONTO_AMERICAN_EXPRESS_2_PROPINA: "0.00",
-    MONTO_DINERS_CLUB_1: "0.00",
-    MONTO_DINERS_CLUB_2: "0.00",
-    MONTO_DINERS_CLUB_1_PROPINA: "0.00",
-    MONTO_DINERS_CLUB_2_PROPINA: "0.00",
-  });
   const [depositos, setDepositos] = useState({});
+  const [montoTarjeta, setMontoTarjeta] = useState({});
   const [otros, setOtros] = useState([
     {value: 1, label: 'Otros 1', MONTO_1: '0.00', MONTO_2: '0.00'},
     {value: 2, label: 'Otros 2', MONTO_1: '0.00', MONTO_2: '0.00'},
@@ -86,20 +71,6 @@ export const CierreCajaPage = () => {
     TOTAL_2: "0.00",
   });
   const [tipoDetalle, setTipoDetalle] = useState(1);
-  
-  const styleButtonTeclado = {
-    width: "100%",
-    height: "50px",
-    display: "flex",
-    justifyContent: "center",
-    alignItems: "center",
-    border: "1px solid #ccc",
-    "&:active": {
-      boxShadow: "5px 5px 15px 0 rgba(0, 0, 0, 0.209)",
-      transform: "scale(1.1)",
-      zIndex: "10",
-    },
-  };
 
   const addTotal = () => {
     let total1 = 0;
@@ -156,7 +127,7 @@ export const CierreCajaPage = () => {
 
     switch (name) {
       case 'TARJETA_VENTA':
-        iteracion(montos);
+        iteracion(montoTarjeta);
         setData({
           ...data,
           MONTO_TARJETA_1: totalMonto1.toFixed(2),
@@ -209,12 +180,61 @@ export const CierreCajaPage = () => {
     });
   };
 
+  const listTarjetaCredito = () => {
+    LoadUtil.loadByQueryId({
+      url: EnvConstants.GET_FW_FORM_URL_LIST_BASE(),
+      queryId: 396,
+      fnOk: ({ dataList }) => {
+        const tarjeta = dataList;
+        let montoTarjetas = {};
+        const newTarjeta = tarjeta.map((canal) => {
+          let { label } = canal;
+          let nameOne = "MONTO_" + label.replace(" ", "_").toUpperCase() + "_1";
+          let nameTwo = "MONTO_" + label.replace(" ", "_").toUpperCase() + "_2";
+          let nameOnePropina = "MONTO_" + label.replace(" ", "_").toUpperCase() + "_1_PROPINA";
+          let nameTwoPropina = "MONTO_" + label.replace(" ", "_").toUpperCase() + "_2_PROPINA";
+          montoTarjetas = {
+            ...montoTarjetas,
+            [nameOne]: "0.000",
+            [nameTwo]: "0.000",
+            [nameOnePropina]: "0.000",
+            [nameTwoPropina]: "0.000",
+          };
+
+          return {
+            ...canal,
+            MONTO_1: nameOne,
+            MONTO_2: nameTwo,
+            MONTO_1_PROPINA: nameOnePropina,
+            MONTO_2_PROPINA: nameTwoPropina,
+          };
+        });
+
+        console.log(newTarjeta);
+        setTarjetaCredito(newTarjeta);
+        setMontoTarjeta(montoTarjetas);
+      },
+    });
+  };
+
   const tipoPagoSelecion = (type) => {
-    return type === 3 ? montos : depositos;
+    return type === 3 ? montoTarjeta : depositos;
   };
 
   const setTipoPagoSelecion = (type) => {
-    return type === 3 ? setMontos : setDepositos;
+    return type === 3 ? setMontoTarjeta : setDepositos;
+  };
+
+  const searchReportCaja = () => {
+    setLoader(true);
+    let {ID_TURNO} = JSON.parse(window.localStorage.getItem("Estacion"));
+
+    DownloadUtil.donwloadPost(
+      EnvConstants.GET_FW_URL_REPORT() + 'Caja', 
+      {queryId: 395, params: {ID_TURNO}},
+      `REPORTE_CAJA.pdf`
+    ).then( resp => {
+      setLoader(false)});
   };
 
   useEffect(() => {
@@ -226,6 +246,7 @@ export const CierreCajaPage = () => {
     console.log(estacion);
     searchTurno(estacion?.ID_TURNO);
     listCanalVentas();
+    listTarjetaCredito();
   }, []);
 
   return (
@@ -236,12 +257,14 @@ export const CierreCajaPage = () => {
           setGroupComponent={setGroupComponent}
           data={data}
           setData={setData}
-          montos={montos}
+          montos={montoTarjeta}
           depositos={depositos}
           setForm={setForm}
           setTipo={setTipo}
           total={total}
           observacion={observacion}
+          tarjetaCredito={tarjetaCredito}
+          searchReportCaja={searchReportCaja}
         />
         <Grid item xs={6} sx={{ height: "80vh" }}>
           <Stack
@@ -252,7 +275,7 @@ export const CierreCajaPage = () => {
           >
             <Button 
               variant="outlined"
-              onClick={() => setGroupComponent(8)}
+              onClick={() => {setGroupComponent(8); searchReportCaja();}}
               className={groupComponent === 8 ? "button-blue" : ""}
             >
               <Stack direction="column" spacing={0}>
@@ -542,6 +565,32 @@ export const CierreCajaPage = () => {
                     </TableRow>
                   </TableHead>
                   <TableBody>
+                    {tarjetaCredito.length > 0 &&
+                      tarjetaCredito.map((row, i) => (
+                        <TableRow key={row.value}>
+                          <TableCell sx={{ padding: "5px" }}>
+                            <Paper sx={{ textAlign: "center", padding: "8px" }}>
+                              {row.label.toUpperCase()}
+                            </Paper>
+                          </TableCell>
+                          <TableCell sx={{ padding: "8px" }}>
+                            <Controls.InputComponent
+                              name={tipoPago === 1 ? row.MONTO_1 : row.MONTO_1_PROPINA}
+                              onClick={handleImputChange}
+                              value={tipoPago === 1 ? montoTarjeta?.[row.MONTO_1] : montoTarjeta?.[row.MONTO_1_PROPINA]}
+                            />
+                          </TableCell>
+                          <TableCell sx={{ padding: "8px" }}>
+                            <Controls.InputComponent
+                              name={tipoPago === 1 ? row.MONTO_2 : row.MONTO_2_PROPINA}
+                              onClick={handleImputChange}
+                              value={tipoPago === 1 ? montoTarjeta?.[row.MONTO_2] : montoTarjeta?.[row.MONTO_2_PROPINA]}
+                            />
+                          </TableCell>
+                        </TableRow>
+                      ))}
+                  </TableBody>
+                  {/* <TableBody>
                     <TableRow>
                       <TableCell sx={{ padding: "5px" }}>
                         <Paper sx={{ textAlign: "center", padding: "8px" }}>
@@ -658,7 +707,7 @@ export const CierreCajaPage = () => {
                         />
                       </TableCell>
                     </TableRow>
-                  </TableBody>
+                  </TableBody> */}
                 </Table>
               </TableContainer>
               <br />
@@ -883,17 +932,6 @@ export const CierreCajaPage = () => {
             </Stack>
           </Container>
           )}
-          {/* {groupComponent === 7 && (
-            <Container component="div">
-              <Typography
-                variant="subtitle1"
-                sx={{ textTransform: "uppercase" }}
-                component="span"
-              >
-                MONTO FINAL
-              </Typography>
-            </Container>
-          )} */}
           {/* DETALLES */}
           {groupComponent === 9 && (
             <Container component="div">

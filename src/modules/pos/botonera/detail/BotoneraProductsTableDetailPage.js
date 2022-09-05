@@ -131,7 +131,7 @@ const BotoneraProductsTableDetailPage = ({
           <Stack spacing={1} justifyContent="flex-start" alignItems="center" direction="row" style={{ margin: 'auto', marginTop: '15px', marginBottom: '40px', width: '97%'}} >
             <span style={{ fontWeight: '500', fontSize: '20px' }}>{`(${countSelectedProducts === 0 ? '000' : '0' + countSelectedProducts})`}</span>
             <Typography variant='body2' sx={{ fontSize: '16px' }}>Productos seleccionados de</Typography> 
-            <span style={{ fontWeight: '500', fontSize: '20px' }}>(14)</span>
+            <span style={{ fontWeight: '500', fontSize: '20px' }}>(19)</span>
           </Stack>
           <Stack
             p={1}

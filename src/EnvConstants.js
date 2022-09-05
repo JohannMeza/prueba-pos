@@ -29,7 +29,8 @@ export class EnvConstants {
     static GET_REPORT2_URL = () => process.env.REACT_APP_REPORT2_URL;
     static GET_FW_URL_REPORT_BASE = () => process.env.REACT_APP_URL_BASE_BACKEND + '/api/Report/ReportBase';
     static GET_FW_URL_REPORT_STOCK_PRODUCTOS_PDF = () => process.env.REACT_APP_URL_BASE_BACKEND + '/api/Report/ReportStockProductos';
-    static GET_FW_URL_REPORT = () => process.env.REACT_APP_URL_BASE_BACKEND + '/api/Report/';
+    // static GET_FW_URL_REPORT = () => process.env.REACT_APP_URL_BASE_BACKEND + '/api/Report/';
+    static GET_FW_URL_REPORT = () => 'https://localhost:44391/api/Report/';
     // static GET_FW_URL_REPORT_STOCK_PRODUCTOS_PDF = () => 'https://localhost:44391/api/Report/ReportStockProductos';
     // static GET_FW_URL_REPORT_BASE = () => 'https://localhost:44391/api/Report/ReportBase';
 

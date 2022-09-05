@@ -20,33 +20,31 @@ function FooterComponent () {
   const estacion = window.localStorage.getItem('Estacion') ? JSON.parse(window.localStorage.getItem('Estacion')) : {FLG_ESTADO_TURNO: false}
   const {FLG_ESTADO_TURNO} = estacion;
   
-  const nuevoPedido = () => {
+  const nuevoPedidoPage = () => {
     if (FLG_ESTADO_TURNO) {
-      MessageUtil('success', 'caja abierta', '');
-      // setLoader(true)
-      // LoadUtil.loadByQueryId({
-      //   url: EnvConstants.GET_FW_FORM_URL_SAVE_BASE(),
-      //   queryId: 350,
-      //   params: {
-      //     ID_PEDIDO: null,
-      //     ID_CANAL_VENTA: 2,
-      //   },
-      //   fnOk: (resp) => {
-      //     setLoader(false);
-      //     MessageUtil("success", "En hora buena!!", resp.message);
-      //     push(`/pos/caja/caja-nuevo-pedido/${resp.dataObject.ID_PEDIDO}`);
-      //   }
-      // });  
+      // MessageUtil('success', 'caja abierta', '');
+      setLoader(true)
+      LoadUtil.loadByQueryId({
+        url: EnvConstants.GET_FW_FORM_URL_SAVE_BASE(),
+        queryId: 350,
+        params: {
+          ID_PEDIDO: null,
+          ID_CANAL_VENTA: 2,
+        },
+        fnOk: (resp) => {
+          setLoader(false);
+          MessageUtil("success", "En hora buena!!", resp.message);
+          push(`/pos/caja/caja-nuevo-pedido/${resp.dataObject.ID_PEDIDO}`);
+        }
+      });  
     } else {
       MessageUtil('warning', 'Debes aperturar la caja', '');
     }
   }
 
-  const cierreCaja = () => {
-    if (FLG_ESTADO_TURNO)
-      push(`/pos/caja/caja-cierre-caja`);
-    else 
-      return MessageUtil('warning', 'Debes aperturar la caja', '');
+  const cierreCajaPage = () => {
+    if (FLG_ESTADO_TURNO)  push(`/pos/caja/caja-cierre-caja`);
+    else return MessageUtil('warning', 'Debes aperturar la caja', '');
   };
   
   return (
@@ -74,7 +72,7 @@ function FooterComponent () {
               textAlign: "center",
               alignItems: "center",
             }}
-            onClick={cierreCaja}
+            onClick={cierreCajaPage}
           >
             <Typography sx={{ marginTop: "5px" }}> CIERRE DE CAJA </Typography>
           </Box>
@@ -156,7 +154,7 @@ function FooterComponent () {
               textAlign: "center",
               alignItems: "center",
             }}
-            onClick={nuevoPedido}
+            onClick={nuevoPedidoPage}
           >
             <Typography sx={{ marginTop: "5px" }}> NUEVO PEDIDO </Typography>
           </Box>

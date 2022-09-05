@@ -30,6 +30,7 @@ export const CajaAdminPage = () => {
   const [openModal, setOpenModal] = useState(false);
   const [form, setForm] = useState({
     ID_TURNO: 0,
+    ID_TURNO_TARJETA: 0,
     PRECIO_VENTA: "0",
     PRECIO_COMPRA: "0",
     MONTO_APERTURA_1: "0",
@@ -45,6 +46,7 @@ export const CajaAdminPage = () => {
 
     console.log({
       ID_TURNO: data.ID_TURNO,
+      ID_TURNO_TARJETA: data.ID_TURNO_TARJETA,
       ID_ESTACION: estacion?.ID_ESTACION,
       ID_TIENDA: estacion?.ID_TIENDA,
       PRECIO_VENTA: data.PRECIO_VENTA,
@@ -59,6 +61,7 @@ export const CajaAdminPage = () => {
       queryId: 390,
       params: {
         ID_TURNO: data.ID_TURNO,
+        ID_TURNO_TARJETA: data.ID_TURNO_TARJETA,
         ID_ESTACION: estacion?.ID_ESTACION,
         ID_TIENDA: estacion?.ID_TIENDA,
         PRECIO_VENTA: data.PRECIO_VENTA,
@@ -68,7 +71,8 @@ export const CajaAdminPage = () => {
         FLG_ESTADO: data.FLG_ESTADO,
       },
       fnOk: ({dataObject}) => {
-        let updateSeason = {...estacion, ID_TURNO: dataObject?.ID_TURNO, FLG_ESTADO_TURNO: dataObject?.FLG_ESTADO_TURNO}
+        console.log(dataObject);
+        let updateSeason = {...estacion, ID_TURNO: dataObject?.ID_TURNO, FLG_ESTADO_TURNO: dataObject?.FLG_ESTADO_TURNO, ID_TURNO_TARJETA: dataObject?.ID_TURNO_TARJETA}
         window.localStorage.setItem("Estacion", JSON.stringify(updateSeason))
         MessageUtil('success', 'Caja aperturada', '');
       },

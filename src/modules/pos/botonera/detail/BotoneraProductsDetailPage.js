@@ -51,7 +51,7 @@ const BotoneraProductsDetailPage = ({
   subCategorieRow,
 }) => {
   const [ listSubCategories, setListSubCategories ] = useState([]);
-  const [ listProductsTable, setListProductsTable ] = useState([]);
+  const [ listProductsTable, setListProductsTable ] = useState([]); // Se almacenan las productos de esa vista (10)
   const [ subProductsTemporary, setProductsTemporary ] = useState([]);
   const [ idProductsCanceled, setIdProductsCanceled ] = useState([]);
   const [ registro, setRegistro ] = useState([]);
@@ -164,11 +164,20 @@ const BotoneraProductsDetailPage = ({
     
     // Retiramos las subcategorias de "subCategories"
     products.forEach(product => {
-      if((product.ID_CATEGORIA !== categorieRow.ID_CATEGORIA) && (product.ID_SUB_CATEGORIA !== subCategorieRow.ID_SUB_CATEGORIA)) 
+      // if((product.ID_CATEGORIA !== categorieRow.ID_CATEGORIA) && (product.ID_SUB_CATEGORIA !== subCategorieRow.ID_SUB_CATEGORIA)) 
+      if(product.ID_SUB_CATEGORIA !== subCategorieRow.ID_SUB_CATEGORIA) 
         productsFilter.push({...product});
       else
         subCategorieFilterExistente.push({...product});
     });
+
+    // console.log('Filter');
+    // console.log(productsFilter);
+    // console.log('existente');
+    // console.log(subCategorieFilterExistente);
+    
+    // console.log('temporal');
+    // console.log(subProductsTemporary);
 
     // const newCategorieTable = subProductsTemporary.map(product => {
     //   return {
@@ -185,6 +194,9 @@ const BotoneraProductsDetailPage = ({
           newSubCategorieTableA.push({...registro});
       });
     })
+
+    // console.log('newSubCategorieTableA');
+    // console.log(newSubCategorieTableA);
 
     const newCategorieTable = [...newSubCategorieTableA, ...registro ];   
 
@@ -305,7 +317,7 @@ const BotoneraProductsDetailPage = ({
           <Stack spacing={1} justifyContent="flex-start" alignItems="center" direction="row" style={{ margin: 'auto', marginTop: '15px', marginBottom: '40px', width: '97%'}} >
             <span style={{ fontWeight: '500', fontSize: '20px' }}>{`(${countSelectedProducts === 0 ? '000' : '0' + countSelectedProducts})`}</span>
             <Typography variant='body2' sx={{ fontSize: '16px' }}>Productos seleccionados de</Typography> 
-            <span style={{ fontWeight: '500', fontSize: '20px' }}>(14)</span>
+            <span style={{ fontWeight: '500', fontSize: '20px' }}>(19)</span>
           </Stack>
           <Stack
             p={1}
@@ -363,8 +375,8 @@ const TableProducts = ({
     let idProducto = new_list[index]['ID_PRODUCTO'];
 
     if (checked) {
-      // if (countSelectedProducts === 14)
-      //   return MessageUtil("warning","Alerta", "No es posible agregar mas productos!");
+      if (countSelectedProducts === 19)
+        return MessageUtil("warning","Alerta", "No es posible agregar mas productos!");
 
       setProductsTemporary([...subProductsTemporary, {...row, CHECK_ORDEN: checked, BOTON: 0}]);
       setRegistro([...registro, {...row, CHECK_ORDEN: checked, BOTON: 0}]);
@@ -408,7 +420,7 @@ const TableProducts = ({
 
   const HeaderTableCategories = [
     { name: 'CÓDIGO'},
-    { name: 'CATEGORÍA'}
+    { name: 'PRODUCTO'}
   ]
   
   return (

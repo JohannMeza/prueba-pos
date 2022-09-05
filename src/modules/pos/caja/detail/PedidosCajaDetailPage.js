@@ -1,7 +1,7 @@
 
 import React, { useEffect,useState,useContext } from 'react';
 import { useHistory  } from 'react-router-dom';
-import { TableCell, Stack, TableRow, Box, Grid, ButtonGroup, Typography } from '@mui/material';
+import { TableCell, Stack, TableRow, Box, Grid, ButtonGroup, Typography, DialogContent, DialogActions, Button, Card } from '@mui/material';
 import { Context } from '../../../../framework/layout/ContainerLayout';
 import { LoadUtil } from '../../../../framework/util/LoadUtil';
 import { EnvConstants } from '../../../../EnvConstants';
@@ -9,11 +9,15 @@ import Controls from '../../../../framework/components/Controls';
 import { ICON } from '../../../../framework/components/form/icons/Icons';
 import IndexLayout from '../../../../framework/layout/dashboard-layout/IndexLayout';
 import { List_Filtros } from "../../../../constants/combosConstants";
-import CardPedidoComponent from "../../../../framework/components/form/card/CardPedidoComponent";
+import CardPedidoComponent from "../components/CardPedidoComponent";
 import FooterComponent from '../admin/FooterComponent';
 import { makeStyles } from '@material-ui/core/styles';
 import MenuItem from '@mui/material/MenuItem';
 import { TextField } from '@mui/material';
+import { BootstrapDialog, BootstrapDialogTitle } from "../../../../framework/components/form/modal/ModalComponent";
+import IconButton from "@mui/material/IconButton";
+import PersonIcon from '@mui/icons-material/Person';
+import { MessageUtil } from '../../../../util/MessageUtil';
 
 const useStyles = makeStyles({
   divFiltro: {
@@ -29,6 +33,16 @@ const useStyles = makeStyles({
     height: '40px',
     border: '1px solid grey', 
     boxShadow: '0px 4px 4px 0px grey'
+  },
+  cardCamarero: {
+    border: '1px solid #00011F', 
+    borderRadius: '5px',
+    cursor: 'pointer',
+    color: '#00011F'
+  },
+  activeCardCamarero: {
+    backgroundColor: '#00011F',
+    color: 'white'
   },
 
 });
@@ -46,11 +60,37 @@ export const PedidosCajaDetailPage = () => {
   const [nameInputNumeric, setNameInputNumeric] = useState(null); // name del input
   const [openModal, setOpenModal] = useState(null); // modal
   const [typeTecladoNumerico, setTypeTecladoNumerico] = useState("number"); // typo de teclado numerico o decimal
+  const [modalMoso, setModalMoso] = useState(false);
+  const [camarero, setCamarero] = useState([]);
+  const [activeCard, setActiveCard] = useState(0); // Activa la tarjeta del moso seleccionada
+  const [ idPerfil, setIdPerfil ] = useState(0);
 
   const handleOpenModal = (value, type) => {
     setNameInputNumeric(value); // name del input
     setOpenModal(true); // modal true o false
     setTypeTecladoNumerico(type); // tipo de teclado default es number
+  };
+
+  const handleClose = () => {
+    setModalMoso(false);
+  };
+
+  const confirmar = () => {
+    let {ID_PEDIDO, ID_PERSONA} = JSON.parse(window.sessionStorage.getItem("CAMARERO"));
+    console.log(ID_PEDIDO);
+    console.log(ID_PERSONA);
+    LoadUtil.loadByQueryId({
+      url: EnvConstants.GET_FW_FORM_URL_SAVE_BASE(),
+      queryId: 397,
+      params: {
+        ID_PEDIDO,
+        ID_PERSONA
+      },
+      fnOk: ({dataObject}) => {
+        handleClose();
+        MessageUtil('success', 'Cambio de camararero realizado con exito!', '');
+      },
+    });
   };
 
   const handleInputChange = ({target}) => {
@@ -112,10 +152,24 @@ export const PedidosCajaDetailPage = () => {
     });
   };
 
+  const searchPerfilUsuario = () => {
+    LoadUtil.loadByQueryId({
+      url: EnvConstants.GET_FW_FORM_URL_LIST_BASE(),
+      // queryId: 329, //8095
+      queryId: 392, //8090
+      params: {},
+      fnOk: ({dataObject}) => {
+        console.log(dataObject);
+        setIdPerfil(dataObject?.ID_PERFIL ? dataObject?.ID_PERFIL : 0)
+      }
+    });
+  };
+
   useEffect(() => {           
     searchPedidos(form);
     listCanalVentas();
     listEstados();
+    searchPerfilUsuario();
   }, []);
 
   useEffect(() => {
@@ -193,9 +247,11 @@ export const PedidosCajaDetailPage = () => {
           <TableListaPedidos                
             title="Ajuste Diario"
             data={pedido}
+            setModalMoso={setModalMoso}
+            setActiveCard={setActiveCard}
+            idPerfil={idPerfil}
           />
         </Grid>
-        {/* <Box style={{ height: '51px', width: '100%' }}></Box> */}
       </Grid>
       {nameInputNumeric && openModal && (
         <ModalSearchCuenta
@@ -208,11 +264,22 @@ export const PedidosCajaDetailPage = () => {
             setNameInputNumeric={setNameInputNumeric}
             />
         )}
+      {modalMoso && (
+        <ModalCamarero 
+          handleOpen={modalMoso}
+          handleClose={handleClose}
+          confirmar={confirmar}
+          camarero={camarero}
+          setCamarero={setCamarero}
+          activeCard={activeCard}
+          setActiveCard={setActiveCard}
+        />
+      )}
     </IndexLayout>
   );
 };
 
-const TableListaPedidos = ({title, rowsPerPage, page, total, onChangePage, onChangeRow, filter, data}) => {
+const TableListaPedidos = ({title, rowsPerPage, page, total, onChangePage, onChangeRow, filter, data, setModalMoso, setActiveCard, idPerfil}) => {
     const { push } = useHistory();
     const { setLoader } = useContext(Context);
 
@@ -223,8 +290,8 @@ const TableListaPedidos = ({title, rowsPerPage, page, total, onChangePage, onCha
     return (
         <Box sx={{ width: '100%', overflow: "auto", height: "520px" }} className="scrollbar-box">
           {(data?.length > 0) ? data.map((row,i) => (
-          <Box sx={{ padding: "5px",paddingBottom: 1}} key={i} onClick={() => dirigirPedidos(row.ID_PEDIDO)}>
-            <CardPedidoComponent idx={i} row={row}/>
+          <Box sx={{ padding: "5px",paddingBottom: 1}} key={i} >
+            <CardPedidoComponent idx={i} row={row} dirigirPedidos={dirigirPedidos} setModalMoso={setModalMoso} setActiveCard={setActiveCard} idPerfil={idPerfil}/>
           </Box>                                       
           )) : (
           <TableRow>
@@ -419,3 +486,116 @@ const ModalSearchCuenta = ({
     </Controls.ModalComponent>
   )
 }
+
+const ModalCamarero = ({ handleClose, handleOpen, confirmar, camarero, setCamarero, activeCard, setActiveCard}) => {
+  const classes = useStyles();
+
+  const listCamarero = (ID_TIENDA) => {
+    LoadUtil.loadByQueryId({
+      url: EnvConstants.GET_FW_FORM_URL_LIST_BASE(),
+      queryId: 394,
+      params: {ID_TIENDA},
+      fnOk: ({dataList}) => { 
+        console.log(dataList);
+        setCamarero(dataList);
+      }
+    });
+  };
+
+  const selectCamarero = (ID_PERSONA) => {
+    let camarero = JSON.parse(window.sessionStorage.getItem("CAMARERO"));
+    window.sessionStorage.setItem("CAMARERO", JSON.stringify({...camarero, ID_PERSONA}));
+    setActiveCard(ID_PERSONA);
+  };
+
+  useEffect(() => {
+    const estacion = window.localStorage.getItem('Estacion') ? JSON.parse(window.localStorage.getItem('Estacion')) : {}
+    const {ID_TIENDA} = estacion;
+    listCamarero(ID_TIENDA);
+  }, []);
+  
+  return (
+    <>
+      <BootstrapDialog
+        onClose={handleClose}
+        aria-labelledby="customized-dialog-title"
+        open={handleOpen}
+        fullWidth={true}
+        maxWidth={"lg"}
+      >
+        {/* <Box
+          style={{
+            width: "95%",
+            height: "20px",
+            margin: "10px auto",
+            position: "relative",
+          }}
+        >
+          <IconButton
+            aria-label="close"
+            onClick={handleClose}
+            sx={{
+              position: "absolute",
+              right: "-10px",
+              top: "-10px",
+              color: "#070942",
+            }}
+          >
+            {ICON.CLOSE}
+          </IconButton>
+        </Box> */}
+        <BootstrapDialogTitle
+          onClose={handleClose}
+        >
+          SELECCIONA RESPONSABLE DE MESA
+        </BootstrapDialogTitle>
+        <DialogContent dividers>
+          <Card > 
+            <Grid container spacing={2} sx={{paddingBottom: 0, paddingTop: 0}}>
+
+              {camarero.length > 0 && 
+              camarero.map((row, i) => (
+              <Grid item xs={3} sm={3} md={3} lg={3} xl={3} xxl={3} onClick={() => selectCamarero(row.ID_PERSONA)} key={row.ID_PERSONA}>
+                <Box className={activeCard === row.ID_PERSONA ? classes.activeCardCamarero : classes.cardCamarero} >
+                  <Stack direction="row" spacing={0.5} alignItems="center" justifyContent="center">
+                    <PersonIcon  fontSize='large' style={{ color: activeCard === row.ID_PERSONA ? 'white' : '#00011F' }}/>
+                    <Stack direction="column" spacing={0.5} alignItems="center" justifyContent="left">
+                      <Typography variant="subtitle2" gutterBottom  component="div">{row.NOMBRE_COMPLETO}</Typography>
+                      <Typography variant="subtitle2" gutterBottom  component="div">{'CAMARERO'}</Typography>
+                    </Stack>
+                  </Stack>
+                </Box>
+              </Grid>))}
+
+            </Grid>
+          </Card>
+        </DialogContent>
+        <DialogActions>
+          <Stack
+            p={1}
+            spacing={2}
+            width="100%"
+            direction="row"
+            justifyContent="center"
+            alignItems="center"
+          >
+            <Button
+              className="button-principal"
+              variant="contained"
+              onClick={handleClose}
+            >
+              CANCELAR
+            </Button>
+            <Button
+              className="button-principal"
+              variant="contained"
+              onClick={confirmar}
+            >
+              CONFIRMAR
+            </Button>
+          </Stack>
+        </DialogActions>
+      </BootstrapDialog>
+    </>
+  );
+};

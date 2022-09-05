@@ -48,10 +48,12 @@ const BotoneraSubCategoriesDetailPage = ({
   categorieRow,
 }) => {
   const [ listSubCategories, setListSubCategories ] = useState([]);
-  const [ listSubCategoriesTable, setListSubCategoriesTable ] = useState([]);
-  const [ subCategoriesTemporary, setSubCategoriesTemporary ] = useState([]);
+  const [ listSubCategoriesTable, setListSubCategoriesTable ] = useState([]); // Se almacenan las subcategorias de esa vista (10)
+  // (subCategoriesTemporary) Almacena subcategorias que se van agregando, se cargan de mnanera automatica las que ya existen en la categoria
+  const [ subCategoriesTemporary, setSubCategoriesTemporary ] = useState([]); 
+  // (idSubCategorieCanceled) Almacena id de las subcategorias que se retiran con el check_orden
   const [ idSubCategorieCanceled, setIdSubCategorieCanceled ] = useState([]);
-  const [ registro, setRegistro ] = useState([]);
+  const [ registro, setRegistro ] = useState([]); // Se registran los nuevas subcategorias que se van añadiendo
   const [ subCategorieSelected, setSubCategorieSelected ] = useState(0);
   const [ pagination, setPagination ] = useState( { rowsPerPage: 10, page: 0, total: 0 } );
 
@@ -150,7 +152,7 @@ const BotoneraSubCategoriesDetailPage = ({
     const subCategorieFilter = [];
     const subCategorieFilterExistente = [];
     
-    // Retiramos las subcategorias de "subCategories"
+    /* Separamos las subcategorias que ya tenemos seleccionada de esta categoria (categorieRow.ID_CATEGORIA) de toda el arreglo de SUBCATEGRIAS */
     subCategories.forEach(subcategorie => {
       if(subcategorie?.ID_CATEGORIA !== categorieRow?.ID_CATEGORIA) {
         subCategorieFilter.push({...subcategorie});
@@ -158,18 +160,33 @@ const BotoneraSubCategoriesDetailPage = ({
         subCategorieFilterExistente.push({...subcategorie});
       }
     });
+    // console.log('Filter');
+    // console.log(subCategorieFilter);
+    // console.log('existente');
+    // console.log(subCategorieFilterExistente);
+    
+    // console.log('temporal');
+    // console.log(subCategoriesTemporary);
 
+    /* Separamos las subcategorias que ya tenemos seleccionada de esta categoria (categorieRow.ID_CATEGORIA) de las que hemos cambiado en el modal, para asi 
+    mantener el numero de boton de las ya existentes */
     const newSubCategorieTableA = []
-    subCategorieFilterExistente.forEach(registro => {
+    subCategorieFilterExistente.forEach(registroSub => {
       subCategoriesTemporary.forEach(subcategorie => {
-        if(registro?.ID_SUB_CATEGORIA == subcategorie?.ID_SUB_CATEGORIA) 
-          newSubCategorieTableA.push({...registro});
+        if(registroSub?.ID_SUB_CATEGORIA == subcategorie?.ID_SUB_CATEGORIA) 
+          newSubCategorieTableA.push({...registroSub});
       });
     })
 
+    // console.log('newSubCategorieTableA');
+    // console.log(newSubCategorieTableA);
+
+    /* Juntamos las subcategorias existentes q aun no se an quitado con los que se van agregando (registro) */
     const newCategorieTable = [...newSubCategorieTableA, ...registro ];   
 
 
+    /* Juntamos las subcategorias registradas de otraa categorias distintas a (categorieRow.ID_CATEGORIA) con la que hemos sellecionado en esta para ingresarlos 
+    al arreglo principal de SUBCATEGORIAS*/
     const unionSubCategories = [...subCategorieFilter, ...newCategorieTable ];   
 
 
@@ -344,7 +361,7 @@ const TableSubCategories = ({
 
   const HeaderTableCategories = [
     { name: 'CÓDIGO'},
-    { name: 'CATEGORÍA'}
+    { name: 'SUBCATEGORÍA'}
   ]
   
   return (
