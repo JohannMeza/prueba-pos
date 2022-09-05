@@ -119,6 +119,125 @@ export default function ProcesoPago({
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }
 
+  let dataFactura = {
+    "Comprobante": {
+			"$": {
+				"xmlns": "http://facele.pe/docele/schemas/v11/Comprobante"
+			},
+			"cpe": {
+				"tipoComprobante": "03",
+				"serie": "B001",
+				"correlativo": "100001",
+				"emisor": {
+					"ruc": "20601122406",
+					"razonSocial": "FACELE S.A.C.",
+					"codigoEstablecimientoSUNAT": "0000",
+					"domicilioFiscal": {
+						"ubigeo": "150101",
+						"direccionCompleta": "Las Orquideas 585",
+						"urbanizacion": " ",
+						"provincia": "LIMA",
+						"departamento": "LIMA",
+						"distrito": "San Isidro"
+					}
+				},
+				"adquiriente": {
+					"tipoIdentificacion": 1,
+					"numeroIdentificacion": "12345678",
+					"nombre": "NombreApellido",
+					"direccionFisica": "AV. LOS LAURELES MZA. A LOTE. 9 P.J. 3 DE OCTUBRE LIMA - LIMA - CHACLAC"
+				},
+				"condiciones": {
+					"fechaEmision": "2019-01-01",
+					"moneda": "PEN"
+				},
+				"detalle": {
+					"unidadMedida": "NIU",
+					"cantidadUnidades": "1",
+					"descripcion": "Chaqueta CAFE cuero swit",
+					"valorUnitario": "100.00",
+					"precioUnitario": "118.00",
+					"IgvMonto": "18.00",
+					"IgvTipo": "10",
+					"valorItem": "100.00"
+				},
+				"totales": {
+					"subTotal": "100.00",
+					"valorOperacionesExportadas": "0.00",
+					"valorOperacionesGravadas": "100.00",
+					"valorOperacionesExoneradas": "0.00",
+					"valorOperacionesInafectas": "0.00",
+					"sumatoriaImpuesto": [
+						{
+							"$": {
+								"tipo": "IGV"
+							},
+							"montoBase": "100.00",
+							"factor": "0.18",
+							"valor": "18.00"
+					},
+						{
+						"$": {
+							"tipo": "ISC"
+						},
+						"montoBase": "100.00",
+						"factor": "0.05",
+						"valor": "5.00"
+					}
+					],
+					"propina": "10.00",
+					"importeTotal": "123.00"
+				},
+				"referencias": {
+					"ordenCompra": {
+						"$": {
+							"serie": "G015"
+						},
+						"_": 10
+					}
+				},
+				"observacionAdicional": {
+					"nombre": "DIRSUCURSL",
+					"contenido": "SUCURSAL"
+				}
+			}
+		}
+  }
+
+  const convertJsonToXml = () => {
+    LoadUtil.requestApi({
+      url: EnvConstants.GET_FW_URL_CONVERT_XML(),
+      method: "POST",
+      params: dataFactura,
+      fnOk: (resp) => {
+        generarBoleta(resp)
+      },
+      fnError: (err) => {
+        console.log(err)
+      }
+    })
+  }
+  
+
+  const generarBoleta = (xml) => {
+    LoadUtil.requestApi({
+      url: EnvConstants.POST_URI_FALECE_DECLARAR(),
+      method: "POST",
+      params: { 
+        rucEmisor: "20601122406",
+        tipoDocumento: "01",
+        formato: "XMLv11",
+        documento: xml
+      },
+      fnOk: (resp) => {
+        console.log(resp)
+      },
+      fnError: (err) => {
+        console.log(err)
+      }
+    })
+  }
+
   const pagarPedido = () => {
     if (tipoEmision !== 1 && Object.entries(dataCliente).length === 0) return MessageUtil("warning", "Advertencia!!", "No hay cliente ingresado")
     if (dataPagoEfectuado.MONTO_INGRESADO < precioPedido.TOTAL) return MessageUtil("warning", "Advertencia!!", "El dinero ingresado no es suficiente")
@@ -357,7 +476,7 @@ export default function ProcesoPago({
                     spacing={2}
                     alignItems="center"
                     sx={{ color: "#fff" }}
-                    onClick={pagarPedido}
+                    onClick={convertJsonToXml}
                   >
                     <span>S/{ComponentsUtil.formatMoney(precioPedido.TOTAL || 0)}</span>
                     <span>{ICON.KEY_RIGHT}</span>
