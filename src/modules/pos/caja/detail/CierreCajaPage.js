@@ -149,6 +149,16 @@ export const CierreCajaPage = () => {
     return tipoPago === 1 ? name : name + "_PROPINA";
   };
 
+  const montosPorCanal = (ID_TURNO) => {
+    // LoadUtil.loadByQueryId({
+    //   url: EnvConstants.GET_FW_FORM_URL_LIST_BASE(),
+    //   queryId: 366,
+    //   fnOk: ({ dataList }) => {
+       
+    //   },
+    // });
+  };
+
   const listCanalVentas = () => {
     LoadUtil.loadByQueryId({
       url: EnvConstants.GET_FW_FORM_URL_LIST_BASE(),
@@ -237,6 +247,8 @@ export const CierreCajaPage = () => {
       setLoader(false)});
   };
 
+
+
   useEffect(() => {
     addTotal();
   }, [data]);
@@ -247,6 +259,7 @@ export const CierreCajaPage = () => {
     searchTurno(estacion?.ID_TURNO);
     listCanalVentas();
     listTarjetaCredito();
+    montosPorCanal(estacion?.ID_TURNO);
   }, []);
 
   return (
@@ -322,13 +335,13 @@ export const CierreCajaPage = () => {
           {/* EFECTIVO APERTURA */}
           {groupComponent === 1 && (
             <Container component="div">
-              <Typography
+              {/* <Typography
                 variant="subtitle1"
                 sx={{ textTransform: "uppercase" }}
                 component="span"
               >
                 Efectivo apertura
-              </Typography>
+              </Typography> */}
             </Container>
           )}
           {/* EFECTIVO VENTAS */}
@@ -747,39 +760,6 @@ export const CierreCajaPage = () => {
               >
                 Depositos
               </Typography>
-              <ButtonGroup
-                variant="contained"
-                aria-label="outlined primary button group"
-                sx={{
-                  width: "100%",
-                  textAlign: "center",
-                  display: "flex",
-                  flexDirection: "row",
-                }}
-              >
-                <Grid item xs={12} sm={6} md={6} lg={6} xl={6} xxl={6}>
-                  <Controls.ButtonComponent
-                    title="DEPOSITO 1"
-                    className={
-                      tipoPago === 1 ? "button-secondary" : "button-light-blue"
-                    }
-                    size={"medium"}
-                    sx={{ width: "100%" }}
-                    onClick={() => setTipoPago(1)}
-                  />
-                </Grid>
-                <Grid item xs={12} sm={6} md={6} lg={6} xl={6} xxl={6}>
-                  <Controls.ButtonComponent
-                    title="DEPOSITO 2"
-                    className={
-                      tipoPago === 2 ? "button-secondary" : "button-light-blue"
-                    }
-                    size={"medium"}
-                    sx={{ width: "100%" }}
-                    onClick={() => setTipoPago(2)}
-                  />
-                </Grid>
-              </ButtonGroup>
               <br />
               <TableContainer sx={{ padding: "0 15px" }}>
                 <Table>
@@ -848,13 +828,13 @@ export const CierreCajaPage = () => {
           {/* PUNTOS VIDA */}
           {groupComponent === 5 && (
             <Container component="div">
-              <Typography
+              {/* <Typography
                 variant="subtitle1"
                 sx={{ textTransform: "uppercase" }}
                 component="span"
               >
                 Puntos de vida
-              </Typography>
+              </Typography> */}
             </Container>
           )}
           {/* OTROS */}
@@ -945,7 +925,7 @@ export const CierreCajaPage = () => {
                 flexDirection: "row",
               }}
             >
-              <Grid item xs={12} sm={6} md={6} lg={6} xl={6} xxl={6}>
+              <Grid item xs={12} sm={12} md={12} lg={12} xl={12} xxl={12}>
                 <Controls.ButtonComponent
                   title="TIPO DE VENTAS"
                   className={
@@ -956,7 +936,7 @@ export const CierreCajaPage = () => {
                   onClick={() => setTipoDetalle(1)}
                 />
               </Grid>
-              <Grid item xs={12} sm={6} md={6} lg={6} xl={6} xxl={6}>
+              {/* <Grid item xs={12} sm={6} md={6} lg={6} xl={6} xxl={6}>
                 <Controls.ButtonComponent
                   title="VENTA PRODUCTOS"
                   className={
@@ -977,7 +957,7 @@ export const CierreCajaPage = () => {
                   sx={{ width: "100%" }}
                   onClick={() => setTipoDetalle(3)}
                 />
-              </Grid>
+              </Grid> */}
             </ButtonGroup>
             <br />
             <TableContainer sx={{ padding: "0 15px" }}>

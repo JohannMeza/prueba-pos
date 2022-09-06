@@ -40,9 +40,9 @@ const CardPedidoComponent = memo(({idx,row, pedidosSeleccionados = [], dirigirPe
   const theme = useTheme();
   const { isAdmin, optionsAdmin } = useAdminContext();
 
-  const editCamarero = (ID_PEDIDO, ID_PERSONA) => {
-    window.sessionStorage.setItem("CAMARERO", JSON.stringify({ID_PEDIDO}));
-    setActiveCard(ID_PERSONA);
+  const editCamarero = (ID_PEDIDO, ID_USUARIO) => {
+    window.sessionStorage.setItem("CAMARERO", JSON.stringify({ID_PEDIDO, ID_USUARIO}));
+    setActiveCard(ID_USUARIO);
     setModalMoso(true);
   };
 

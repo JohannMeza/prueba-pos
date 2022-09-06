@@ -13,7 +13,8 @@ import { ICON } from '../../components/form/icons/Icons';
 import { makeStyles } from '@material-ui/core/styles';
 import moment from 'moment';
 import { MessageUtil } from '../../../util/MessageUtil';
-
+import { LoadUtil } from '../../../framework/util/LoadUtil';
+import { EnvConstants } from '../../../EnvConstants';
 
 
     const drawerWidth = 260;
@@ -42,7 +43,8 @@ const HeaderLayout = ({open, setOpen, title, headerBar}) => {
     const [ anchorEl, setAnchorEl ] = React.useState(null);
     const [timer, setTimer] = React.useState({HORA: '',FECHA: ''});
     const [toggle, setToggle] = React.useState(true);
-    const [nombreEstacion, setNombreEstacion] = React.useState('');
+    const [dataEstacion, setDataEstacion] = React.useState({});
+    const [dataUsuario, setDataUsuario] = React.useState({});
 
     const handleClose = () => {
         setAnchorEl(null);
@@ -72,7 +74,7 @@ const HeaderLayout = ({open, setOpen, title, headerBar}) => {
         const {FLG_ESTADO_TURNO} = estacion;
 
         if (FLG_ESTADO_TURNO) return MessageUtil('warning', 'Debes cerrar la caja antes!', '');
-        
+        localStorage.removeItem('Estacion');
         SecurityUtil.setLogout();
     }
 
@@ -80,6 +82,19 @@ const HeaderLayout = ({open, setOpen, title, headerBar}) => {
 
     const AUTH = JSON.parse(sessionStorage.getItem('AUTH'));
     const USER = JSON.parse(sessionStorage.getItem('AUTH_USER'));
+
+    const searchPerfilUsuario = () => {
+        LoadUtil.loadByQueryId({
+          url: EnvConstants.GET_FW_FORM_URL_LIST_BASE(),
+          // queryId: 329, //8095
+          queryId: 392, //8090
+          params: {},
+          fnOk: ({dataObject}) => {
+            console.log(dataObject);
+            setDataUsuario({...dataUsuario,  NOMBRE_PERFIL: dataObject?.NOMBRE_PERFIL, NOMBRE_USUARIO: dataObject?.NOMBRE_USUARIO});
+          }
+        });
+    };
 
     React.useEffect(() => {
         let counter;
@@ -92,8 +107,9 @@ const HeaderLayout = ({open, setOpen, title, headerBar}) => {
     }, [toggle]);
 
     React.useEffect(() => {
+        searchPerfilUsuario()
         let estacion = JSON.parse(window.localStorage.getItem('Estacion'));
-        setNombreEstacion(estacion?.NOMBRE_ESTACION);
+        setDataEstacion({...dataEstacion,  NOMBRE_ESTACION: estacion?.NOMBRE_ESTACION, NOMBRE_TIENDA: estacion?.NOMBRE_TIENDA});
     }, []);
 
     return (
@@ -116,16 +132,17 @@ const HeaderLayout = ({open, setOpen, title, headerBar}) => {
             
                 </Typography>
 
-                <Stack spacing={2} direction="row" alignItems="center" justifyContent="center">    
+                <Stack spacing={2} direction="row" alignItems="center" justifyContent="center" style={{ marginRight: '25px' }}>    
 
                     <Stack spacing={0} direction="column" alignItems="center" justifyContent="center">              
                         <Typography variant="body2" color="inherit">
-                        PSA
+                        {/* PSA */}
+                        {dataEstacion?.NOMBRE_TIENDA}
                         </Typography>
                         
                         <Typography variant="body2" color="inherit">
                         {/* PV12345 */}
-                        {nombreEstacion}
+                        {dataEstacion?.NOMBRE_ESTACION}
                         </Typography>
                     </Stack>
 
@@ -142,6 +159,15 @@ const HeaderLayout = ({open, setOpen, title, headerBar}) => {
                 </Stack>
 
                 <Controls.ButtonIconComponent color="inherit" className="css-font-white" icon={ICON.PERSON}/>
+                <Stack spacing={0} direction="column" alignItems="center" justifyContent="center">              
+                    <Typography variant="body2" color="inherit">
+                    {dataUsuario?.NOMBRE_USUARIO}
+                    </Typography>
+                    
+                    <Typography variant="body2" color="inherit">
+                    {dataUsuario?.NOMBRE_PERFIL}
+                    </Typography>
+                </Stack>
                 <Stack spacing={0} direction="column" alignItems="center" justifyContent="center">
                 <Typography variant="body2" color="inherit" display="block">
                     {USER[0].name} {USER[0].lastname1}

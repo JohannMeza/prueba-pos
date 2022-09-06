@@ -207,7 +207,7 @@ export const CajaAdminPage = () => {
                         className="button-light-blue"
                         sx={{ padding: "3px 10px" }}
                       >
-                        Ingresa Moneda
+                        Monto Soles
                       </Box>
                       <br />
                       <Controls.InputComponent
@@ -225,7 +225,7 @@ export const CajaAdminPage = () => {
                         className="button-light-blue"
                         sx={{ padding: "3px 10px" }}
                       >
-                        Ingresa Moneda
+                        Monto Dólares
                       </Box>
                       <br />
                       <Controls.InputComponent
