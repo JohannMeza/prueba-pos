@@ -476,7 +476,7 @@ export default function ProcesoPago({
                     spacing={2}
                     alignItems="center"
                     sx={{ color: "#fff" }}
-                    onClick={convertJsonToXml}
+                    onClick={pagarPedido}
                   >
                     <span>S/{ComponentsUtil.formatMoney(precioPedido.TOTAL || 0)}</span>
                     <span>{ICON.KEY_RIGHT}</span>
@@ -778,7 +778,7 @@ const ModalCancelarProductos = ({ openModal, setOpenModal, setOpenModalTarjeta, 
     }
   )
   
-  const obtenerTipoCancelacion = useCallback(() => {
+  const obtenerTipoCancelacion = () => {
     setLoader(true)
     LoadUtil.loadByQueryId({
       url: EnvConstants.GET_FW_FORM_URL_LIST_BASE(),
@@ -793,7 +793,7 @@ const ModalCancelarProductos = ({ openModal, setOpenModal, setOpenModalTarjeta, 
         setLoader(false)
       }
     });  
-  }, [dataForm.SEARCH, setLoader])
+  }
 
   const handleClickConfirmar = () => {
     setOpenModal(false)
@@ -802,7 +802,7 @@ const ModalCancelarProductos = ({ openModal, setOpenModal, setOpenModalTarjeta, 
 
   useEffect(() => {
     obtenerTipoCancelacion()
-  }, [obtenerTipoCancelacion])
+  }, [])
 
   return (
     <Controls.ModalComponent
@@ -1261,7 +1261,7 @@ const ModalCortesias = ({ openModal, setOpenModal, setOpenModalTarjeta, setTipoP
     }
   )
 
-  const getCortesias = useCallback(() => {
+  const getCortesias = () => {
     setLoader(true)
     LoadUtil.loadByQueryId({
       url: EnvConstants.GET_FW_FORM_URL_LIST_BASE(),
@@ -1276,7 +1276,7 @@ const ModalCortesias = ({ openModal, setOpenModal, setOpenModalTarjeta, setTipoP
         setLoader(false)
       }
     });  
-  }, [dataForm.SEARCH_CORTESIA, setLoader])
+  }
 
   const handleClickConfirmar = () => {
     setOpenModal(false)
@@ -1286,7 +1286,7 @@ const ModalCortesias = ({ openModal, setOpenModal, setOpenModalTarjeta, setTipoP
 
   useEffect(() => {
     getCortesias()
-  }, [getCortesias])
+  }, [])
 
   return (
     <Controls.ModalComponent

@@ -2,6 +2,7 @@ import { ObjectUtil } from "../../util/ObjectUtil";
 import { RequestUtil } from "../../util/RequestUtil";
 import { StorageCacheUtil } from "./StorageCacheUtil";
 import { UserUtil } from "../../util/UserUtil";
+import axios from "axios";
 
 export class LoadUtil {
 
@@ -121,15 +122,38 @@ export class LoadUtil {
         let { url, method, fnOk, fnError, params } = config;
         if (!method) method = "GET"
 
-        let options = {
-            'Access-Control-Allow-Origin': '*',
-        }
+        let header = new Headers();
 
-        let headers = { method, body: JSON.stringify(params || {}), headers: { 'Content-Type': "application/json", ...options  }, mode: "no-cors" }
-        console.log(headers)
-        fetch(url, headers)
-        .then(res => res.ok ? res.json() : Promise.reject(res))
-        .then(resp => fnOk && fnOk(resp))
-        .catch(err => fnError && fnError(err))
+        header.append('Content-Type', 'application/json');
+        header.append('Accept', 'application/json');
+        header.append('Origin','http://localhost:3000');
+
+        // let options = {
+        //     'Access-Control-Allow-Origin': '*',
+        // }
+
+        // let headers = { 
+        //     method, 
+        //     body: JSON.stringify(params || {}), 
+        //     headers: header, 
+        //     mode: "cors" 
+        // }
+        // console.log(headers)
+
+        axios.post(url, params, {
+            cookie: 'JSESSIONID=699D37656FBC4D81CC020C15F5F729BC'
+        })
+          .then(function (response) {
+            fnOk && fnOk(response)
+        })
+        .catch(function (error) {
+              fnError && fnError(error)
+            console.log(error);
+          });
+
+        // fetch(url, headers)
+        // .then(res => res.ok ? res.json() : Promise.reject(res))
+        // .then(resp => fnOk && fnOk(resp))
+        // .catch(err => fnError && fnError(err))
     }
 }

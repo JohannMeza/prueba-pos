@@ -1,4 +1,4 @@
-import React, { useContext, useRef, useState } from "react";
+import React, { useContext, useEffect, useRef, useState } from "react";
 import { Stack, Box, Typography, Grid } from "@mui/material";
 import { MessageUtil } from "../../../../util/MessageUtil";
 import { useHistory, useParams } from "react-router-dom";
@@ -233,7 +233,7 @@ export default function FooterComponent({ idPedido, page }) {
       </Stack>
     );
   };
-
+  
   return (
     <Stack
       spacing={1}
