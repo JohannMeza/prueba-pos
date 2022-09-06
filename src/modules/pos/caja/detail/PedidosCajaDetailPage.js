@@ -76,19 +76,20 @@ export const PedidosCajaDetailPage = () => {
   };
 
   const confirmar = () => {
-    let {ID_PEDIDO, ID_PERSONA} = JSON.parse(window.sessionStorage.getItem("CAMARERO"));
+    let {ID_PEDIDO, ID_USUARIO} = JSON.parse(window.sessionStorage.getItem("CAMARERO"));
     console.log(ID_PEDIDO);
-    console.log(ID_PERSONA);
+    console.log(ID_USUARIO);
     LoadUtil.loadByQueryId({
       url: EnvConstants.GET_FW_FORM_URL_SAVE_BASE(),
       queryId: 397,
       params: {
         ID_PEDIDO,
-        ID_PERSONA
+        ID_USUARIO
       },
       fnOk: ({dataObject}) => {
         handleClose();
         MessageUtil('success', 'Cambio de camararero realizado con exito!', '');
+        searchPedidos(form);
       },
     });
   };
@@ -352,8 +353,143 @@ const numbers = [
   { id: "NUMBER", value: "0" },
 ]
 
-const ModalSearchCuenta = ({ 
-  openModalTecladoNumerico: openModal, 
+// const ModalSearchCuenta = ({ 
+//   openModalTecladoNumerico: openModal, 
+//   setOpenModalTecladoNumerico: setOpenModal,
+//   type = "number",
+//   formNumeric,
+//   setFormNumeric,
+//   nameInputNumeric,
+//   setNameInputNumeric,
+// }) => {
+//   const [enteredNumber, setEnteredNumber] = useState();
+//   const actionTeclas = (value, number) => {
+//     if (value === "NUMBER") {
+//       if (type === "number") {
+//         let numeroEntero = enteredNumber
+//         setEnteredNumber(numeroEntero.toString() + number)
+//       }
+
+//       if (type === "decimal") {
+//         const unirTodosNumeros = enteredNumber.split(".").join("") + number;
+//         let separarNumerosBeforePoint = unirTodosNumeros.split("")
+  
+//         if (separarNumerosBeforePoint[0] === "0") {
+//           separarNumerosBeforePoint = separarNumerosBeforePoint.slice(1, unirTodosNumeros.split("").length - 2).join("")
+//         } else {
+//           separarNumerosBeforePoint = separarNumerosBeforePoint.slice(0, unirTodosNumeros.split("").length - 2).join("")
+//         }
+  
+//         let separarNumerosAfterPoint = unirTodosNumeros.split("").slice(unirTodosNumeros.split("").length - 2, unirTodosNumeros.split("").length).join("")
+//         let numeroFinal = separarNumerosBeforePoint + "." + separarNumerosAfterPoint;
+  
+//         setEnteredNumber(numeroFinal)
+//       }
+//     }
+//   }
+
+//   const handleDelete = () => {
+//     if (type === "number") {
+//       const arrNumbers = enteredNumber.toString().split("");
+//       arrNumbers.splice(-1, 1)
+//       setEnteredNumber(arrNumbers.join("") || "")
+//     }
+
+//     if (type === "decimal") {
+//       const unirTodosNumeros = enteredNumber.split(".").join("");
+//       let longTotal = unirTodosNumeros.split("").length;
+//       let separarNumerosBeforePoint = unirTodosNumeros.split("").slice(0, longTotal - 3).join("") || "0"
+  
+//       let separarNumerosAfterPoint = unirTodosNumeros.split("").slice(longTotal - 3, longTotal)
+//       separarNumerosAfterPoint.pop()
+//       let numeroFinal = separarNumerosBeforePoint + "." + separarNumerosAfterPoint.join("");
+      
+//       setEnteredNumber(numeroFinal)
+//     }
+//   }
+
+//   const handleClickOperation = (value) => {
+//     if (type === "number") {
+//       if (parseInt(enteredNumber) === 0 && value === -1) return; 
+//       setEnteredNumber((parseInt(enteredNumber) + value))
+//     }
+
+//     if (type === "decimal") {
+//       if (parseInt(enteredNumber) === 0 && value === -1) return; 
+//       setEnteredNumber((parseFloat(enteredNumber) + value).toFixed(2))
+//     }
+    
+//   }
+
+//   const closeModal = () => {
+//     setOpenModal(false)
+//     setNameInputNumeric(false)
+//     if (type === "number") {
+//       setEnteredNumber("0")
+//     }
+
+//     if (type === "decimal") {
+//       setEnteredNumber("0.00")
+//     }
+//   }
+
+//   const handleEnter = () => {
+//     setOpenModal(false)
+//     setNameInputNumeric(false)
+//     setFormNumeric({ ...formNumeric, [nameInputNumeric]: enteredNumber })
+//   }
+
+//   useEffect(() => {
+//     if (type === "number") {
+//       setEnteredNumber("0")
+//     }
+
+//     if (type === "decimal") {
+//       setEnteredNumber("0.00")
+//     }
+//   }, [])
+
+//   useEffect(() => {
+//     setEnteredNumber(formNumeric[nameInputNumeric])
+//   }, [nameInputNumeric])
+
+//   return (
+//     <Controls.ModalComponent
+//       handleOpen={openModal}
+//       handleClose={closeModal}
+//       maxWidth="xs"
+//       title={"Ingresa Número de cuenta"}
+//     >
+//       <Controls.InputComponent 
+//           value={enteredNumber}
+//           type="number"
+//           name="NUMERO_CUENTA"
+//           label="Número de cuenta"
+//       />
+
+//       <div className='tecladoNumerico'>
+//           <div className="teclado__delete tecladoNumerico__button" onClick={handleDelete}><span>{ICON.BACKSPACE}</span></div>
+          
+//           <div className="teclado__numeros">
+//               { numbers && 
+//               numbers.map(el => 
+//               <div key={`number_${el.value}`} onClick={() => actionTeclas(el.id, el.value)} className="tecladoNumerico__button" >
+//                   {el.value}
+//               </div>
+//               )}
+//           </div>
+  
+//           <div className="teclado__enter tecladoNumerico__button" onClick={handleEnter}>
+//               <span>ENTER </span>
+//               <span>{ICON.ENTER}</span>
+//           </div>
+//       </div>
+//     </Controls.ModalComponent>
+//   )
+// }
+
+const ModalSearchCuenta = ({
+  openModalTecladoNumerico: openModal,
   setOpenModalTecladoNumerico: setOpenModal,
   type = "number",
   formNumeric,
@@ -365,92 +501,109 @@ const ModalSearchCuenta = ({
   const actionTeclas = (value, number) => {
     if (value === "NUMBER") {
       if (type === "number") {
-        let numeroEntero = enteredNumber
-        setEnteredNumber(numeroEntero.toString() + number)
+        let numeroEntero = enteredNumber;
+        setEnteredNumber(numeroEntero.toString() + number);
       }
 
       if (type === "decimal") {
         const unirTodosNumeros = enteredNumber.split(".").join("") + number;
-        let separarNumerosBeforePoint = unirTodosNumeros.split("")
-  
+        let separarNumerosBeforePoint = unirTodosNumeros.split("");
+
         if (separarNumerosBeforePoint[0] === "0") {
-          separarNumerosBeforePoint = separarNumerosBeforePoint.slice(1, unirTodosNumeros.split("").length - 2).join("")
+          separarNumerosBeforePoint = separarNumerosBeforePoint
+            .slice(1, unirTodosNumeros.split("").length - 2)
+            .join("");
         } else {
-          separarNumerosBeforePoint = separarNumerosBeforePoint.slice(0, unirTodosNumeros.split("").length - 2).join("")
+          separarNumerosBeforePoint = separarNumerosBeforePoint
+            .slice(0, unirTodosNumeros.split("").length - 2)
+            .join("");
         }
-  
-        let separarNumerosAfterPoint = unirTodosNumeros.split("").slice(unirTodosNumeros.split("").length - 2, unirTodosNumeros.split("").length).join("")
-        let numeroFinal = separarNumerosBeforePoint + "." + separarNumerosAfterPoint;
-  
-        setEnteredNumber(numeroFinal)
+
+        let separarNumerosAfterPoint = unirTodosNumeros
+          .split("")
+          .slice(
+            unirTodosNumeros.split("").length - 2,
+            unirTodosNumeros.split("").length
+          )
+          .join("");
+        let numeroFinal =
+          separarNumerosBeforePoint + "." + separarNumerosAfterPoint;
+
+        setEnteredNumber(numeroFinal);
       }
     }
-  }
+  };
 
   const handleDelete = () => {
     if (type === "number") {
       const arrNumbers = enteredNumber.toString().split("");
-      arrNumbers.splice(-1, 1)
-      setEnteredNumber(arrNumbers.join("") || "")
+      arrNumbers.splice(-1, 1);
+      setEnteredNumber(arrNumbers.join("") || "");
     }
 
     if (type === "decimal") {
       const unirTodosNumeros = enteredNumber.split(".").join("");
       let longTotal = unirTodosNumeros.split("").length;
-      let separarNumerosBeforePoint = unirTodosNumeros.split("").slice(0, longTotal - 3).join("") || "0"
-  
-      let separarNumerosAfterPoint = unirTodosNumeros.split("").slice(longTotal - 3, longTotal)
-      separarNumerosAfterPoint.pop()
-      let numeroFinal = separarNumerosBeforePoint + "." + separarNumerosAfterPoint.join("");
-      
-      setEnteredNumber(numeroFinal)
+      let separarNumerosBeforePoint =
+        unirTodosNumeros
+          .split("")
+          .slice(0, longTotal - 3)
+          .join("") || "0";
+
+      let separarNumerosAfterPoint = unirTodosNumeros
+        .split("")
+        .slice(longTotal - 3, longTotal);
+      separarNumerosAfterPoint.pop();
+      let numeroFinal =
+        separarNumerosBeforePoint + "." + separarNumerosAfterPoint.join("");
+
+      setEnteredNumber(numeroFinal);
     }
-  }
+  };
 
   const handleClickOperation = (value) => {
     if (type === "number") {
-      if (parseInt(enteredNumber) === 0 && value === -1) return; 
-      setEnteredNumber((parseInt(enteredNumber) + value))
+      if (parseInt(enteredNumber) === 0 && value === -1) return;
+      setEnteredNumber(parseInt(enteredNumber) + value);
     }
 
     if (type === "decimal") {
-      if (parseInt(enteredNumber) === 0 && value === -1) return; 
-      setEnteredNumber((parseFloat(enteredNumber) + value).toFixed(2))
+      if (parseInt(enteredNumber) === 0 && value === -1) return;
+      setEnteredNumber((parseFloat(enteredNumber) + value).toFixed(2));
     }
-    
-  }
+  };
 
   const closeModal = () => {
-    setOpenModal(false)
-    setNameInputNumeric(false)
+    setOpenModal(false);
+    setNameInputNumeric(false);
     if (type === "number") {
-      setEnteredNumber("0")
+      setEnteredNumber("0");
     }
 
     if (type === "decimal") {
-      setEnteredNumber("0.00")
+      setEnteredNumber("0.00");
     }
-  }
+  };
 
   const handleEnter = () => {
-    setOpenModal(false)
-    setNameInputNumeric(false)
-    setFormNumeric({ ...formNumeric, [nameInputNumeric]: enteredNumber })
-  }
+    setOpenModal(false);
+    setNameInputNumeric(false);
+    setFormNumeric({ ...formNumeric, [nameInputNumeric]: enteredNumber });
+  };
 
   useEffect(() => {
     if (type === "number") {
-      setEnteredNumber("0")
+      setEnteredNumber("0");
     }
 
     if (type === "decimal") {
-      setEnteredNumber("0.00")
+      setEnteredNumber("0.00");
     }
-  }, [])
+  }, []);
 
   useEffect(() => {
-    setEnteredNumber(formNumeric[nameInputNumeric])
-  }, [nameInputNumeric])
+    setEnteredNumber(formNumeric[nameInputNumeric]);
+  }, [nameInputNumeric]);
 
   return (
     <Controls.ModalComponent
@@ -459,33 +612,45 @@ const ModalSearchCuenta = ({
       maxWidth="xs"
       title={"Ingresa Número de cuenta"}
     >
-      <Controls.InputComponent 
-          value={enteredNumber}
-          type="number"
-          name="NUMERO_CUENTA"
-          label="Número de cuenta"
+      <Controls.InputComponent
+        value={enteredNumber}
+        type="number"
+        name="NUMERO_CUENTA"
+        label="Número de cuenta"
       />
 
-      <div className='tecladoNumerico'>
-          <div className="teclado__delete tecladoNumerico__button" onClick={handleDelete}><span>{ICON.BACKSPACE}</span></div>
-          
-          <div className="teclado__numeros">
-              { numbers && 
-              numbers.map(el => 
-              <div key={`number_${el.value}`} onClick={() => actionTeclas(el.id, el.value)} className="tecladoNumerico__button" >
-                  {el.value}
+      <div className="tecladoNumerico">
+        <div
+          className="teclado__delete tecladoNumerico__button"
+          onClick={handleDelete}
+        >
+          <span>{ICON.BACKSPACE}</span>
+        </div>
+
+        <div className="teclado__numeros__proceso_pago">
+          {numbers &&
+            numbers.map((el) => (
+              <div
+                key={`number_${el.value}`}
+                onClick={() => actionTeclas(el.id, el.value)}
+                className="tecladoNumerico__button"
+              >
+                {el.value}
               </div>
-              )}
-          </div>
-  
-          <div className="teclado__enter tecladoNumerico__button" onClick={handleEnter}>
-              <span>ENTER </span>
-              <span>{ICON.ENTER}</span>
-          </div>
+            ))}
+        </div>
+
+        <div
+          className="teclado__enter tecladoNumerico__button"
+          onClick={handleEnter}
+        >
+          <span>ENTER </span>
+          <span>{ICON.ENTER}</span>
+        </div>
       </div>
     </Controls.ModalComponent>
-  )
-}
+  );
+};
 
 const ModalCamarero = ({ handleClose, handleOpen, confirmar, camarero, setCamarero, activeCard, setActiveCard}) => {
   const classes = useStyles();
@@ -502,10 +667,10 @@ const ModalCamarero = ({ handleClose, handleOpen, confirmar, camarero, setCamare
     });
   };
 
-  const selectCamarero = (ID_PERSONA) => {
+  const selectCamarero = (ID_USUARIO) => {
     let camarero = JSON.parse(window.sessionStorage.getItem("CAMARERO"));
-    window.sessionStorage.setItem("CAMARERO", JSON.stringify({...camarero, ID_PERSONA}));
-    setActiveCard(ID_PERSONA);
+    window.sessionStorage.setItem("CAMARERO", JSON.stringify({...camarero, ID_USUARIO}));
+    setActiveCard(ID_USUARIO);
   };
 
   useEffect(() => {
@@ -555,10 +720,10 @@ const ModalCamarero = ({ handleClose, handleOpen, confirmar, camarero, setCamare
 
               {camarero.length > 0 && 
               camarero.map((row, i) => (
-              <Grid item xs={3} sm={3} md={3} lg={3} xl={3} xxl={3} onClick={() => selectCamarero(row.ID_PERSONA)} key={row.ID_PERSONA}>
-                <Box className={activeCard === row.ID_PERSONA ? classes.activeCardCamarero : classes.cardCamarero} >
+              <Grid item xs={3} sm={3} md={3} lg={3} xl={3} xxl={3} onClick={() => selectCamarero(row.ID_USUARIO)} key={row.ID_USUARIO}>
+                <Box className={activeCard === row.ID_USUARIO ? classes.activeCardCamarero : classes.cardCamarero} >
                   <Stack direction="row" spacing={0.5} alignItems="center" justifyContent="center">
-                    <PersonIcon  fontSize='large' style={{ color: activeCard === row.ID_PERSONA ? 'white' : '#00011F' }}/>
+                    <PersonIcon  fontSize='large' style={{ color: activeCard === row.ID_USUARIO ? 'white' : '#00011F' }}/>
                     <Stack direction="column" spacing={0.5} alignItems="center" justifyContent="left">
                       <Typography variant="subtitle2" gutterBottom  component="div">{row.NOMBRE_COMPLETO}</Typography>
                       <Typography variant="subtitle2" gutterBottom  component="div">{'CAMARERO'}</Typography>

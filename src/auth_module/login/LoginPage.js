@@ -56,7 +56,7 @@ const LoginPage = (props) => {
   const [ loader, setLoader ] = React.useState(false);
   const [ loginForm, handleInputChange ] = useForm( {username: '', password: ''} );
 
-  const [turnoLocal, setTurnoLocal] = React.useState(null);
+  const [data, setData] = React.useState(null);
   
   const handleLogin = async (e) => {
     setLoader(true);
@@ -65,8 +65,10 @@ const LoginPage = (props) => {
     if (loginForm['username'] !== '' && loginForm['password'] !== '') {
 			try {
         
-        if(turnoLocal?.FLG_ESTADO_TURNO) window.localStorage.setItem('Estacion', JSON.stringify(turnoLocal));
-        else obtenerIp();
+      // if(data?.FLG_ESTADO_TURNO) window.localStorage.setItem('Estacion', JSON.stringify(data));
+      // else obtenerIp();
+        
+        window.localStorage.setItem('Estacion', JSON.stringify(data));
         
         SecurityUtil.login(loginForm['username'],  loginForm['password']).then( x => {
           setLoader(false);
@@ -84,16 +86,30 @@ const LoginPage = (props) => {
 }
 
   const obtenerIp = async () => {
-    const res = await fetch('http://localhost:4000/');
+    const res = await fetch('http://182.160.24.190:4000/');
     let ipFetch = await res.json();
     let ipLocal = '';
-    // let ipLocal = ipFetch["Wi-Fi"][0];
     Object.entries(ipFetch).forEach(([key, value]) => {
       ipLocal += value;
     });
     console.log(ipLocal);
     await searchEstacion(ipLocal);
   };
+
+  // const obtenerIp2 = async () => {
+  //   const res = await fetch('http://182.160.24.190:4000/');
+  //   // const res = await fetch(`http://${ipPublica}:4000/`);
+  //   let ipFetch = await res.json();
+  //   console.log('Obtener ip');
+  //   let ipLocal = '';
+  //   // // let ipLocal = ipFetch["Wi-Fi"][0];
+  //   Object.entries(ipFetch).forEach(([key, value]) => {
+  //     ipLocal += value;
+  //   });
+  //   // console.log('IP_LOCAL');
+  //   console.log(ipLocal);
+  //   // await searchEstacion(ipLocal);
+  // };
 
   const searchEstacion = (IP) => {
     LoadUtil.loadByQueryId({
@@ -102,9 +118,9 @@ const LoginPage = (props) => {
       params: {IP},
       fnOk: (resp) => {     
         console.log(resp);      
-        // setEstacion(resp.dataList[0]);
         let estacionPorIP = resp?.dataList[0];   
-        window.localStorage.setItem('Estacion', JSON.stringify(estacionPorIP));
+        setData(estacionPorIP);
+        // window.localStorage.setItem('Estacion', JSON.stringify(estacionPorIP));
       }
     });
   };
@@ -113,11 +129,21 @@ const LoginPage = (props) => {
     const estacion = window.localStorage.getItem('Estacion') ? JSON.parse(window.localStorage.getItem('Estacion')) : {FLG_ESTADO_TURNO: false}
     const {FLG_ESTADO_TURNO} = estacion;
 
-    if (FLG_ESTADO_TURNO) setTurnoLocal(estacion);
+    if (FLG_ESTADO_TURNO) setData(estacion);
+    else obtenerIp();
   };
+
+  const ipPublica = async () => {
+    const res = await fetch('https://api.ipify.org/?format=json');
+    let ipPublica = await res.json();
+    console.log('IP_PUBLICA');
+    console.log(ipPublica.ip);
+  }
 
   useEffect(() => {
     validarTurnoAbierto();
+    // ipPublica();
+    // obtenerIp2();
   }, []);
 
   return (
