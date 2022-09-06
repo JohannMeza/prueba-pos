@@ -282,7 +282,8 @@ export const CierreCajaPage = () => {
         <Grid item xs={6} sx={{ height: "80vh" }}>
           <Stack
             direction="row"
-            justifyContent="space-between"
+            // justifyContent="space-between"
+            justifyContent="flex-start"
             spacing={1}
             sx={{ padding: "5px 0" }}
           >
@@ -297,7 +298,7 @@ export const CierreCajaPage = () => {
               </Stack>
             </Button>
 
-            <Button 
+            {/* <Button 
               variant="outlined" 
               onClick={() => setGroupComponent(9)}
               className={groupComponent === 9 ? "button-blue" : ""}
@@ -317,7 +318,7 @@ export const CierreCajaPage = () => {
                 <span>{ICON.PRINT}</span>
                 <span>DESCARGAR</span>
               </Stack>
-            </Button>
+            </Button> */}
 
             <Button 
               variant="outlined"
