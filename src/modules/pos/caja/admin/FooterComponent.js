@@ -18,10 +18,9 @@ function FooterComponent () {
   const [ openModal, setOpenModal ] = useState();
 
   const estacion = window.localStorage.getItem('Estacion') ? JSON.parse(window.localStorage.getItem('Estacion')) : {FLG_ESTADO_TURNO: false}
-  const {FLG_ESTADO_TURNO, ID_ESTACION, ID_TIENDA, ID_TURNO} = estacion;
   
   const nuevoPedidoPage = () => {
-    if (FLG_ESTADO_TURNO) {
+    if (estacion?.FLG_ESTADO_TURNO) {
       setLoader(true)
       LoadUtil.loadByQueryId({
         url: EnvConstants.GET_FW_FORM_URL_SAVE_BASE(),
@@ -29,9 +28,9 @@ function FooterComponent () {
         params: {
           ID_PEDIDO: null,
           ID_CANAL_VENTA: 2,
-          ID_ESTACION: ID_ESTACION,
-          ID_TIENDA: ID_TIENDA,
-          ID_TURNO: ID_TURNO,
+          ID_ESTACION: estacion?.ID_ESTACION,
+          ID_TIENDA: estacion?.ID_TIENDA,
+          ID_TURNO: estacion?.ID_TURNO,
         },
         fnOk: (resp) => {
           setLoader(false);
@@ -45,7 +44,7 @@ function FooterComponent () {
   }
 
   const cierreCajaPage = () => {
-    if (FLG_ESTADO_TURNO)  push(`/pos/caja/caja-cierre-caja`);
+    if (estacion?.FLG_ESTADO_TURNO)  push(`/pos/caja/caja-cierre-caja`);
     else return MessageUtil('warning', 'Debes aperturar la caja', '');
   };
   

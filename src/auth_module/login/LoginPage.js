@@ -62,6 +62,12 @@ const LoginPage = (props) => {
     setLoader(true);
     e.preventDefault(); 
     localStorage.clear();
+
+    if(!data?.ID_ESTACION) {
+      MessageUtil('warning','No se encontro una estación', '');
+      window.location.reload()
+    }
+    
     if (loginForm['username'] !== '' && loginForm['password'] !== '') {
 			try {
         window.localStorage.setItem('Estacion', JSON.stringify(data));
@@ -108,9 +114,8 @@ const LoginPage = (props) => {
 
   const validarTurnoAbierto = () => {
     const estacion = window.localStorage.getItem('Estacion') ? JSON.parse(window.localStorage.getItem('Estacion')) : {FLG_ESTADO_TURNO: false}
-    const {FLG_ESTADO_TURNO} = estacion;
 
-    if (FLG_ESTADO_TURNO) setData(estacion);
+    if (estacion?.FLG_ESTADO_TURNO) setData(estacion);
     else obtenerIp();
   };
 
