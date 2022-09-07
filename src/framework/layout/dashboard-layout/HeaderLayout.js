@@ -71,9 +71,8 @@ const HeaderLayout = ({open, setOpen, title, headerBar}) => {
 
     const logout = () => {
         const estacion = window.localStorage.getItem('Estacion') ? JSON.parse(window.localStorage.getItem('Estacion')) : {FLG_ESTADO_TURNO: false}
-        const {FLG_ESTADO_TURNO} = estacion;
 
-        if (FLG_ESTADO_TURNO) return MessageUtil('warning', 'Debes cerrar la caja antes!', '');
+        if (estacion?.FLG_ESTADO_TURNO) return MessageUtil('warning', 'Debes cerrar la caja antes!', '');
         localStorage.removeItem('Estacion');
         SecurityUtil.setLogout();
     }

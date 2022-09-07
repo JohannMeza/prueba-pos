@@ -62,12 +62,14 @@ const LoginPage = (props) => {
     setLoader(true);
     e.preventDefault(); 
     localStorage.clear();
+
+    if(!data?.ID_ESTACION) {
+      MessageUtil('warning','No se encontro una estación', '');
+      window.location.reload()
+    }
+    
     if (loginForm['username'] !== '' && loginForm['password'] !== '') {
 			try {
-        
-      // if(data?.FLG_ESTADO_TURNO) window.localStorage.setItem('Estacion', JSON.stringify(data));
-      // else obtenerIp();
-        
         window.localStorage.setItem('Estacion', JSON.stringify(data));
         
         SecurityUtil.login(loginForm['username'],  loginForm['password']).then( x => {
@@ -96,21 +98,6 @@ const LoginPage = (props) => {
     await searchEstacion(ipLocal);
   };
 
-  // const obtenerIp2 = async () => {
-  //   const res = await fetch('http://182.160.24.190:4000/');
-  //   // const res = await fetch(`http://${ipPublica}:4000/`);
-  //   let ipFetch = await res.json();
-  //   console.log('Obtener ip');
-  //   let ipLocal = '';
-  //   // // let ipLocal = ipFetch["Wi-Fi"][0];
-  //   Object.entries(ipFetch).forEach(([key, value]) => {
-  //     ipLocal += value;
-  //   });
-  //   // console.log('IP_LOCAL');
-  //   console.log(ipLocal);
-  //   // await searchEstacion(ipLocal);
-  // };
-
   const searchEstacion = (IP) => {
     LoadUtil.loadByQueryId({
       url: EnvConstants.GET_FW_FORM_URL_LIST_BASE(),
@@ -127,9 +114,8 @@ const LoginPage = (props) => {
 
   const validarTurnoAbierto = () => {
     const estacion = window.localStorage.getItem('Estacion') ? JSON.parse(window.localStorage.getItem('Estacion')) : {FLG_ESTADO_TURNO: false}
-    const {FLG_ESTADO_TURNO} = estacion;
 
-    if (FLG_ESTADO_TURNO) setData(estacion);
+    if (estacion?.FLG_ESTADO_TURNO) setData(estacion);
     else obtenerIp();
   };
 
@@ -142,8 +128,6 @@ const LoginPage = (props) => {
 
   useEffect(() => {
     validarTurnoAbierto();
-    // ipPublica();
-    // obtenerIp2();
   }, []);
 
   return (
