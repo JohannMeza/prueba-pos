@@ -66,6 +66,10 @@
   color: white
 }
 
-.elementSelect * {
+.elementSelect > *:not(.elemento-no-afectado) {
   filter: brightness(0) invert(1);
+}
+
+.elemento-no-afectado {
+  filter: none;
 }

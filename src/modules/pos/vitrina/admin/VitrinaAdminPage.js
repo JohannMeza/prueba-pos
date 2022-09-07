@@ -42,6 +42,7 @@ export const VitrinaAdminPage = memo(() => {
   const [totalPedido, setTotalPedidos] = useState(0);
 
   const [estadosCanal, setEstadosCanal] = useState({});
+  const estacion = JSON.parse(localStorage.getItem("Estacion"));
 
   const changeTipoListado = (ID_TIPO_LISTADO) => {
     setData({ ...form, ID_TIPO_LISTADO: ID_TIPO_LISTADO });
@@ -86,7 +87,7 @@ export const VitrinaAdminPage = memo(() => {
     LoadUtil.loadByQueryId({
       url: EnvConstants.GET_FW_FORM_URL_LIST_BASE(),
       queryId: 352,
-      params: { ...form },
+      params: { ...form, ID_TIENDA: estacion.ID_TIENDA },
       fnOk: (resp) => {
         setPedidos(resp.dataList);
         setTotalPedidos(resp.dataList ? resp.dataList.length : 0);

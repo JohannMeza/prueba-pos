@@ -19,8 +19,13 @@ export default function FooterComponent({ idPedido, page }) {
   const { isAdmin, openOptionsAdmin, setDataLocalContext, dataLocalContext } =
     useAdminContext();
   const { id } = useParams();
+  const estacion = JSON.parse(localStorage.getItem("Estacion") || '{}')
 
   const nuevoPedido = () => {
+    console.log(estacion)
+    if (!estacion.ID_ESTACION || typeof estacion === "string") return alert("No hay estacion")
+    if (!estacion.ID_TIENDA) return alert("No hay tienda asignada a la estación")
+    
     setLoader(true);
     LoadUtil.loadByQueryId({
       url: EnvConstants.GET_FW_FORM_URL_SAVE_BASE(),
@@ -28,6 +33,9 @@ export default function FooterComponent({ idPedido, page }) {
       params: {
         ID_PEDIDO: null,
         ID_CANAL_VENTA: 2,
+        ID_ESTACION: estacion.ID_ESTACION,
+        ID_TIENDA: estacion.ID_TIENDA,
+        ID_TURNO: estacion.ID_TURNO,
       },
       fnOk: (resp) => {
         setLoader(false);

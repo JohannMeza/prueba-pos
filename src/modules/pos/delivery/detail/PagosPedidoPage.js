@@ -107,6 +107,10 @@ export const PagosPedidoPage = memo(() => {
     });
   }
 
+  const redigirPedidoPagado = () => {
+    push(frontPath.DELIVERY_ADMIN)
+  }
+
   useEffect(() => {
     getDataCabecera()
   }, [])
@@ -132,6 +136,7 @@ export const PagosPedidoPage = memo(() => {
             dataCabecera={dataCabecera}
             setIsPagado={setIsPagado}
             getDataCabecera={getDataCabecera}
+            redigirPedidoPagado={redigirPedidoPagado}
           />
         }
 

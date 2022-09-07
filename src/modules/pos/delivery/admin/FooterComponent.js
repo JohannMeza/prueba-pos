@@ -24,6 +24,7 @@ export default function FooterComponent({ idPedido, page }) {
   
   const nuevoPedido = () => {
     if (!estacion.ID_ESTACION || typeof estacion === "string") return alert("No hay estacion")
+    if (!estacion.ID_TIENDA) return alert("No hay tienda asignada a la estación")
     
     setLoader(true);
     LoadUtil.loadByQueryId({
@@ -33,7 +34,8 @@ export default function FooterComponent({ idPedido, page }) {
         ID_PEDIDO: null,
         ID_CANAL_VENTA: 3,
         ID_ESTACION: estacion.ID_ESTACION,
-        ID_TIENDA: estacion.ID_TIENDA
+        ID_TIENDA: estacion.ID_TIENDA,
+        ID_TURNO: estacion.ID_TURNO,
       },
       fnOk: (resp) => {
         setLoader(false);

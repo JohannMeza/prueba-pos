@@ -37,6 +37,7 @@ export default function EmisionCredito({ setIsPagado, dataCabecera, isPagado }) 
   const [cliente] = useState(dataCabecera.PEDIDO_PROGRAMADO ? JSON.parse(dataCabecera.PEDIDO_PROGRAMADO)[0] : {})
   const { setLoader } = useContext(Context);
   const [dataEmision, setDataEmision] = useState({})
+  const [metodosPagos, setMetodosPagos] = useState([])
 
   const getDocumentoDetalle = () => {
     setLoader(true)
@@ -46,6 +47,7 @@ export default function EmisionCredito({ setIsPagado, dataCabecera, isPagado }) 
       params: { ID_PEDIDO: dataCabecera.ID_PEDIDO },
       fnOk: (resp) => {
         setDataEmision(resp.dataObject)
+        setMetodosPagos(JSON.parse(resp?.dataObject?.METODO_PAGOS || '[]'))
         setLoader(false)
       },
       fnError: (err) => {
@@ -111,7 +113,13 @@ export default function EmisionCredito({ setIsPagado, dataCabecera, isPagado }) 
                 </TableRow>
                 <TableRow>
                   <TableCell sx={{ padding: "5px" }}>MÉTODO DE PAGO</TableCell>
-                  <TableCell sx={{ padding: "5px" }}>---</TableCell>
+                  <TableCell sx={{ padding: "5px" }}>
+                    {
+                      metodosPagos?.map((el, index) => (
+                        <Typography key={index} variant="body2" component="div">{el.DESCRIPCION}</Typography>
+                      ))
+                    }
+                  </TableCell>
                 </TableRow>
                 <TableRow>
                   <TableCell sx={{ padding: "5px" }}>ESTADO</TableCell>

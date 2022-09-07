@@ -473,7 +473,7 @@ const ModalSearchCliente = ({ openModal, setOpenModal, setData, data, ModalSaveP
                         <Box>
                           <Box>USUARIO NO ENCONTRADO</Box>
                         </Box>
-                        <Stack direction="row" alignItems="center" spacing={3}>
+                        <Stack direction="row" alignItems="center" spacing={3} className="elemento-no-afectado">
                           <Controls.ButtonComponent
                             icon={ICON.ADD}
                             title="AÑADIR CLIENTE"
