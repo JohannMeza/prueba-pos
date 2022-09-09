@@ -283,10 +283,8 @@ export const TomaPedidoPage = memo(() => {
 
   const guardarProducto = (product) => {
     let suma_precios = 0;
-    product.ID_TIPO_PRODUCTO_VENTA === 4 &&
-      JSON.parse(product.COMBO_PRODUCTO).forEach((el) => {
-        suma_precios += el.PRECIO;
-      });
+    product.ID_TIPO_PRODUCTO_VENTA === 4 && JSON.parse(product.COMBO_PRODUCTO).forEach((el) => {suma_precios += el.AUMENTO_VALOR_COMBO ? el.PRECIO : 0;});
+
     let saveProduct = {
       ID_PEDIDO: dataCabecera.ID_PEDIDO,
       ID_DETALLE: 0,
@@ -296,15 +294,15 @@ export const TomaPedidoPage = memo(() => {
       FLG_DESCUENTO: product.FLG_DESCUENTO,
       PRECIO:
         product.ID_TIPO_PRODUCTO_VENTA === 4
-          ? suma_precios
+          ? suma_precios + product.PRECIO
           : product.PRECIO || 0,
       SUB_TOTAL:
         product.ID_TIPO_PRODUCTO_VENTA === 4
-          ? suma_precios
+          ? suma_precios + product.PRECIO
           : product.PRECIO || 0,
       TOTAL:
         product.ID_TIPO_PRODUCTO_VENTA === 4
-          ? suma_precios
+          ? suma_precios + product.PRECIO
           : product.PRECIO || 0,
       OBSERVACION: product.OBSERVACION || "",
       ID_TIPO_PRODUCTO: 1,
@@ -461,7 +459,7 @@ export const TomaPedidoPage = memo(() => {
       queryId: 357,
       params: {
         ID_PEDIDO: dataCabecera.ID_PEDIDO,
-        ID_CANAL_VENTA: canal,
+        ...canal
       },
       fnOk: (resp) => {
         setLoader(false);
@@ -524,7 +522,7 @@ export const TomaPedidoPage = memo(() => {
         MessageUtil("success", "En hora buena!!", resp.message);
         getDataCabecera();
         setLoader(false);
-      },
+      }
     });
   };
 
