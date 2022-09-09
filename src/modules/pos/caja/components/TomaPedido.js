@@ -88,8 +88,8 @@ export default function TomaPedido({
   }
 
   const [modalElegirMesaSalon, setModalElegirMesaSalon] = useState(false);
-  const { isAdmin } = useAdminContext();
-  console.log(isAdmin)
+  const {isAdmin} = useAdminContext();
+  const [openModalAdmin, setOpenModalAdmin] = useState(false)
 
   const addQuantity = (isSend, data, event) => {
     if (isSend) return;
@@ -560,7 +560,7 @@ export default function TomaPedido({
               </Stack>
             </Button>
 
-            <Button variant="outlined" onClick={() => setOpenModalDelete(true)}>
+            <Button variant="outlined" onClick={() => isAdmin ? setOpenModalDelete(true) : setOpenModalAdmin(true)}>
               <Stack direction="column" spacing={0}>
                 <span>{ICON.DELETE}</span>
                 <span>ELIMINAR</span>
@@ -669,6 +669,10 @@ export default function TomaPedido({
           // addMesa={e => addMesa(e)}
         />
       }
+
+      {openModalAdmin && (
+        <AccesoAdminModal openModal={openModalAdmin} setOpenModal={setOpenModalAdmin} />
+      )}
     </Grid>
   );
 }
@@ -1317,7 +1321,6 @@ const ModalElegirMesa = ({handleOpen, handleClose, dataCabecera, updateCanalVent
   )
 }
 
-
 const AccesoAdminModal = ({ openModal, setOpenModal }) => {
   const { openOptionsAdmin } = useAdminContext();
   const { setLoader } = useContext(Context);
@@ -1344,8 +1347,8 @@ const AccesoAdminModal = ({ openModal, setOpenModal }) => {
         if (resp.error) {
           MessageUtil("warning", "Advertencia", resp.error);
         } else {
-          openOptionsAdmin({ UNIR_CUENTA: true });
-          MessageUtil("success", "Advertencia", resp.message);
+          MessageUtil("success", "¡En Hora Buena!", resp.message);
+          openOptionsAdmin({})
           setOpenModal(false);
         }
       },
@@ -1416,44 +1419,3 @@ const AccesoAdminModal = ({ openModal, setOpenModal }) => {
   );
 };
 
-const ModalCondiciones = ({openModal, setOpenModal, options, setOptions, openOptionAdmin }) => {
-
-  const handleClickContinuar = () => {
-    let { option, redirect } = options
-    setOpenModal(false)
-    openOptionAdmin(option, redirect)
-  }
-
-  const closeModal = () => {
-    setOpenModal(false)
-    setOptions(null)
-  }
-  
-  return(
-    <Controls.ModalComponent
-      handleOpen={openModal}
-      handleClose={closeModal}
-      maxWidth="sm"
-    >
-      <Box>
-        <Typography variant="h5" component="div" sx={{ textAlign: "center" }}><b>Las condiciones se aplicarán de acuerdo <br /> a la cuenta de destino</b></Typography>
-      </Box>
-      
-      <ul style={{ margin: "15px 0" }}>
-        <li>
-          <Typography variant="h6" component="div">Los productos deben pertenecer al canal de venta de destino, en caso contrario, no se visualizará.</Typography>
-        </li>
-        <li>
-          <Typography variant="h6" component="div">Se deberá volver a aplicar el descuento si contaba con uno previo</Typography>
-        </li>
-      </ul>
-      <Stack direction="row" justifyContent="center">
-        <Controls.ButtonComponent 
-          title="Continuar"
-          className="button-principal"
-          onClick={handleClickContinuar}
-        />
-      </Stack>
-    </Controls.ModalComponent>
-  )
-}
