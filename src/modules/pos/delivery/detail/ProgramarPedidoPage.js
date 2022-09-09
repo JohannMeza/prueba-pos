@@ -17,7 +17,7 @@ export const ProgramarPedidoPage = memo(() => {
   const [productos, setProductos] = useState([]);
   const [productSelect, setProductSelect] = useState(null);
   const [dataCabecera, setDataCabecera] = useState({});
-  const { push } = useHistory();
+  const {push, goBack} = useHistory()
   const { setLoader } = useContext(Context);
   const { id } = useParams();
   const [precioPedido, setPrecioPedido] = useState({ SUBTOTAL: 0, TOTAL: 0 });
@@ -30,7 +30,7 @@ export const ProgramarPedidoPage = memo(() => {
 
 
   // #### VALORES QUE CAMBIA POR MODULO ####
-  const toggleDrawer = () => push(`${frontPath.DELIVERY_TOMA_PEDIDO}/${id}`)
+  const toggleDrawer = () => goBack()
   const pagarPedido = () => push(`${frontPath.DELIVERY_PAGOS_PEDIDO}/${dataCabecera.ID_PEDIDO}`)
   const estacion = JSON.parse(localStorage.getItem("Estacion") || '{}')
 

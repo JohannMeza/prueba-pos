@@ -461,7 +461,7 @@ export const TomaPedidoPage = memo(() => {
       queryId: 357,
       params: {
         ID_PEDIDO: dataCabecera.ID_PEDIDO,
-        ID_CANAL_VENTA: canal,
+        ...canal
       },
       fnOk: (resp) => {
         setLoader(false);
@@ -524,7 +524,7 @@ export const TomaPedidoPage = memo(() => {
         MessageUtil("success", "En hora buena!!", resp.message);
         getDataCabecera();
         setLoader(false);
-      },
+      }
     });
   };
 

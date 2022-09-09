@@ -1,4 +1,4 @@
-import React, { memo, useState } from "react";
+import React, { memo, useContext, useEffect, useState } from "react";
 import {
   Box,
   Button,
@@ -16,111 +16,112 @@ import {
 import Controls from "../../../../framework/components/Controls";
 import { ICON } from "../../../../framework/components/form/icons/Icons";
 import IndexLayout from "../../../../framework/layout/dashboard-layout/IndexLayout";
+import { useForm } from "../../../../hooks/useForm";
+import TecladoAlfanumerico from "../../components/TecladoAlfanumerico";
+import { useFormTeclado } from "../../../../hooks/useFormTeclado";
+import { DateUtil } from "../../../../util/DateUtil";
+import { Context } from "../../../../framework/layout/ContainerLayout";
+import { LoadUtil } from "../../../../framework/util/LoadUtil";
+import { EnvConstants } from "../../../../EnvConstants";
+import { useHistory } from "react-router";
 
-const dataInitial = [
-  {
-    T_DOCUMENTO: "FACTURA",
-    N_DOCUMENTO: "0123-0001234567",
-    FECHA: "22/02/2021",
-    CLIENTE: "J.MARQUEZ VILLARRE.",
-    CAJA: "PC:123456",
-    MONTO: "S/ 000.00",
-    ESTADO: "ELIMINADO",
-  },
-  {
-    T_DOCUMENTO: "FACTURA",
-    N_DOCUMENTO: "0123-0001234567",
-    FECHA: "22/02/2021",
-    CLIENTE: "J.MARQUEZ VILLARRE.",
-    CAJA: "PC:123456",
-    MONTO: "S/ 000.00",
-    ESTADO: "CANCELADO",
-  },
-  {
-    T_DOCUMENTO: "FACTURA",
-    N_DOCUMENTO: "0123-0001234567",
-    FECHA: "22/02/2021",
-    CLIENTE: "J.MARQUEZ VILLARRE.",
-    CAJA: "PC:123456",
-    MONTO: "S/ 000.00",
-    ESTADO: "POR COBRAR",
-  },
-  {
-    T_DOCUMENTO: "FACTURA",
-    N_DOCUMENTO: "0123-0001234567",
-    FECHA: "22/02/2021",
-    CLIENTE: "J.MARQUEZ VILLARRE.",
-    CAJA: "PC:123456",
-    MONTO: "S/ 000.00",
-    ESTADO: "CANCELADO",
-  },
-  {
-    T_DOCUMENTO: "FACTURA",
-    N_DOCUMENTO: "0123-0001234567",
-    FECHA: "22/02/2021",
-    CLIENTE: "J.MARQUEZ VILLARRE.",
-    CAJA: "PC:123456",
-    MONTO: "S/ 000.00",
-    ESTADO: "POR COBRAR",
-  },
-  {
-    T_DOCUMENTO: "FACTURA",
-    N_DOCUMENTO: "0123-0001234567",
-    FECHA: "22/02/2021",
-    CLIENTE: "J.MARQUEZ VILLARRE.",
-    CAJA: "PC:123456",
-    MONTO: "S/ 000.00",
-    ESTADO: "CANCELADO",
-  },
-  {
-    T_DOCUMENTO: "FACTURA",
-    N_DOCUMENTO: "0123-0001234567",
-    FECHA: "22/02/2021",
-    CLIENTE: "J.MARQUEZ VILLARRE.",
-    CAJA: "PC:123456",
-    MONTO: "S/ 000.00",
-    ESTADO: "POR COBRAR",
-  },
-  {
-    T_DOCUMENTO: "FACTURA",
-    N_DOCUMENTO: "0123-0001234567",
-    FECHA: "22/02/2021",
-    CLIENTE: "J.MARQUEZ VILLARRE.",
-    CAJA: "PC:123456",
-    MONTO: "S/ 000.00",
-    ESTADO: "POR COBRAR",
-  },
-  {
-    T_DOCUMENTO: "FACTURA",
-    N_DOCUMENTO: "0123-0001234567",
-    FECHA: "22/02/2021",
-    CLIENTE: "J.MARQUEZ VILLARRE.",
-    CAJA: "PC:123456",
-    MONTO: "S/ 000.00",
-    ESTADO: "CANCELADO",
-  },
-  {
-    T_DOCUMENTO: "FACTURA",
-    N_DOCUMENTO: "0123-0001234567",
-    FECHA: "22/02/2021",
-    CLIENTE: "J.MARQUEZ VILLARRE.",
-    CAJA: "PC:123456",
-    MONTO: "S/ 000.00",
-    ESTADO: "ELIMINADO",
-  },
-  {
-    T_DOCUMENTO: "FACTURA",
-    N_DOCUMENTO: "0123-0001234567",
-    FECHA: "22/02/2021",
-    CLIENTE: "J.MARQUEZ VILLARRE.",
-    CAJA: "PC:123456",
-    MONTO: "S/ 000.00",
-    ESTADO: "CANCELADO",
-  },
-];
+const listFiltrarPor = [
+  { label: "ELIMINADAS", value: 1 },
+  { label: "CANCELADAS", value: 2 },
+  { label: "POR COBRAR", value: 3 },
+  { label: "CAJA 0001", value: 4 },
+  { label: "CAJA 0012", value: 5 },
+  { label: "CAJERO (A) APELLIDO", value: 6 },
+  { label: "CAJERO (A) APELLIDO", value: 7 },
+]
+
+const listOrden = [
+  { label: "MÁS RECIENTES", value: 1 },
+  { label: "MÁS ANTIGUOS", value: 2 },
+  { label: "POR COLABORARDOR", value: 3 },
+  { label: "POR PRECIO", value: 4 },
+]
+
+const dataInitialForm = {
+  TIPO_DOCUMENTO: 0,
+  FILTRAR_POR: 0,
+  ORDENAR_POR: 0,
+  DESDE: DateUtil.getDate,
+  HASTA: DateUtil.getDate,
+  NRO_COMPROBANTE: ""
+}
 
 export default function ComprobantesPage() {
-  const [data, setData] = useState(dataInitial);
+  const [documentos, setDocumentos] = useState([]);
+  const [tiposDocumentos, setTiposDocumentos] = useState([]);
+  const [estadosDocumentos, setEstadosDocumentos] = useState([]);
+  const { setLoader } = useContext(Context);
+  const { push } = useHistory()
+  const [data, handleInputChange, reset] = useForm(dataInitialForm)
+  const {
+    nameInputFocus,
+    setNameInputFocus,
+    handleInputTeclado,
+    dataForm,
+    setDataForm,
+  } = useFormTeclado(data);
+
+  const limpiarBusqueda = () => {
+    setDataForm(dataInitialForm)
+    reset()
+  }
+
+  const getDocumentos = () => {
+    setLoader(true);
+    LoadUtil.loadByQueryId({
+      url: EnvConstants.GET_FW_FORM_URL_LIST_BASE(),
+      queryId: 399,
+      params: { 
+        ID_TIPO_DOCUMENTO: data.TIPO_DOCUMENTO,
+        DESDE: data.DESDE,
+        HASTA: data.HASTA,
+        NRO_COMPROBANTE: dataForm.NRO_COMPROBANTE,
+        ID_ESTADO_DOCUMENTO: data.FILTRAR_POR,
+        ORDER_LISTADO: data.ORDENAR_POR
+      },
+      fnOk: (resp) => {
+        setDocumentos(resp?.dataList || [])
+        setLoader(false);
+      },
+    });
+  }
+
+  const getTiposDocumentos = () => {
+    setLoader(true);
+    LoadUtil.loadByQueryId({
+      url: EnvConstants.GET_FW_FORM_URL_LIST_BASE(),
+      queryId: 400,
+      params: {},
+      fnOk: (resp) => {
+        setTiposDocumentos(resp.dataList)
+        setLoader(false);
+      }
+    });
+  }
+
+  const getEstadoDocumento = () => {
+    setLoader(true);
+    LoadUtil.loadByQueryId({
+      url: EnvConstants.GET_FW_FORM_URL_LIST_BASE(),
+      queryId: 398,
+      params: {},
+      fnOk: (resp) => {
+        setEstadosDocumentos(resp.dataList)
+        setLoader(false);
+      }
+    });
+  }
+
+  useEffect(() => {
+    getTiposDocumentos()
+    getEstadoDocumento()
+    getDocumentos()
+  }, [])
 
   return (
     <IndexLayout>
@@ -136,11 +137,11 @@ export default function ComprobantesPage() {
                         SELECCIONA:
                       </Typography>
                       <Controls.SelectComponent
-                        list={[
-                          { value: 1, label: "FACTURA" },
-                          { value: 2, label: "BOLETA" },
-                          { value: 3, label: "NOTA DE CAMBIO" },
-                        ]}
+                        list={tiposDocumentos}
+                        primaryItem="TIPO DE DOCUMENTO"
+                        name="TIPO_DOCUMENTO"
+                        value={data.TIPO_DOCUMENTO}
+                        onChange={handleInputChange}
                       />
                     </Stack>
                   </Grid>
@@ -148,11 +149,11 @@ export default function ComprobantesPage() {
                   <Grid item xs={6}>
                     <Stack direction="row" alignItems="center" spacing={2}>
                       <Controls.SelectComponent
-                        list={[
-                          { value: 1, label: "FILTRAR POR" },
-                          { value: 2, label: "BOLETA" },
-                          { value: 3, label: "NOTA DE CAMBIO" },
-                        ]}
+                        list={estadosDocumentos}
+                        primaryItem="FILTRAR POR"
+                        name="FILTRAR_POR"
+                        value={data.FILTRAR_POR}
+                        onChange={handleInputChange}
                       />
                     </Stack>
                   </Grid>
@@ -166,7 +167,13 @@ export default function ComprobantesPage() {
                       <Typography variant="caption" display="block" gutterBottom>
                         DESDE:
                       </Typography>
-                      <Controls.InputComponent type="date" />
+                      <Controls.InputComponent 
+                        type="date" 
+                        value={data.DESDE} 
+                        name="DESDE" 
+                        max={data.HASTA}
+                        onChange={handleInputChange}
+                      />
                     </Stack>
                   </Grid>
 
@@ -177,7 +184,14 @@ export default function ComprobantesPage() {
                       <Typography variant="caption" display="block" gutterBottom>
                         A:
                       </Typography>
-                      <Controls.InputComponent type="date" />
+                      <Controls.InputComponent 
+                        type="date" 
+                        value={data.HASTA} 
+                        min={data.DESDE}
+                        max={DateUtil.getDate}
+                        name="HASTA"
+                        onChange={handleInputChange}
+                      />
                     </Stack>
                   </Grid>
                 </Grid>
@@ -196,11 +210,13 @@ export default function ComprobantesPage() {
                 <Controls.ButtonComponent
                   title="filtrar"
                   className={"button-secondary"}
+                  onClick={getDocumentos}
                 />
 
                 <Controls.ButtonComponent
                   title="limpiar"
                   className={"button-principal"}
+                  onClick={limpiarBusqueda}
                 />
               </Box>
             </Grid>
@@ -209,14 +225,20 @@ export default function ComprobantesPage() {
           <Grid container spacing={3} padding={2}>
             <Grid item xs={6}>
               <Stack direction="row" alignItems="center" spacing={2}>
-                <Controls.InputSearchComponent icon={ICON.SEARCH} />
+                <Controls.InputSearchComponent 
+                  label="Ingresa N° Comprobante" 
+                  icon={ICON.SEARCH}
+                  name="NRO_COMPROBANTE"
+                  value={dataForm.NRO_COMPROBANTE}
+                  onClick={() => handleInputTeclado("NRO_COMPROBANTE")}
+                />
+
                 <Controls.SelectComponent
-                  value={1}
-                  list={[
-                    { value: 1, label: "ORDENAR POR" },
-                    { value: 2, label: "BOLETA" },
-                    { value: 3, label: "NOTA DE CAMBIO" },
-                  ]}
+                  list={listOrden}
+                  primaryItem="ORDENAR POR"
+                  value={data.ORDENAR_POR}
+                  name="ORDENAR_POR"
+                  onChange={handleInputChange}
                 />
               </Stack>
             </Grid>
@@ -228,7 +250,7 @@ export default function ComprobantesPage() {
                 <TableRow>
                   <TableCell align="center" className="css-font-white">T.DOCUMENTO</TableCell>
                   <TableCell align="center" className="css-font-white">N° DOCUMENTO</TableCell>
-                  <TableCell align="center" className="css-font-white">FECHA</TableCell>
+                  <TableCell align="center" className="css-font-white">FECHA / HORA</TableCell>
                   <TableCell align="center" className="css-font-white">CLIENTE</TableCell>
                   <TableCell align="center" className="css-font-white">CAJA</TableCell>
                   <TableCell align="center" className="css-font-white">MONTO</TableCell>
@@ -236,9 +258,9 @@ export default function ComprobantesPage() {
                 </TableRow>
               </TableHead>
               <TableBody>
-                {data &&
-                  data.map((el, index) => (
-                    <TableRow key={index}>
+                {documentos &&
+                  documentos?.map((el, index) => (
+                    <TableRow key={index} onClick={() => push("/pos/administrador/emision_nota_credito")}>
                       <TableCell>{el.T_DOCUMENTO}</TableCell>
                       <TableCell>{el.N_DOCUMENTO}</TableCell>
                       <TableCell>{el.FECHA}</TableCell>
@@ -254,11 +276,23 @@ export default function ComprobantesPage() {
 
           <Box sx={{ padding: "10px" }}>
             <Typography align="right" variant="h6" display="block" gutterBottom>
-              N° ITEMS 000
+              N° ITEMS {documentos?.length || 0}
             </Typography>
           </Box>
         </Grid>
       </Grid>
+
+      {nameInputFocus &&
+        <TecladoAlfanumerico
+          nameInputFocus={nameInputFocus}
+          setNameInputFocus={setNameInputFocus}
+          form={dataForm}
+          setForm={setDataForm}
+          float={true}
+        />
+      }
     </IndexLayout>
   );
 }
+
+
