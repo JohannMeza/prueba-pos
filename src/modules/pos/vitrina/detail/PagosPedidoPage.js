@@ -18,14 +18,14 @@ export const PagosPedidoPage = memo(() => {
   const [productos, setProductos] = useState([]);
   const [productSelect, setProductSelect] = useState(null);
   const [dataCabecera, setDataCabecera] = useState({})
-  const {push} = useHistory()
+  const {push, goBack} = useHistory()
   const { setLoader } = useContext(Context);
   const { id } = useParams();
   const [precioPedido, setPrecioPedido] = useState({ SUBTOTAL: 0, TOTAL: 0, IGV: 0 })
   const [isSend, setIsSend] = useState(null);
   const [isPagado, setIsPagado] = useState(true)
-
-  const toggleDrawer = () => push(`${frontPath.VITRINA_TOMA_PEDIDO}/${id}`);
+  const toggleDrawer = () => goBack();
+  const estacion = JSON.parse(localStorage.getItem("Estacion") || '{}')
 
   const headerBar = 
   <Stack spacing={2} justifyContent="center" alignItems="center" direction="row">
@@ -57,9 +57,11 @@ export const PagosPedidoPage = memo(() => {
         queryId: 351,
         params: { ID_PEDIDO: id },
         fnOk: (resp) => {
-          setDataCabecera({ ...resp.dataObject })
+          let idTienda = estacion.ID_TIENDA;
+          setDataCabecera({ ...resp.dataObject, ID_TIENDA: idTienda });
           setPrecioPedido({ SUBTOTAL: resp.dataObject.SUB_TOTAL, TOTAL: resp.dataObject.TOTAL, IGV: resp.dataObject.IGV });
           getProductos(resp.dataObject.ID_CANAL_VENTA)
+
           delete dataCabecera.PRODUCTOS
         },
         fnError: (err) => {
@@ -71,18 +73,18 @@ export const PagosPedidoPage = memo(() => {
   const getProductos = (idCanalVenta = dataCabecera.ID_CANAL_VENTA) => {
     setLoader(true)
     LoadUtil.loadByQueryId({
-        url: EnvConstants.GET_FW_FORM_URL_LIST_BASE(),
-        queryId: 369,
-        params: { ID_PEDIDO: id, ID_CANAL_VENTA: idCanalVenta },
-        fnOk: (resp) => {
-          setProductos(resp.dataList || [])
-          resp.dataList && setIsSend(Array.from(resp.dataList, el => el.FLG_ENVIADO === true).includes(false) ? false : true)
-          agregarModificadores(resp.dataList)
-          setLoader(false)
-        },
-        fnError: (err) => {
-          console.log(err)
-        }
+      url: EnvConstants.GET_FW_FORM_URL_LIST_BASE(),
+      queryId: 369,
+      params: { ID_PEDIDO: id, ID_CANAL_VENTA: idCanalVenta },
+      fnOk: (resp) => {
+        setProductos(resp.dataList || [])
+        resp.dataList && setIsSend(Array.from(resp.dataList, el => el.FLG_ENVIADO === true).includes(false) ? false : true)
+        agregarModificadores(resp.dataList)
+        setLoader(false)
+      },
+      fnError: (err) => {
+        console.log(err)
+      }
     });  
   }
 
@@ -103,6 +105,10 @@ export const PagosPedidoPage = memo(() => {
         setLoader(false);
       },
     });
+  }
+
+  const redigirPedidoPagado = () => {
+    push(frontPath.VITRINA_ADMIN)
   }
 
   useEffect(() => {
@@ -130,6 +136,7 @@ export const PagosPedidoPage = memo(() => {
             dataCabecera={dataCabecera}
             setIsPagado={setIsPagado}
             getDataCabecera={getDataCabecera}
+            redigirPedidoPagado={redigirPedidoPagado}
           />
         }
 

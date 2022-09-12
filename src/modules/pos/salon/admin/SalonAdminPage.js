@@ -262,7 +262,17 @@ export const SalonAdminPage = memo((props) => {
                                                                         </Box>
                                                                         <Box key={UserUtil.newId()} sx={{fontSize: '12px', textAlign: 'center', alignItems: 'center', color: (m.ESTADO) ? 'white' :'#333333'}}>
                                                                             <Stack spacing={1} justifyContent="center" alignItems="center" direction="row">
-                                                                                <PersonIcon sx={{fontSize: '12px', color: (m.ESTADO) ? 'white' :'#333333'}}/> {m.CANTIDAD}
+                                                                                {
+                                                                                    m.IS_MAYOR_HORA ? (
+                                                                                        <Box sx={{display: "flex", alignItems: "center", fontSize: '12px', color: (m.ESTADO) ? 'white' :'#333333'}}>{ICON.TIMER_OUTLINE} {m.HOUR_MINUTES}</Box>
+                                                                                    ) : (
+                                                                                        m.MINUTES ? (
+                                                                                            <Box sx={{display: "flex", alignItems: "center", fontSize: '12px', color: (m.ESTADO) ? 'white' :'#333333'}}>{ICON.TIMER_OUTLINE} {m.MINUTES}</Box>
+                                                                                        ) : (
+                                                                                            <Box><PersonIcon sx={{fontSize: '12px', color: (m.ESTADO) ? 'white' :'#333333'}}/> {m.CANTIDAD}</Box>
+                                                                                        )
+                                                                                    )
+                                                                                }
                                                                             </Stack>
                                                                         </Box>
                                                                     </Box>
@@ -412,7 +422,7 @@ const TableListaPedidos = ({ data, searchPedidos }) => {
           togglePedidos(row)
         } else {
           if (row.ID_ESTADO === 5) {
-            push(`${frontPath.SALON_PAGOS_PEDIDO}/${row.ID_PEDIDO}`);
+            push(`${frontPath.SALON_PEDIDO_ANULADO}/${row.ID_PEDIDO}`);
           } else if (row.ID_ESTADO === 7) {
             push(`${frontPath.SALON_PEDIDO_ANULADO}/${row.ID_PEDIDO}`);
           } else {
