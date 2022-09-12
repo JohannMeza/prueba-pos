@@ -39,7 +39,7 @@ export const TomaPedidoPage = memo(() => {
   const [productos, setProductos] = useState([]);
   const [productSelect, setProductSelect] = useState(null);
   const [dataCabecera, setDataCabecera] = useState({});
-  const { push } = useHistory();
+  const {push, goBack} = useHistory()
   const { setLoader } = useContext(Context);
   const { id } = useParams();
   const [precioPedido, setPrecioPedido] = useState({ SUBTOTAL: 0, TOTAL: 0 });
@@ -71,7 +71,7 @@ export const TomaPedidoPage = memo(() => {
   // #### VALORES QUE CAMBIA POR MODULO ####
   const toggleDrawer = () => {
     closeOptionsAdmin();
-    push("/pos/caja/caja-pedido")
+    goBack()
   };
 
   const pagarPedido = () => 

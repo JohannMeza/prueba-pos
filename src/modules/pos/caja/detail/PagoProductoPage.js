@@ -18,13 +18,13 @@ export const PagoProductoPage = memo(() => {
   const [productos, setProductos] = useState([]);
   const [productSelect, setProductSelect] = useState(null);
   const [dataCabecera, setDataCabecera] = useState({})
-  const {push} = useHistory()
+  const {push, goBack} = useHistory()
   const { setLoader } = useContext(Context);
   const { id } = useParams();
   const [precioPedido, setPrecioPedido] = useState({ SUBTOTAL: 0, TOTAL: 0, IGV: 0 })
   const [isSend, setIsSend] = useState(null);
   const [isPagado, setIsPagado] = useState(true)
-  const toggleDrawer = (newOpen) => () => push(`/pos/caja/caja-toma-pedido/${id}`);
+  const toggleDrawer = () => goBack();
   const estacion = JSON.parse(localStorage.getItem("Estacion") || '{}')
 
   const headerBar = 
