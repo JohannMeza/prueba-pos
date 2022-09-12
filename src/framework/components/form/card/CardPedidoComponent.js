@@ -33,7 +33,7 @@ const CardPedidoComponent = memo(({idx,row, pedidosSeleccionados = []}) => {
           : row.ID_ESTADO === 3 // ORDEN ENVIADA
           ? "card-azul" 
           : row.ID_ESTADO === 4 // PEDIDO SIN MOVIMIENTO
-          ? ""
+          ? "card-rojo"
           :  row.ID_ESTADO === 5 // ORDEN CERRADA
           ? "card-gray"
           :  row.ID_ESTADO === 6 // ORDEN UNIDAD TRANSFERIDA
