@@ -1,18 +1,126 @@
-import { Box, Grid } from "@mui/material";
-import React from "react";
+import React, { useState, useContext } from "react";
+import { Box, Grid, Stack } from "@mui/material";
 import { ICON } from "../../../../framework/components/form/icons/Icons";
 import IndexLayout from "../../../../framework/layout/dashboard-layout/IndexLayout";
 import EmisionCredito from "../../components/EmisionCredito";
 import RealizarPago from '../../components/RealizarPago';
+import { Context } from '../../../../framework/layout/ContainerLayout';
+import { LoadUtil } from '../../../../framework/util/LoadUtil';
+import { EnvConstants } from '../../../../EnvConstants';
 
 export default function NotaCreditoPage() {
+  const { setLoader } = useContext(Context);
+  const [documento, setDocumento] = useState({});
+  const [metodoPago, setMetodoPago] = useState({});
+  const [productos, setProductos] = useState([]);
+  const [isSend, setIsSend] = useState(null);
+  const [dataCabecera, setDataCabecera] = useState({})
+  const [precioPedido, setPrecioPedido] = useState({ SUBTOTAL: 0, TOTAL: 0, IGV: 0 })
+  const estacion = JSON.parse(localStorage.getItem("Estacion") || '{}')
+  const [viewPedido, setViewPedido] = useState(false);
+
+  const agregarModificadores = (productosAñadidos = productos) => {
+    if (productosAñadidos && productosAñadidos.length !== 0) {
+      let arrProducts = productosAñadidos;
+
+      arrProducts.forEach(product => {
+        if (product.MODIFICADORES_ADD) {
+          product.MODIFICADORES = JSON.parse(product.MODIFICADORES_ADD)
+          
+          product.MODIFICADORES.forEach(modificador => {
+            modificador.VARIANTES = JSON.parse(modificador.VARIANTES);
+          })
+        };
+      })   
+      setProductos([...arrProducts]) 
+    }
+  }
+
+  const getDataCabecera = (ID_PEDIDO) => {
+    console.log(ID_PEDIDO);
+    setLoader(true)
+    LoadUtil.loadByQueryId({
+        url: EnvConstants.GET_FW_FORM_URL_LIST_BASE(),
+        queryId: 351,
+        params: { ID_PEDIDO },
+        fnOk: (resp) => {
+          console.log(resp);
+          let idTienda = estacion?.ID_TIENDA;
+          setDataCabecera({ ...resp.dataObject, ID_TIENDA: idTienda });
+          setPrecioPedido({ SUBTOTAL: resp.dataObject.SUB_TOTAL, TOTAL: resp.dataObject.TOTAL, IGV: resp.dataObject.IGV });
+          getProductos(resp.dataObject.ID_CANAL_VENTA, ID_PEDIDO)
+
+          delete dataCabecera.PRODUCTOS
+        },
+        fnError: (err) => {
+          console.log(err)
+        }
+    });  
+  }
+
+  const getProductos = (idCanalVenta = dataCabecera.ID_CANAL_VENTA, ID_PEDIDO) => {
+    setLoader(true)
+    LoadUtil.loadByQueryId({
+      url: EnvConstants.GET_FW_FORM_URL_LIST_BASE(),
+      queryId: 369,
+      params: { ID_PEDIDO, ID_CANAL_VENTA: idCanalVenta },
+      fnOk: (resp) => {
+        setProductos(resp.dataList || [])
+        resp.dataList && setIsSend(Array.from(resp.dataList, el => el.FLG_ENVIADO === true).includes(false) ? false : true)
+        agregarModificadores(resp.dataList)
+        setLoader(false)
+      },
+      fnError: (err) => {
+        console.log(err)
+      }
+    });  
+  }
+
+  const searchNotaCredito = (NUMERACION, ID_TIPO_DOCUMENTO) => {
+    console.log(ID_TIPO_DOCUMENTO);
+    setLoader(true);
+    LoadUtil.loadByQueryId({
+      url: EnvConstants.GET_FW_FORM_URL_LIST_BASE(),
+      queryId: 401,
+      params: {
+        NUMERACION,
+        ID_TIPO_DOCUMENTO
+      },
+      fnOk: ({dataObject}) => {     
+        console.log(dataObject);
+        setDocumento(dataObject.DATA);
+        setMetodoPago(dataObject.METODO_PAGO);
+        getDataCabecera(dataObject.DATA.ID_PEDIDO);
+        setViewPedido(true)
+        setLoader(false);
+      }
+    });
+  };
+  
   return (
     <IndexLayout>
       <Grid container spacing={1} justifyContent="center" alignContent="center">
-        <Grid item xs={6} sx={{ backgroundColor: 'teal' }}>
-          {/* <RealizarPago /> */}
+        <Grid item xs={12} >
+          <Stack direction="row" alignItems="stretch" justifyContent="center">
+            {viewPedido ? (
+              <RealizarPago 
+                productos={productos}
+                setProductos={setProductos}
+                dataCabecera={dataCabecera}
+                precioPedido={precioPedido}
+                isSend={isSend}
+                vistaNotaCredito={false}
+              />
+            ):(
+              <Grid item xs={6} sx={{ height: "80vh" }}></Grid>
+            )}
+            <EmisionCredito 
+              searchNotaCredito={searchNotaCredito}
+              documento={documento}
+              metodoPago={metodoPago}
+            />
+          </Stack>
         </Grid>
-        <EmisionCredito />
       </Grid>
     </IndexLayout>
   );

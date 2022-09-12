@@ -19,7 +19,7 @@ import { useFormTeclado } from "../../../hooks/useFormTeclado";
 import { useFormValidation } from "../../../hooks/useFormValidation";
 import { ComponentsUtil } from "../../../util/ComponentsUtil";
 
-export default function TomaPedido({productos, dataCabecera, precioPedido, actualizarPedido}) {  
+export default function TomaPedido({productos, dataCabecera, precioPedido, actualizarPedido, vistaNotaCredito = true}) {  
   const [modalEditClient, setModalEditClient] = useState(false);
   const [modalObservaciones, setModalObservaciones] = useState(false);
   const {data, setData, handleInputFormChange} = useFormValidation({ OBSERVACION: "" }); 
@@ -58,26 +58,40 @@ export default function TomaPedido({productos, dataCabecera, precioPedido, actua
         </TableCell>
         <TableCell sx={{ padding: "5px 16px" }}>S/{ComponentsUtil.formatMoney(el.SUB_TOTAL)}</TableCell>
         <TableCell sx={{ padding: "5px 16px" }}>
-          <Stack direction="row" alignItems="center" spacing={2}>
-            { 
-            el.PRECIO_BASE && parseFloat(el.TOTAL) !== parseFloat(el.PRECIO_BASE)
-            ? 
-              <Box>
-                <Typography variant="subtitle2" component="div" sx={{ textDecoration: "line-through" }}>S/{ComponentsUtil.formatMoney(el.PRECIO_BASE)}</Typography>
-                <Typography variant="subtitle2" component="div" sx={{ color: "red" }}>S/{ComponentsUtil.formatMoney(el.TOTAL)}</Typography>
-              </Box>
-            : <Typography variant="subtitle2" component="div">S/{ComponentsUtil.formatMoney(el.TOTAL)}</Typography>
-            }
+          {vistaNotaCredito ? (
+            <Stack direction="row" alignItems="center" spacing={2}>
+              { 
+              el.PRECIO_BASE && parseFloat(el.TOTAL) !== parseFloat(el.PRECIO_BASE)
+              ? 
+                <Box>
+                  <Typography variant="subtitle2" component="div" sx={{ textDecoration: "line-through" }}>S/{ComponentsUtil.formatMoney(el.PRECIO_BASE)}</Typography>
+                  <Typography variant="subtitle2" component="div" sx={{ color: "red" }}>S/{ComponentsUtil.formatMoney(el.TOTAL)}</Typography>
+                </Box>
+              : <Typography variant="subtitle2" component="div">S/{ComponentsUtil.formatMoney(el.TOTAL)}</Typography>
+              }
 
-            {el.FLG_ENVIADO ? (
-              <Controls.ButtonIconComponent icon={ICON.CHECK} />
-            ) : (
-              <Controls.ButtonIconComponent
-                icon={ICON.DELETE}
-                title="Eliminar"
-              />
-            )}
-          </Stack>
+              {el.FLG_ENVIADO ? (
+                <Controls.ButtonIconComponent icon={ICON.CHECK} />
+              ) : (
+                <Controls.ButtonIconComponent
+                  icon={ICON.DELETE}
+                  title="Eliminar"
+                />
+              )}
+            </Stack>
+          ) : (
+            <Stack direction="row" alignItems="center" spacing={2} style={{padding: '5px 0'}}>
+              { 
+              el.PRECIO_BASE && parseFloat(el.TOTAL) !== parseFloat(el.PRECIO_BASE)
+              ? 
+                <Box>
+                  <Typography variant="subtitle2" component="div" sx={{ textDecoration: "line-through" }}>S/{ComponentsUtil.formatMoney(el.PRECIO_BASE)}</Typography>
+                  <Typography variant="subtitle2" component="div" sx={{ color: "red" }}>S/{ComponentsUtil.formatMoney(el.TOTAL)}</Typography>
+                </Box>
+              : <Typography variant="subtitle2" component="div">S/{ComponentsUtil.formatMoney(el.TOTAL)}</Typography>
+              }
+            </Stack>
+          )}
         </TableCell>
       </TableRow>
     )
@@ -104,6 +118,7 @@ export default function TomaPedido({productos, dataCabecera, precioPedido, actua
         </TableCell>
         <TableCell sx={{ padding: "5px 16px" }}>S/{ComponentsUtil.formatMoney(el.SUB_TOTAL)}</TableCell>
         <TableCell sx={{ padding: "5px 16px" }}>
+        {vistaNotaCredito ? (
           <Stack direction="row" alignItems="center" spacing={2}>
             { 
             el.PRECIO_BASE && parseFloat(el.TOTAL) !== parseFloat(el.PRECIO_BASE)
@@ -124,6 +139,20 @@ export default function TomaPedido({productos, dataCabecera, precioPedido, actua
               />
             )}
           </Stack>
+        ) : (
+          <Stack direction="row" alignItems="center" spacing={2} style={{padding: '5px 0'}}>
+            { 
+            el.PRECIO_BASE && parseFloat(el.TOTAL) !== parseFloat(el.PRECIO_BASE)
+            ? 
+              <Box>
+                <Typography variant="subtitle2" component="div" sx={{ textDecoration: "line-through" }}>S/{ComponentsUtil.formatMoney(el.PRECIO_BASE)}</Typography>
+                <Typography variant="subtitle2" component="div" sx={{ color: "red" }}>S/{ComponentsUtil.formatMoney(el.TOTAL)}</Typography>
+              </Box>
+            : <Typography variant="subtitle2" component="div">S/{ComponentsUtil.formatMoney(el.TOTAL)}</Typography>
+            }
+          </Stack>
+        )}
+          
         </TableCell>
       </TableRow>
     )

@@ -16,7 +16,11 @@ import { Context } from '../../../framework/layout/ContainerLayout';
 import { LoadUtil } from '../../../framework/util/LoadUtil';
 import { EnvConstants } from '../../../EnvConstants';
 
-export default function EmisionCredito() {
+export default function EmisionCredito({
+  searchNotaCredito,
+  documento,
+  metodoPago
+}) {
   const { setLoader } = useContext(Context);
   const [openModal, setOpenModal] = useState(null);
   const [isSearch, setIsSearch] = useState(false);
@@ -29,9 +33,9 @@ export default function EmisionCredito() {
   })
   const [prefijo, setPrefijo] = useState('');
   const [serie, setSerie] = useState('');
-  const [documento, setDocumento] = useState({});
+  // const [documento, setDocumento] = useState({});
   const [tipoDocumento, setTipoDocumento] = useState([]);
-  const [metodoPago, setMetodoPago] = useState({});
+  // const [metodoPago, setMetodoPago] = useState({});
   // const [nameInputNumeric, setNameInputNumeric] = useState("");
 
   const handleImputChange = ({target}) => {
@@ -39,23 +43,23 @@ export default function EmisionCredito() {
     setOpenModalTeclado(true);
   };
 
-  const searchNotaCredito = (NUMERACION, ID_TIPO_DOCUMENTO) => {
-    setLoader(true);
-    LoadUtil.loadByQueryId({
-      url: EnvConstants.GET_FW_FORM_URL_LIST_BASE(),
-      queryId: 401,
-      params: {
-        NUMERACION,
-        ID_TIPO_DOCUMENTO
-      },
-      fnOk: ({dataObject}) => {     
-        console.log(dataObject);
-        setDocumento(dataObject.DATA)
-        setMetodoPago(dataObject.METODO_PAGO)
-        setLoader(false);
-      }
-    });
-  };
+  // const searchNotaCredito = (NUMERACION, ID_TIPO_DOCUMENTO) => {
+  //   setLoader(true);
+  //   LoadUtil.loadByQueryId({
+  //     url: EnvConstants.GET_FW_FORM_URL_LIST_BASE(),
+  //     queryId: 401,
+  //     params: {
+  //       NUMERACION,
+  //       ID_TIPO_DOCUMENTO
+  //     },
+  //     fnOk: ({dataObject}) => {     
+  //       console.log(dataObject);
+  //       setDocumento(dataObject.DATA)
+  //       setMetodoPago(dataObject.METODO_PAGO)
+  //       setLoader(false);
+  //     }
+  //   });
+  // };
 
   const tipoDlocumento = () => {
     const estacion = JSON.parse(window.localStorage.getItem('Estacion'))
@@ -78,15 +82,16 @@ export default function EmisionCredito() {
   const buscarEmitir = () => {
     if(!isSearch) {
       searchNotaCredito(data.NUMERACION, data.ID_TIPO_DOCUMENTO);
-      // return setIsSearch(true)
-      return 
+      return setIsSearch(true)
     }
+
     setOpenModal(true)
   };
 
   const handleInputChangesRadio = (row) => {
     setPrefijo(row.PREFIJO);
     setSerie(row?.SERIE);
+    setData({...data, ID_TIPO_DOCUMENTO: row.value})
   };
 
   useEffect(() => {
@@ -94,7 +99,7 @@ export default function EmisionCredito() {
   }, [])
 
   return (
-    <Grid item xs={6} sx={{ height: "80vh" }}>
+    <Grid item xs={6} sx={{ height: "80vh", padding: '0 30px' }}>
       <h2 className="css-font-blue" style={{ textAlign: "center" }}>
         EMISIÓN DE NOTA DE CRÉDITO
       </h2>
@@ -107,17 +112,17 @@ export default function EmisionCredito() {
           <Stack direction="row" justifyContent="center" spacing={3}>
           {tipoDocumento.length > 0 && tipoDocumento.map(row => (
             <Stack direction="row" spacing={3} alignItems="center" key={row.value}> 
-                <Grid item xs={9} sm={9} md={9} lg={9} xl={9} xxl={9}>
-                  <FormControlLabel
-                    value={row.value}
-                    control={<Radio />}
-                    label={row.label.toUpperCase()}
-                    style={{width: 'max-content'}}
-                    labelPlacement="end"
-                    onChange={() => handleInputChangesRadio(row)}
-                  />
-                </Grid>
-              </Stack>
+              <Grid item xs={9} sm={9} md={9} lg={9} xl={9} xxl={9}>
+                <FormControlLabel
+                  value={row.value}
+                  control={<Radio />}
+                  label={row.label.toUpperCase()}
+                  style={{width: 'max-content'}}
+                  labelPlacement="end"
+                  onChange={() => handleInputChangesRadio(row)}
+                />
+              </Grid>
+            </Stack>
           ))}
           </Stack>
         </RadioGroup>
@@ -186,7 +191,7 @@ export default function EmisionCredito() {
                 }}
               >
                 {metodoPago?.length > 0 && metodoPago?.map(row => (
-                  <Box key={row.ID_TIPO_DOCUMENTO}>{row.DESCRIPCION}</Box>
+                  <Box key={row.value}>{row.DESCRIPCION}</Box>
                 ))}
               </Grid>
             </Stack>
@@ -277,6 +282,7 @@ export default function EmisionCredito() {
         <ModalEmisionCredito
           openModal={openModal}
           setOpenModal={setOpenModal}
+          setIsSearch={setIsSearch}
         />
       )}
       {openModalTeclado && (
@@ -295,7 +301,7 @@ export default function EmisionCredito() {
   );
 }
 
-const ModalEmisionCredito = ({ openModal, setOpenModal }) => {
+const ModalEmisionCredito = ({ openModal, setOpenModal, setIsSearch }) => {
   return (
     <Controls.ModalComponent
       handleOpen={openModal}
@@ -317,7 +323,10 @@ const ModalEmisionCredito = ({ openModal, setOpenModal }) => {
             <Controls.ButtonComponent
               title="EMITIR NUEVA"
               className={"button-secondary"}
-              onClick={() => setOpenModal(false)}
+              onClick={() => {
+                setIsSearch(false);
+                setOpenModal(false);
+              }}
             />
             <Controls.ButtonComponent
               title="SALIR"
