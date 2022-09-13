@@ -24,6 +24,7 @@ export default function TecladoNumerico ({
   setFormNumeric,
   nameInputNumeric,
   setNameInputNumeric,
+  handleClickEnter
 }) {
   const [enteredNumber, setEnteredNumber] = useState();
   const actionTeclas = (value, number) => {
@@ -100,6 +101,7 @@ export default function TecladoNumerico ({
     setOpenModal(false)
     setNameInputNumeric(false)
     setFormNumeric({ ...formNumeric, [nameInputNumeric]: enteredNumber })
+    handleClickEnter && handleClickEnter(enteredNumber)
   }
 
   useEffect(() => {

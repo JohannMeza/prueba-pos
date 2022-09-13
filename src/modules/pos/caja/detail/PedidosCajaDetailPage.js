@@ -51,7 +51,7 @@ export const PedidosCajaDetailPage = () => {
   const classes = useStyles();
   //Con el context accederemos a los permisos o roles, tambien al loader general para cargas
   const { setLoader } = useContext(Context);
-  const [form, setForm] = useState({ID_AREA: 0, ID_ESTADO: 0, DESCRIPCION: '', ID_TIPO_ORDEN: 2, TEXTO_BUSQUEDA: ''});
+  const [form, setForm] = useState({ID_AREA: 0, ID_ESTADO: 0, DESCRIPCION: '', ID_TIPO_ORDEN: 1, TEXTO_BUSQUEDA: ''});
   const [canalVenta, setCanalVenta] = useState([]);
   const [estados, setEstados] = useState([]);
   const [pedido, setPedidos] = useState([]);
@@ -64,6 +64,7 @@ export const PedidosCajaDetailPage = () => {
   const [camarero, setCamarero] = useState([]);
   const [activeCard, setActiveCard] = useState(0); // Activa la tarjeta del moso seleccionada
   const [ idPerfil, setIdPerfil ] = useState(0);
+  const estacion = JSON.parse(localStorage.getItem("Estacion"));
 
   const handleOpenModal = (value, type) => {
     setNameInputNumeric(value); // name del input
@@ -103,11 +104,13 @@ export const PedidosCajaDetailPage = () => {
   }
 
   const searchPedidos = (formulario) => {
+    console.log('Formulario');
+    console.log(formulario);
     setLoader(true);
     LoadUtil.loadByQueryId({
       url: EnvConstants.GET_FW_FORM_URL_LIST_BASE(),
       queryId: 365,
-      params: {...formulario},
+      params: {...formulario, ID_TIENDA: estacion?.ID_TIENDA},
       fnOk: ({dataObject}) => {     
         console.log(dataObject);      
         setPedidos(dataObject.PEDIDOS);
@@ -166,16 +169,18 @@ export const PedidosCajaDetailPage = () => {
     });
   };
 
-  useEffect(() => {           
+  useEffect(() => {
     searchPedidos(form);
+  }, [form]);
+
+  useEffect(() => {           
+    setForm({...form, ID_AREA: estacion?.ID_CANAL_VENTA})
+    searchPedidos(form);
+    // searchPedidos({...form, ID_AREA: estacion?.ID_CANAL_VENTA});
     listCanalVentas();
     listEstados();
     searchPerfilUsuario();
   }, []);
-
-  useEffect(() => {
-    searchPedidos(form);
-  }, [form.TEXTO_BUSQUEDA]);
 
   return (
     <IndexLayout footerBar={<FooterComponent />}>

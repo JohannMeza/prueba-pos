@@ -60,7 +60,7 @@ const CardPedidoComponent = memo(({idx,row, pedidosSeleccionados = [], dirigirPe
               : row.ID_ESTADO === 3 // ORDEN ENVIADA
               ? "card-azul" 
               : row.ID_ESTADO === 4 // PEDIDO SIN MOVIMIENTO
-              ? ""
+              ? "card-rojo"
               :  row.ID_ESTADO === 5 // ORDEN CERRADA
               ? "card-gray"
               :  row.ID_ESTADO === 6 // ORDEN UNIDAD TRANSFERIDA
@@ -82,7 +82,7 @@ const CardPedidoComponent = memo(({idx,row, pedidosSeleccionados = [], dirigirPe
               gutterBottom  
               component="div"
             >
-            {(row.NRO_MESA || row.NRO_MESA === '') ? row.NRO_MESA : row.ID_PEDIDO}
+            {(row.NRO_MESA || row.NRO_MESA === '') ? row.NRO_MESA : row.ABREVIATURA}
             </Typography>          
           </Grid>
 
@@ -123,10 +123,11 @@ const CardPedidoComponent = memo(({idx,row, pedidosSeleccionados = [], dirigirPe
 
                   <Grid item xs={2} sm={2} md={2} lg={2} xl={2} xxl={2} onClick={() => dirigirPedidos(row.ID_PEDIDO)}>
                     <Stack direction="column" spacing={0.5} alignItems="left" justifyContent="left">
-                      <Stack direction="row" spacing={0.5} alignItems="center" justifyContent="left">
+                     {row?.TIEMPO &&
+                     <Stack direction="row" spacing={0.5} alignItems="center" justifyContent="left">
                         {ICON.TIMER_OUTLINE}
                         <Typography variant="subtitle2" gutterBottom  component="div">{row.TIEMPO}</Typography>
-                      </Stack>
+                      </Stack>}
                       <Stack direction="row" spacing={0.5} alignItems="center" justifyContent="left">
                         {ICON.ASSIGNMENT}
                         <Typography variant="subtitle2" gutterBottom  component="div">{row.CANTIDAD_PRODUCTO}</Typography>
@@ -135,7 +136,7 @@ const CardPedidoComponent = memo(({idx,row, pedidosSeleccionados = [], dirigirPe
                   </Grid>
 
                   {
-                    row.COMENSALES !== null && 
+                    row?.COMENSALES ? (
                     <Grid item xs={1} sm={1} md={1} lg={1} xl={1} xxl={1}>
                       <Stack direction="column" spacing={0.5} alignItems="left" justifyContent="left">
                         <Stack direction="row" spacing={0.5} alignItems="center" justifyContent="left">
@@ -144,6 +145,9 @@ const CardPedidoComponent = memo(({idx,row, pedidosSeleccionados = [], dirigirPe
                         </Stack>
                       </Stack>
                     </Grid>
+                    ) : (
+                      <></>
+                    )
                   }
 
                   <Grid item xs={3} sm={3} md={3} lg={3} xl={3} xxl={3} onClick={() => dirigirPedidos(row.ID_PEDIDO)}>
