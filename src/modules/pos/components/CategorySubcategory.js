@@ -319,7 +319,7 @@ const ModalSearchProduct = ({ openModal, setOpenModal, config, productos, setPro
       queryId: sqlQuery,
       EndRow: 0,
       StartRow: 0,
-      params: { ...params, ...dataForm, ID_CANAL_VENTA: dataCabecera.ID_CANAL_VENTA, ID_TIENDA: dataCabecera.ID_TIENDA },
+      params: { ...params, ...dataForm, ID_CANAL_VENTA: dataCabecera.ID_CANAL_VENTA, ID_TIENDA: dataCabecera.ID_TIENDA, OPENMODAL: true },
       fnOk: (resp) => {
         setLoader(false);
         setListData(resp.dataList)
