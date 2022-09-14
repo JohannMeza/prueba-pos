@@ -76,7 +76,7 @@ export default function ProcesoPago({
   const [dataPagoEfectuado, setDataPagoEfectuado] = useState(dataInitial);
   const [idTipoCancelacion, setIdTipoCancelacion] = useState(null)
   const estacion = JSON.parse(localStorage.getItem("Estacion"));
-  const { push } = useHistory();
+  const {push, goBack} = useHistory()
 
   // OTROS METODOS PAGOS
   const [isCuentasCobrar, setIsCuentasCobrar] = useState(false);
@@ -327,7 +327,7 @@ export default function ProcesoPago({
       },
       fnOk: () => {
         setLoader(false);
-        push(frontPath.DELIVERY_ADMIN)
+        redigirPedidoPagado()
       },
     });
   };
