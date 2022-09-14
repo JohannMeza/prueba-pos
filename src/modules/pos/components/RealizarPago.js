@@ -19,7 +19,7 @@ import { useFormTeclado } from "../../../hooks/useFormTeclado";
 import { useFormValidation } from "../../../hooks/useFormValidation";
 import { ComponentsUtil } from "../../../util/ComponentsUtil";
 
-export default function TomaPedido({productos, dataCabecera, precioPedido, actualizarPedido}) {  
+export default function TomaPedido({productos, dataCabecera, precioPedido, actualizarPedido, vistaNotaCredito = true}) {  
   const [modalEditClient, setModalEditClient] = useState(false);
   const [modalObservaciones, setModalObservaciones] = useState(false);
   const {data, setData, handleInputFormChange} = useFormValidation({ OBSERVACION: "" }); 
@@ -58,26 +58,40 @@ export default function TomaPedido({productos, dataCabecera, precioPedido, actua
         </TableCell>
         <TableCell sx={{ padding: "5px 16px" }}>S/{ComponentsUtil.formatMoney(el.SUB_TOTAL)}</TableCell>
         <TableCell sx={{ padding: "5px 16px" }}>
-          <Stack direction="row" alignItems="center" spacing={2}>
-            { 
-            el.PRECIO_BASE && parseFloat(el.TOTAL) !== parseFloat(el.PRECIO_BASE)
-            ? 
-              <Box>
-                <Typography variant="subtitle2" component="div" sx={{ textDecoration: "line-through" }}>S/{ComponentsUtil.formatMoney(el.PRECIO_BASE)}</Typography>
-                <Typography variant="subtitle2" component="div" sx={{ color: "red" }}>S/{ComponentsUtil.formatMoney(el.TOTAL)}</Typography>
-              </Box>
-            : <Typography variant="subtitle2" component="div">S/{ComponentsUtil.formatMoney(el.TOTAL)}</Typography>
-            }
+          {vistaNotaCredito ? (
+            <Stack direction="row" alignItems="center" spacing={2}>
+              { 
+              el.PRECIO_BASE && parseFloat(el.TOTAL) !== parseFloat(el.PRECIO_BASE)
+              ? 
+                <Box>
+                  <Typography variant="subtitle2" component="div" sx={{ textDecoration: "line-through" }}>S/{ComponentsUtil.formatMoney(el.PRECIO_BASE)}</Typography>
+                  <Typography variant="subtitle2" component="div" sx={{ color: "red" }}>S/{ComponentsUtil.formatMoney(el.TOTAL)}</Typography>
+                </Box>
+              : <Typography variant="subtitle2" component="div">S/{ComponentsUtil.formatMoney(el.TOTAL)}</Typography>
+              }
 
-            {el.FLG_ENVIADO ? (
-              <Controls.ButtonIconComponent icon={ICON.CHECK} />
-            ) : (
-              <Controls.ButtonIconComponent
-                icon={ICON.DELETE}
-                title="Eliminar"
-              />
-            )}
-          </Stack>
+              {el.FLG_ENVIADO ? (
+                <Controls.ButtonIconComponent icon={ICON.CHECK} />
+              ) : (
+                <Controls.ButtonIconComponent
+                  icon={ICON.DELETE}
+                  title="Eliminar"
+                />
+              )}
+            </Stack>
+          ) : (
+            <Stack direction="row" alignItems="center" spacing={2} style={{padding: '5px 0'}}>
+              { 
+              el.PRECIO_BASE && parseFloat(el.TOTAL) !== parseFloat(el.PRECIO_BASE)
+              ? 
+                <Box>
+                  <Typography variant="subtitle2" component="div" sx={{ textDecoration: "line-through" }}>S/{ComponentsUtil.formatMoney(el.PRECIO_BASE)}</Typography>
+                  <Typography variant="subtitle2" component="div" sx={{ color: "red" }}>S/{ComponentsUtil.formatMoney(el.TOTAL)}</Typography>
+                </Box>
+              : <Typography variant="subtitle2" component="div">S/{ComponentsUtil.formatMoney(el.TOTAL)}</Typography>
+              }
+            </Stack>
+          )}
         </TableCell>
       </TableRow>
     )
@@ -104,6 +118,7 @@ export default function TomaPedido({productos, dataCabecera, precioPedido, actua
         </TableCell>
         <TableCell sx={{ padding: "5px 16px" }}>S/{ComponentsUtil.formatMoney(el.SUB_TOTAL)}</TableCell>
         <TableCell sx={{ padding: "5px 16px" }}>
+        {vistaNotaCredito ? (
           <Stack direction="row" alignItems="center" spacing={2}>
             { 
             el.PRECIO_BASE && parseFloat(el.TOTAL) !== parseFloat(el.PRECIO_BASE)
@@ -124,6 +139,20 @@ export default function TomaPedido({productos, dataCabecera, precioPedido, actua
               />
             )}
           </Stack>
+        ) : (
+          <Stack direction="row" alignItems="center" spacing={2} style={{padding: '5px 0'}}>
+            { 
+            el.PRECIO_BASE && parseFloat(el.TOTAL) !== parseFloat(el.PRECIO_BASE)
+            ? 
+              <Box>
+                <Typography variant="subtitle2" component="div" sx={{ textDecoration: "line-through" }}>S/{ComponentsUtil.formatMoney(el.PRECIO_BASE)}</Typography>
+                <Typography variant="subtitle2" component="div" sx={{ color: "red" }}>S/{ComponentsUtil.formatMoney(el.TOTAL)}</Typography>
+              </Box>
+            : <Typography variant="subtitle2" component="div">S/{ComponentsUtil.formatMoney(el.TOTAL)}</Typography>
+            }
+          </Stack>
+        )}
+          
         </TableCell>
       </TableRow>
     )
@@ -132,7 +161,7 @@ export default function TomaPedido({productos, dataCabecera, precioPedido, actua
   const editClient = () => setModalEditClient(true)
 
   useEffect(() => {
-    dataCabecera.OBSERVACION && setData({OBSERVACION: dataCabecera.OBSERVACION || ""})
+    dataCabecera?.OBSERVACION && setData({OBSERVACION: dataCabecera?.OBSERVACION || ""})
   }, [dataCabecera]); 
 
   return (
@@ -154,7 +183,7 @@ export default function TomaPedido({productos, dataCabecera, precioPedido, actua
                   width: "20%",
                 }}
               >
-                {dataCabecera.ID_PEDIDO}
+                {dataCabecera?.ID_PEDIDO}
               </Box>
               <Box
                 sx={{
@@ -165,7 +194,7 @@ export default function TomaPedido({productos, dataCabecera, precioPedido, actua
                   width: "100%",
                 }}
               >
-                {ICON.PERSON} {dataCabecera.USUARIO_CREACION}
+                {ICON.PERSON} {dataCabecera?.USUARIO_CREACION}
               </Box>
               <Box
                 sx={{
@@ -176,7 +205,7 @@ export default function TomaPedido({productos, dataCabecera, precioPedido, actua
                   width: "70%",
                 }}
               >
-                {dataCabecera.CORRELATIVO}
+                {dataCabecera?.CORRELATIVO}
               </Box>
               <Box
                 sx={{
@@ -187,7 +216,7 @@ export default function TomaPedido({productos, dataCabecera, precioPedido, actua
                   width: "50%",
                 }}
               >
-                <small style={{ textAlign: "center" }}>{dataCabecera.FECHA_REGISTRO}</small>
+                <small style={{ textAlign: "center" }}>{dataCabecera?.FECHA_REGISTRO}</small>
               </Box>
             </Stack>
 
@@ -200,10 +229,10 @@ export default function TomaPedido({productos, dataCabecera, precioPedido, actua
                   textTransform: "uppercase"
                 }}
               >
-                {ICON.PERSON} {dataCabecera.NOMBRE_CANAL_VENTA}
+                {ICON.PERSON} {dataCabecera?.NOMBRE_CANAL_VENTA}
               </Box>
               {
-                dataCabecera.NOMBRE_CANAL_VENTA === "Salon" &&
+                dataCabecera?.NOMBRE_CANAL_VENTA === "Salon" &&
                 <>
                   <Box
                     sx={{
@@ -213,7 +242,7 @@ export default function TomaPedido({productos, dataCabecera, precioPedido, actua
                       width: "100%",
                     }}
                   >
-                    {ICON.TIMER_OUTLINE} {dataCabecera.TIEMPO || ''}
+                    {ICON.TIMER_OUTLINE} {dataCabecera?.TIEMPO || ''}
                   </Box>
                   <Box
                     sx={{
@@ -223,7 +252,7 @@ export default function TomaPedido({productos, dataCabecera, precioPedido, actua
                       width: "100%",
                     }}
                   >
-                    {ICON.GROUP} {dataCabecera.COMENSALES || ''}
+                    {ICON.GROUP} {dataCabecera?.COMENSALES || ''}
                   </Box>
                 </>
               }
@@ -291,20 +320,20 @@ export default function TomaPedido({productos, dataCabecera, precioPedido, actua
           >
             <Stack direction="row" justifyContent="flex-end" spacing={3} sx={{ padding: "0 5px" }}>
               <span>SUB TOTAL: </span>
-              <span>S/{ComponentsUtil.formatMoney(precioPedido.SUBTOTAL || 0)}</span>
+              <span>S/{ComponentsUtil.formatMoney(precioPedido?.SUBTOTAL || 0)}</span>
             </Stack>
             <Stack direction="row" justifyContent="flex-end" spacing={3} sx={{ padding: "0 5px" }}>
               <span>IGV: </span>
-              <span>S/{ComponentsUtil.formatMoney(precioPedido.IGV || 0)}</span>
+              <span>S/{ComponentsUtil.formatMoney(precioPedido?.IGV || 0)}</span>
             </Stack>
             <Stack direction="row" justifyContent="space-between" spacing={3} sx={{ padding: "0 5px" }}>
               <div>
-                <span><b>ITEMS:</b> {dataCabecera.CANTIDAD_ITEMS}</span>
+                <span><b>ITEMS:</b> {dataCabecera?.CANTIDAD_ITEMS}</span>
               </div>
 
               <div>
                 <span><b>TOTAL:</b> </span>
-                <span><b>{ComponentsUtil.formatMoney(precioPedido.TOTAL || 0 )}</b></span>
+                <span><b>{ComponentsUtil.formatMoney(precioPedido?.TOTAL || 0 )}</b></span>
               </div>
             </Stack>
           </Stack>

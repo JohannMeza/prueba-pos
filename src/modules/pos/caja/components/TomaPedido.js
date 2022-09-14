@@ -70,26 +70,9 @@ export default function TomaPedido({
 
   const [productoSelectForCantidad, setProductoSelectForCantidad] = useState(null)
   const [cantidadProductos, setCantidadProductos] = useState(dataCabecera.CANTIDAD_ITEMS)
-  const actualizarCantidadProducto = (productoSeleccionado = productoSelectForCantidad) => {
-    if (form.cantidad === 0 || form.cantidad === '0') return 
-    let newCant = form.cantidad;
-
-    const productsAddQuantity = productos.map((product, index) => {
-      if(index === productoSeleccionado.index) 
-        return { ...product, CANT: newCant }
-       else 
-        return { ...product }
-    })
-
-    setProductos(productsAddQuantity);
-    // setProductSelect({ ...productoSeleccionado, CANT: newCant })
-    actualizarCantProducto(productoSeleccionado, newCant)
-    setForm({ cantidad: 0, desagrupar: 0})
-  }
-
   const [modalElegirMesaSalon, setModalElegirMesaSalon] = useState(false);
-  const { isAdmin } = useAdminContext();
-  console.log(isAdmin)
+  const {isAdmin} = useAdminContext();
+  const [openModalAdmin, setOpenModalAdmin] = useState(false)
 
   const addQuantity = (isSend, data, event) => {
     if (isSend) return;
@@ -97,8 +80,14 @@ export default function TomaPedido({
     setOpenTeclado(true);
     setNameInputNumeric("cantidad")
     setProductoSelectForCantidad(data)
+    setForm({ ...form, cantidad: data.CANTIDAD })
   }
 
+  const handleClickEnterNumeric = (numberIngresado) => {
+    if (numberIngresado === 0 || numberIngresado === '0') return 
+    actualizarCantProducto(productoSelectForCantidad, numberIngresado)
+  }
+  
   const handleMultiSelectProduct = (idPedidoProduct) => {
     if (multiSelectProduct.includes(idPedidoProduct)) {
       let arrMultiProduct = multiSelectProduct.filter(el => el !== idPedidoProduct)
@@ -113,6 +102,7 @@ export default function TomaPedido({
 
   const handleClose = () => {
     setConfirmUngroup(false);
+    setProductSelect(null)
   }
 
   const productUngroup = () => {
@@ -165,7 +155,14 @@ export default function TomaPedido({
       i++;
     }
     desagruparProductos(productSelect, newProducts)
+    setProductSelect(null)
   };
+
+  const handleClickDesagrupar = (data, index, event) => {
+    event.stopPropagation()
+    setConfirmUngroup(true);
+    setProductSelect({...data, index});
+  }
 
   const editClient = () => {
     if (dataCabecera.NOMBRE_CANAL_VENTA === "Salon") {
@@ -185,6 +182,7 @@ export default function TomaPedido({
         setComboSelect(true)
         setProductSelect && setProductSelect({...el, index})
         setListProductsSelect && setListProductsSelect((typeof el.COMBOS_ADD === "string" ? JSON.parse(el.COMBOS_ADD): el.COMBOS_ADD) || []) // Agregamos productos combo
+        // console.log((typeof el.COMBOS_ADD === "string" ? JSON.parse(el.COMBOS_ADD): el.COMBOS_ADD) || [])
       }
     } else {
       setComboSelect(null)
@@ -227,7 +225,7 @@ export default function TomaPedido({
                       modificador.VARIANTES.map((variante, index) => (
                         <React.Fragment key={index}>
                           <br />
-                          <span>{modificador.NOMBRE_MODIFI} {variante.NOMBRE} {variante.TIPO === "VARIANTE" && variante.CANTIDAD} <span style={{ color: "#00930f" }}>{(variante.PRECIO !== undefined && variante.PRECIO !== null) && `+S/${variante.PRECIO}`}</span></span>
+                          <span>{modificador.NOMBRE_MODIFI} {variante.NOMBRE} {variante.TIPO === "VARIANTE" && variante.CANTIDAD} <span style={{ color: "#00930f" }}>{(variante.PRECIO !== undefined && variante.PRECIO !== null && variante.PRECIO !== 0) && `+S/${variante.PRECIO}`}</span></span>
                         </React.Fragment>
                       ))}
                   </span>
@@ -261,14 +259,12 @@ export default function TomaPedido({
           </TableCell>
         </TableRow>
         {(el.CANTIDAD > 1 && !el.FLG_ENVIADO) && 
-          <tr>
+          <tr
+            onClick={(e) => handleClickDesagrupar(el, index, e)}
+          >
             <td 
               colSpan={4} 
               className={"table-btn-desagrupar"} 
-              onClick={() => {
-                setConfirmUngroup(true);
-                setProductSelect({...el, index});
-              }}
             >
               DESAGRUPAR
             </td>
@@ -354,10 +350,6 @@ export default function TomaPedido({
     console.log(comanda)
     
   }
-
-  useEffect(() => {
-    actualizarCantidadProducto(productoSelectForCantidad)
-  }, [form.cantidad]); 
 
   useEffect(() => {
     dataCabecera.OBSERVACION && setData({OBSERVACION: dataCabecera.OBSERVACION || ""})
@@ -560,7 +552,7 @@ export default function TomaPedido({
               </Stack>
             </Button>
 
-            <Button variant="outlined" onClick={() => setOpenModalDelete(true)}>
+            <Button variant="outlined" onClick={() => isAdmin ? setOpenModalDelete(true) : setOpenModalAdmin(true)}>
               <Stack direction="column" spacing={0}>
                 <span>{ICON.DELETE}</span>
                 <span>ELIMINAR</span>
@@ -626,6 +618,7 @@ export default function TomaPedido({
         setFormNumeric={setForm}
         nameInputNumeric={nameInputNumeric}
         setNameInputNumeric={setNameInputNumeric}
+        handleClickEnter={handleClickEnterNumeric}
       />}
 
       {confirmUngroup &&
@@ -669,6 +662,10 @@ export default function TomaPedido({
           // addMesa={e => addMesa(e)}
         />
       }
+
+      {openModalAdmin && (
+        <AccesoAdminModal openModal={openModalAdmin} setOpenModal={setOpenModalAdmin} />
+      )}
     </Grid>
   );
 }
@@ -1267,9 +1264,8 @@ const ModalEditClientes = ({ modalEditClient, setModalEditClient, dataCabecera, 
 }
 
 const ModalElegirMesa = ({handleOpen, handleClose, dataCabecera, updateCanalVenta}) => {
-  const [ data, setData ] = useState({ID_CANAL_VENTA: 1, CANTIDAD_CLIENTES: 0});
+  const [ data, setData ] = useState({ID_CANAL_VENTA: 1, CANTIDAD_CLIENTES: dataCabecera.COMENSALES});
   const [ canalVenta, setCanalVenta ] = useState([]);
-
   const loadCanalVenta = () => {
       LoadUtil.loadByQueryId({
           url: EnvConstants.GET_FW_FORM_URL_LIST_BASE(),
@@ -1317,7 +1313,6 @@ const ModalElegirMesa = ({handleOpen, handleClose, dataCabecera, updateCanalVent
   )
 }
 
-
 const AccesoAdminModal = ({ openModal, setOpenModal }) => {
   const { openOptionsAdmin } = useAdminContext();
   const { setLoader } = useContext(Context);
@@ -1344,8 +1339,8 @@ const AccesoAdminModal = ({ openModal, setOpenModal }) => {
         if (resp.error) {
           MessageUtil("warning", "Advertencia", resp.error);
         } else {
-          openOptionsAdmin({ UNIR_CUENTA: true });
-          MessageUtil("success", "Advertencia", resp.message);
+          MessageUtil("success", "¡En Hora Buena!", resp.message);
+          openOptionsAdmin({})
           setOpenModal(false);
         }
       },
@@ -1416,44 +1411,3 @@ const AccesoAdminModal = ({ openModal, setOpenModal }) => {
   );
 };
 
-const ModalCondiciones = ({openModal, setOpenModal, options, setOptions, openOptionAdmin }) => {
-
-  const handleClickContinuar = () => {
-    let { option, redirect } = options
-    setOpenModal(false)
-    openOptionAdmin(option, redirect)
-  }
-
-  const closeModal = () => {
-    setOpenModal(false)
-    setOptions(null)
-  }
-  
-  return(
-    <Controls.ModalComponent
-      handleOpen={openModal}
-      handleClose={closeModal}
-      maxWidth="sm"
-    >
-      <Box>
-        <Typography variant="h5" component="div" sx={{ textAlign: "center" }}><b>Las condiciones se aplicarán de acuerdo <br /> a la cuenta de destino</b></Typography>
-      </Box>
-      
-      <ul style={{ margin: "15px 0" }}>
-        <li>
-          <Typography variant="h6" component="div">Los productos deben pertenecer al canal de venta de destino, en caso contrario, no se visualizará.</Typography>
-        </li>
-        <li>
-          <Typography variant="h6" component="div">Se deberá volver a aplicar el descuento si contaba con uno previo</Typography>
-        </li>
-      </ul>
-      <Stack direction="row" justifyContent="center">
-        <Controls.ButtonComponent 
-          title="Continuar"
-          className="button-principal"
-          onClick={handleClickContinuar}
-        />
-      </Stack>
-    </Controls.ModalComponent>
-  )
-}

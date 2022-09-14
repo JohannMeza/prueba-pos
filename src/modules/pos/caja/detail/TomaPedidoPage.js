@@ -39,7 +39,7 @@ export const TomaPedidoPage = memo(() => {
   const [productos, setProductos] = useState([]);
   const [productSelect, setProductSelect] = useState(null);
   const [dataCabecera, setDataCabecera] = useState({});
-  const { push } = useHistory();
+  const {push, goBack} = useHistory()
   const { setLoader } = useContext(Context);
   const { id } = useParams();
   const [precioPedido, setPrecioPedido] = useState({ SUBTOTAL: 0, TOTAL: 0 });
@@ -71,7 +71,7 @@ export const TomaPedidoPage = memo(() => {
   // #### VALORES QUE CAMBIA POR MODULO ####
   const toggleDrawer = () => {
     closeOptionsAdmin();
-    push("/pos/caja/caja-pedido")
+    goBack()
   };
 
   const pagarPedido = () => 
@@ -125,22 +125,21 @@ export const TomaPedidoPage = memo(() => {
           if (product.MODIFICADORES_ADD && product.PRODUCTO_VENTA === "Combo") {
             product.COMBOS_ADD =
               typeof product.COMBOS_ADD === "string"
-                ? JSON.parse(product.COMBOS_ADD)
-                : product.COMBOS_ADD;
-            product.COMBOS_ADD.forEach((producto_combo) => {
+                ? JSON.parse(product?.COMBOS_ADD || '[]')
+                : product?.COMBOS_ADD || [];
+            product?.COMBOS_ADD.forEach((producto_combo) => {
               if (product.MODIFICADORES_ADD) {
                 producto_combo.MODIFICADORES =
                   typeof producto_combo.MODIFICADORES === "string"
                     ? JSON.parse(producto_combo.MODIFICADORES)
                     : producto_combo.MODIFICADORES;
-                producto_combo.MODIFICADORES &&
+                producto_combo?.MODIFICADORES &&
                   producto_combo.MODIFICADORES.forEach((modificador) => {
                     modificador.VARIANTES =
                       typeof modificador.VARIANTES === "string"
                         ? JSON.parse(modificador.VARIANTES) || []
                         : modificador.VARIANTES;
-
-                    producto_combo.MODIFICADORES_ADD.forEach(
+                    producto_combo.MODIFICADORES_ADD?.forEach(
                       (modificador_add) => {
                         if (
                           modificador.ID_MODIFICADOR ===
@@ -287,10 +286,8 @@ export const TomaPedidoPage = memo(() => {
 
   const guardarProducto = (product) => {
     let suma_precios = 0;
-    product.ID_TIPO_PRODUCTO_VENTA === 4 &&
-      JSON.parse(product.COMBO_PRODUCTO).forEach((el) => {
-        suma_precios += el.PRECIO;
-      });
+    product.ID_TIPO_PRODUCTO_VENTA === 4 && JSON.parse(product.COMBO_PRODUCTO).forEach((el) => {suma_precios += el.AUMENTO_VALOR_COMBO ? el.PRECIO : 0;});
+
     let saveProduct = {
       ID_PEDIDO: dataCabecera.ID_PEDIDO,
       ID_DETALLE: 0,
@@ -300,15 +297,15 @@ export const TomaPedidoPage = memo(() => {
       FLG_DESCUENTO: product.FLG_DESCUENTO,
       PRECIO:
         product.ID_TIPO_PRODUCTO_VENTA === 4
-          ? suma_precios
+          ? suma_precios + product.PRECIO
           : product.PRECIO || 0,
       SUB_TOTAL:
         product.ID_TIPO_PRODUCTO_VENTA === 4
-          ? suma_precios
+          ? suma_precios + product.PRECIO
           : product.PRECIO || 0,
       TOTAL:
         product.ID_TIPO_PRODUCTO_VENTA === 4
-          ? suma_precios
+          ? suma_precios + product.PRECIO
           : product.PRECIO || 0,
       OBSERVACION: product.OBSERVACION || "",
       ID_TIPO_PRODUCTO: 1,
@@ -665,105 +662,104 @@ export const TomaPedidoPage = memo(() => {
   };
 
   const guardarCombo = () => {
-    let productosCombo = [];
-    // productos[productSelect.index].PRODUCTOS_COMBO = listProductsSelect
-    productos[productSelect.index].TOTAL_COMBO = precioCombo.TOTAL_COMBO;
-    productos[productSelect.index].TOTAL_ORDEN = precioCombo.TOTAL_ORDEN;
-    productosCombo = JSON.parse(JSON.stringify(listProductsSelect));
-    productosCombo.forEach((combo) => {
-      let variantes = [];
-      let subtotal = 0;
-      let modificadores = [];
-      let SIN = [];
-      combo.MODIFICADORES &&
-        combo.MODIFICADORES !== "Sin Modificadores" &&
-        (typeof combo.MODIFICADORES === "string"
-          ? JSON.parse(combo.MODIFICADORES)
-          : combo.MODIFICADORES
-        ).forEach((modificador) => {
-          delete modificador.ALL_VARIANTES;
-          delete modificador.CANT_INGRESADA;
-          delete modificador.VARIANTES;
-          delete modificador.VARIANTES_OBLIGATORIAS;
-
-          if (modificador.INCRE_DISM !== 1) modificadores.push(modificador);
-
-          modificador.VARIANTES_SELECT &&
-            modificador.VARIANTES_SELECT.forEach((variante) => {
-              variante.CANTIDAD =
-                modificador.CANTIDAD instanceof Object
-                  ? modificador.CANTIDAD[variante.ID_VARIANTE]
-                  : modificador.CANTIDAD;
-              variante.ID_MODIFICADOR = modificador.ID_MODIFICADOR;
-              variante.ID_PRODUCTO_PADRE =
-                productos[productSelect.index].ID_PRODUCTO;
-              variante.PRODUCTOS_COMPOSION_VARIANTE =
-                typeof variante.COMPOSICION_VARIANTE === "string"
-                  ? JSON.parse(variante.COMPOSICION_VARIANTE)
-                  : variante.COMPOSICION_VARIANTE || null;
-
-              subtotal += variante.PRECIO * variante.CANTIDAD; // calcular el subtotal
-              variante.ID_VARIANTE
-                ? variantes.push(variante)
-                : SIN.push(variante);
-              // ACTUALIZAR PRECIOS POR COMBO
-            });
-        });
-
-      // debugger;
-      combo.INGREDIENTES =
-        combo.INGREDIENTES !== "Sin Ingredientes"
-          ? combo.INGREDIENTES !== "Sin configuracion venta"
-            ? JSON.parse(combo.INGREDIENTES)
-            : []
-          : [];
-      combo.CANTIDAD = parseInt(combo.CANT) || 1;
-      combo.VARIANTES = variantes;
-      combo.MODIFICADORES = modificadores;
-      combo.PRECIO_BASE = combo.PRECIO_BASE || 0;
-
-      combo.SUBTOTAL = subtotal + combo.PRECIO_BASE;
-      combo.TOTAL =
-        (subtotal + combo.PRECIO_BASE) * (parseInt(combo.CANTIDAD) || 1);
-      combo.SIN = SIN;
-
-      delete combo.CANT;
-    });
-
-    // Limpieza
-    productosCombo.forEach((el) => {
-      delete el.AUMENTO_VALOR_COMBO;
-      delete el.CANTIDAD_PERMITIDA;
-      delete el.ELIMINABLE;
-      delete el.INDISPENSABLE;
-      delete el.LIST_INGREDIENTES;
-      delete el.MAXIMO_PRODUCTOS;
-      delete el.MINIMO_PRODUCTOS;
-      delete el.MODIFICABLE;
-    });
-    productos[productSelect.index].PRODUCTOS_COMBO = productosCombo;
-
-    let total_combo = productos[productSelect.index].TOTAL_COMBO;
-
-    productos[productSelect.index].SUBTOTAL =
-      productos[productSelect.index].SUB_TOTAL;
-    productos[productSelect.index].TOTAL = total_combo;
-    productos[productSelect.index].OBSERVACION =
-      productSelect.OBSERVACION || "";
-    let updateProductCombo = productos[productSelect.index];
-    console.log(updateProductCombo);
-    setLoader(true);
-    LoadUtil.loadByQueryId({
-      url: EnvConstants.GET_FW_FORM_URL_SAVE_BASE(),
-      queryId: 363,
-      params: { ...updateProductCombo },
-      fnOk: (resp) => {
-        getDataCabecera();
-        setLoader(false);
-        salirCombo();
-        MessageUtil("success", "En hora buena!!", resp.message);
-      },
-    });
+    try {
+      let productosCombo = [];
+      // productos[productSelect.index].PRODUCTOS_COMBO = listProductsSelect
+      productos[productSelect.index].TOTAL_COMBO = precioCombo.TOTAL_COMBO;
+      productos[productSelect.index].TOTAL_ORDEN = precioCombo.TOTAL_ORDEN;
+      productosCombo = JSON.parse(JSON.stringify(listProductsSelect));
+      productosCombo.forEach((combo) => {
+        let variantes = [];
+        let subtotal = 0;
+        let modificadores = [];
+        let SIN = [];
+        combo.MODIFICADORES &&
+          combo.MODIFICADORES !== "Sin Modificadores" &&
+          (typeof combo.MODIFICADORES === "string"
+            ? JSON.parse(combo.MODIFICADORES)
+            : combo.MODIFICADORES
+          ).forEach((modificador) => {
+            delete modificador.ALL_VARIANTES;
+            delete modificador.CANT_INGRESADA;
+            delete modificador.VARIANTES;
+            delete modificador.VARIANTES_OBLIGATORIAS;
+  
+            if (modificador.INCRE_DISM !== 1) modificadores.push(modificador);
+  
+            modificador.VARIANTES_SELECT &&
+              modificador.VARIANTES_SELECT.forEach((variante) => {
+                variante.CANTIDAD = modificador.CANTIDAD instanceof Object
+                    ? modificador.CANTIDAD[variante.ID_VARIANTE] || 1
+                    : modificador.CANTIDAD || 1;
+                variante.ID_MODIFICADOR = modificador.ID_MODIFICADOR;
+                variante.ID_PRODUCTO_PADRE = productos[productSelect.index].ID_PRODUCTO;
+                variante.PRODUCTOS_COMPOSION_VARIANTE = typeof variante.COMPOSICION_VARIANTE === "string"
+                    ? JSON.parse(variante.COMPOSICION_VARIANTE)
+                    : variante.COMPOSICION_VARIANTE || null;
+  
+                subtotal += variante.PRECIO * variante.CANTIDAD; // calcular el subtotal
+                console.log(variante)
+                variante.ID_VARIANTE
+                  ? variantes.push(variante)
+                  : SIN.push(variante);
+                // ACTUALIZAR PRECIOS POR COMBO
+              });
+          });
+  
+        combo.INGREDIENTES =
+          combo.INGREDIENTES !== "Sin Ingredientes"
+            ? combo.INGREDIENTES !== "Sin configuracion venta"
+              ? JSON.parse(combo.INGREDIENTES)
+              : []
+            : [];
+        combo.CANTIDAD = parseInt(combo.CANT) || 1;
+        combo.VARIANTES = variantes;
+        combo.MODIFICADORES = modificadores;
+        combo.PRECIO_BASE = combo.PRECIO_BASE || 0;
+  
+        combo.SUBTOTAL = (subtotal + combo.PRECIO_BASE) || 0;
+        combo.TOTAL = ((subtotal + combo.PRECIO_BASE) * (parseInt(combo.CANTIDAD) || 1)) || 0;
+        combo.SIN = SIN;
+  
+        delete combo.CANT;
+      });
+  
+      // Limpieza
+      productosCombo.forEach((el) => {
+        delete el.AUMENTO_VALOR_COMBO;
+        delete el.CANTIDAD_PERMITIDA;
+        delete el.ELIMINABLE;
+        delete el.INDISPENSABLE;
+        delete el.LIST_INGREDIENTES;
+        delete el.MAXIMO_PRODUCTOS;
+        delete el.MINIMO_PRODUCTOS;
+        delete el.MODIFICABLE;
+      });
+      productos[productSelect.index].PRODUCTOS_COMBO = productosCombo;
+  
+      let total_combo = productos[productSelect.index].TOTAL_COMBO;
+  
+      productos[productSelect.index].SUBTOTAL = productos[productSelect.index].SUB_TOTAL || 0;
+      productos[productSelect.index].TOTAL = total_combo || 0;
+      productos[productSelect.index].OBSERVACION = productSelect.OBSERVACION || "";
+      let updateProductCombo = productos[productSelect.index];
+      console.log(updateProductCombo);
+      setLoader(true);
+      LoadUtil.loadByQueryId({
+        url: EnvConstants.GET_FW_FORM_URL_SAVE_BASE(),
+        queryId: 363,
+        params: { ...updateProductCombo },
+        fnOk: (resp) => {
+          getDataCabecera();
+          setLoader(false);
+          salirCombo();
+          MessageUtil("success", "En hora buena!!", resp.message);
+        },
+      });
+    } catch (error) {
+      console.log(error)
+    }
+  
   };
 
   const agregarComboModificadores = (el) => {
@@ -1324,29 +1320,23 @@ const TomaPedidoCombo = ({
   const [nameInputNumeric, setNameInputNumeric] = useState("");
   const [form, setForm] = useState({ cantidad: 0 });
 
-  const addQuantity = () => {
+  const addQuantity = (el) => {
     setOpenTeclado(true);
     setNameInputNumeric("cantidad");
+    setForm({ cantidad: el.CANT })
   };
 
-  const deleteProductoCombo = (event, positionArr) => {
-    event.stopPropagation()
-    let arrListProductosCombo = listProductsSelect.filter((el, index) => index !== positionArr)
-    setListProductsSelect([...arrListProductosCombo])
-    calcularPreciosOrden(arrListProductosCombo)
-  }
-
-  useEffect(() => {
-    if (form.cantidad === 0 || form.cantidad === "0") return;
+  const handleClickEnterNumeric = (numberIngresado) => {
+    if (numberIngresado === 0 || numberIngresado === "0") return;
 
     if (
       validarIngresoCantidad(
         comboProductSelect,
-        form.cantidad,
+        numberIngresado,
         listProductsSelect
       )
     ) {
-      let newCant = form.cantidad;
+      let newCant = numberIngresado;
 
       const productsAddQuantity = listProductsSelect.map((product, index) => {
         if (index === comboProductSelect.index)
@@ -1370,7 +1360,14 @@ const TomaPedidoCombo = ({
     } else {
       setForm({ cantidad: 0 });
     }
-  }, [form.cantidad]);
+  }
+  
+  const deleteProductoCombo = (event, positionArr) => {
+    event.stopPropagation()
+    let arrListProductosCombo = listProductsSelect.filter((el, index) => index !== positionArr)
+    setListProductsSelect([...arrListProductosCombo])
+    calcularPreciosOrden(arrListProductosCombo)
+  }
 
   return (
     <Grid item xs={6}>
@@ -1430,7 +1427,7 @@ const TomaPedidoCombo = ({
                                 padding: "8px 10px",
                                 borderRadius: "5px",
                               }}
-                              onClick={addQuantity}
+                              onClick={() => addQuantity(el)}
                             >
                               {el.CANT || "1"}
                             </span>
@@ -1438,6 +1435,7 @@ const TomaPedidoCombo = ({
                           <TableCell
                             sx={{ padding: "5px 16px", width: "120px" }}
                           >
+                            { el.INDISPENSABLE && <Typography variant="subtitle2" component="div" sx={{ color: "#00930F" }}>Producto Indispensable</Typography> }
                             {el.NOMBRE}
                             {el.MODIFICADORES &&
                               typeof el.MODIFICADORES !== "string" &&
@@ -1596,6 +1594,7 @@ const TomaPedidoCombo = ({
           setFormNumeric={setForm}
           nameInputNumeric={nameInputNumeric}
           setNameInputNumeric={setNameInputNumeric}
+          handleClickEnter={handleClickEnterNumeric}
         />
       )}
 
@@ -2569,7 +2568,8 @@ const SepararCuentaPedidos = ({
                             <span style={{ color: "#00930f" }}>
                               {variante.PRECIO !== undefined &&
                                 variante.PRECIO !== null &&
-                                `+S/${variante.PRECIO}`}
+                                  variante.PRECIO !== 0 &&
+                                  `+S/${variante.PRECIO}`}
                             </span>
                           </span>
                         </React.Fragment>
@@ -2948,8 +2948,7 @@ const SepararCuentaPedidos = ({
 
 const ListasCuentasSelect = ({ dataCabecera, setIsSeparacionCuentas, handleCloseSepararProductos }) => {
   const { push } = useHistory();
-  const { closeOptionsAdmin, dataLocalContext, setDataLocalContext } =
-    useAdminContext();
+  const { closeOptionsAdmin, dataLocalContext, setDataLocalContext } = useAdminContext();
   const { setLoader } = useContext(Context);
   const [cuentasSeleccionadas, setCuentasSeleccionadas] = useState(
     dataLocalContext?.PEDIDOS_SELECT || []
@@ -2962,8 +2961,9 @@ const ListasCuentasSelect = ({ dataCabecera, setIsSeparacionCuentas, handleClose
 
   // LOGICA DE SEPARACION CUENTAS
   const traerCuentas = () => {
-    push(`/pos/delivery/delivery-admin`);
+    push(frontPath.DELIVERY_ADMIN);
   };
+
 
   const crearCuentas = () => {
     setLoader(true);
@@ -3012,6 +3012,15 @@ const ListasCuentasSelect = ({ dataCabecera, setIsSeparacionCuentas, handleClose
     handleCloseSepararProductos()
     setDataLocalContext(null)
     closeOptionsAdmin()
+  }
+
+  const handleSepararCuentaDelete = (cuenta) => {
+    const listCuentas = cuentasSeleccionadas.filter(el => el.ID !== cuenta.ID)
+    setDataLocalContext({
+      ...dataLocalContext,
+      PEDIDOS_SELECT: listCuentas
+    })
+    setCuentasSeleccionadas(listCuentas)
   }
 
   useEffect(() => {
@@ -3070,6 +3079,7 @@ const ListasCuentasSelect = ({ dataCabecera, setIsSeparacionCuentas, handleClose
               <Controls.ButtonIconComponent
                 title="Eliminar"
                 icon={ICON.DELETE}
+                onClick={() => handleSepararCuentaDelete(cuenta)}
               />
             </Stack>
           </Card>
@@ -3161,6 +3171,7 @@ const ListasCuentasDesplazables = ({
                             <span style={{ color: "#00930f" }}>
                               {variante.PRECIO !== undefined &&
                                 variante.PRECIO !== null &&
+                                  variante.PRECIO !== 0 &&
                                 `+S/${variante.PRECIO}`}
                             </span>
                           </span>

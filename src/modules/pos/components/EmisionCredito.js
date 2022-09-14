@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useContext, useEffect } from "react";
 import {
   FormControlLabel,
   Grid,
@@ -11,14 +11,95 @@ import {
 import Controls from "../../../framework/components/Controls";
 import { Box } from "@mui/system";
 import { useHistory } from "react-router";
+import TecladoEmisionCredito from './TecladoEmisionCredito.js';
+import { Context } from '../../../framework/layout/ContainerLayout';
+import { LoadUtil } from '../../../framework/util/LoadUtil';
+import { EnvConstants } from '../../../EnvConstants';
 
-export default function EmisionCredito() {
+export default function EmisionCredito({
+  searchNotaCredito,
+  documento,
+  metodoPago
+}) {
+  const { setLoader } = useContext(Context);
   const [openModal, setOpenModal] = useState(null);
-  const [isSearch, setIsSearch] = useState(null);
-  const { push } = useHistory()
+  const [isSearch, setIsSearch] = useState(false);
+  const { push } = useHistory();
+  const [openModalTeclado, setOpenModalTeclado] = useState(false);
+  const [selectedImput, setSelectedImput] = useState('');
+  const [data, setData] = useState({
+    ID_TIPO_DOCUMENTO: 0,
+    NUMERACION: ''
+  })
+  const [prefijo, setPrefijo] = useState('');
+  const [serie, setSerie] = useState('');
+  // const [documento, setDocumento] = useState({});
+  const [tipoDocumento, setTipoDocumento] = useState([]);
+  // const [metodoPago, setMetodoPago] = useState({});
+  // const [nameInputNumeric, setNameInputNumeric] = useState("");
+
+  const handleImputChange = ({target}) => {
+    setSelectedImput(target.name)
+    setOpenModalTeclado(true);
+  };
+
+  // const searchNotaCredito = (NUMERACION, ID_TIPO_DOCUMENTO) => {
+  //   setLoader(true);
+  //   LoadUtil.loadByQueryId({
+  //     url: EnvConstants.GET_FW_FORM_URL_LIST_BASE(),
+  //     queryId: 401,
+  //     params: {
+  //       NUMERACION,
+  //       ID_TIPO_DOCUMENTO
+  //     },
+  //     fnOk: ({dataObject}) => {     
+  //       console.log(dataObject);
+  //       setDocumento(dataObject.DATA)
+  //       setMetodoPago(dataObject.METODO_PAGO)
+  //       setLoader(false);
+  //     }
+  //   });
+  // };
+
+  const tipoDlocumento = () => {
+    const estacion = JSON.parse(window.localStorage.getItem('Estacion'))
+
+    setLoader(true);
+    LoadUtil.loadByQueryId({
+      url: EnvConstants.GET_FW_FORM_URL_LIST_BASE(),
+      queryId: 402,
+      params: {
+        ID_TIENDA: estacion?.ID_TIENDA
+      },
+      fnOk: ({dataList}) => {     
+        console.log(dataList);
+        setTipoDocumento(dataList)
+        setLoader(false);
+      }
+    });
+  };
+
+  const buscarEmitir = () => {
+    if(!isSearch) {
+      searchNotaCredito(data.NUMERACION, data.ID_TIPO_DOCUMENTO);
+      return setIsSearch(true)
+    }
+
+    setOpenModal(true)
+  };
+
+  const handleInputChangesRadio = (row) => {
+    setPrefijo(row.PREFIJO);
+    setSerie(row?.SERIE);
+    setData({...data, ID_TIPO_DOCUMENTO: row.value})
+  };
+
+  useEffect(() => {
+    tipoDlocumento();
+  }, [])
 
   return (
-    <Grid item xs={6} sx={{ height: "80vh" }}>
+    <Grid item xs={6} sx={{ height: "80vh", padding: '0 30px' }}>
       <h2 className="css-font-blue" style={{ textAlign: "center" }}>
         EMISIÓN DE NOTA DE CRÉDITO
       </h2>
@@ -29,27 +110,20 @@ export default function EmisionCredito() {
           <br />
           <br />
           <Stack direction="row" justifyContent="center" spacing={3}>
-            <Stack direction="row" spacing={3} alignItems="center">
+          {tipoDocumento.length > 0 && tipoDocumento.map(row => (
+            <Stack direction="row" spacing={3} alignItems="center" key={row.value}> 
               <Grid item xs={9} sm={9} md={9} lg={9} xl={9} xxl={9}>
                 <FormControlLabel
-                  value="2"
+                  value={row.value}
                   control={<Radio />}
-                  label="BOLETA"
+                  label={row.label.toUpperCase()}
+                  style={{width: 'max-content'}}
                   labelPlacement="end"
+                  onChange={() => handleInputChangesRadio(row)}
                 />
               </Grid>
             </Stack>
-
-            <Stack direction="row" spacing={3} alignItems="center">
-              <Grid item xs={9} sm={9} md={9} lg={9} xl={9} xxl={9}>
-                <FormControlLabel
-                  value="1"
-                  control={<Radio />}
-                  label="FACTURA"
-                  labelPlacement="end"
-                />
-              </Grid>
-            </Stack>
+          ))}
           </Stack>
         </RadioGroup>
 
@@ -70,7 +144,7 @@ export default function EmisionCredito() {
                 alignItems: "center",
               }}
             >
-              F
+              {prefijo}
             </Box>
             <Box
               sx={{
@@ -79,7 +153,7 @@ export default function EmisionCredito() {
                 alignItems: "center",
               }}
             >
-              <Controls.InputComponent />
+              <Controls.InputComponent name="SERIE" value={serie} disabled={true}/>
               SERIE
             </Box>
             <Box
@@ -89,82 +163,89 @@ export default function EmisionCredito() {
                 alignItems: "center",
               }}
             >
-              <Controls.InputComponent />
+              <Controls.InputComponent name="NUMERACION" onClick={handleImputChange} value={data.NUMERACION}/>
               NUMERACIÓN
             </Box>
           </Stack>
         </Box>
 
         <br />
+        <Box style={{overflowY: metodoPago?.length > 1 ? 'scroll' : 'hidden', height: '170px'}} >
+          <Box>
+            <Stack direction="row" spacing={3} alignItems="center">
+              <Grid item xs={6}>
+                MÉTODO DE PAGO
+              </Grid>
 
-        <Box>
-          <Stack direction="row" spacing={3} alignItems="center">
-            <Grid item xs={6}>
-              MÉTODO DE PAGO
-            </Grid>
+              <Grid
+                item
+                xs={6}
+                className="button-light-blue"
+                sx={{
+                  minWidth: '320px',
+                  display: "flex",
+                  flexDirection: "column",
+                  alignItems: "center",
+                  padding: "8px",
+                  minHeight: '40px'
+                }}
+              >
+                {metodoPago?.length > 0 && metodoPago?.map(row => (
+                  <Box key={row.value}>{row.DESCRIPCION}</Box>
+                ))}
+              </Grid>
+            </Stack>
+          </Box>
 
-            <Grid
-              item
-              xs={6}
-              className="button-light-blue"
-              sx={{
-                display: "flex",
-                flexDirection: "column",
-                alignItems: "center",
-                padding: "8px",
-              }}
-            >
-              <Box>EFECTIVO</Box>
-            </Grid>
-          </Stack>
-        </Box>
+          <br />
 
-        <br />
+          <Box>
+            <Stack direction="row" spacing={3} alignItems="center">
+              <Grid item xs={6}>
+                FECHA / HORA
+              </Grid>
 
-        <Box>
-          <Stack direction="row" spacing={3} alignItems="center">
-            <Grid item xs={6}>
-              FECHA / HORA
-            </Grid>
+              <Grid
+                item
+                xs={6}
+                className="button-light-blue"
+                sx={{
+                  display: "flex",
+                  flexDirection: "column",
+                  alignItems: "center",
+                  padding: "8px",
+                  minHeight: '40px'
+                }}
+              >
+                <Box>{documento?.FECHA}</Box>
+              </Grid>
+            </Stack>
+          </Box>
 
-            <Grid
-              item
-              xs={6}
-              className="button-light-blue"
-              sx={{
-                display: "flex",
-                flexDirection: "column",
-                alignItems: "center",
-                padding: "8px",
-              }}
-            >
-              <Box>22/02/2021 04:30 PM</Box>
-            </Grid>
-          </Stack>
-        </Box>
+          <br />
 
-        <br />
+          <Box>
+            <Stack direction="row" spacing={3} alignItems="center">
+              <Grid item xs={6}>
+                MONTO
+              </Grid>
 
-        <Box>
-          <Stack direction="row" spacing={3} alignItems="center">
-            <Grid item xs={6}>
-              MONTO
-            </Grid>
-
-            <Grid
-              item
-              xs={6}
-              className="button-light-blue"
-              sx={{
-                display: "flex",
-                flexDirection: "column",
-                alignItems: "center",
-                padding: "8px",
-              }}
-            >
-              <Box>S/ 345.00</Box>
-            </Grid>
-          </Stack>
+              <Grid
+                item
+                xs={6}
+                className="button-light-blue"
+                sx={{
+                  display: "flex",
+                  flexDirection: "column",
+                  alignItems: "center",
+                  padding: "8px",
+                  minHeight: '40px'
+                }}
+              >
+                <Box>{documento?.MONTO}</Box>
+              </Grid>
+            </Stack>
+          </Box>
         </Box>
 
         <br />
@@ -189,7 +270,7 @@ export default function EmisionCredito() {
                   title={isSearch ? "EMITIR" : "BUSCAR"}
                   className="button-principal"
                   size="small"
-                  onClick={() => isSearch ? setOpenModal(true) : setIsSearch(true)}
+                  onClick={buscarEmitir}
                 />
               </Stack>
             </React.Fragment>
@@ -201,13 +282,26 @@ export default function EmisionCredito() {
         <ModalEmisionCredito
           openModal={openModal}
           setOpenModal={setOpenModal}
+          setIsSearch={setIsSearch}
+        />
+      )}
+      {openModalTeclado && (
+        <TecladoEmisionCredito 
+          openModal={openModalTeclado}
+          setOpenModal={setOpenModalTeclado}
+          form={data}
+          setForm={setData}
+          prefijo={prefijo}
+          selectedImput={selectedImput}
+          setSelectedImput={setSelectedImput}
+          serie={serie}
         />
       )}
     </Grid>
   );
 }
 
-const ModalEmisionCredito = ({ openModal, setOpenModal }) => {
+const ModalEmisionCredito = ({ openModal, setOpenModal, setIsSearch }) => {
   return (
     <Controls.ModalComponent
       handleOpen={openModal}
@@ -229,7 +323,10 @@ const ModalEmisionCredito = ({ openModal, setOpenModal }) => {
             <Controls.ButtonComponent
               title="EMITIR NUEVA"
               className={"button-secondary"}
-              onClick={() => setOpenModal(false)}
+              onClick={() => {
+                setIsSearch(false);
+                setOpenModal(false);
+              }}
             />
             <Controls.ButtonComponent
               title="SALIR"
