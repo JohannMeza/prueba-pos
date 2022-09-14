@@ -17,7 +17,7 @@ import { ICON } from '../../../../framework/components/form/icons/Icons';
 import { ConfiguracionComponent } from '../storage/ConfiguracionComponent';
 
 export const OrdenProduccionDetailPage = () => {
-    const { push } = useHistory();
+    const {  } = useHistory();
     //Con el context accederemos a los permisos o roles, tambien al loader general para cargas
     const { setLoader } = useContext(Context);
     const initialValues = {
@@ -108,7 +108,7 @@ export const OrdenProduccionDetailPage = () => {
                     let message = resp?.message;
                     if(message !== null){
                         MessageUtil('success','En Hora Buena', message);
-                        push('/almacen/orden-produccion/orden-produccion-admin');
+                        ('/almacen/orden-produccion/orden-produccion-admin');
                     } else {
                         let error = JSON.parse(resp?.error);
                         MessageUtil(error.type,error.title, error.message);
@@ -341,7 +341,7 @@ export const OrdenProduccionDetailPage = () => {
                 <br/>
                 <Controls.AuditoriaComponent value={data}/>
                 <Stack spacing={2} direction="row" justifyContent="center" alignItems="center">
-                    <Controls.ButtonComponent title="VOLVER" className={"button-secondary"} icon={ICON.BACK} onClick={() => push('/almacen/orden-produccion/orden-produccion-admin')} />
+                    <Controls.ButtonComponent title="VOLVER" className={"button-secondary"} icon={ICON.BACK} onClick={() => ('/almacen/orden-produccion/orden-produccion-admin')} />
                     {disabled.BTN_ELIMINAR? <Controls.ButtonComponent title="ELIMINAR" className={"button-danger"} icon={ICON.CLOSE} onClick={() => save('Anular')} /> : null}
                     {disabled.BTN_GUARDAR? <Controls.ButtonComponent title="GUARDAR" className={"button-blue"} icon={ICON.SAVE} onClick={() => save('Guardado')} /> : null}
                     {disabled.BTN_GENERAR? <Controls.ButtonComponent title="GENERAR" className={"button-principal"} icon={ICON.CHECK} onClick={() => save('Generado')} /> : null}

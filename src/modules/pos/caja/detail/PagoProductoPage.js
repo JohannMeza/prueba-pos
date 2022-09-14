@@ -108,7 +108,7 @@ export const PagoProductoPage = memo(() => {
   }
 
   const redigirPedidoPagado = () => {
-    push(frontPath.DELIVERY_ADMIN)
+    push('/pos/caja/caja-pedido');
   }
 
   useEffect(() => {

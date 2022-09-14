@@ -247,8 +247,6 @@ export const CierreCajaPage = () => {
       setLoader(false)});
   };
 
-
-
   useEffect(() => {
     addTotal();
   }, [data]);

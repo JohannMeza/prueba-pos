@@ -113,6 +113,13 @@ export default function ResumenTurno({ groupComponent, setGroupComponent, data, 
     });
   };
 
+  const confirmCierre = () => {
+    setOpenModal(true);
+
+    // cierreCaja(false);
+    // searchReportCaja();
+  };
+  
   useEffect(() => {
     cierreCaja(true);
   }, [total]);
@@ -278,7 +285,7 @@ export default function ResumenTurno({ groupComponent, setGroupComponent, data, 
             <Controls.ButtonComponent
               title="CONFIRMAR"
               className={"button-principal"}
-              onClick={() => {setOpenModal(true); cierreCaja(false); searchReportCaja();}}
+              onClick={() => confirmCierre}
             />
           </Stack>
         </Grid>
