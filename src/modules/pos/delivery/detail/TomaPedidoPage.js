@@ -2997,7 +2997,6 @@ const ListasCuentasSelect = ({ dataCabecera, setIsSeparacionCuentas, handleClose
       queryId: 384,
       params: { PEDIDOS: cuentasSeleccionadas, ID_TIENDA: dataCabecera.ID_TIENDA },
       fnOk: (resp) => {
-        console.log(resp)
         setDataLocalContext({
           ...dataLocalContext,
           PEDIDOS_SELECT: resp.dataList
