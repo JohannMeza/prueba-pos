@@ -51,6 +51,7 @@ import BackspaceIcon from '@mui/icons-material/Backspace';
 import KeyboardHideIcon from '@mui/icons-material/KeyboardHide';
 import RemoveIcon from '@mui/icons-material/Remove';
 import SubdirectoryArrowLeftIcon from '@mui/icons-material/SubdirectoryArrowLeft';
+import MessageIcon from '@mui/icons-material/Message';
 
 export const ICON = {
   CLOSE     : <CloseIcon />,
@@ -109,4 +110,5 @@ export const ICON = {
   KEYBOARD: <KeyboardHideIcon/>,
   MINUS: <RemoveIcon/>,
   ENTER: <SubdirectoryArrowLeftIcon/>,
+  MESSAGE: <MessageIcon/>,
 };

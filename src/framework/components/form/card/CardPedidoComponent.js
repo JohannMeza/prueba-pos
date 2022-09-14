@@ -22,9 +22,9 @@ const CardPedidoComponent = memo(({idx,row, pedidosSeleccionados = []}) => {
   const { isAdmin, optionsAdmin } = useAdminContext();
   return (
     <Card key={`${row?.ID_PEDIDO}_${idx}`} sx={{display: "flex", flexDirection: "column", borderRadius: '0.9rem'}} elevation={6}> 
-      <Grid container spacing={2} sx={{paddingBottom: 0, paddingTop: 0}}>
-        <Grid item xs={1} sm={1} md={1} lg={1} xl={1} xxl={1} alignSelf="center" textAlign="center"
-        sx={{paddingTop:6,paddingBottom:4,marginBottom:'-2rem'}}
+      <Grid container spacing={2}>
+        <Grid item xs={1} sm={1} md={1} lg={1} xl={1} xxl={1} alignSelf="stretch" textAlign="center"
+        sx={{ height: "auto", display: "flex", alignItems: "center" }}
         className={(
           row.ID_ESTADO === 1 // ORDEN VACIA
           ? "" 
@@ -47,7 +47,8 @@ const CardPedidoComponent = memo(({idx,row, pedidosSeleccionados = []}) => {
         >
           <Typography           
           sx={{
-            height:'100%', 
+            width: "100%",
+            textAlign: "center",
             borderTopLeftRadius: '0.9rem',
             borderBottomLeftRadius: '0.9rem'}}
           variant="subtitle2" 
@@ -60,7 +61,7 @@ const CardPedidoComponent = memo(({idx,row, pedidosSeleccionados = []}) => {
         <Grid item xs={12} sm={6} md={11} lg={11} xl={11} xxl={11} sx={{borderLeft: '1px solid gray'}}>
 
           <Grid item xs={12} sm={12} md={12} lg={12} xl={12} xxl={12}>
-          <Grid container spacing={2} sx={{ paddingRight: 2, paddingTop: 0.5}}>
+            <Grid container spacing={2} sx={{ paddingRight: 2, paddingTop: 0.5}}>
 
               <Grid item xs={3} sm={3} md={3} lg={3} xl={3} xxl={3}>
                 <Stack direction="column" spacing={0.5} alignItems="left" justifyContent="left">
@@ -125,7 +126,13 @@ const CardPedidoComponent = memo(({idx,row, pedidosSeleccionados = []}) => {
                 </Grid>
               }
             </Grid>
+          </Grid>
 
+          <Grid item xs={12} sm={12} md={12} lg={12} xl={12} xxl={12}>
+            {
+              row.OBSERVACION && 
+              <Typography variant="subtitle2" gutterBottom  component="div" sx={{ color: "gray", display: "flex", alignItems: "center", gap: "5px" }}>{ICON.MESSAGE} {row.OBSERVACION}</Typography>
+            }
           </Grid>
         </Grid>
       </Grid>
