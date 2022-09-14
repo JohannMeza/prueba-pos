@@ -237,7 +237,7 @@ export default function TomaPedido({
           <TableCell sx={{ padding: "5px 16px" }}>
             <Stack direction="row" alignItems="center" spacing={2}>
               { 
-              parseFloat(el.TOTAL) !== el.SUB_TOTAL * (el.CANTIDAD || 1)
+              parseFloat(el.TOTAL) !== parseFloat(el.TOTAL_SIN_DESCUENTO)
               ? 
                 <Box>
                   <Typography variant="subtitle2" component="div" sx={{ textDecoration: "line-through" }}>S/{ComponentsUtil.formatMoney(el.SUB_TOTAL * (el.CANTIDAD || 1))}</Typography>
@@ -303,10 +303,10 @@ export default function TomaPedido({
           <TableCell sx={{ padding: "5px 16px" }}>
             <Stack direction="row" alignItems="center" spacing={2}>
               { 
-              parseFloat(el.TOTAL) !== el.SUB_TOTAL * (el.CANTIDAD || 1)
+              parseFloat(el.TOTAL) !== parseFloat(el.TOTAL_SIN_DESCUENTO)
               ? 
                 <Box>
-                  <Typography variant="subtitle2" component="div" sx={{ textDecoration: "line-through" }}>S/{ComponentsUtil.formatMoney(el.SUB_TOTAL * (el.CANTIDAD || 1))}</Typography>
+                  <Typography variant="subtitle2" component="div" sx={{ textDecoration: "line-through" }}>S/{ComponentsUtil.formatMoney(el.TOTAL_SIN_DESCUENTO)}</Typography>
                   <Typography variant="subtitle2" component="div" sx={{ color: "red" }}>S/{ComponentsUtil.formatMoney(el.TOTAL)}</Typography>
                 </Box>
               : <Typography variant="subtitle2" component="div">S/{ComponentsUtil.formatMoney(el.TOTAL)}</Typography>
