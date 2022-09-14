@@ -1553,7 +1553,7 @@ const TomaPedidoCombo = ({
                                   ComponentsUtil.formatMoney(el.PRECIO_BASE) ||
                                   0}
                               </span>
-                              (!el.INDISPENSABLE && el.ELIMINABLE)
+                              {(!el.INDISPENSABLE && el.ELIMINABLE) && (
                                 <Controls.ButtonIconComponent
                                   icon={ICON.DELETE}
                                   title="Eliminar"
