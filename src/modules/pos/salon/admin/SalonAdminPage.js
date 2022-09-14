@@ -113,7 +113,6 @@ export const SalonAdminPage = memo((props) => {
 
     const addMesa = (obj) => {
         if (!estacion.ID_ESTACION || typeof estacion === "string") return alert("No hay estacion")
-
         LoadUtil.loadByQueryId({
             url: EnvConstants.GET_FW_FORM_URL_SAVE_BASE(),
             queryId: 348,
@@ -344,7 +343,13 @@ const ModalElegirMesa = ({handleOpen, handleClose, params, addMesa}) => {
     const handleEnter = () => {
         if(addMesa){
             addMesa({...data, ID_MESA: params.ID_MESA})
+            setData({ID_CANAL_VENTA: 1, CANTIDAD_CLIENTES: 0})
         }
+    }
+    
+    const cerrarModal = () => {
+        handleClose()
+        setData({ID_CANAL_VENTA: 1, CANTIDAD_CLIENTES: 0})
     }
 
     useEffect(() => {
@@ -352,7 +357,7 @@ const ModalElegirMesa = ({handleOpen, handleClose, params, addMesa}) => {
     }, [])
 
     return (
-        <Controls.ModalComponent maxWidth="xs" title="Elegiste la Mesa" handleOpen={handleOpen} handleClose={handleClose}>
+        <Controls.ModalComponent maxWidth="xs" title="Elegiste la Mesa" handleOpen={handleOpen} handleClose={cerrarModal}>
             <Grid container spacing={2}>
                 <Grid item xs={12}>
                     <Box>
