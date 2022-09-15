@@ -86,6 +86,7 @@ export default function ResumenTurno({ groupComponent, setGroupComponent, data, 
       queryId: 390,
       params: {
         ID_TURNO: estacion.ID_TURNO,
+        ID_TIENDA: estacion.ID_TIENDA,
         ID_TURNO_TARJETA: estacion.ID_TURNO_TARJETA,
         MONTO_EFECTIVO_1: Number(form.MONTO_EFECTIVO_1),
         MONTO_EFECTIVO_2: Number(form.MONTO_EFECTIVO_2),
@@ -116,7 +117,7 @@ export default function ResumenTurno({ groupComponent, setGroupComponent, data, 
   const confirmCierre = () => {
     setOpenModal(true);
 
-    // cierreCaja(false);
+    cierreCaja(false);
     // searchReportCaja();
   };
   
@@ -285,7 +286,7 @@ export default function ResumenTurno({ groupComponent, setGroupComponent, data, 
             <Controls.ButtonComponent
               title="CONFIRMAR"
               className={"button-principal"}
-              onClick={() => confirmCierre}
+              onClick={() => confirmCierre()}
             />
           </Stack>
         </Grid>

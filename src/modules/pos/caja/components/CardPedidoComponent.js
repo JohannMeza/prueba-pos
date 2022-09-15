@@ -49,9 +49,9 @@ const CardPedidoComponent = memo(({idx,row, pedidosSeleccionados = [], dirigirPe
   return (
     <>
       <Card key={`${row?.ID_PEDIDO}_${idx}`} sx={{display: "flex", flexDirection: "column", borderRadius: '0.9rem', position: 'relative'}} elevation={6}> 
-        <Grid container spacing={2} sx={{paddingBottom: 0, paddingTop: 0}}>
-          <Grid item xs={1} sm={1} md={1} lg={1} xl={1} xxl={1} alignSelf="center" textAlign="center"
-            sx={{paddingTop:6,paddingBottom:4,marginBottom:'-2rem'}}
+        <Grid container spacing={2}>
+          <Grid item xs={1} sm={1} md={1} lg={1} xl={1} xxl={1} alignSelf="stretch" textAlign="center"
+            sx={{ height: "auto", display: "flex", alignItems: "center" }}
             className={(
               row.ID_ESTADO === 1 // ORDEN VACIA
               ? "" 
@@ -74,7 +74,9 @@ const CardPedidoComponent = memo(({idx,row, pedidosSeleccionados = [], dirigirPe
           >
             <Typography           
               sx={{
-                height:'100%', 
+                // height:'100%', 
+                width: "100%",
+                textAlign: "center",
                 borderTopLeftRadius: '0.9rem',
                 borderBottomLeftRadius: '0.9rem'
               }}
@@ -180,6 +182,13 @@ const CardPedidoComponent = memo(({idx,row, pedidosSeleccionados = [], dirigirPe
               </Grid>
 
             </Grid>
+
+            <Grid item xs={12} sm={12} md={12} lg={12} xl={12} xxl={12}>
+            {
+              row.OBSERVACION && 
+              <Typography variant="subtitle2" gutterBottom  component="div" sx={{ color: "gray", display: "flex", alignItems: "center", gap: "5px" }}>{ICON.MESSAGE} {row.OBSERVACION}</Typography>
+            }
+          </Grid>
           </Grid>
         </Grid>
       </Card>
