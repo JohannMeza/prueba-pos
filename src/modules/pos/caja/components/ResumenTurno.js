@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useContext } from "react";
 import {
   Button,
   Grid,
@@ -16,15 +16,20 @@ import Controls from "../../../../framework/components/Controls";
 import { Box } from "@mui/system";
 import { useHistory } from "react-router";
 import { ICON } from "../../../../framework/components/form/icons/Icons";
+import { Context } from "../../../../framework/layout/ContainerLayout";
 import TecladoNumerico from "../components/TecladoNumerico";
 import { LoadUtil } from "../../../../framework/util/LoadUtil";
 import { EnvConstants } from "../../../../EnvConstants";
 import { MessageUtil } from "../../../../util/MessageUtil";
 import { SecurityUtil } from '../../../../util/SecurityUtil';
-
+import useAdminContext from "../../../../hooks/useAdminContext";
+import { useFormTeclado } from '../../../../hooks/useFormTeclado';
+import { useFormValidation } from '../../../../hooks/useFormValidation';
+import TecladoAlfanumerico from '../../components/TecladoAlfanumerico';
 
 export default function ResumenTurno({ groupComponent, setGroupComponent, data, setData, montos, tarjetaCredito, depositos, setForm, setTipo, total, observacion, searchReportCaja }) {
   const [openModal, setOpenModal] = useState(null);
+  const [ openModalCaja, setOpenModalCaja ] = useState();
   const [openModalTeclado, setOpenModalTeclado] = useState(false);
   const [nameInputNumeric, setNameInputNumeric] = useState("");
   const { push } = useHistory();
@@ -35,7 +40,7 @@ export default function ResumenTurno({ groupComponent, setGroupComponent, data, 
     setOpenModalTeclado(true);
   };
 
-  const cierreCaja = (cierre) => {
+  const cierreCaja = (update) => {
     let estacion = JSON.parse(window.localStorage.getItem("Estacion"));
     let form = Object.create(data);
     const updateTarjeta = [];
@@ -100,25 +105,31 @@ export default function ResumenTurno({ groupComponent, setGroupComponent, data, 
         MONTO_OTROS_2: Number(form.MONTO_OTROS_2),
         TOTAL_1: total.TOTAL_1,
         TOTAL_2: total.TOTAL_2,
-        FLG_ESTADO: cierre,
+        FLG_ESTADO: update,
         OBSERVACION: observacion.OBSERVACION,
         TARJETA: updateTarjeta,
       },
       fnOk: ({dataObject}) => {
-        if(cierre) return MessageUtil('success', 'Monto ingresado con exito!', '');
+        if(update) return MessageUtil('success', 'Monto ingresado con exito!', '');
+
         localStorage.removeItem('Estacion');
-        // let {ID_TURNO, FLG_ESTADO_TURNO, ...updateEstacion} = estacion;
-        // window.localStorage.setItem("Estacion", JSON.stringify(updateEstacion))
         MessageUtil('success', 'Caja cerrada con exito!', '');
       }
     });
   };
 
-  const confirmCierre = () => {
-    setOpenModal(true);
+  const openOptionAdminCierreCaja = (validator = false) => {
+    if (!validator) return setOpenModalCaja(true);
+    else {
+      setOpenModal(true);
+      // cierreCaja(false);
+      MessageUtil('success', 'Caja cerrada con exito!', '');
+        // searchReportCaja();
+    }
+  };
 
-    cierreCaja(false);
-    // searchReportCaja();
+  const confirmCierre = () => {
+    openOptionAdminCierreCaja()
   };
   
   useEffect(() => {
@@ -308,6 +319,9 @@ export default function ResumenTurno({ groupComponent, setGroupComponent, data, 
           setNameInputNumeric={setNameInputNumeric}
         />
       )}
+      {openModalCaja && 
+        <AccesoAdminModalCierreCaja openModal={openModalCaja} setOpenModal={setOpenModalCaja} openOptionAdminCierreCaja={openOptionAdminCierreCaja}/>
+      }
       </Paper>
     </Grid>
   );
@@ -343,6 +357,104 @@ const ModalEmisionCredito = ({ openModal, setOpenModal }) => {
           </Box>
         </Grid>
       </Grid>
+    </Controls.ModalComponent>
+  );
+};
+
+const AccesoAdminModalCierreCaja = ({ openModal, setOpenModal, openOptionAdminCierreCaja, setAdmin }) => {
+  const { openOptionsAdmin } = useAdminContext();
+  const { setLoader } = useContext(Context);
+  const { data } = useFormValidation({
+    USERNAME: "",
+    PASSWORD: "",
+  }); // STATE DE INPUTS AL ESCRIBIR
+  const {
+    nameInputFocus,
+    setNameInputFocus,
+    handleInputTeclado,
+    dataForm,
+    setDataForm,
+  } = useFormTeclado(data);
+
+  const loginAdmin = async (e) => {
+    setLoader(true);
+    LoadUtil.loadByQueryId({
+      url: EnvConstants.GET_FW_FORM_URL_LIST_BASE(),
+      queryId: 383,
+      params: { ...dataForm },
+      fnOk: (resp) => {
+        setLoader(false);
+        if (resp.error) {
+          MessageUtil("warning", "Advertencia", resp.error);
+        } else {
+          MessageUtil("success", "Advertencia", resp.message);
+          setOpenModal(false);
+          openOptionAdminCierreCaja(true);
+        }
+      },
+    });
+  };
+
+  return (
+    <Controls.ModalComponent
+      handleOpen={openModal}
+      handleClose={() => setOpenModal(false)}
+      maxWidth="xl"
+    >
+      <Box>
+        <Typography variant="h6" component="div" sx={{ textAlign: "center" }}>
+          Requerimos Validar tu Identidad
+        </Typography>
+        <br />
+        <Grid container direction="row" spacing={3} justifyContent="center">
+          <Grid item xs={8}>
+            <Controls.InputComponent
+              label="Usuario"
+              name="USERNAME"
+              value={dataForm.USERNAME}
+              onClick={() => handleInputTeclado("USERNAME")}
+            />
+          </Grid>
+          <Grid item xs={8}>
+            <Controls.InputComponent
+              label="Contraseña"
+              name="PASSWORD"
+              type="PASSWORD"
+              value={dataForm.PASSWORD}
+              onClick={() => handleInputTeclado("PASSWORD")}
+            />
+          </Grid>
+          <Grid item xs={8}>
+            <Stack
+              spacing={2}
+              direction="row"
+              justifyContent="center"
+              alignItems="center"
+            >
+              <Controls.ButtonComponent
+                title="CANCELAR"
+                className={"button-secondary"}
+                onClick={() => setOpenModal(false)}
+              />
+              <Controls.ButtonComponent
+                title="CONFIRMAR"
+                onClick={(e) => loginAdmin(e)}
+                className={"button-principal"}
+              />
+            </Stack>
+          </Grid>
+        </Grid>
+        <br />
+      </Box>
+
+      {nameInputFocus && (
+        <TecladoAlfanumerico
+          nameInputFocus={nameInputFocus}
+          setNameInputFocus={setNameInputFocus}
+          form={dataForm}
+          setForm={setDataForm}
+        />
+      )}
     </Controls.ModalComponent>
   );
 };

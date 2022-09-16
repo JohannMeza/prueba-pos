@@ -17,10 +17,12 @@ function FooterComponent () {
   const { push } = useHistory();
   const { setLoader } = useContext(Context);
   const [ openModal, setOpenModal ] = useState();
+  const [ openModalCaja, setOpenModalCaja ] = useState();
   const { isAdmin, openOptionsAdmin, setDataLocalContext, dataLocalContext } = useAdminContext();
   const { id } = useParams();
   const [openModalCondiciones, setOpenModalCondiciones] = useState(false)
   const [options, setOptions] = useState(null)
+  const [admin, setAdmin] = useState(false);
   const estacion = window.localStorage.getItem('Estacion') ? JSON.parse(window.localStorage.getItem('Estacion')) : {FLG_ESTADO_TURNO: false}
   
   const nuevoPedidoPage = () => {
@@ -68,13 +70,18 @@ function FooterComponent () {
     }
   };
 
+  const openOptionAdminCierreCaja = (validator = false) => {
+    if (!validator) return setOpenModalCaja(true);
+    else push(`/pos/caja/caja-cierre-caja`);
+  };
+
   const handleOpenModalCondiciones = (option) => {
     setOpenModalCondiciones(true)
     setOptions(option)
   }
 
   const cierreCajaPage = () => {
-    if (estacion?.FLG_ESTADO_TURNO)  push(`/pos/caja/caja-cierre-caja`);
+    if (estacion?.FLG_ESTADO_TURNO)  openOptionAdminCierreCaja();
     else return MessageUtil('warning', 'Debes aperturar la caja', '');
   };
   
@@ -103,7 +110,7 @@ function FooterComponent () {
               textAlign: "center",
               alignItems: "center",
             }}
-            onClick={cierreCajaPage}
+            onClick={() => cierreCajaPage()}
           >
             <Typography sx={{ marginTop: "5px" }}> CIERRE DE CAJA </Typography>
           </Box>
@@ -187,6 +194,9 @@ function FooterComponent () {
       </Box>
       {openModal && 
         <AccesoAdminModal openModal={openModal} setOpenModal={setOpenModal} />
+      }
+      {openModalCaja && 
+        <AccesoAdminModalCierreCaja openModal={openModalCaja} setOpenModal={setOpenModalCaja} openOptionAdminCierreCaja={openOptionAdminCierreCaja} setAdmin={setAdmin}/>
       }
       <ModalCondiciones 
         openModal={openModalCondiciones}
@@ -338,5 +348,104 @@ const ModalCondiciones = ({openModal, setOpenModal, options, setOptions, openOpt
     </Controls.ModalComponent>
   )
 }
+
+const AccesoAdminModalCierreCaja = ({ openModal, setOpenModal, openOptionAdminCierreCaja, setAdmin }) => {
+  const { openOptionsAdmin } = useAdminContext();
+  const { setLoader } = useContext(Context);
+  const { data } = useFormValidation({
+    USERNAME: "",
+    PASSWORD: "",
+  }); // STATE DE INPUTS AL ESCRIBIR
+  const {
+    nameInputFocus,
+    setNameInputFocus,
+    handleInputTeclado,
+    dataForm,
+    setDataForm,
+  } = useFormTeclado(data);
+
+  const loginAdmin = async (e) => {
+    setLoader(true);
+    LoadUtil.loadByQueryId({
+      url: EnvConstants.GET_FW_FORM_URL_LIST_BASE(),
+      queryId: 383,
+      params: { ...dataForm },
+      fnOk: (resp) => {
+        setLoader(false);
+        if (resp.error) {
+          MessageUtil("warning", "Advertencia", resp.error);
+        } else {
+          setAdmin(true);
+          MessageUtil("success", "Advertencia", resp.message);
+          setOpenModal(false);
+          openOptionAdminCierreCaja(true);
+        }
+      },
+    });
+  };
+
+  return (
+    <Controls.ModalComponent
+      handleOpen={openModal}
+      handleClose={() => setOpenModal(false)}
+      maxWidth="xl"
+    >
+      <Box>
+        <Typography variant="h6" component="div" sx={{ textAlign: "center" }}>
+          Requerimos Validar tu Identidad
+        </Typography>
+        <br />
+        <Grid container direction="row" spacing={3} justifyContent="center">
+          <Grid item xs={8}>
+            <Controls.InputComponent
+              label="Usuario"
+              name="USERNAME"
+              value={dataForm.USERNAME}
+              onClick={() => handleInputTeclado("USERNAME")}
+            />
+          </Grid>
+          <Grid item xs={8}>
+            <Controls.InputComponent
+              label="Contraseña"
+              name="PASSWORD"
+              type="PASSWORD"
+              value={dataForm.PASSWORD}
+              onClick={() => handleInputTeclado("PASSWORD")}
+            />
+          </Grid>
+          <Grid item xs={8}>
+            <Stack
+              spacing={2}
+              direction="row"
+              justifyContent="center"
+              alignItems="center"
+            >
+              <Controls.ButtonComponent
+                title="CANCELAR"
+                className={"button-secondary"}
+                onClick={() => setOpenModal(false)}
+              />
+              <Controls.ButtonComponent
+                title="CONFIRMAR"
+                onClick={(e) => loginAdmin(e)}
+                className={"button-principal"}
+              />
+            </Stack>
+          </Grid>
+        </Grid>
+        <br />
+      </Box>
+
+      {nameInputFocus && (
+        <TecladoAlfanumerico
+          nameInputFocus={nameInputFocus}
+          setNameInputFocus={setNameInputFocus}
+          form={dataForm}
+          setForm={setDataForm}
+        />
+      )}
+    </Controls.ModalComponent>
+  );
+};
 
 export default memo(FooterComponent); 

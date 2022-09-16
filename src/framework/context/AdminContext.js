@@ -9,7 +9,7 @@ const stateFunctions = {
   SEPERACION_CUENTA: false,
 
   // SALON
-  ABRIR_MESAS: false 
+  ABRIR_MESAS: false, 
 }
 
 const AdminContextProvider = ({children}) => {
