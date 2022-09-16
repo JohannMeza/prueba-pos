@@ -23,6 +23,8 @@ import { EnvConstants } from "../../../EnvConstants";
 import { LoadUtil } from "../../../framework/util/LoadUtil";
 import { Context } from "../../../framework/layout/ContainerLayout";
 import { DateUtil } from "../../../util/DateUtil";
+import { frontPath } from "../../../constants/path";
+import { useHistory } from "react-router";
 
 const dataInitial = [
   { METODO_PAGO: "EFECTIVO", MONTO: "S/. 100.00" },
@@ -38,6 +40,8 @@ export default function EmisionCredito({ setIsPagado, dataCabecera, isPagado }) 
   const { setLoader } = useContext(Context);
   const [dataEmision, setDataEmision] = useState({})
   const [metodosPagos, setMetodosPagos] = useState([])
+  const [modalConfirmacion, setModalConfirmacion] = useState(false)
+  const [modalDelete, setModalDelete] = useState(false)
 
   const getDocumentoDetalle = () => {
     setLoader(true)
@@ -148,7 +152,7 @@ export default function EmisionCredito({ setIsPagado, dataCabecera, isPagado }) 
               </Stack>
             </Button>
 
-            <Button variant="outlined">
+            <Button variant="outlined" onClick={() => setModalConfirmacion(true)}>
               <Stack direction="column" spacing={0}>
                 <span>{ICON.PRINT}</span>
                 <span>ELIMINAR</span>
@@ -170,6 +174,19 @@ export default function EmisionCredito({ setIsPagado, dataCabecera, isPagado }) 
             setOpenModal={setOpenModal}
           />
         )}
+
+        <ModalConfirmacionDelete
+          openModal={modalConfirmacion}
+          setOpenModal={setModalConfirmacion}
+          setOpenModalDelete={setModalDelete}
+          dataCabecera={dataCabecera}
+        />
+
+        <ModalDelete 
+          openModal={modalDelete}
+          setOpenModal={setModalDelete}
+          dataCabecera={dataCabecera}
+        />
       </Paper>
     </Grid>
   );
@@ -313,5 +330,83 @@ const ModalEmisionCredito = ({ openModal, setOpenModal }) => {
         </Grid>
       </Grid>
     </Controls.ModalComponent>
+  );
+};
+
+const ModalConfirmacionDelete = ({ dataCabecera, openModal, setOpenModal, setOpenModalDelete }) => {
+  return (
+    <Controls.ModalComponent
+      handleOpen={openModal}
+      handleClose={() => setOpenModal(false)}
+      maxWidth="xs"
+    >
+      <Grid container spacing={2} direction="row" justifyContent="center">
+        <h3 style={{ textAlign: "center" }}> ¿Deseas eliminar Boleta Electrónica {dataCabecera.CORRELATIVO}? </h3>
+
+        <Grid item xs={12}>
+          <Stack
+            spacing={2}
+            direction="row"
+            justifyContent="center"
+            alignItems="center"
+          >
+            <Controls.ButtonComponent
+              title="CANCELAR"
+              className={"button-secondary"}
+              onClick={() => setOpenModal(false)}
+            />
+            <Controls.ButtonComponent
+              title="CONFIRMAR"
+              className={"button-principal"}
+              onClick={() => {
+                setOpenModal(false)
+                setOpenModalDelete(true)
+              }}
+            />
+          </Stack>
+        </Grid>
+      </Grid>
+    </Controls.ModalComponent>
+  );
+};
+
+
+
+const ModalDelete = ({ dataCabecera, openModal, setOpenModal }) => {
+  const { push } = useHistory();
+  const emitirNotaCredito = () => {
+    push(`${frontPath.ADMIN_EMITIR_NOTA_CREDITO}/${dataCabecera.ID_PEDIDO}`)
+  }
+  
+  return (
+    <Controls.ModalComponent
+    handleOpen={openModal}
+    handleClose={() => setOpenModal(false)}
+    maxWidth="xs"
+  >
+    <Grid container spacing={2} direction="row" justifyContent="center">
+      <h3 style={{ textAlign: "center" }}> Boleta Electrónica {dataCabecera.CORRELATIVO} Eliminada con éxito </h3>
+
+      <Grid item xs={12}>
+        <Stack
+          spacing={2}
+          direction="row"
+          justifyContent="center"
+          alignItems="center"
+        >
+          <Controls.ButtonComponent
+            title="VOLVER"
+            className={"button-secondary"}
+            onClick={() => setOpenModal(false)}
+          />
+          <Controls.ButtonComponent
+            title="EMITIR NOTA C."
+            className={"button-principal"}
+            onClick={emitirNotaCredito}
+          />
+        </Stack>
+      </Grid>
+    </Grid>
+  </Controls.ModalComponent>
   );
 };

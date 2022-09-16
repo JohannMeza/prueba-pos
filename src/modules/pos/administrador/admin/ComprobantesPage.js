@@ -24,6 +24,8 @@ import { Context } from "../../../../framework/layout/ContainerLayout";
 import { LoadUtil } from "../../../../framework/util/LoadUtil";
 import { EnvConstants } from "../../../../EnvConstants";
 import { useHistory } from "react-router";
+import { frontPath } from "../../../../constants/path";
+import { FooterComponent } from "./FooterComponent";
 
 const listFiltrarPor = [
   { label: "ELIMINADAS", value: 1 },
@@ -56,7 +58,7 @@ export default function ComprobantesPage() {
   const [tiposDocumentos, setTiposDocumentos] = useState([]);
   const [estadosDocumentos, setEstadosDocumentos] = useState([]);
   const { setLoader } = useContext(Context);
-  const { push } = useHistory()
+  const { push, goBack } = useHistory()
   const [data, handleInputChange, reset] = useForm(dataInitialForm)
   const {
     nameInputFocus,
@@ -65,6 +67,13 @@ export default function ComprobantesPage() {
     dataForm,
     setDataForm,
   } = useFormTeclado(data);
+  const toggleDrawer = () => goBack();
+
+  const headerBar = 
+  <Stack spacing={2} justifyContent="center" alignItems="center" direction="row">
+      <Box sx={{ width: '58px', height: '40px', borderRadius: '10px', textAlign: "center", alignItems: 'center', pt: 1, backgroundColor: "white", color: '#00011F'}} onClick={toggleDrawer}>  { ICON.BACK } </Box> 
+      <Box sx={{ textTransform: "uppercase" }}>COMPROBANTES</Box>
+  </Stack>;
 
   const limpiarBusqueda = () => {
     setDataForm(dataInitialForm)
@@ -117,6 +126,10 @@ export default function ComprobantesPage() {
     });
   }
 
+  const redirigirNotaCredito = (idPedido) => {
+    push(`${frontPath.ADMIN_PAGOS_PEDIDO}/${idPedido}`)
+  }
+
   useEffect(() => {
     getTiposDocumentos()
     getEstadoDocumento()
@@ -124,7 +137,7 @@ export default function ComprobantesPage() {
   }, [])
 
   return (
-    <IndexLayout>
+    <IndexLayout footerBar={<FooterComponent />} headerBar={headerBar}>
       <Grid container spacing={1} justifyContent="center">
         <Grid item xs={12}>
           <Grid container spacing={3}>
@@ -260,7 +273,7 @@ export default function ComprobantesPage() {
               <TableBody>
                 {documentos &&
                   documentos?.map((el, index) => (
-                    <TableRow key={index} onClick={() => push("/pos/administrador/emision_nota_credito")}>
+                    <TableRow key={index} onClick={() => redirigirNotaCredito(el.ID_PEDIDO)}>
                       <TableCell>{el.T_DOCUMENTO}</TableCell>
                       <TableCell>{el.N_DOCUMENTO}</TableCell>
                       <TableCell>{el.FECHA}</TableCell>

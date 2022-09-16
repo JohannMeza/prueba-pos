@@ -7,6 +7,7 @@ import RealizarPago from '../../components/RealizarPago';
 import { Context } from '../../../../framework/layout/ContainerLayout';
 import { LoadUtil } from '../../../../framework/util/LoadUtil';
 import { EnvConstants } from '../../../../EnvConstants';
+import { useParams } from "react-router";
 
 export default function NotaCreditoPage() {
   const { setLoader } = useContext(Context);
@@ -18,6 +19,7 @@ export default function NotaCreditoPage() {
   const [precioPedido, setPrecioPedido] = useState({ SUBTOTAL: 0, TOTAL: 0, IGV: 0 })
   const estacion = JSON.parse(localStorage.getItem("Estacion") || '{}')
   const [viewPedido, setViewPedido] = useState(false);
+  const { id } = useParams();
 
   const agregarModificadores = (productosAñadidos = productos) => {
     if (productosAñadidos && productosAñadidos.length !== 0) {

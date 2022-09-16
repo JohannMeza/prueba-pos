@@ -381,7 +381,7 @@ export default function ProcesoPago({
       },
       fnOk: () => {
         setLoader(false);
-        push(frontPath.DELIVERY_ADMIN)
+        redigirPedidoPagado()
       },
     });
   }
@@ -453,7 +453,7 @@ export default function ProcesoPago({
       },
       fnOk: () => {
         setLoader(false);
-        push(frontPath.DELIVERY_ADMIN)
+        redigirPedidoPagado()
       },
     });
   }

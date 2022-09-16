@@ -18,4 +18,9 @@ export const frontPath = {
   SALON_PEDIDO_ANULADO:      "/pos/salon/pedido-anulado",
   SALON_PROGRAMAR_PEDIDO:    "/pos/salon/programar-pedido",
   SALON_PAGOS_PEDIDO:        "/pos/salon/pagos-pedido",
+  // PATH SALON
+  ADMIN_DOCUMENTOS:             "/pos/administrador/documentos",
+  ADMIN_EMITIR_NOTA_CREDITO:    "/pos/administrador/emision_nota_credito",
+  ADMIN_COMPROBANTES:           "/pos/administrador/comprobantes",
+  ADMIN_PAGOS_PEDIDO:           "/pos/administrador/pagos-pedido",
 }
