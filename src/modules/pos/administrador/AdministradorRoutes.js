@@ -12,7 +12,7 @@ const AdministradorRoutes = () => {
         <Switch>
             {/* <Route exact path="/pos/delivery/delivery-admin" component={AdministradorAdminPage} /> */}
             <Route path="/pos/administrador/documentos" component={DocumentosPage} />
-            <Route path="/pos/administrador/emision_nota_credito" component={NotaCreditoPage} />
+            <Route path="/pos/administrador/emision_nota_credito/new" component={NotaCreditoPage} />
             <Route path="/pos/administrador/emision_nota_credito/:id" component={NotaCreditoPage} />
             <Route path="/pos/administrador/pagos-pedido/:id" component={PagosPedidoPage} />
             <Route path="/pos/administrador/comprobantes" component={ComprobantesPage} />

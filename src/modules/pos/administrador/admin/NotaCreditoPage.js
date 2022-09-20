@@ -1,13 +1,16 @@
-import React, { useState, useContext } from "react";
+import React, { useState, useContext, useEffect } from "react";
 import { Box, Grid, Stack } from "@mui/material";
 import { ICON } from "../../../../framework/components/form/icons/Icons";
 import IndexLayout from "../../../../framework/layout/dashboard-layout/IndexLayout";
 import EmisionCredito from "../../components/EmisionCredito";
 import RealizarPago from '../../components/RealizarPago';
+import BoletaElectronica from '../components/BoletaElectronica';
 import { Context } from '../../../../framework/layout/ContainerLayout';
 import { LoadUtil } from '../../../../framework/util/LoadUtil';
 import { EnvConstants } from '../../../../EnvConstants';
 import { useParams } from "react-router";
+import { UrlUtil } from '../../../../util/UrlUtil';
+import { MessageUtil } from "../../../../util/MessageUtil";
 
 export default function NotaCreditoPage() {
   const { setLoader } = useContext(Context);
@@ -19,7 +22,10 @@ export default function NotaCreditoPage() {
   const [precioPedido, setPrecioPedido] = useState({ SUBTOTAL: 0, TOTAL: 0, IGV: 0 })
   const estacion = JSON.parse(localStorage.getItem("Estacion") || '{}')
   const [viewPedido, setViewPedido] = useState(false);
-  const { id } = useParams();
+  const [viewBoleta, setViewBoleta] = useState(false);
+  // const { id } = useParams();
+  const id = UrlUtil.getLastPath(window.location.pathname);
+  const [isPagado, setIsPagado] = useState(true)
 
   const agregarModificadores = (productosAñadidos = productos) => {
     if (productosAñadidos && productosAñadidos.length !== 0) {
@@ -79,7 +85,6 @@ export default function NotaCreditoPage() {
   }
 
   const searchNotaCredito = (NUMERACION, ID_TIPO_DOCUMENTO) => {
-    console.log(ID_TIPO_DOCUMENTO);
     setLoader(true);
     LoadUtil.loadByQueryId({
       url: EnvConstants.GET_FW_FORM_URL_LIST_BASE(),
@@ -90,14 +95,24 @@ export default function NotaCreditoPage() {
       },
       fnOk: ({dataObject}) => {     
         console.log(dataObject);
+        if(dataObject.DATA == null) return MessageUtil('waring', 'No existe el documento!', '');
         setDocumento(dataObject.DATA);
         setMetodoPago(dataObject.METODO_PAGO);
         getDataCabecera(dataObject.DATA.ID_PEDIDO);
-        setViewPedido(true)
+        setViewPedido(true);
         setLoader(false);
       }
     });
   };
+
+  useEffect(() => {
+    if (id === 'new') {
+      setViewBoleta(true);
+    } else {
+      getDataCabecera(id);
+      setViewPedido(true);
+    }
+  }, []);
   
   return (
     <IndexLayout>
@@ -116,11 +131,17 @@ export default function NotaCreditoPage() {
             ):(
               <Grid item xs={6} sx={{ height: "80vh" }}></Grid>
             )}
-            <EmisionCredito 
+            {viewBoleta ? (
+              <EmisionCredito 
               searchNotaCredito={searchNotaCredito}
               documento={documento}
               metodoPago={metodoPago}
+              estacion={estacion}
             />
+            ) : (
+              <BoletaElectronica setIsPagado={setIsPagado} dataCabecera={dataCabecera} isPagado={isPagado}/>
+            )
+            }
           </Stack>
         </Grid>
       </Grid>

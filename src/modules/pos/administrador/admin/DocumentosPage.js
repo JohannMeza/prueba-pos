@@ -18,7 +18,7 @@ export default function Documentos() {
           <Box className="documentos-content">
             <Box 
               className="documentos-botones" 
-              onClick={() => push("/pos/administrador/emision_nota_credito")}
+              onClick={() => push("/pos/administrador/emision_nota_credito/new")}
             >
               {ICON.PERSON}
               NUEVA NOTA DE CRÉDITO

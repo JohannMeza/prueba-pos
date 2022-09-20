@@ -46,11 +46,11 @@ const listOrden = [
 
 const dataInitialForm = {
   TIPO_DOCUMENTO: 0,
-  FILTRAR_POR: 0,
+  ID_ESTADO: 0,
   ORDENAR_POR: 0,
   DESDE: DateUtil.getDate,
   HASTA: DateUtil.getDate,
-  NRO_COMPROBANTE: ""
+  NRO_COMPROBANTE: "",
 }
 
 export default function ComprobantesPage() {
@@ -81,6 +81,7 @@ export default function ComprobantesPage() {
   }
 
   const getDocumentos = () => {
+    console.log(data);
     setLoader(true);
     LoadUtil.loadByQueryId({
       url: EnvConstants.GET_FW_FORM_URL_LIST_BASE(),
@@ -90,34 +91,37 @@ export default function ComprobantesPage() {
         DESDE: data.DESDE,
         HASTA: data.HASTA,
         NRO_COMPROBANTE: dataForm.NRO_COMPROBANTE,
-        ID_ESTADO_DOCUMENTO: data.FILTRAR_POR,
+        ID_ESTADO: data.ID_ESTADO,
         ORDER_LISTADO: data.ORDENAR_POR
       },
       fnOk: (resp) => {
+        console.log(resp);
         setDocumentos(resp?.dataList || [])
         setLoader(false);
       },
     });
   }
 
-  const getTiposDocumentos = () => {
-    setLoader(true);
+  const listTipoDlocumento = () => {
+    const estacion = JSON.parse(window.localStorage.getItem('Estacion'))
     LoadUtil.loadByQueryId({
       url: EnvConstants.GET_FW_FORM_URL_LIST_BASE(),
-      queryId: 400,
-      params: {},
-      fnOk: (resp) => {
-        setTiposDocumentos(resp.dataList)
-        setLoader(false);
+      queryId: 402,
+      params: {
+        ID_TIENDA: estacion?.ID_TIENDA
+      },
+      fnOk: ({dataList}) => {     
+        console.log(dataList);
+        setTiposDocumentos([...dataList, {value: 0, label: 'Nota de crédito'}])
       }
     });
-  }
+  };
 
-  const getEstadoDocumento = () => {
+  const listEstadosNotaCredito = () => {
     setLoader(true);
     LoadUtil.loadByQueryId({
       url: EnvConstants.GET_FW_FORM_URL_LIST_BASE(),
-      queryId: 398,
+      queryId: 404,
       params: {},
       fnOk: (resp) => {
         setEstadosDocumentos(resp.dataList)
@@ -127,12 +131,13 @@ export default function ComprobantesPage() {
   }
 
   const redirigirNotaCredito = (idPedido) => {
-    push(`${frontPath.ADMIN_PAGOS_PEDIDO}/${idPedido}`)
+    // push(`${frontPath.ADMIN_PAGOS_PEDIDO}/${idPedido}`)
+    push(`/pos/administrador/emision_nota_credito/${idPedido}`)
   }
 
   useEffect(() => {
-    getTiposDocumentos()
-    getEstadoDocumento()
+    listTipoDlocumento()
+    listEstadosNotaCredito()
     getDocumentos()
   }, [])
 
@@ -164,8 +169,8 @@ export default function ComprobantesPage() {
                       <Controls.SelectComponent
                         list={estadosDocumentos}
                         primaryItem="FILTRAR POR"
-                        name="FILTRAR_POR"
-                        value={data.FILTRAR_POR}
+                        name="ID_ESTADO"
+                        value={data.ID_ESTADO}
                         onChange={handleInputChange}
                       />
                     </Stack>
@@ -274,7 +279,7 @@ export default function ComprobantesPage() {
                 {documentos &&
                   documentos?.map((el, index) => (
                     <TableRow key={index} onClick={() => redirigirNotaCredito(el.ID_PEDIDO)}>
-                      <TableCell>{el.T_DOCUMENTO}</TableCell>
+                      <TableCell>{el.DESCRIPCION}</TableCell>
                       <TableCell>{el.N_DOCUMENTO}</TableCell>
                       <TableCell>{el.FECHA}</TableCell>
                       <TableCell>{el.CLIENTE}</TableCell>
