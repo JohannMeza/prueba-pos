@@ -284,8 +284,8 @@ const AccesoAdminModal = ({ openModal, setOpenModal }) => {
         if (resp.error) {
           MessageUtil("warning", "Advertencia", resp.error);
         } else {
-          openOptionsAdmin({ UNIR_CUENTA: true });
-          MessageUtil("success", "Advertencia", resp.message);
+          MessageUtil("success", "¡En Hora Buena!", resp.message);
+          openOptionsAdmin({}); 
           setOpenModal(false);
         }
       },

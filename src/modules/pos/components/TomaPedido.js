@@ -239,11 +239,11 @@ export default function TomaPedido({
               { 
               parseFloat(el.TOTAL) !== parseFloat(el.TOTAL_SIN_DESCUENTO)
               ? 
-                <Box>
+                <Box sx={{ width: "80px" }}>
                   <Typography variant="subtitle2" component="div" sx={{ textDecoration: "line-through" }}>S/{ComponentsUtil.formatMoney(el.SUB_TOTAL * (el.CANTIDAD || 1))}</Typography>
                   <Typography variant="subtitle2" component="div" sx={{ color: "red" }}>S/{ComponentsUtil.formatMoney(el.TOTAL)}</Typography>
                 </Box>
-              : <Typography variant="subtitle2" component="div">S/{ComponentsUtil.formatMoney(el.TOTAL)}</Typography>
+              : <Typography sx={{ width: "80px" }} variant="subtitle2" component="div">S/{ComponentsUtil.formatMoney(el.TOTAL)}</Typography>
               }
 
               {el.FLG_ENVIADO ? (
@@ -305,11 +305,11 @@ export default function TomaPedido({
               { 
               parseFloat(el.TOTAL) !== parseFloat(el.TOTAL_SIN_DESCUENTO)
               ? 
-                <Box>
+                <Box sx={{ width: "80px" }}>
                   <Typography variant="subtitle2" component="div" sx={{ textDecoration: "line-through" }}>S/{ComponentsUtil.formatMoney(el.TOTAL_SIN_DESCUENTO)}</Typography>
                   <Typography variant="subtitle2" component="div" sx={{ color: "red" }}>S/{ComponentsUtil.formatMoney(el.TOTAL)}</Typography>
                 </Box>
-              : <Typography variant="subtitle2" component="div">S/{ComponentsUtil.formatMoney(el.TOTAL)}</Typography>
+              : <Typography sx={{ width: "80px" }} variant="subtitle2" component="div">S/{ComponentsUtil.formatMoney(el.TOTAL)}</Typography>
               }
 
               {el.FLG_ENVIADO ? (

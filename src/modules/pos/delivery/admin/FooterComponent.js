@@ -32,7 +32,6 @@ export default function FooterComponent({ idPedido, page }) {
       queryId: 350,
       params: {
         ID_PEDIDO: null,
-        ID_CANAL_VENTA: 3,
         ID_ESTACION: estacion.ID_ESTACION,
         ID_TIENDA: estacion.ID_TIENDA,
         ID_TURNO: estacion.ID_TURNO,
@@ -311,7 +310,8 @@ const AccesoAdminModal = ({ openModal, setOpenModal }) => {
         if (resp.error) {
           MessageUtil("warning", "Advertencia", resp.error);
         } else {
-          MessageUtil("success", "Advertencia", resp.message);
+          MessageUtil("success", "¡En Hora Buena!", resp.message);
+          openOptionsAdmin({});
           setOpenModal(false);
         }
       },

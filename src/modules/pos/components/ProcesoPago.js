@@ -38,6 +38,8 @@ import { MessageUtil } from "../../../util/MessageUtil";
 import { useFormValidation } from "../../../hooks/useFormValidation";
 import { frontPath } from "../../../constants/path";
 import { useHistory } from "react-router";
+import FormularioAccesoAdmin from "./FourmularioAccesoAdmin";
+import useAdminContext from "../../../hooks/useAdminContext";
 
 const dataInitial = {
   MONTO_INGRESADO: 0,
@@ -52,6 +54,8 @@ export default function ProcesoPago({
   getDataCabecera,
   redigirPedidoPagado
 }) {
+  const { isAdmin } = useAdminContext();
+
   const [openModal, setOpenModal] = useState(null);
   const [openModalCortesias, setOpenModalCortesias] = useState(null);
   const [openModalNombreCliente, setOpenModalNombreClientes] = useState(null);
@@ -76,7 +80,8 @@ export default function ProcesoPago({
   const [dataPagoEfectuado, setDataPagoEfectuado] = useState(dataInitial);
   const [idTipoCancelacion, setIdTipoCancelacion] = useState(null)
   const estacion = JSON.parse(localStorage.getItem("Estacion"));
-  const {push, goBack} = useHistory()
+  const {push} = useHistory()
+  const [formAccessAdmin, setFormAccessAdmin] = useState(false)
 
   // OTROS METODOS PAGOS
   const [isCuentasCobrar, setIsCuentasCobrar] = useState(false);
@@ -548,7 +553,7 @@ export default function ProcesoPago({
           </ButtonGroup>
 
           <Controls.InputSearchComponent
-            label="Ingresa Texto de Búsqueda"
+            label="Ingresa Nombre o DNI de cliente"
             name="TEXTO_BUSQUEDA"
             icon={ICON.SEARCH}
             value={tipoEmision === 1 ? "varios" : dataCliente.NOMBRE}
@@ -610,6 +615,11 @@ export default function ProcesoPago({
                     filter: isCuentasCobrar ? "grayscale(1)" : "none",
                   }}
                   onClick={() => {
+                    if (!isAdmin) {
+                      setFormAccessAdmin(true)
+                      return
+                    }
+
                     setOpenModalCortesias(true);
                   }}
                 >
@@ -904,6 +914,7 @@ export default function ProcesoPago({
           setIsCuentasCobrar={setIsCuentasCobrar}
           documentoDetalle={documentoDetalle}
           setIdTipoCancelacion={setIdTipoCancelacion}
+          setFormAccessAdmin={setFormAccessAdmin}
         />
       )}
 
@@ -958,6 +969,8 @@ export default function ProcesoPago({
           setData={setDataCliente}
         />
       )}
+
+      <FormularioAccesoAdmin openModal={formAccessAdmin} setOpenModal={setFormAccessAdmin} />
     </Grid>
   );
 }
@@ -1185,11 +1198,13 @@ const ModalCancelarProductos = ({
   setTipoPago,
   setIsCuentasCobrar,
   documentoDetalle,
-  setIdTipoCancelacion
+  setIdTipoCancelacion,
+  setFormAccessAdmin
 }) => {
   const [form] = useState({ SEARCH: "" });
   const {setLoader} = useContext(Context);
   const [data, setData] = useState([]);
+  const { isAdmin } = useAdminContext();
 
   const {
     nameInputFocus,
@@ -1226,6 +1241,12 @@ const ModalCancelarProductos = ({
   const handleClickConfirmar = () => {    
     switch (dataElementSelect.DESCRIPCION) {
       case "Cuentas por Cobrar":
+        if (!isAdmin) {
+          setFormAccessAdmin(true)
+          setOpenModal(false);
+          return
+        }
+
         if (documentoDetalle.length > 0) {
           setOpenModal(false);
           return alert("Hay metodos de pagos agregados")

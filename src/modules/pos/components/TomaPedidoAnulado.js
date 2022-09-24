@@ -137,11 +137,11 @@ export default function TomaPedido({
               { 
               el.PRECIO_BASE && parseFloat(el.TOTAL) !== parseFloat(el.PRECIO_BASE)
               ? 
-                <Box>
+                <Box sx={{ width: "80px" }}>
                   <Typography variant="subtitle2" component="div" sx={{ textDecoration: "line-through" }}>S/{el.PRECIO_BASE}</Typography>
                   <Typography variant="subtitle2" component="div" sx={{ color: "red" }}>S/{el.TOTAL}</Typography>
                 </Box>
-              : <Typography variant="subtitle2" component="div">S/{el.TOTAL}</Typography>
+              : <Typography sx={{ width: "80px" }} variant="subtitle2" component="div">S/{el.TOTAL}</Typography>
               }
 
               {el.FLG_ENVIADO ? (
@@ -188,11 +188,11 @@ export default function TomaPedido({
               { 
               el.PRECIO_BASE && parseFloat(el.TOTAL) !== parseFloat(el.PRECIO_BASE)
               ? 
-                <Box>
+                <Box sx={{ width: "80px" }}>
                   <Typography variant="subtitle2" component="div" sx={{ textDecoration: "line-through" }}>S/{el.PRECIO_BASE}</Typography>
                   <Typography variant="subtitle2" component="div" sx={{ color: "red" }}>S/{el.TOTAL}</Typography>
                 </Box>
-              : <Typography variant="subtitle2" component="div">S/{el.TOTAL}</Typography>
+              : <Typography sx={{ width: "80px" }} variant="subtitle2" component="div">S/{el.TOTAL}</Typography>
               }
 
               {el.FLG_ENVIADO ? (

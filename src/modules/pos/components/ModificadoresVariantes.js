@@ -564,6 +564,7 @@ const ModificadoresComponent = ({
           setProductSelect={setProductSelect}
           modificadores={modificadores}
           dataCabecera={dataCabecera}
+          cantProduct={cantProduct}
         />
       }
     </Box>
@@ -576,7 +577,8 @@ const ModalObservacion = ({
   productSelect,
   setProductSelect,
   modificadores,
-  dataCabecera
+  dataCabecera,
+  cantProduct
 }) => {
   const {data, handleInputFormChange, resetForm} = useFormValidation({ OBSERVACION: productSelect.OBSERVACION || ""}); // STATE DE INPUTS AL ESCRIBIR
   const {
@@ -601,7 +603,7 @@ const ModalObservacion = ({
   }
 
   const guardarObservacion = () => {
-    setProductSelect({...productSelect, ...dataForm })
+    setProductSelect({...productSelect, ...dataForm, CANTIDAD: cantProduct })
     resetForm()
     setOpenModal(false)
   }

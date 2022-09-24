@@ -24,54 +24,18 @@ import { Context } from "../../../framework/layout/ContainerLayout";
 import { LoadUtil } from "../../../framework/util/LoadUtil";
 import { EnvConstants } from "../../../EnvConstants";
 import { MessageUtil } from "../../../util/MessageUtil";
-
-const dataDescuento = [
-  {
-    nombre: "Nombre del descuento, Nombre del descuento",
-    ref: "Ingrese de referencias de este campo",
-    distrito: "DISTRITO",
-  },
-  {
-    nombre: "Nombre del descuento, Nombre del descuento",
-    ref: "Ingrese de referencias de este campo",
-    distrito: "DISTRITO",
-  },
-  {
-    nombre: "Nombre del descuento, Nombre del descuento",
-    ref: "Ingrese de referencias de este campo",
-    distrito: "DISTRITO",
-  },
-  {
-    nombre: "Nombre del descuento, Nombre del descuento",
-    ref: "Ingrese de referencias de este campo",
-    distrito: "DISTRITO",
-  },
-  {
-    nombre: "Nombre del descuento, Nombre del descuento",
-    ref: "Ingrese de referencias de este campo",
-    distrito: "DISTRITO",
-  },
-  {
-    nombre: "Nombre del descuento, Nombre del descuento",
-    ref: "Ingrese de referencias de este campo",
-    distrito: "DISTRITO",
-  },
-  {
-    nombre: "Nombre del descuento, Nombre del descuento",
-    ref: "Ingrese de referencias de este campo",
-    distrito: "DISTRITO",
-  },
-];
+import { useHistory } from "react-router";
+import { frontPath } from "../../../constants/path";
 
 const initialState = {
   NOMBRE: "",
   DIRECCION: "",
   FECHA_ENTREGA: "",
   DESDE: "",
-  HASTA: "",
+  HASTA: ""
 };
 
-export default function FechaEntregaPedido({ dataCabecera, toggleDrawer }) {
+export default function FechaEntregaPedido({ dataCabecera, toggleDrawer, redirigirPedido, getDataCabecera }) {
   const validate = (fieldValues = data) => {
     let temp = { ...errors };
     if ("NOMBRE" in fieldValues) {
@@ -112,12 +76,12 @@ export default function FechaEntregaPedido({ dataCabecera, toggleDrawer }) {
 
   const [openModalSave, setOpenModalSave] = useState();
   const [openModalSearchCliente, setOpenModalSearchCliente] = useState(null);
-  const [idClienteSelect, setIdClienteSelect] = useState(null)
+  const { push } = useHistory();
 
   const [form, setForm] = useState({ TEXTO_BUSQUEDA: "" });
-  const {data, setData, errors, setErrors, handleInputFormChange, resetForm} = useFormValidation(initialState, true, validate);
+  const {data, setData, errors, setErrors, handleInputFormChange, resetForm} = useFormValidation({...initialState, OBSERVACION: dataCabecera.OBSERVACION}, true, validate);
   const [isSave, setIsSave] = useState(null);
-  
+  const [modalObservaciones, setModalObservaciones] = useState(false);
   const saveCliente = () => {
     if (validate()) {
       LoadUtil.loadByQueryId({
@@ -128,9 +92,18 @@ export default function FechaEntregaPedido({ dataCabecera, toggleDrawer }) {
           ID_PEDIDO: dataCabecera.ID_PEDIDO
         },
         fnOk: (resp) => {
-          setLoader(false)
+          if (resp.error) {
+            let {message, title, type} = JSON.parse(resp.error)
+            MessageUtil(type, title, message)
+            return
+          }
+
+          setLoader(false);
+          redirigirPedido();
           MessageUtil("success", "En hora buena!!", resp.message)
-          setIsSave(true)
+        },
+        fnError: (error) => {
+          console.log(error)
         }
       });  
     }
@@ -142,7 +115,7 @@ export default function FechaEntregaPedido({ dataCabecera, toggleDrawer }) {
 
   useEffect(() => {
     if (dataCabecera.PEDIDO_PROGRAMADO) {
-      setData(JSON.parse(dataCabecera.PEDIDO_PROGRAMADO)[0])
+      setData({...JSON.parse(dataCabecera.PEDIDO_PROGRAMADO)[0], OBSERVACION: dataCabecera.OBSERVACION})
       setIsSave(true)
     }
    }, [dataCabecera])
@@ -230,18 +203,38 @@ export default function FechaEntregaPedido({ dataCabecera, toggleDrawer }) {
           </Stack>
         </Box>
 
+     
+
         <Box>
-          <Box>
-            <Stack direction="row" spacing={2}>
-              <span>{ICON.INFO}</span>
-              <span>Observaciones del Pedido</span>
-            </Stack>
-          </Box>
+        <Grid item xs={12}>
+          <Stack direction="row" alignItems="center" spacing={1}>
+            {ICON.INFO}
+            <Typography
+              variant="body1"
+              component="span"
+              className="css-font-blue"
+            >
+              Observaciones de Pedido
+            </Typography>
+          </Stack>
+        </Grid>
+
+        <Grid item xs={12}>
+          <Typography
+            variant="body1"
+            component="p"
+            className="css-bg-celeste"
+            onClick={() => !isSave && setModalObservaciones(true)}
+            sx={{
+              padding: "10px",
+              textAlign: "center",
+            }}
+          >
+            {data.OBSERVACION || "Sin Observaciones"}
+          </Typography>
+        </Grid>
 
           <Box>
-            <Box sx={{ padding: "15px 5px", background: "#EBECFF" }}>
-              Estas observaciones no deben alterar la receta
-            </Box>
             <Stack
               spacing={2}
               direction="row"
@@ -302,10 +295,106 @@ export default function FechaEntregaPedido({ dataCabecera, toggleDrawer }) {
         />
       )}
 
-      {}
+      {modalObservaciones && 
+        <ModalObservacion 
+          openModal={modalObservaciones}
+          setOpenModal={setModalObservaciones} 
+          dataCabecera={dataCabecera}
+          data={data}
+          setData={setData}
+        />
+      }
     </Grid>
   );
 }
+
+const ModalObservacion = ({
+  openModal,
+  setOpenModal,
+  dataCabecera,
+  data,
+  setData
+}) => {
+  const {data: dataInitial, handleInputFormChange, resetForm} = useFormValidation({ OBSERVACION: data.OBSERVACION || ""}); // STATE DE INPUTS AL ESCRIBIR
+  const {
+    nameInputFocus,
+    setNameInputFocus,
+    handleInputTeclado,
+    dataForm,
+    setDataForm,
+  } = useFormTeclado(dataInitial, true, {
+    name: "[data-products]",
+    table: useRef(null),
+  });
+
+  const textarea = {
+    background: "#EBECFF",
+    border: "none",
+    outline: "none",
+    width: "100%",
+    padding: "15px",
+    fontSize: "18px",
+    fontFamily: "'Roboto', 'Helvetica', 'Arial' sans-serif",
+  }
+
+  const guardarObservacion = () => {
+    setData({ ...data, ...dataForm })
+    resetForm()
+    setOpenModal(false)
+  }
+
+  return (
+    <Controls.ModalComponent
+      handleOpen={openModal}
+      handleClose={() => setOpenModal(false)}
+      maxWidth="xl"
+    >
+      <Grid container>
+        <Grid item xs={12}>
+          <h2 style={{ textAlign: "center" }}>OBSERVACIÓN DE LA ORDEN</h2>
+          <textarea 
+            name="OBSERVACION"
+            value={dataForm.OBSERVACION}
+            onChange={handleInputFormChange}
+            onClick={() => dataCabecera.ID_ESTADO !== 7 && handleInputTeclado("OBSERVACION")}
+            style={textarea}
+          />
+        </Grid>
+
+        <Grid item xs={12}>
+          <Stack
+            spacing={2}
+            direction="row"
+            justifyContent="center"
+            alignItems="center"
+          >
+            <Controls.ButtonComponent
+              title="CANCELAR"
+              className={"button-secondary"}
+              onClick={() => setOpenModal(false)}
+            />
+            <Controls.ButtonComponent
+              title="CONFIRMAR"
+              className={"button-principal"}
+              onClick={guardarObservacion}
+            />
+          </Stack>
+        </Grid>
+      </Grid>
+
+      <br />
+
+      {nameInputFocus && (
+        <TecladoAlfanumerico
+          nameInputFocus={nameInputFocus}
+          setNameInputFocus={setNameInputFocus}
+          form={dataForm}
+          setForm={setDataForm}
+        />
+      )}
+    </Controls.ModalComponent>
+  );
+};
 
 const ModalSavePedido = ({ openModalSave, setOpenModalSave }) => {
   return (
