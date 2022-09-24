@@ -3,6 +3,7 @@ import CheckIcon from '@mui/icons-material/Check';
 import SearchIcon from '@mui/icons-material/Search';
 import AddIcon from '@mui/icons-material/Add';
 import AddCircleOutlineIcon from '@mui/icons-material/AddCircleOutline';
+import AddCommentIcon from '@mui/icons-material/AddComment';
 import EditIcon from '@mui/icons-material/Edit';
 import DeleteIcon from '@mui/icons-material/Delete';
 import ArrowBackIcon from '@mui/icons-material/ArrowBack';
@@ -111,4 +112,5 @@ export const ICON = {
   MINUS: <RemoveIcon/>,
   ENTER: <SubdirectoryArrowLeftIcon/>,
   MESSAGE: <MessageIcon/>,
+  COMMENT: <AddCommentIcon/>
 };

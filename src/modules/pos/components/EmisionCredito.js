@@ -15,11 +15,13 @@ import TecladoEmisionCredito from './TecladoEmisionCredito.js';
 import { Context } from '../../../framework/layout/ContainerLayout';
 import { LoadUtil } from '../../../framework/util/LoadUtil';
 import { EnvConstants } from '../../../EnvConstants';
+import { MessageUtil } from "../../../util/MessageUtil";
 
 export default function EmisionCredito({
   searchNotaCredito,
   documento,
-  metodoPago
+  metodoPago,
+  estacion
 }) {
   const { setLoader } = useContext(Context);
   const [openModal, setOpenModal] = useState(null);
@@ -33,10 +35,8 @@ export default function EmisionCredito({
   })
   const [prefijo, setPrefijo] = useState('');
   const [serie, setSerie] = useState('');
-  // const [documento, setDocumento] = useState({});
   const [tipoDocumento, setTipoDocumento] = useState([]);
-  // const [metodoPago, setMetodoPago] = useState({});
-  // const [nameInputNumeric, setNameInputNumeric] = useState("");
+  const [notaCredito, setNotaCredito] = useState({SERIE: '', NUMERACION: ''});
 
   const handleImputChange = ({target}) => {
     setSelectedImput(target.name)
@@ -79,12 +79,40 @@ export default function EmisionCredito({
     });
   };
 
+  const emitirNota = () => {
+    LoadUtil.loadByQueryId({
+      url: EnvConstants.GET_FW_FORM_URL_SAVE_BASE(),
+      queryId: 403,
+      params: {
+        ID_TURNO: estacion.ID_TURNO,
+        ID_DOCUMENTO: documento.ID_DOCUMENTO,
+        ID_PEDIDO: documento.ID_PEDIDO,
+        MONTO: documento.MONTO,
+        ID_TIENDA: estacion.ID_TIENDA,
+        ID_TIPO_DOCUMENTO: data.ID_TIPO_DOCUMENTO,
+        ID_ESTACION: estacion.ID_ESTACION,
+        NUMERACION: data.NUMERACION,
+        FECHA_DE_PAGO: documento.FECHA_CREACION,
+        TIPO_EMISION: documento.TIPO_EMISION,
+      },
+      fnOk: ({dataObject}) => {
+        console.log(dataObject);
+        const {NUMERACION, SERIE} = dataObject.RESULTADO;
+        setNotaCredito({...notaCredito, SERIE, NUMERACION});
+        MessageUtil('success', 'Nota emitida con exito!', '');
+
+        // localStorage.removeItem('Estacion');
+        // MessageUtil('success', 'Caja cerrada con exito!', '');
+      }
+    });
+  };
+
   const buscarEmitir = () => {
     if(!isSearch) {
       searchNotaCredito(data.NUMERACION, data.ID_TIPO_DOCUMENTO);
       return setIsSearch(true)
     }
-
+    emitirNota();
     setOpenModal(true)
   };
 
@@ -92,6 +120,11 @@ export default function EmisionCredito({
     setPrefijo(row.PREFIJO);
     setSerie(row?.SERIE);
     setData({...data, ID_TIPO_DOCUMENTO: row.value})
+  };
+
+  const salir = () => {
+    setOpenModal(false);
+    push(`/pos/administrador/documentos`);
   };
 
   useEffect(() => {
@@ -283,6 +316,8 @@ export default function EmisionCredito({
           openModal={openModal}
           setOpenModal={setOpenModal}
           setIsSearch={setIsSearch}
+          notaCredito={notaCredito}
+          salir={salir}
         />
       )}
       {openModalTeclado && (
@@ -301,7 +336,7 @@ export default function EmisionCredito({
   );
 }
 
-const ModalEmisionCredito = ({ openModal, setOpenModal, setIsSearch }) => {
+const ModalEmisionCredito = ({ openModal, setOpenModal, setIsSearch, notaCredito, salir }) => {
   return (
     <Controls.ModalComponent
       handleOpen={openModal}
@@ -310,7 +345,7 @@ const ModalEmisionCredito = ({ openModal, setOpenModal, setIsSearch }) => {
     >
       <Grid container spacing={2} direction="row" justifyContent="center">
         <h3 style={{ textAlign: "center" }} className="css-font-blue">
-          NOTA DE CRÉDITO N° 1234-000000898 creada con éxito.
+          NOTA DE CRÉDITO {`N° ${notaCredito?.SERIE}-${notaCredito?.NUMERACION} `}creada con éxito.
         </h3>
 
         <Grid item xs={12}>
@@ -331,7 +366,7 @@ const ModalEmisionCredito = ({ openModal, setOpenModal, setIsSearch }) => {
             <Controls.ButtonComponent
               title="SALIR"
               className={"button-principal"}
-              onClick={() => setOpenModal(false)}
+              onClick={salir}
             />
           </Stack>
         </Grid>

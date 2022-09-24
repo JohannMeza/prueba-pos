@@ -291,7 +291,7 @@ export const CierreCajaPage = () => {
               className={groupComponent === 8 ? "button-blue" : ""}
             >
               <Stack direction="column" spacing={0}>
-                <span>{ICON.PERSON}</span>
+                <span>{ICON.PRINT}</span>
                 <span>RESUMEN</span>
               </Stack>
             </Button>
@@ -324,7 +324,7 @@ export const CierreCajaPage = () => {
               className={groupComponent === 11 ? "button-blue" : ""}
             >
               <Stack direction="column" spacing={0}>
-                <span>{ICON.DELETE}</span>
+                <span>{ICON.COMMENT}</span>
                 <span>OBSERVACION</span>
               </Stack>
             </Button>
