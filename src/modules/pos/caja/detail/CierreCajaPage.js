@@ -71,6 +71,7 @@ export const CierreCajaPage = () => {
     TOTAL_2: "0.00",
   });
   const [tipoDetalle, setTipoDetalle] = useState(1);
+  const estacion = JSON.parse(localStorage.getItem("Estacion") || '{}')
 
   const addTotal = () => {
     let total1 = 0;
@@ -238,6 +239,7 @@ export const CierreCajaPage = () => {
   const searchReportCaja = () => {
     setLoader(true);
     let {ID_TURNO} = JSON.parse(window.localStorage.getItem("Estacion"));
+    console.log(ID_TURNO);
 
     DownloadUtil.donwloadPost(
       EnvConstants.GET_FW_URL_REPORT() + 'Caja', 

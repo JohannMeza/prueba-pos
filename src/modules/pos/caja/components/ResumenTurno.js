@@ -122,9 +122,9 @@ export default function ResumenTurno({ groupComponent, setGroupComponent, data, 
     if (!validator) return setOpenModalCaja(true);
     else {
       setOpenModal(true);
-      // cierreCaja(false);
+      cierreCaja(false);
       MessageUtil('success', 'Caja cerrada con exito!', '');
-        // searchReportCaja();
+      searchReportCaja();
     }
   };
 
