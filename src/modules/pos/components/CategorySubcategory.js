@@ -49,20 +49,20 @@ export default function CategorySubcategory({ productos, setProductos, guardarPr
 
   // ### PETICIONES 
   const getCategories = () => {
-    setLoader(true);
+    // setLoader(true);
     LoadUtil.loadByQueryId({
       url: EnvConstants.GET_FW_FORM_URL_LIST_BASE(),
       queryId: 343,
       params: {},
       fnOk: (resp) => {
-        setLoader(false);
+        // setLoader(false);
         setListCategoria(resp.dataList)
       },
     });
   }
 
   const getSubCategorias = (idCategoria, startRow = 9) => {
-    setLoader(true);
+    // setLoader(true);
     LoadUtil.loadByQueryId({
       url: EnvConstants.GET_FW_FORM_URL_LIST_BASE(),
       queryId: 344,
@@ -70,7 +70,7 @@ export default function CategorySubcategory({ productos, setProductos, guardarPr
       StartRow: startRow,
       params: { ID_CATEGORIA: idCategoria },
       fnOk: (resp) => {
-        setLoader(false);
+        // setLoader(false);
         setListSubCategoria(resp.dataList || [])
         setListProductos([])        
         setIdProducto(null)
@@ -79,7 +79,7 @@ export default function CategorySubcategory({ productos, setProductos, guardarPr
   }
 
   const getProductos = (idSubCategoria, startRow = 14) => {
-    setLoader(true);
+    // setLoader(true);
     LoadUtil.loadByQueryId({
       url: EnvConstants.GET_FW_FORM_URL_LIST_BASE(),
       queryId: 345,
@@ -87,7 +87,7 @@ export default function CategorySubcategory({ productos, setProductos, guardarPr
       StartRow: startRow,
       params: { ID_SUB_CATEGORIA: idSubCategoria, ID_CANAL_VENTA: dataCabecera.ID_CANAL_VENTA, ID_TIENDA: dataCabecera.ID_TIENDA },
       fnOk: (resp) => {
-        setLoader(false);
+        // setLoader(false);
         setListProductos(resp.dataList || [])
       },
     });
@@ -313,7 +313,7 @@ const ModalSearchProduct = ({ openModal, setOpenModal, config, productos, setPro
 
   const searchList = () => {
     const { params, sqlQuery } = config;
-    setLoader(true);
+    // setLoader(true);
     LoadUtil.loadByQueryId({
       url: EnvConstants.GET_FW_FORM_URL_LIST_BASE(),
       queryId: sqlQuery,
@@ -321,7 +321,7 @@ const ModalSearchProduct = ({ openModal, setOpenModal, config, productos, setPro
       StartRow: 0,
       params: { ...params, ...dataForm, ID_CANAL_VENTA: dataCabecera.ID_CANAL_VENTA, ID_TIENDA: dataCabecera.ID_TIENDA, OPENMODAL: true },
       fnOk: (resp) => {
-        setLoader(false);
+        // setLoader(false);
         setListData(resp.dataList)
         resetNameInput()
       },
