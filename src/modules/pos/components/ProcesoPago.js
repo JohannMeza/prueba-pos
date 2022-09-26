@@ -290,8 +290,6 @@ export default function ProcesoPago({
         "Advertencia!!",
         "No se agregó tipo cambio"
       );
-    if (!estacion?.ID_TURNO)
-      return push(frontPath?.CAJA_ADMIN || "/pos/caja/caja-admin");
     let tipoDocumento =
       tipoEmision === 1 || tipoEmision === 2
         ? tipoDocumentos[1]
@@ -344,8 +342,6 @@ export default function ProcesoPago({
         "Advertencia!!",
         "No hay cliente ingresado"
       );
-    if (!estacion?.ID_TURNO)
-      return push(frontPath?.CAJA_ADMIN || "/pos/caja/caja-admin");
     let tipoDocumento =
       tipoEmision === 1 || tipoEmision === 2
         ? tipoDocumentos[1]

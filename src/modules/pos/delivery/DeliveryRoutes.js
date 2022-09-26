@@ -7,6 +7,7 @@ import { ProgramarPedidoPage } from './detail/ProgramarPedidoPage';
 import { PagosPedidoPage } from './detail/PagosPedidoPage';
 import { PedidoAnuladoPage } from './detail/PedidoAnuladoPage';
 import { PedidosDeliveryDetailPage } from './detail/PedidosDeliveryDetailPage';
+import { CierreDeliveryPage } from './detail/CierreDeliveryPage';
 
 const SalonRoutes = () => {
     return (
@@ -18,7 +19,7 @@ const SalonRoutes = () => {
             <Route path="/pos/delivery/delivery-pedido-anulado/:id" component={PedidoAnuladoPage} />
             <Route path="/pos/delivery/delivery-programar-pedido/:id" component={ProgramarPedidoPage} />
             <Route path="/pos/delivery/delivery-pagos-pedido/:id" component={PagosPedidoPage} />
-            <Route path="/pos/delivery/delivery-cierre-caja" component={PagosPedidoPage} />
+            <Route path="/pos/delivery/delivery-cierre-caja" component={CierreDeliveryPage} />
         </Switch>
     )
 }

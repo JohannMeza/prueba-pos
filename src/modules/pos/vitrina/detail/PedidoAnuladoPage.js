@@ -36,7 +36,7 @@ export const PedidoAnuladoPage = memo(() => {
   const [productos, setProductos] = useState([]);
   const [productSelect, setProductSelect] = useState(null);
   const [dataCabecera, setDataCabecera] = useState({});
-  const { push } = useHistory();
+  const {push, goBack} = useHistory()
   const { setLoader } = useContext(Context);
   const { id } = useParams();
   const [precioPedido, setPrecioPedido] = useState({ SUBTOTAL: 0, TOTAL: 0 });
@@ -52,10 +52,11 @@ export const PedidoAnuladoPage = memo(() => {
   const [todosProductos, setTodosProductos] = useState([])
   const [precioCombo, setPrecioCombo] = useState({ TOTAL_COMBO: 0, TOTAL_ORDEN: 0 });
   const [cantidadProductsCombo, setCantidadProductsCombo] = useState([])
+  const estacion = JSON.parse(localStorage.getItem("Estacion") || '{}')
 
   const [modificadorSelect, setModificadorSelect] = useState(null);
 
-  const toggleDrawer = () => push(frontPath.VITRINA_ADMIN);
+  const toggleDrawer = () => goBack();
 
   const headerBar = (
     <Stack
@@ -141,15 +142,18 @@ export const PedidoAnuladoPage = memo(() => {
     }
   }
   const getDataCabecera = () => {
+    if (!estacion.ID_ESTACION || typeof estacion === "string") return alert("No hay estacion")
+
     setLoader(true);
     LoadUtil.loadByQueryId({
       url: EnvConstants.GET_FW_FORM_URL_LIST_BASE(),
       queryId: 351,
       params: { ID_PEDIDO: id },
       fnOk: (resp) => {
-        setDataCabecera({ ...resp.dataObject });
+        let idTienda = estacion.ID_TIENDA;
+        setDataCabecera({ ...resp.dataObject, ID_TIENDA: idTienda });
         setPrecioPedido(JSON.parse(resp.dataObject.TOTAL_PEDIDO)[0] || []);
-        getProductos(resp.dataObject.ID_CANAL_VENTA, resp.dataObject.ID_TIENDA);
+        getProductos(resp.dataObject.ID_CANAL_VENTA, idTienda);
         delete dataCabecera.PRODUCTOS;
         setLoader(false);
       },

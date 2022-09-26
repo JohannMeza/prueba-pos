@@ -60,6 +60,7 @@ export const PagosPedidoPage = memo(() => {
           let idTienda = estacion.ID_TIENDA;
           setDataCabecera({ ...resp.dataObject, ID_TIENDA: idTienda });
           setPrecioPedido({ SUBTOTAL: resp.dataObject.SUB_TOTAL, TOTAL: resp.dataObject.TOTAL, IGV: resp.dataObject.IGV });
+          console.log({SUBTOTAL: resp.dataObject.SUB_TOTAL, TOTAL: resp.dataObject.TOTAL, IGV: resp.dataObject.IGV})
           getProductos(resp.dataObject.ID_CANAL_VENTA)
 
           delete dataCabecera.PRODUCTOS
@@ -129,7 +130,7 @@ export const PagosPedidoPage = memo(() => {
           isSend={isSend}
         />
         {
-          isPagado === true && dataCabecera.ID_ESTADO === 5 
+          isPagado === true && dataCabecera.CANCELADO
           ? <EmisionCredito setIsPagado={setIsPagado} dataCabecera={dataCabecera} isPagado={isPagado} />
           : <ProcesoPago 
             precioPedido={precioPedido}

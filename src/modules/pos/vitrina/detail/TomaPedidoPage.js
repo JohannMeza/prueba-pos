@@ -413,6 +413,7 @@ export const TomaPedidoPage = memo(() => {
       fnOk: (resp) => {
         getDataCabecera();
         setLoader(false);
+        setProductSelect(null)
         MessageUtil("success", "En hora buena!!", resp.message);
       },
     });
@@ -715,10 +716,10 @@ export const TomaPedidoPage = memo(() => {
         combo.CANTIDAD = parseInt(combo.CANT) || 1;
         combo.VARIANTES = variantes;
         combo.MODIFICADORES = modificadores;
-        combo.PRECIO_BASE = combo.PRECIO_BASE || 0;
-  
-        combo.SUBTOTAL = (subtotal + combo.PRECIO_BASE) || 0;
-        combo.TOTAL = ((subtotal + combo.PRECIO_BASE) * (parseInt(combo.CANTIDAD) || 1)) || 0;
+        // combo.PRECIO_BASE = combo.PRECIO_BASE || 0;
+        // console.log(combo)
+        combo.SUBTOTAL = (subtotal + combo.TOTAL) || 0;
+        combo.TOTAL = ((subtotal + combo.TOTAL) * (parseInt(combo.CANTIDAD) || 1)) || 0;
         combo.SIN = SIN;
   
         delete combo.CANT;
@@ -739,11 +740,12 @@ export const TomaPedidoPage = memo(() => {
   
       let total_combo = productos[productSelect.index].TOTAL_COMBO;
   
-      productos[productSelect.index].SUBTOTAL = productos[productSelect.index].SUB_TOTAL || 0;
+      productos[productSelect.index].SUBTOTAL = total_combo || 0;
       productos[productSelect.index].TOTAL = total_combo || 0;
       productos[productSelect.index].OBSERVACION = productSelect.OBSERVACION || "";
       let updateProductCombo = productos[productSelect.index];
       console.log(updateProductCombo);
+      // return
       setLoader(true);
       LoadUtil.loadByQueryId({
         url: EnvConstants.GET_FW_FORM_URL_SAVE_BASE(),
@@ -811,13 +813,14 @@ export const TomaPedidoPage = memo(() => {
   };
 
   const calcularPreciosOrden = (arrProducts = listProductsSelect) => {
-    let arrPrecio = Array.from(arrProducts, (el) => el.TOTAL);
-    let precioTotal =
-      arrPrecio.length !== 0 &&
-      arrPrecio.reduce((accumulator, curr) => accumulator + curr);
+    let arrPrecioOrden = Array.from(arrProducts, (el) => el.SUMA !== "SUMA_COMBO" && el.TOTAL);
+    let precioTotalOrden = arrPrecioOrden.length !== 0 && arrPrecioOrden.reduce((accumulator, curr) => accumulator + curr);
+
+    let arrPrecioCombo = Array.from(arrProducts, (el) => el.TOTAL);
+    let precioTotalCombo = arrPrecioCombo.length !== 0 && arrPrecioCombo.reduce((accumulator, curr) => accumulator + curr);
     setPrecioCombo({
-      TOTAL_COMBO: precioTotal,
-      TOTAL_ORDEN: precioTotal + productSelect.TOTAL,
+      TOTAL_COMBO: precioTotalCombo + productSelect.PRECIO_BASE,
+      TOTAL_ORDEN: precioTotalOrden + dataCabecera.TOTAL,
     });
   };
 
@@ -1367,6 +1370,7 @@ const TomaPedidoCombo = ({
     let arrListProductosCombo = listProductsSelect.filter((el, index) => index !== positionArr)
     setListProductsSelect([...arrListProductosCombo])
     calcularPreciosOrden(arrListProductosCombo)
+    calcularCantidadProductos(arrListProductosCombo)
   }
 
   return (
@@ -1447,32 +1451,7 @@ const TomaPedidoCombo = ({
                                         (variante, index) => (
                                           <React.Fragment key={index}>
                                             <br />
-                                            <span>
-                                              {modificador.NOMBRE_MODIFI}{" "}
-                                              {variante.NOMBRE}{" "}
-                                              {modificador.CANTIDAD instanceof
-                                              Object
-                                                ? modificador.CANTIDAD[
-                                                    variante.ID_VARIANTE
-                                                  ]
-                                                : modificador.CANTIDAD}{" "}
-                                              <span
-                                                style={{ color: "#00930f" }}
-                                              >
-                                                +S/
-                                                {ComponentsUtil.formatMoney(
-                                                  variante.PRECIO
-                                                    ? (modificador.CANTIDAD instanceof
-                                                      Object
-                                                        ? modificador.CANTIDAD[
-                                                            variante.ID_VARIANTE
-                                                          ]
-                                                        : modificador.CANTIDAD) *
-                                                        variante.PRECIO
-                                                    : 0
-                                                )}
-                                              </span>
-                                            </span>
+                                            <span>{modificador.NOMBRE_MODIFI} {variante.NOMBRE} {variante.TIPO === "VARIANTE" && variante.CANTIDAD} <span style={{ color: "#00930f" }}>{(variante.PRECIO !== undefined && variante.PRECIO !== null && variante.PRECIO !== 0) && `+S/${ComponentsUtil.formatMoney(variante.PRECIO)}`}</span></span>
                                           </React.Fragment>
                                         )
                                       )}
@@ -2997,7 +2976,6 @@ const ListasCuentasSelect = ({ dataCabecera, setIsSeparacionCuentas, handleClose
       queryId: 384,
       params: { PEDIDOS: cuentasSeleccionadas, ID_TIENDA: dataCabecera.ID_TIENDA },
       fnOk: (resp) => {
-        console.log(resp)
         setDataLocalContext({
           ...dataLocalContext,
           PEDIDOS_SELECT: resp.dataList

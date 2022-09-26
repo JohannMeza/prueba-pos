@@ -94,8 +94,16 @@ export const PedidosDeliveryDetailPage = memo(() => {
       queryId: 352,
       params: { ...form, ID_TIENDA: estacion.ID_TIENDA },
       fnOk: (resp) => {
-        setPedidos(resp.dataList);
-        setTotalPedidos(resp.dataList ? resp.dataList.length : 0);
+        if (value === "3") {
+          let { PEDIDOS_HOY, PEDIDOS_MAÑANA } = resp.dataList[0];
+          let total = JSON.parse(PEDIDOS_HOY || '[]').length + JSON.parse(PEDIDOS_MAÑANA || '[]').length
+          setPedidos(resp.dataList);
+          setTotalPedidos(total);
+        } else {
+          setPedidos(resp.dataList);
+          setTotalPedidos(resp.dataList ? resp.dataList.length : 0);
+        }
+
         setLoader(false);
       },
     });
