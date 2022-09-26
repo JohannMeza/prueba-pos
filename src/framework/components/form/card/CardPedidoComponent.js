@@ -54,7 +54,7 @@ const CardPedidoComponent = memo(({idx,row, pedidosSeleccionados = []}) => {
           variant="subtitle2" 
           gutterBottom  
           component="div">
-            {(row.NRO_MESA || row.NRO_MESA === '') ? row.NRO_MESA : row.ID_PEDIDO}
+            {(row.NRO_MESA || row.NRO_MESA === '') ? row.NRO_MESA : row.ABREVIATURA}
             </Typography>          
         </Grid>
 
@@ -75,10 +75,12 @@ const CardPedidoComponent = memo(({idx,row, pedidosSeleccionados = []}) => {
 
               <Grid item xs={2} sm={2} md={2} lg={2} xl={2} xxl={2}>
                 <Stack direction="column" spacing={0.5} alignItems="left" justifyContent="left">
-                  <Stack direction="row" spacing={0.5} alignItems="center" justifyContent="left">
-                    {ICON.TIMER_OUTLINE}
-                    <Typography variant="subtitle2" gutterBottom  component="div">{row.TIEMPO}</Typography>
-                  </Stack>
+                  {row?.TIEMPO &&
+                    <Stack direction="row" spacing={0.5} alignItems="center" justifyContent="left">
+                      {ICON.TIMER_OUTLINE}
+                      <Typography variant="subtitle2" gutterBottom  component="div">{row.TIEMPO}</Typography>
+                    </Stack>
+                  }
                   <Stack direction="row" spacing={0.5} alignItems="center" justifyContent="left">
                     {ICON.ASSIGNMENT}
                     <Typography variant="subtitle2" gutterBottom  component="div">{row.CANTIDAD_PRODUCTO}</Typography>

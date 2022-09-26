@@ -11,6 +11,7 @@ import {
   Typography,
   TableContainer,
   TableBody,
+  Tab,
 } from "@mui/material";
 import { useForm } from "../../../../hooks/useForm";
 import { Context } from "../../../../framework/layout/ContainerLayout";
@@ -24,6 +25,7 @@ import CardPedidoComponent from "../../../../framework/components/form/card/Card
 import FooterComponent from "./FooterComponent";
 import useAdminContext from "../../../../hooks/useAdminContext";
 import { frontPath } from "../../../../constants/path";
+import { TabContext, TabList, TabPanel } from "@mui/lab";
 
 export const DeliveryAdminPage = memo(() => {
   //Con el context accederemos a los permisos o roles, tambien al loader general para cargas
@@ -44,10 +46,12 @@ export const DeliveryAdminPage = memo(() => {
   const [estadosCanal, setEstadosCanal] = useState({});
   const estacion = JSON.parse(localStorage.getItem("Estacion"));
 
+  const [ value, setValue ] = React.useState('1');
 
-  const changeTipoListado = (ID_TIPO_LISTADO) => {
+  const changeTipoListado = (event, ID_TIPO_LISTADO) => {
     setData({ ...form, ID_TIPO_LISTADO: ID_TIPO_LISTADO });
     getEstadoPedidos(ID_TIPO_LISTADO);
+    setValue(ID_TIPO_LISTADO);
   };
 
   const handleOpenModal = (value, type) => {
@@ -108,130 +112,98 @@ export const DeliveryAdminPage = memo(() => {
 
   return (
     <IndexLayout footerBar={<FooterComponent />}>
-      <Grid container spacing={2}>
-        {/* sx={{ paddingTop: 2, paddingBottom: 2, paddingLeft: 2, display: 'flex', flexDirection: 'column' }} */}
-        <Grid item xs={12}>
-          <Box>
-            <Grid container spacing={1}>
-              <Grid item xs={12} sm={6} md={4} lg={3} xl={3} xxl={3}>
-                <ButtonGroup
-                  variant="contained"
-                  aria-label="outlined primary button group"
-                  sx={{
-                    width: "100%",
-                    textAlign: "center",
-                    display: "flex",
-                    flexDirection: "row",
-                  }}
-                >
-                  <Grid item xs={12} sm={6} md={4} lg={4} xl={4} xxl={4}>
-                    <Controls.ButtonComponent
-                      title="PEDIDOS"
-                      className={
-                        form.ID_TIPO_LISTADO == 1
-                          ? "button-secondary"
-                          : "button-light-blue"
-                      }
-                      size={"medium"}
-                      sx={{ width: "100%" }}
-                      onClick={() => changeTipoListado(1)}
-                    />
-                  </Grid>
-                  <Grid item xs={12} sm={6} md={4} lg={4} xl={4} xxl={4}>
-                    <Controls.ButtonComponent
-                      title="SALÓN"
-                      className={
-                        form.ID_TIPO_LISTADO == 2
-                          ? "button-secondary"
-                          : "button-light-blue"
-                      }
-                      size={"medium"}
-                      sx={{ width: "100%" }}
-                      onClick={() => changeTipoListado(2)}
-                    />
-                  </Grid>
-                  <Grid item xs={12} sm={6} md={4} lg={4} xl={4} xxl={4}>
-                    <Controls.ButtonComponent
-                      title="DIFERIDOS"
-                      className={
-                        form.ID_TIPO_LISTADO == 3
-                          ? "button-secondary"
-                          : "button-light-blue"
-                      }
-                      size={"medium"}
-                      sx={{ width: "100%" }}
-                      onClick={() => changeTipoListado(3)}
-                    />
-                  </Grid>
-                </ButtonGroup>
+      <TabContext value={value}>
+        <Grid container spacing={2}>
+          {/* sx={{ paddingTop: 2, paddingBottom: 2, paddingLeft: 2, display: 'flex', flexDirection: 'column' }} */}
+          <Grid item xs={12}>
+            <Box>
+              <Grid container spacing={1}>
+                <TabList onChange={changeTipoListado}>
+                  <Tab label="PEDIDOS" value="1" />
+                  <Tab label="SALÓN" value="2" />
+                  <Tab label="DIFERIDOS" value="3" />
+                </TabList>
+                <Grid item xs={12} sm={6} md={3} lg={2} xl={2} xxl={2}>
+                  <Controls.SelectComponent
+                    className="css-bg-white"
+                    label=""
+                    list={List_Filtros.Vitrina}
+                    name="ID_TIPO_ORDEN"
+                    primaryItem="ORDENAR POR..."
+                    onChange={handleInputChange}
+                    value={form.ID_TIPO_ORDEN}
+                  />
+                </Grid>
+                <Grid item xs={12} sm={6} md={5} lg={4} xl={4} xxl={4}>
+                  <Controls.InputSearchComponent
+                    label="Ingresa número de cuenta"
+                    name="NUMERO_CUENTA"
+                    onChange={handleInputChange}
+                    value={form.NUMERO_CUENTA}
+                    icon={ICON.SEARCH}
+                    onClick={() => handleOpenModal("NUMERO_CUENTA")}
+                  />
+                </Grid>
               </Grid>
-              <Grid item xs={12} sm={6} md={3} lg={2} xl={2} xxl={2}>
-                <Controls.SelectComponent
-                  className="css-bg-white"
-                  label=""
-                  list={List_Filtros.Vitrina}
-                  name="ID_TIPO_ORDEN"
-                  primaryItem="ORDENAR POR..."
-                  onChange={handleInputChange}
-                  value={form.ID_TIPO_ORDEN}
-                />
-              </Grid>
-              <Grid item xs={12} sm={6} md={5} lg={4} xl={4} xxl={4}>
-                <Controls.InputSearchComponent
-                  label="Ingresa número de cuenta"
-                  name="NUMERO_CUENTA"
-                  onChange={handleInputChange}
-                  value={form.NUMERO_CUENTA}
-                  icon={ICON.SEARCH}
-                  onClick={() => handleOpenModal("NUMERO_CUENTA")}
-                />
-              </Grid>
-            </Grid>
-          </Box>
-        </Grid>
+            </Box>
+          </Grid>
 
-        <Grid item xs={12}>
-          <Stack
-            direction="row"
-            spacing={2}
-            alignItems="center"
-            className="color-principal"
-            sx={{ padding: "0 20px" }}
-          >
-            <Box>{totalPedido} pedidos ingresados</Box>
+          <Grid item xs={12}>
+            <Stack
+              direction="row"
+              spacing={2}
+              alignItems="center"
+              className="color-principal"
+              sx={{ padding: "0 20px" }}
+            >
+              <Box>{totalPedido} pedidos ingresados</Box>
 
-            {Object.entries(estadosCanal).length !== 0 &&
-              estadosCanal.ESTADOS &&
-              estadosCanal.ESTADOS.map((el, index) => (
-                <Box
-                  sx={{ display: "flex", gap: "5px", alignItems: "center" }}
-                  key={index}
-                >
-                  <Box sx={{ p: 1 }} className="css-bg-celeste">
-                    {estadosCanal.CANTIDAD[el.ID_ESTADO] || 0}
+              {Object.entries(estadosCanal).length !== 0 &&
+                estadosCanal.ESTADOS &&
+                estadosCanal.ESTADOS.map((el, index) => (
+                  <Box
+                    sx={{ display: "flex", gap: "5px", alignItems: "center" }}
+                    key={index}
+                  >
+                    <Box sx={{ p: 1 }} className="css-bg-celeste">
+                      {estadosCanal.CANTIDAD[el.ID_ESTADO] || 0}
+                    </Box>
+                    <Box>{el.DESCRIPCION}</Box>
                   </Box>
-                  <Box>{el.DESCRIPCION}</Box>
-                </Box>
-              ))}
-          </Stack>
-        </Grid>
+                ))}
+            </Stack>
+          </Grid>
 
-        <Grid item xs={12}>
-          <TableListaPedidos title="Ajuste Diario" data={pedido} searchPedidos={searchPedidos} />
+          <Grid item xs={12}>
+            <TabPanel value="1">
+              <TableListaPedidos title="Ajuste Diario" data={pedido} searchPedidos={searchPedidos} />
+            </TabPanel>
+            <TabPanel value="2">
+              <TableListaPedidos title="Ajuste Diario" data={pedido} searchPedidos={searchPedidos} />
+            </TabPanel>
+            <TabPanel value="3">
+              <Typography variant="body1" component="span" sx={{ color: "#F45800", display: "flex", alignItems: "center" }}>{ICON.INFO} PEDIDOS DE HOY</Typography>
+              <TableListaPedidos title="Ajuste Diario" data={JSON.parse(pedido[0]?.PEDIDOS_HOY || '[]')} searchPedidos={searchPedidos} />
+              <Typography variant="body1" component="span" sx={{ color: "#00011F", display: "flex", alignItems: "center" }}>{ICON.MESSAGE} PEDIDOS</Typography>
+              <TableListaPedidos title="Ajuste Diario" data={JSON.parse(pedido[0]?.PEDIDOS_MAÑANA || '[]')} searchPedidos={searchPedidos} />
+            </TabPanel>
+          </Grid>
         </Grid>
-      </Grid>
+    </TabContext>
+          
 
-      {nameInputNumeric && openModal && (
-        <ModalSearchCuenta
-          openModalTecladoNumerico={openModal}
-          setOpenModalTecladoNumerico={setOpenModal}
-          type={typeTecladoNumerico}
-          formNumeric={form}
-          setFormNumeric={setData}
-          nameInputNumeric={nameInputNumeric}
-          setNameInputNumeric={setNameInputNumeric}
-        />
-      )}
+
+        {nameInputNumeric && openModal && (
+          <ModalSearchCuenta
+            openModalTecladoNumerico={openModal}
+            setOpenModalTecladoNumerico={setOpenModal}
+            type={typeTecladoNumerico}
+            formNumeric={form}
+            setFormNumeric={setData}
+            nameInputNumeric={nameInputNumeric}
+            setNameInputNumeric={setNameInputNumeric}
+          />
+        )}
     </IndexLayout>
   );
 });
@@ -297,10 +269,12 @@ const TableListaPedidos = ({
       if (row.ID_ESTADO === 7) return alert("No puedes agregar productos anulados")
       togglePedidos(row)
     } else {
-      if (row.ID_ESTADO === 5) {
+      if (row.CANCELADO) {
         push(`${frontPath.DELIVERY_PAGOS_PEDIDO}/${row.ID_PEDIDO}`);
       } else if (row.ID_ESTADO === 7) {
         push(`${frontPath.DELIVERY_PEDIDO_ANULADO}/${row.ID_PEDIDO}`);
+      } else if (row.ID_ESTADO === 8) {
+        push(`${frontPath.DELIVERY_PROGRAMAR_PEDIDO}/${row.ID_PEDIDO}`);
       } else {
         push(`${frontPath.DELIVERY_TOMA_PEDIDO}/${row.ID_PEDIDO}`);
       }
@@ -352,7 +326,7 @@ const TableListaPedidos = ({
         sx={{
           width: "100%",
           overflow: "auto",
-          height:
+          maxHeight:
             optionsAdmin.UNIR_CUENTA || optionsAdmin.SEPERACION_CUENTA || optionsAdmin.TRANSFERIR_PRODUCTOS
               ? "380px"
               : "520px",

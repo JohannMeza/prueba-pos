@@ -2,10 +2,13 @@
 export const frontPath = {
   // PATH DELIVERY
   DELIVERY_ADMIN:               "/pos/delivery/delivery-admin",
+  DELIVERY_APERTURA:            "/pos/delivery/delivery-apertura",
+  DELIVERY_PEDIDO:              "/pos/delivery/delivery-pedido",
   DELIVERY_TOMA_PEDIDO:         "/pos/delivery/delivery-toma-pedido",
   DELIVERY_PEDIDO_ANULADO:      "/pos/delivery/delivery-pedido-anulado",
   DELIVERY_PROGRAMAR_PEDIDO:    "/pos/delivery/delivery-programar-pedido",
   DELIVERY_PAGOS_PEDIDO:        "/pos/delivery/delivery-pagos-pedido",
+  DELIVERY_CIERRE_CAJA:         "/pos/delivery/delivery-cierre-caja",
   // PATH VITRINA
   VITRINA_ADMIN:               "/pos/vitrina/vitrina-admin",
   VITRINA_TOMA_PEDIDO:         "/pos/vitrina/vitrina-toma-pedido",
@@ -18,7 +21,7 @@ export const frontPath = {
   SALON_PEDIDO_ANULADO:      "/pos/salon/pedido-anulado",
   SALON_PROGRAMAR_PEDIDO:    "/pos/salon/programar-pedido",
   SALON_PAGOS_PEDIDO:        "/pos/salon/pagos-pedido",
-  // PATH SALON
+  // PATH ADMIN
   ADMIN_DOCUMENTOS:             "/pos/administrador/documentos",
   ADMIN_EMITIR_NOTA_CREDITO:    "/pos/administrador/emision_nota_credito",
   ADMIN_COMPROBANTES:           "/pos/administrador/comprobantes",

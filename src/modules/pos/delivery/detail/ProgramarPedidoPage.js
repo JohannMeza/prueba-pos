@@ -32,6 +32,7 @@ export const ProgramarPedidoPage = memo(() => {
   // #### VALORES QUE CAMBIA POR MODULO ####
   const toggleDrawer = () => goBack()
   const pagarPedido = () => push(`${frontPath.DELIVERY_PAGOS_PEDIDO}/${dataCabecera.ID_PEDIDO}`)
+  const redirigirPedido = () => push(`${frontPath.DELIVERY_ADMIN}`)
   const estacion = JSON.parse(localStorage.getItem("Estacion") || '{}')
 
   const headerBar = (
@@ -390,7 +391,7 @@ export const ProgramarPedidoPage = memo(() => {
           actualizarPedido={actualizarPedido}
           actualizarCantProducto={actualizarCantProducto}
         />
-        <FechaEntregaPedido dataCabecera={dataCabecera} toggleDrawer={toggleDrawer} />
+        <FechaEntregaPedido dataCabecera={dataCabecera} toggleDrawer={toggleDrawer} redirigirPedido={redirigirPedido} getDataCabecera={getDataCabecera} />
       </Grid>
     </IndexLayout>
   );

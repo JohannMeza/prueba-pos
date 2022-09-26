@@ -425,6 +425,7 @@ export const PedidoPage = memo(() => {
       fnOk: (resp) => {
         getDataCabecera();
         setLoader(false);
+        setProductSelect(null)
         MessageUtil("success", "En hora buena!!", resp.message);
       },
     });
@@ -828,13 +829,14 @@ export const PedidoPage = memo(() => {
   };
 
   const calcularPreciosOrden = (arrProducts = listProductsSelect) => {
-    let arrPrecio = Array.from(arrProducts, (el) => el.TOTAL);
-    let precioTotal =
-      arrPrecio.length !== 0 &&
-      arrPrecio.reduce((accumulator, curr) => accumulator + curr);
+    let arrPrecioOrden = Array.from(arrProducts, (el) => el.SUMA !== "SUMA_COMBO" && el.TOTAL);
+    let precioTotalOrden = arrPrecioOrden.length !== 0 && arrPrecioOrden.reduce((accumulator, curr) => accumulator + curr);
+
+    let arrPrecioCombo = Array.from(arrProducts, (el) => el.TOTAL);
+    let precioTotalCombo = arrPrecioCombo.length !== 0 && arrPrecioCombo.reduce((accumulator, curr) => accumulator + curr);
     setPrecioCombo({
-      TOTAL_COMBO: precioTotal,
-      TOTAL_ORDEN: precioTotal + productSelect.TOTAL,
+      TOTAL_COMBO: precioTotalCombo + productSelect.PRECIO_BASE,
+      TOTAL_ORDEN: precioTotalOrden + dataCabecera.TOTAL,
     });
   };
 
@@ -1356,7 +1358,7 @@ const TomaPedidoCombo = ({
   const addQuantity = (el) => {
     setOpenTeclado(true);
     setNameInputNumeric("cantidad");
-    setForm({ cantidad: el.CANT });
+    setForm({ cantidad: el.CANT })
   };
 
   const handleClickEnterNumeric = (numberIngresado) => {
@@ -1393,16 +1395,15 @@ const TomaPedidoCombo = ({
     } else {
       setForm({ cantidad: 0 });
     }
-  };
+  }
 
   const deleteProductoCombo = (event, positionArr) => {
-    event.stopPropagation();
-    let arrListProductosCombo = listProductsSelect.filter(
-      (el, index) => index !== positionArr
-    );
-    setListProductsSelect([...arrListProductosCombo]);
-    calcularPreciosOrden(arrListProductosCombo);
-  };
+    event.stopPropagation()
+    let arrListProductosCombo = listProductsSelect.filter((el, index) => index !== positionArr)
+    setListProductsSelect([...arrListProductosCombo])
+    calcularPreciosOrden(arrListProductosCombo)
+    calcularCantidadProductos(arrListProductosCombo)
+  }
 
   return (
     <Grid item xs={6}>
@@ -1425,9 +1426,7 @@ const TomaPedidoCombo = ({
             <Controls.ButtonComponent
               icon={productSelect?.OBSERVACION ? ICON.ASSIGNMENT : ICON.ADD}
               title={
-                productSelect?.OBSERVACION
-                  ? "OBSERVACIÓN"
-                  : "AÑADIR OBSERVACIÓN"
+                productSelect?.OBSERVACION ? "OBSERVACIÓN" : "AÑADIR OBSERVACIÓN"
               }
               className={
                 productSelect?.OBSERVACION ? "button-secondary" : "button-blue"
@@ -1472,15 +1471,7 @@ const TomaPedidoCombo = ({
                           <TableCell
                             sx={{ padding: "5px 16px", width: "120px" }}
                           >
-                            {el.INDISPENSABLE && (
-                              <Typography
-                                variant="subtitle2"
-                                component="div"
-                                sx={{ color: "#00930F" }}
-                              >
-                                Producto Indispensable
-                              </Typography>
-                            )}
+                            { el.INDISPENSABLE && <Typography variant="subtitle2" component="div" sx={{ color: "#00930F" }}>Producto Indispensable</Typography> }
                             {el.NOMBRE}
                             {el.MODIFICADORES &&
                               typeof el.MODIFICADORES !== "string" &&
@@ -1492,32 +1483,7 @@ const TomaPedidoCombo = ({
                                         (variante, index) => (
                                           <React.Fragment key={index}>
                                             <br />
-                                            <span>
-                                              {modificador.NOMBRE_MODIFI}{" "}
-                                              {variante.NOMBRE}{" "}
-                                              {modificador.CANTIDAD instanceof
-                                              Object
-                                                ? modificador.CANTIDAD[
-                                                    variante.ID_VARIANTE
-                                                  ]
-                                                : modificador.CANTIDAD}{" "}
-                                              <span
-                                                style={{ color: "#00930f" }}
-                                              >
-                                                +S/
-                                                {ComponentsUtil.formatMoney(
-                                                  variante.PRECIO
-                                                    ? (modificador.CANTIDAD instanceof
-                                                      Object
-                                                        ? modificador.CANTIDAD[
-                                                            variante.ID_VARIANTE
-                                                          ]
-                                                        : modificador.CANTIDAD) *
-                                                        variante.PRECIO
-                                                    : 0
-                                                )}
-                                              </span>
-                                            </span>
+                                            <span>{modificador.NOMBRE_MODIFI} {variante.NOMBRE} {variante.TIPO === "VARIANTE" && variante.CANTIDAD} <span style={{ color: "#00930f" }}>{(variante.PRECIO !== undefined && variante.PRECIO !== null && variante.PRECIO !== 0) && `+S/${ComponentsUtil.formatMoney(variante.PRECIO)}`}</span></span>
                                           </React.Fragment>
                                         )
                                       )}

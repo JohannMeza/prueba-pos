@@ -129,7 +129,7 @@ export const PagosPedidoPage = memo(() => {
           isSend={isSend}
         />
         {
-          isPagado === true && dataCabecera.ID_ESTADO === 5 
+          isPagado === true && dataCabecera.CANCELADO
           ? <EmisionCredito setIsPagado={setIsPagado} dataCabecera={dataCabecera} isPagado={isPagado} />
           : <ProcesoPago 
             precioPedido={precioPedido}

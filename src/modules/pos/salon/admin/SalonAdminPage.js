@@ -129,7 +129,7 @@ export const SalonAdminPage = memo((props) => {
         setLoader(true);
         LoadUtil.loadByQueryId({
             url: EnvConstants.GET_FW_FORM_URL_LIST_BASE(),
-            queryId: 352,
+            queryId: 407,
             params: { ...form, ID_TIENDA: estacion.ID_TIENDA },
             fnOk: (resp) => {                
                 setPedidos(resp.dataList);
