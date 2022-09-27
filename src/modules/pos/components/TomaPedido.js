@@ -32,6 +32,7 @@ import { MessageUtil } from '../../../util/MessageUtil';
 import { ComponentsUtil } from "../../../util/ComponentsUtil";
 import { KeyNumeric } from "../../../framework/components/keys/numeric/KeyNumeric";
 import useAdminContext from "../../../hooks/useAdminContext";
+import { DownloadUtil } from "../../../util/DownloadUtil";
 
 export default function TomaPedido({
   productos,
@@ -56,6 +57,8 @@ export default function TomaPedido({
   setListProductsSelect,
   actualizarCantProducto
 }) {
+  const { setLoader } = useContext(Context);
+
   const [openModalDelete, setOpenModalDelete] = useState();
   const [openModal, setOpenModal] = useState();
   const [openTeclado, setOpenTeclado] = useState(false);
@@ -289,7 +292,7 @@ export default function TomaPedido({
                 padding: "8px 10px",
                 borderRadius: "5px",
               }}
-              onClick={(e) => addQuantity(el.FLG_ENVIADO, el, e)}
+              // onClick={(e) => addQuantity(el.FLG_ENVIADO, el, e)}
             >
               {el.CANTIDAD || "01"}
             </span>
@@ -329,27 +332,41 @@ export default function TomaPedido({
   }
 
   const printComanda = () => {
-    let comanda = {}, idImpresorasUnique = [];
+    let comanda = {};
     let arrProductsNotSend = productos.filter(producto => !producto.FLG_ENVIADO && producto.IMPRESION)
-    let arrIdImpresoras = Array.from(arrProductsNotSend, producto => (producto.IMPRESION && !producto.FLG_ENVIADO) && Array.from(JSON.parse(producto.IMPRESION || '[]'), impresion => impresion.ID_TIENDA_IMPRESORA ))
+    let arrCombo = productos.filter(producto => !producto.FLG_ENVIADO && producto.PRODUCTO_VENTA === "Combo")
+    let arrProductsCombo = []
+    arrCombo.forEach(combo => combo.COMBOS_ADD.forEach(producto => arrProductsCombo.push(producto)))
 
+    let arrIdImpresoras = Array.from(arrProductsNotSend.concat(arrProductsCombo), producto => (producto.IMPRESION && !producto.FLG_ENVIADO) && Array.from(typeof producto.IMPRESION === "string" ? JSON.parse(producto.IMPRESION || '[]') : producto.IMPRESION, impresion => impresion.ID_TIENDA_IMPRESORA ))
     arrIdImpresoras.forEach(impresora => {
       impresora?.forEach(id => {
         comanda[id] = {ID_TIENDA_IMPRESION: id}        
       })
     });
 
-    productos.forEach(producto => {
+    arrProductsNotSend.concat(arrProductsCombo).forEach(producto => {
       if (producto.FLG_ENVIADO) return
-      JSON.parse(producto.IMPRESION || '[]').forEach(impresora => {
+      (typeof producto.IMPRESION === "string" ? JSON.parse(producto.IMPRESION || '[]') : producto.IMPRESION).forEach(impresora => {
         let productosComanda = comanda[impresora.ID_TIENDA_IMPRESORA]?.PRODUCTOS || []
         comanda[impresora.ID_TIENDA_IMPRESORA].PRODUCTOS = [...productosComanda, producto]
       })
     })
     
+    searchReportComandas(dataCabecera.ID_PEDIDO, comanda)
     console.log(comanda)
-    
   }
+  
+  const searchReportComandas = (ID_PEDIDO, IMPRESO_TIENDA) => {
+  setLoader(true);
+  DownloadUtil.donwloadPost(
+    EnvConstants.GET_FW_URL_REPORT() + 'Comandas', 
+    {queryId: 406, params: {ID_PEDIDO, IMPRESO_TIENDA}},
+    `REPORTE_COMANDAS.pdf`
+  ).then( resp => {
+    console.log(resp)
+    setLoader(false)});
+  };
 
   useEffect(() => {
     dataCabecera.OBSERVACION && setData({OBSERVACION: dataCabecera.OBSERVACION || ""})

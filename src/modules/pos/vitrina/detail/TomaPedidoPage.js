@@ -192,7 +192,7 @@ export const TomaPedidoPage = memo(() => {
   const getDataCabecera = () => {
     if (!estacion.ID_ESTACION || typeof estacion === "string") return alert("No hay estacion")
 
-    setLoader(true);
+    // setLoader(true);
     LoadUtil.loadByQueryId({
       url: EnvConstants.GET_FW_FORM_URL_LIST_BASE(),
       queryId: 351,
@@ -204,7 +204,7 @@ export const TomaPedidoPage = memo(() => {
         getProductos(resp.dataObject.ID_CANAL_VENTA, idTienda);
         delete dataCabecera.PRODUCTOS;
         if (!estacion) return alert("No hay Estacion")
-        setLoader(false);
+        // setLoader(false);
       },
     });
   };
@@ -213,7 +213,7 @@ export const TomaPedidoPage = memo(() => {
     idCanalVenta = dataCabecera.ID_CANAL_VENTA,
     idTienda = dataCabecera.ID_TIENDA
   ) => {
-    setLoader(true);
+    // setLoader(true);
     LoadUtil.loadByQueryId({
       url: EnvConstants.GET_FW_FORM_URL_LIST_BASE(),
       queryId: 369,
@@ -232,7 +232,7 @@ export const TomaPedidoPage = memo(() => {
             : true
         );
         agregarModificadores(resp.dataList);
-        setLoader(false);
+        // setLoader(false);
       },
     });
   };
@@ -240,7 +240,7 @@ export const TomaPedidoPage = memo(() => {
   const deleteProducto = (event, product) => {
     event.stopPropagation()
 
-    setLoader(true);
+    // setLoader(true);
     LoadUtil.loadByQueryId({
       url: EnvConstants.GET_FW_FORM_URL_SAVE_BASE(),
       queryId: 355,
@@ -252,7 +252,7 @@ export const TomaPedidoPage = memo(() => {
         getDataCabecera();
         setIsGrupoSelect(false);
         setProductSelect(null);
-        setLoader(false);
+        // setLoader(false);
         MessageUtil("success", "En hora buena!!", resp.message);
       },
     });
@@ -314,14 +314,14 @@ export const TomaPedidoPage = memo(() => {
         product.COMBO_PRODUCTO && JSON.parse(product.COMBO_PRODUCTO),
     };
 
-    setLoader(true);
+    // setLoader(true);
     LoadUtil.loadByQueryId({
       url: EnvConstants.GET_FW_FORM_URL_SAVE_BASE(),
       queryId: 354,
       params: { ...saveProduct },
       fnOk: (resp) => {
         getDataCabecera();
-        setLoader(false);
+        // setLoader(false);
         MessageUtil("success", "En hora buena!!", resp.message);
       },
       fnError: (err) => {
@@ -736,14 +736,17 @@ export const TomaPedidoPage = memo(() => {
         delete el.MODIFICABLE;
       });
       productos[productSelect.index].PRODUCTOS_COMBO = productosCombo;
-  
+      
+      let arr_precio_total_combo = Array.from(productos[productSelect.index].PRODUCTOS_COMBO, (el) => el.TOTAL);
+      let suma_productos_combo = arr_precio_total_combo.reduce((accumulator, curr) => accumulator + curr)
       let total_combo = productos[productSelect.index].TOTAL_COMBO;
   
-      productos[productSelect.index].SUBTOTAL = (total_combo / productos[productSelect.index].CANTIDAD) || 0;
+      productos[productSelect.index].SUBTOTAL = productos[productSelect.index].PRECIO_BASE + suma_productos_combo
       productos[productSelect.index].TOTAL = total_combo || 0;
       productos[productSelect.index].OBSERVACION = productSelect.OBSERVACION || "";
       let updateProductCombo = productos[productSelect.index];
       console.log(updateProductCombo);
+      // return
       setLoader(true);
       LoadUtil.loadByQueryId({
         url: EnvConstants.GET_FW_FORM_URL_SAVE_BASE(),
@@ -811,19 +814,12 @@ export const TomaPedidoPage = memo(() => {
   };
 
   const calcularPreciosOrden = (arrProducts = listProductsSelect) => {
-    let arrPrecioOrden = Array.from(arrProducts, (el) => el.SUMA !== "SUMA_COMBO" && el.TOTAL);
-    // let arrPrecioOrdenMenos = Array.from(arrProducts, (el) => el.SUMA === "SUMA_COMBO" && el.TOTAL);
-    let precioTotalOrden = arrPrecioOrden.length !== 0 && arrPrecioOrden.reduce((accumulator, curr) => productSelect.CANTIDAD * (accumulator + curr));
-    // let precioTotalOrdenMenos = arrPrecioOrdenMenos.length !== 0 && arrPrecioOrdenMenos.reduce((accumulator, curr) => productSelect.CANTIDAD * (accumulator + curr));
-    // console.log(precioTotalOrdenMenos, precioTotalOrden, dataCabecera.TOTAL)
-    // let precioTotalOrden = arrPrecioOrden.length !== 0 && arrPrecioOrden.reduce((accumulator, curr) => accumulator + curr);
-
     let arrPrecioCombo = Array.from(arrProducts, (el) => el.TOTAL);
     let precioTotalCombo = arrPrecioCombo.length !== 0 && arrPrecioCombo.reduce((accumulator, curr) => accumulator + curr);
-    // let precioTotalCombo = arrPrecioCombo.length !== 0 && arrPrecioCombo.reduce((accumulator, curr) => accumulator + curr);
+    let descuento = productSelect.CANTIDAD * (precioTotalCombo + productSelect.PRECIO_BASE) * (dataCabecera.DESCUENTO / 100)
     setPrecioCombo({
-      TOTAL_COMBO: productSelect.CANTIDAD * (precioTotalCombo + productSelect.PRECIO_BASE),
-      TOTAL_ORDEN: precioTotalOrden + dataCabecera.TOTAL,
+      TOTAL_COMBO: (productSelect.CANTIDAD * (precioTotalCombo + productSelect.PRECIO_BASE)) - descuento,
+      TOTAL_ORDEN: (productSelect.CANTIDAD * (precioTotalCombo + productSelect.PRECIO_BASE)) - descuento + dataCabecera.TOTAL - productSelect.TOTAL,
     });
   };
 
@@ -1085,6 +1081,7 @@ export const TomaPedidoPage = memo(() => {
               cantidadProductsCombo={cantidadProductsCombo}
               calcularPreciosOrden={calcularPreciosOrden}
               setPrecioCombo={setPrecioCombo}
+              dataCabecera={dataCabecera}
             />
           ) : (
             <TomaPedido
@@ -1322,7 +1319,8 @@ const TomaPedidoCombo = ({
   calcularCantidadProductos,
   cantidadProductsCombo,
   calcularPreciosOrden,
-  setPrecioCombo
+  setPrecioCombo,
+  dataCabecera
 }) => {
   const [modalObservaciones, setModalObservaciones] = useState(false);
   const [openTeclado, setOpenTeclado] = useState(false);
@@ -1375,12 +1373,8 @@ const TomaPedidoCombo = ({
     event.stopPropagation()
     let arrListProductosCombo = listProductsSelect.filter((el, index) => index !== positionArr)
     setListProductsSelect([...arrListProductosCombo])
-    // calcularPreciosOrden(arrListProductosCombo)
+    calcularPreciosOrden(arrListProductosCombo)
     calcularCantidadProductos(arrListProductosCombo)
-    setPrecioCombo({
-      TOTAL_COMBO: precioCombo.TOTAL_COMBO - (el.TOTAL * productSelect.CANTIDAD),
-      TOTAL_ORDEN: precioCombo.TOTAL_ORDEN - (el.TOTAL * productSelect.CANTIDAD),
-    })
   }
 
   return (
@@ -1853,19 +1847,19 @@ const ComboModifiVariComponent = ({
     listProductsSelect[indice].TOTAL = parseInt(cantProduct) * listProductsSelect[indice].SUB_TOTAL;
     listProductsSelect.forEach((el) => (total += el.TOTAL)); // CALCULAR PRECIO TOTAL DEL COMBO
     calcularCantidadProductos(); // CALCULAR CANTIDAD TOTAL DE PRODUCTOS INGRESADOS
-    // calcularPreciosOrden();
+    calcularPreciosOrden();
 
-    console.log(productSelect)
+    // console.log(productSelect)
 
-    let precioQuitado = 0
-    if (precioCombo.TOTAL_COMBO > productSelect.PRECIO_BASE + total) { // DISMINUYE EL PRECIO
-      precioQuitado = precioCombo.TOTAL_COMBO - (productSelect.PRECIO_BASE + total)
-    }
+    // let precioQuitado = 0
+    // if (precioCombo.TOTAL_COMBO > productSelect.PRECIO_BASE + total) { // DISMINUYE EL PRECIO
+    //   precioQuitado = precioCombo.TOTAL_COMBO - (productSelect.PRECIO_BASE + total)
+    // }
 
-    setPrecioCombo({
-      TOTAL_COMBO: productSelect.PRECIO_BASE + total,
-      TOTAL_ORDEN: precioCombo.TOTAL_ORDEN + listProductsSelect[indice].TOTAL - precioQuitado,
-    })
+    // setPrecioCombo({
+    //   TOTAL_COMBO: productSelect.PRECIO_BASE + total,
+    //   TOTAL_ORDEN: precioCombo.TOTAL_ORDEN + listProductsSelect[indice].TOTAL - precioQuitado,
+    // })
 
     setListProductsSelect(JSON.parse(JSON.stringify([...listProductsSelect])));
   };
@@ -2947,6 +2941,7 @@ const ListasCuentasSelect = ({ dataCabecera, setIsSeparacionCuentas, handleClose
   const { push } = useHistory();
   const { closeOptionsAdmin, dataLocalContext, setDataLocalContext } = useAdminContext();
   const { setLoader } = useContext(Context);
+  const estacion = JSON.parse(localStorage.getItem("Estacion") || '{}')
   const [cuentasSeleccionadas, setCuentasSeleccionadas] = useState(
     dataLocalContext?.PEDIDOS_SELECT || []
   );
@@ -2969,7 +2964,10 @@ const ListasCuentasSelect = ({ dataCabecera, setIsSeparacionCuentas, handleClose
       queryId: 386,
       params: { 
         CANTIDAD: nroNuevasCuentas.NUEVAS_CUENTAS,
-        ID_CANAL_VENTA: dataCabecera.ID_CANAL_VENTA
+        ID_CANAL_VENTA: dataCabecera.ID_CANAL_VENTA,
+        ID_ESTACION: estacion.ID_ESTACION,
+        ID_TIENDA: estacion.ID_TIENDA,
+        ID_TURNO: estacion.ID_TURNO,
       },
       fnOk: (resp) => {
         setCuentasSeleccionadas(resp.dataList || [])
