@@ -749,13 +749,16 @@ export const PedidoPage = memo(() => {
       });
       productos[productSelect.index].PRODUCTOS_COMBO = productosCombo;
   
+      let arr_precio_total_combo = Array.from(productos[productSelect.index].PRODUCTOS_COMBO, (el) => el.TOTAL);
+      let suma_productos_combo = arr_precio_total_combo.reduce((accumulator, curr) => accumulator + curr)
       let total_combo = productos[productSelect.index].TOTAL_COMBO;
   
-      productos[productSelect.index].SUBTOTAL = (total_combo / productos[productSelect.index].CANTIDAD) || 0;
+    productos[productSelect.index].SUBTOTAL = productos[productSelect.index].PRECIO_BASE + suma_productos_combo
       productos[productSelect.index].TOTAL = total_combo || 0;
       productos[productSelect.index].OBSERVACION = productSelect.OBSERVACION || "";
       let updateProductCombo = productos[productSelect.index];
       console.log(updateProductCombo);
+      // return
       setLoader(true);
       LoadUtil.loadByQueryId({
         url: EnvConstants.GET_FW_FORM_URL_SAVE_BASE(),
