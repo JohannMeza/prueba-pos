@@ -162,7 +162,7 @@ function FooterComponent () {
               textAlign: "center",
               alignItems: "center",
             }}
-            onClick={() => {isAdmin ? push(`/pos/administrador/documentos`) : MessageUtil("warning", "Acceso solo a Administradores", '');}}
+            onClick={() => {admin ? push(`/pos/administrador/documentos`) : MessageUtil("warning", "Acceso solo a Administradores", '');}}
           >
             <Typography sx={{ marginTop: "5px" }}> DOCUMENTOS </Typography>
           </Box>
