@@ -1862,6 +1862,7 @@ const ComboModifiVariComponent = ({
     // })
 
     setListProductsSelect(JSON.parse(JSON.stringify([...listProductsSelect])));
+    setIsGrupoSelect(false);
   };
 
   const descartarModificador = () => {

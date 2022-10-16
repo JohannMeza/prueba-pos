@@ -38,8 +38,8 @@ import { MessageUtil } from "../../../util/MessageUtil";
 import { useFormValidation } from "../../../hooks/useFormValidation";
 import { frontPath } from "../../../constants/path";
 import { useHistory } from "react-router";
-import FormularioAccesoAdmin from "./FourmularioAccesoAdmin";
 import useAdminContext from "../../../hooks/useAdminContext";
+import { AccesoAdminModal } from "./AccesoAdminModal";
 
 const dataInitial = {
   MONTO_INGRESADO: 0,
@@ -966,7 +966,7 @@ export default function ProcesoPago({
         />
       )}
 
-      <FormularioAccesoAdmin openModal={formAccessAdmin} setOpenModal={setFormAccessAdmin} />
+      <AccesoAdminModal openModal={formAccessAdmin} setOpenModal={setFormAccessAdmin} />
     </Grid>
   );
 }
