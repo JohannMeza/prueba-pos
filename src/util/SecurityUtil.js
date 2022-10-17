@@ -57,6 +57,8 @@ export class SecurityUtil {
         //console.log('setLogout');
         await StorageUtil.removeItemObject('AUTH');
         await StorageUtil.removeItemObject('AUTH_USER');
+        await StorageUtil.removeItemObject('AUTH_ADMIN_PAGE');
+        await StorageUtil.removeItemObject('AUTH_ADMIN');
         // await StorageUtil.removeItemObject('AUTH_MENU');
         await StorageUtil.removeItemObject('AUTH_FULL');
         await StorageUtil.removeItemObject('AUTH_URL');
