@@ -610,7 +610,6 @@ export default function TomaPedido({
                 className="button-principal"
                 variant="outlined"
                 onClick={() => {
-                  printComanda()
                   pagarPedido()
                 }}
               >
@@ -621,7 +620,14 @@ export default function TomaPedido({
                 endIcon={ICON.SEND}
                 className="button-principal"
                 variant="outlined"
-                onClick={() => (productos.length === 0) ? alert("No tienes productos guardados para que puedas a enviar") : sendProductos()}
+                onClick={() => {
+                  if (productos.length === 0) {
+                    alert("No tienes productos guardados para que puedas a enviar") 
+                  } else { 
+                    printComanda()
+                    sendProductos()
+                  }
+                }}
               >
                 ENVIAR
               </Button>
