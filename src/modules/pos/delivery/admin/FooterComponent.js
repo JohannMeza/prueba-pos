@@ -24,7 +24,6 @@ export default function FooterComponent({ idPedido, page }) {
   const [options, setOptions] = useState(null)
   const estacion = JSON.parse(localStorage.getItem("Estacion") || '{}')
   const [admin, setAdmin] = useState(false);
-  
   const nuevoPedido = () => {
     if (!estacion.ID_ESTACION || typeof estacion === "string") return alert("No hay estacion")
     if (!estacion.ID_TIENDA) return alert("No hay tienda asignada a la estación")
@@ -38,6 +37,7 @@ export default function FooterComponent({ idPedido, page }) {
         ID_ESTACION: estacion.ID_ESTACION,
         ID_TIENDA: estacion.ID_TIENDA,
         ID_TURNO: estacion.ID_TURNO,
+        ID_CANAL_VENTA: estacion.ID_CANAL_VENTA
       },
       fnOk: (resp) => {
         setLoader(false);

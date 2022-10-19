@@ -38,6 +38,7 @@ export default function FooterComponent({ idPedido, page }) {
         ID_ESTACION: estacion.ID_ESTACION,
         ID_TIENDA: estacion.ID_TIENDA,
         ID_TURNO: estacion.ID_TURNO,
+        ID_CANAL_VENTA: estacion.ID_CANAL_VENTA
       },
       fnOk: (resp) => {
         setLoader(false);

@@ -109,6 +109,25 @@ export default function FechaEntregaPedido({ dataCabecera, toggleDrawer, redirig
     }
   }
 
+  const entregarPedido = () => {
+    LoadUtil.loadByQueryId({
+      url: EnvConstants.GET_FW_FORM_URL_SAVE_BASE(),
+      queryId: 409,
+      params: { ID_PEDIDO: dataCabecera.ID_PEDIDO },
+      fnOk: (resp) => {
+        console.log(resp)
+        if (resp.message) {
+          MessageUtil("success", "En hora buena!!", resp.message)
+        }
+        
+        if (resp.error) {
+          MessageUtil("success", "En hora buena!!", resp.message)
+        }
+
+      }
+    })
+  }
+
   useEffect(() => {
     validate()
   }, [data])
@@ -130,7 +149,7 @@ export default function FechaEntregaPedido({ dataCabecera, toggleDrawer, redirig
         <Box>
           <Box>
             <Controls.InputSearchComponent
-              label="Ingresa Texto de Búsqueda"
+              label="Búsqueda de cliente"
               name="TEXTO_BUSQUEDA"
               icon={ICON.SEARCH}
               value={form.TEXTO_BUSQUEDA}
@@ -242,17 +261,29 @@ export default function FechaEntregaPedido({ dataCabecera, toggleDrawer, redirig
               alignItems="center"
             >
               {isSave ? (
-                <Button
-                  variant="outlined"
-                  sx={{ background: "#070942", color: "#fff" }}
-                  className="button-principal"
-                  onClick={() => setIsSave(false)}
-                >
-                  <Stack direction="column" spacing={0}>
-                    <span>{ICON.CHECK}</span>
-                    <span>EDITAR</span>
-                  </Stack>
-                </Button>
+                <>
+                  <Button
+                    variant="outlined"
+                    onClick={() => setIsSave(false)}
+                  >
+                    <Stack direction="column" spacing={0}>
+                      <span>{ICON.CHECK}</span>
+                      <span>EDITAR</span>
+                    </Stack>
+                  </Button>
+
+                  <Button
+                    variant="outlined"
+                    sx={{ background: "#070942", color: "#fff" }}
+                    className="button-principal"
+                    onClick={() => entregarPedido()}
+                  >
+                    <Stack direction="column" spacing={0}>
+                      <span>{ICON.CHECK}</span>
+                      <span>ENTREGAR</span>
+                    </Stack>
+                  </Button>
+                </>
               ) : (
                 <>
                   <Button variant="outlined" className="button-danger" onClick={toggleDrawer}>
