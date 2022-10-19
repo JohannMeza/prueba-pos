@@ -397,7 +397,6 @@ export default function TomaPedido({
   useEffect(() => {
     dataCabecera.OBSERVACION && setData({OBSERVACION: dataCabecera.OBSERVACION || ""})
     setCantidadProductos(dataCabecera.CANTIDAD_ITEMS)
-    console.log(dataCabecera)
   }, [dataCabecera]); 
 
   return (
