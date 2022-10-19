@@ -47,7 +47,6 @@ export const SalonAdminPage = memo((props) => {
     const { dataLocalContext, setDataLocalContext } = useAdminContext();
 
     const estacion = JSON.parse(localStorage.getItem("Estacion") || '{}');
-    console.log(estacion)
     const toggleDrawer = (newOpen) => {
         setOpen(newOpen);
 

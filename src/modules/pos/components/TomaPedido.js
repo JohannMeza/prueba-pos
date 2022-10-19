@@ -334,6 +334,7 @@ export default function TomaPedido({
 
   const printComanda = () => {
     let comanda = {};
+    let arrTiendasImpresora = []
     let arrProductsNotSend = productos.filter(producto => !producto.FLG_ENVIADO && producto.IMPRESION)
     let arrCombo = productos.filter(producto => !producto.FLG_ENVIADO && producto.PRODUCTO_VENTA === "Combo")
     let arrProductsCombo = []
@@ -345,14 +346,26 @@ export default function TomaPedido({
         comanda[id] = {ID_TIENDA_IMPRESION: id}        
       })
     });
+    (arrIdImpresoras && arrIdImpresoras[0]) && arrIdImpresoras[0].forEach(el => {
+      let impresora = {
+        ID_TIENDA_IMPRESORA: el
+      }
 
-    arrProductsNotSend.concat(arrProductsCombo).forEach(producto => {
-      if (producto.FLG_ENVIADO) return;
-      (typeof producto.IMPRESION === "string" ? JSON.parse(producto.IMPRESION || '[]') : producto?.IMPRESION || []).forEach(impresora => {
-        let productosComanda = comanda[impresora.ID_TIENDA_IMPRESORA]?.PRODUCTOS || []
-        comanda[impresora.ID_TIENDA_IMPRESORA].PRODUCTOS = [...productosComanda, producto]
-      })
+      arrTiendasImpresora.push(impresora)
     })
+
+    comanda = {
+      ID_PEDIDO: dataCabecera.ID_PEDIDO,
+      IMPRESO_TIENDA: arrTiendasImpresora
+    }
+
+    // arrProductsNotSend.concat(arrProductsCombo).forEach(producto => {
+    //   if (producto.FLG_ENVIADO) return;
+    //   (typeof producto.IMPRESION === "string" ? JSON.parse(producto.IMPRESION || '[]') : producto?.IMPRESION || []).forEach(impresora => {
+    //     let productosComanda = comanda[impresora.ID_TIENDA_IMPRESORA]?.PRODUCTOS || []
+    //     comanda[impresora.ID_TIENDA_IMPRESORA].PRODUCTOS = [...productosComanda, producto]
+    //   })
+    // })
     
     searchReportComandas(dataCabecera.ID_PEDIDO, comanda)
     console.log(comanda)
@@ -365,9 +378,20 @@ export default function TomaPedido({
     {queryId: 406, params: {ID_PEDIDO, IMPRESO_TIENDA}},
     `REPORTE_COMANDAS.pdf`
   ).then( resp => {
-    console.log(resp)
+    // console.log(resp)
     setLoader(false)});
   };
+
+  const searchPreCuenta = (ID_PEDIDO) => {
+    setLoader(true);
+    DownloadUtil.donwloadPost(
+      EnvConstants.GET_FW_URL_DOCUMENTO() + 'Documento_Pre_Cuenta', 
+      {queryId: 393, params: {ID_PEDIDO}},
+      `PRE CUENTA.pdf`)
+    .then( resp => {
+      console.log(resp)
+      setLoader(false)});
+    };
 
   useEffect(() => {
     dataCabecera.OBSERVACION && setData({OBSERVACION: dataCabecera.OBSERVACION || ""})
@@ -563,7 +587,7 @@ export default function TomaPedido({
               </Stack>
             </Button> */}
 
-            <Button variant="outlined">
+            <Button variant="outlined" onClick={() => searchPreCuenta(dataCabecera.ID_PEDIDO)}>
               <Stack direction="column" spacing={0}>
                 <span>{ICON.PRINT}</span>
                 <span>CUENTA</span>
@@ -612,6 +636,7 @@ export default function TomaPedido({
                   if (productos.length === 0) {
                     alert("No tienes productos guardados para que puedas a enviar") 
                   } else { 
+
                     printComanda()
                     sendProductos()
                   }

@@ -36,4 +36,6 @@ export class EnvConstants {
 
     static GET_FW_URL_CONVERT_XML = () => process.env.REACT_APP_URL_SERVER_LOCAL + '/facturacion'
     static POST_URI_FALECE_DECLARAR = () => "https://demo.docele.pe/doceleol-rest/rest/declarar"
+    static GET_FW_URL_DOCUMENTO = () => process.env.REACT_APP_URL_BASE_BACKEND + '/api/DocumentosPOS/';
+    //static GET_FW_URL_DOCUMENTO = () => 'https://localhost:44391/api/DocumentosPOS/';
 }
