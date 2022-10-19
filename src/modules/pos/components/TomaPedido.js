@@ -369,6 +369,18 @@ export default function TomaPedido({
     setLoader(false)});
   };
 
+  const searchPreCuenta = (ID_PEDIDO) => {
+    debugger;
+    setLoader(true);
+    DownloadUtil.donwloadPost(
+      EnvConstants.GET_FW_URL_DOCUMENTO() + 'Documento_Pre_Cuenta', 
+      {queryId: 393, params: {ID_PEDIDO}},
+      `PRE CUENTA.pdf`)
+    .then( resp => {
+      console.log(resp)
+      setLoader(false)});
+    };
+
   useEffect(() => {
     dataCabecera.OBSERVACION && setData({OBSERVACION: dataCabecera.OBSERVACION || ""})
     setCantidadProductos(dataCabecera.CANTIDAD_ITEMS)
@@ -563,7 +575,7 @@ export default function TomaPedido({
               </Stack>
             </Button> */}
 
-            <Button variant="outlined">
+            <Button variant="outlined" onClick={() => searchPreCuenta(dataCabecera.ID_PEDIDO)}>
               <Stack direction="column" spacing={0}>
                 <span>{ICON.PRINT}</span>
                 <span>CUENTA</span>
