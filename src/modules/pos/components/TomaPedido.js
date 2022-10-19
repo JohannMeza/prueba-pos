@@ -77,7 +77,6 @@ export default function TomaPedido({
   const [modalElegirMesaSalon, setModalElegirMesaSalon] = useState(false);
   const {isAdmin} = useAdminContext();
   const [openModalAdmin, setOpenModalAdmin] = useState(false)
-  const estacion = JSON.parse(localStorage.getItem("Estacion") || '{}')
 
   const addQuantity = (isSend, data, event) => {
     if (isSend) return;
@@ -637,7 +636,6 @@ export default function TomaPedido({
                   if (productos.length === 0) {
                     alert("No tienes productos guardados para que puedas a enviar") 
                   } else { 
-                    if (!estacion?.ID_TURNO) return MessageUtil("warning", "Advertencia", "Para generar comanda tienes que abrir turno");
 
                     printComanda()
                     sendProductos()
