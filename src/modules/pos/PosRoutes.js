@@ -31,7 +31,6 @@ const PosRoutes = () => {
           queryId: 408,
           params: {IP: await returnIpLocal()},
           fnOk: (resp) => {  
-            console.log(resp)   
             if (resp.error) {
                 SecurityUtil.setLogout()
                 return alert(resp.error)

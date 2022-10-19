@@ -89,7 +89,6 @@ const HeaderLayout = ({open, setOpen, title, headerBar}) => {
           queryId: 392, //8090
           params: {},
           fnOk: ({dataObject}) => {
-            console.log(dataObject);
             setDataUsuario({...dataUsuario,  NOMBRE_PERFIL: dataObject?.NOMBRE_PERFIL, NOMBRE_USUARIO: dataObject?.NOMBRE_USUARIO});
           }
         });
