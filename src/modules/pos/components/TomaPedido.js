@@ -77,6 +77,7 @@ export default function TomaPedido({
   const [modalElegirMesaSalon, setModalElegirMesaSalon] = useState(false);
   const {isAdmin} = useAdminContext();
   const [openModalAdmin, setOpenModalAdmin] = useState(false)
+  const estacion = JSON.parse(localStorage.getItem("Estacion") || '{}')
 
   const addQuantity = (isSend, data, event) => {
     if (isSend) return;
@@ -346,7 +347,6 @@ export default function TomaPedido({
         comanda[id] = {ID_TIENDA_IMPRESION: id}        
       })
     });
-    console.log(arrIdImpresoras);
     (arrIdImpresoras && arrIdImpresoras[0]) && arrIdImpresoras[0].forEach(el => {
       let impresora = {
         ID_TIENDA_IMPRESORA: el
@@ -397,6 +397,7 @@ export default function TomaPedido({
   useEffect(() => {
     dataCabecera.OBSERVACION && setData({OBSERVACION: dataCabecera.OBSERVACION || ""})
     setCantidadProductos(dataCabecera.CANTIDAD_ITEMS)
+    console.log(dataCabecera)
   }, [dataCabecera]); 
 
   return (
@@ -637,6 +638,8 @@ export default function TomaPedido({
                   if (productos.length === 0) {
                     alert("No tienes productos guardados para que puedas a enviar") 
                   } else { 
+                    if (!estacion?.ID_TURNO) return MessageUtil("warning", "Advertencia", "Para generar comanda tienes que abrir turno");
+
                     printComanda()
                     sendProductos()
                   }
