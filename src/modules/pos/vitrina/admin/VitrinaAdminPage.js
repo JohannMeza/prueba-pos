@@ -191,9 +191,9 @@ export const VitrinaAdminPage = memo(() => {
             </TabPanel>
             <TabPanel value="3">
               <Typography variant="body1" component="span" sx={{ color: "#F45800", display: "flex", alignItems: "center" }}>{ICON.INFO} PEDIDOS DE HOY</Typography>
-              <TableListaPedidos title="Ajuste Diario" data={JSON.parse(pedido[0]?.PEDIDOS_HOY || '[]')} searchPedidos={searchPedidos} />
+              <TableListaPedidos title="Ajuste Diario" data={JSON.parse((pedido && pedido[0]?.PEDIDOS_HOY) || '[]')} searchPedidos={searchPedidos} />
               <Typography variant="body1" component="span" sx={{ color: "#00011F", display: "flex", alignItems: "center" }}>{ICON.MESSAGE} PEDIDOS</Typography>
-              <TableListaPedidos title="Ajuste Diario" data={JSON.parse(pedido[0]?.PEDIDOS_MAÑANA || '[]')} searchPedidos={searchPedidos} />
+              <TableListaPedidos title="Ajuste Diario" data={JSON.parse((pedido && pedido[0]?.PEDIDOS_MAÑANA) || '[]')} searchPedidos={searchPedidos} />
             </TabPanel>
           </Grid>
         </Grid>

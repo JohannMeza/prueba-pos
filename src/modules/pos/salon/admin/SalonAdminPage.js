@@ -47,7 +47,7 @@ export const SalonAdminPage = memo((props) => {
     const { dataLocalContext, setDataLocalContext } = useAdminContext();
 
     const estacion = JSON.parse(localStorage.getItem("Estacion") || '{}');
-
+    console.log(estacion)
     const toggleDrawer = (newOpen) => {
         setOpen(newOpen);
 
@@ -116,7 +116,12 @@ export const SalonAdminPage = memo((props) => {
         LoadUtil.loadByQueryId({
             url: EnvConstants.GET_FW_FORM_URL_SAVE_BASE(),
             queryId: 348,
-            params: {...obj, ID_TIENDA: estacion.ID_TIENDA, ID_ESTACION: estacion.ID_ESTACION},
+            params: {
+                ...obj, 
+                ID_TIENDA: estacion.ID_TIENDA, 
+                ID_ESTACION: estacion.ID_ESTACION,
+                ID_CANAL_VENTA: estacion.ID_CANAL_VENTA
+            },
             fnOk: (resp) => {
                 searchPedidos();
                 setOpen(false);
@@ -309,7 +314,7 @@ export const SalonAdminPage = memo((props) => {
                 </SwipeableDrawer>
             </Box>
 
-            <ModalElegirMesa handleOpen={openTeclado} handleClose={() => setOpenTeclado(false)} params={mesaSelect} addMesa={e => addMesa(e)}/>
+            <ModalElegirMesa handleOpen={openTeclado} handleClose={() => setOpenTeclado(false)} params={mesaSelect} addMesa={e => addMesa(e)} estacion={estacion} />
 
             {nameInputNumeric && openModal && (
             <ModalSearchCuenta
@@ -326,8 +331,8 @@ export const SalonAdminPage = memo((props) => {
     );
 });
 
-const ModalElegirMesa = ({handleOpen, handleClose, params, addMesa}) => {
-    const [ data, setData ] = useState({ID_CANAL_VENTA: 1, CANTIDAD_CLIENTES: 0});
+const ModalElegirMesa = ({handleOpen, handleClose, params, addMesa, estacion}) => {
+    const [ data, setData ] = useState({ID_CANAL_VENTA: estacion.ID_CANAL_VENTA, CANTIDAD_CLIENTES: 0});
     const [ canalVenta, setCanalVenta ] = useState([]);
 
     const loadCanalVenta = () => {
@@ -343,13 +348,13 @@ const ModalElegirMesa = ({handleOpen, handleClose, params, addMesa}) => {
     const handleEnter = () => {
         if(addMesa){
             addMesa({...data, ID_MESA: params.ID_MESA})
-            setData({ID_CANAL_VENTA: 1, CANTIDAD_CLIENTES: 0})
+            setData({CANTIDAD_CLIENTES: 0})
         }
     }
     
     const cerrarModal = () => {
         handleClose()
-        setData({ID_CANAL_VENTA: 1, CANTIDAD_CLIENTES: 0})
+        setData({ID_CANAL_VENTA: estacion.ID_CANAL_VENTA, CANTIDAD_CLIENTES: 0})
     }
 
     useEffect(() => {
@@ -366,7 +371,14 @@ const ModalElegirMesa = ({handleOpen, handleClose, params, addMesa}) => {
                                 Selecciona Canal de Venta
                             </Grid>                                                      
                             <Grid item xs={12} sm={12} md={12} lg={12} xl={12} xxl={12}>
-                                <Controls.SelectComponent sx={{textAlign: 'center', alignItems: 'center'}} className="css-bg-white" label="" list={canalVenta} name="ID_CANAL_VENTA" onChange={({target}) => setData({...data, ID_CANAL_VENTA: target.value})} value={data.ID_CANAL_VENTA}/>
+                                <Controls.SelectComponent 
+                                    sx={{textAlign: 'center', alignItems: 'center'}} 
+                                    className="css-bg-white" 
+                                    label="" 
+                                    list={canalVenta} 
+                                    name="ID_CANAL_VENTA" 
+                                    onChange={({target}) => setData({...data, ID_CANAL_VENTA: target.value})} 
+                                    value={data.ID_CANAL_VENTA}/>
                             </Grid>
                             <Grid item xs={12} sm={12} md={12} lg={12} xl={12} xxl={12}>    
                                 <Stack spacing={1} justifyContent="center" alignItems="center" direction="row">

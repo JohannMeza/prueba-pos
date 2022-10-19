@@ -59,6 +59,7 @@ export const KeyNumeric = ({ type = "number", value, onChange, onEnter }) => {
       const arrNumbers = number.toString().split("");
       arrNumbers.splice(-1, 1)
       setNumber(arrNumbers.join("") || "0")
+      onChange(arrNumbers.join("") || "0")
     }
 
     if (type === "decimal") {
@@ -71,7 +72,9 @@ export const KeyNumeric = ({ type = "number", value, onChange, onEnter }) => {
       let numeroFinal = separarNumerosBeforePoint + "." + separarNumerosAfterPoint.join("");
       
       setNumber(numeroFinal)
+      onChange(numeroFinal)
     }
+
   }
 
   const handleClickOperation = (value) => {

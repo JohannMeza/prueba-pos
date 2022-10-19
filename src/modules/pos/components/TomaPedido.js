@@ -347,8 +347,8 @@ export default function TomaPedido({
     });
 
     arrProductsNotSend.concat(arrProductsCombo).forEach(producto => {
-      if (producto.FLG_ENVIADO) return
-      (typeof producto.IMPRESION === "string" ? JSON.parse(producto.IMPRESION || '[]') : producto.IMPRESION).forEach(impresora => {
+      if (producto.FLG_ENVIADO) return;
+      (typeof producto.IMPRESION === "string" ? JSON.parse(producto.IMPRESION || '[]') : producto?.IMPRESION || []).forEach(impresora => {
         let productosComanda = comanda[impresora.ID_TIENDA_IMPRESORA]?.PRODUCTOS || []
         comanda[impresora.ID_TIENDA_IMPRESORA].PRODUCTOS = [...productosComanda, producto]
       })
@@ -564,7 +564,7 @@ export default function TomaPedido({
             </Button> */}
 
             <Button variant="outlined">
-              <Stack direction="column" spacing={0} onClick={() => printComanda()}>
+              <Stack direction="column" spacing={0}>
                 <span>{ICON.PRINT}</span>
                 <span>CUENTA</span>
               </Stack>
@@ -597,7 +597,9 @@ export default function TomaPedido({
                 endIcon={ICON.SEND}
                 className="button-principal"
                 variant="outlined"
-                onClick={pagarPedido}
+                onClick={() => {
+                  pagarPedido()
+                }}
               >
                 PAGAR
               </Button>
@@ -606,7 +608,14 @@ export default function TomaPedido({
                 endIcon={ICON.SEND}
                 className="button-principal"
                 variant="outlined"
-                onClick={() => (productos.length === 0) ? alert("No tienes productos guardados para que puedas a enviar") : sendProductos()}
+                onClick={() => {
+                  if (productos.length === 0) {
+                    alert("No tienes productos guardados para que puedas a enviar") 
+                  } else { 
+                    printComanda()
+                    sendProductos()
+                  }
+                }}
               >
                 ENVIAR
               </Button>

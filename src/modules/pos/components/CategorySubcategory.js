@@ -137,6 +137,20 @@ export default function CategorySubcategory({ productos, setProductos, guardarPr
                   className={el.ID_CATEGORIA === idCategoriaSelect ? "styleBox card-azul" : "styleBox styleBoxGrupo" }
                   key={index}
                   onClick={() => setIdCategoriaSelect(el.ID_CATEGORIA)}
+                  sx={{
+                    gridColumn: `${
+                      el.BOTON % 6 === 0
+                      ? "1/2"
+                      : el.BOTON > 0 && el.BOTON <= 5
+                        ? parseInt(el.BOTON)+"/"+parseInt(el.BOTON + 1)
+                        : parseInt(el.BOTON - 5)+"/"+parseInt(el.BOTON + 1 - 5)
+                    }`,
+                    gridRow: `${
+                      el.BOTON >= 6 && el.BOTON <= 9
+                      ? "2/3" 
+                      : "1/2"
+                    }`
+                  }}
                   >
                     {el.DESCRIPCION_CORTA}
                   </Box>    
