@@ -164,7 +164,7 @@ export const CajaAdminPage = () => {
                     name="PRECIO_VENTA"
                     value={form.PRECIO_VENTA}
                     onClick={() => {
-                      setOpenKeyboard(true);
+                      // setOpenKeyboard(true);
                       setNameInputNumeric("PRECIO_VENTA");
                     }}
                   />
@@ -185,7 +185,7 @@ export const CajaAdminPage = () => {
                     name="PRECIO_COMPRA"
                     value={form.PRECIO_COMPRA}
                     onClick={() => {
-                      setOpenKeyboard(true);
+                      // setOpenKeyboard(true);
                       setNameInputNumeric("PRECIO_COMPRA");
                     }}
                   />

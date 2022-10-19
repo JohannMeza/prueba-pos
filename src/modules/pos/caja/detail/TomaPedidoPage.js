@@ -101,7 +101,8 @@ export const TomaPedidoPage = memo(() => {
         {ICON.BACK}{" "}
       </Box>
       <Box sx={{ textTransform: "uppercase" }}>
-        {dataCabecera.NOMBRE_CANAL_VENTA}
+        {/* {dataCabecera.NOMBRE_CANAL_VENTA} */}
+        TOMA DE PEDIDO
       </Box>
     </Stack>
   );
@@ -1862,6 +1863,7 @@ const ComboModifiVariComponent = ({
     // })
 
     setListProductsSelect(JSON.parse(JSON.stringify([...listProductsSelect])));
+    setIsGrupoSelect(false);
   };
 
   const descartarModificador = () => {
