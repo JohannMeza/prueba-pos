@@ -32,7 +32,7 @@ export default function ResumenTurno({ groupComponent, setGroupComponent, data, 
   const [ openModalCaja, setOpenModalCaja ] = useState();
   const [openModalTeclado, setOpenModalTeclado] = useState(false);
   const [nameInputNumeric, setNameInputNumeric] = useState("");
-  const { push } = useHistory();
+  const { goBack } = useHistory();
   const { isAdmin } = useAdminContext();
 
 
@@ -295,6 +295,7 @@ export default function ResumenTurno({ groupComponent, setGroupComponent, data, 
             <Controls.ButtonComponent
               title="VOLVER"
               className={"button-secondary"}
+              onClick={goBack}
             />
             <Controls.ButtonComponent
               title="CONFIRMAR"

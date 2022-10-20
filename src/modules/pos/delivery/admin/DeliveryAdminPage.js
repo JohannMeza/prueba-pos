@@ -1,681 +1,363 @@
-import React, { useEffect, useState, useContext, memo } from "react";
-import { useHistory } from "react-router-dom";
+import React, { memo, useState, useContext } from "react";
 import {
-  Table,
-  TableCell,
-  Stack,
-  TableRow,
   Box,
   Grid,
-  ButtonGroup,
+  Stack,
+  Button,
+  DialogContent,
+  DialogActions,
   Typography,
-  TableContainer,
-  TableBody,
-  Tab,
 } from "@mui/material";
-import { useForm } from "../../../../hooks/useForm";
+import { useHistory } from "react-router";
+import { MessageUtil } from '../../../../util/MessageUtil';
+import Controls from "../../../../framework/components/Controls";
+import IndexLayout from "../../../../framework/layout/dashboard-layout/IndexLayout";
+import TecladoNumerico from "../components/TecladoNumerico";
+import FooterComponent from "./FooterComponent";
+import { ICON } from "../../../../framework/components/form/icons/Icons";
+import { BootstrapDialog } from "../../../../framework/components/form/modal/ModalComponent";
+import IconButton from "@mui/material/IconButton";
 import { Context } from "../../../../framework/layout/ContainerLayout";
 import { LoadUtil } from "../../../../framework/util/LoadUtil";
 import { EnvConstants } from "../../../../EnvConstants";
-import Controls from "../../../../framework/components/Controls";
-import { ICON } from "../../../../framework/components/form/icons/Icons";
-import IndexLayout from "../../../../framework/layout/dashboard-layout/IndexLayout";
-import { List_Filtros } from "../../../../constants/combosConstants";
-import CardPedidoComponent from "../../../../framework/components/form/card/CardPedidoComponent";
-import FooterComponent from "./FooterComponent";
-import useAdminContext from "../../../../hooks/useAdminContext";
+// import ValidarBotonContext from "../context/ValidarBotonContext";
+import { useEffect } from "react";
 import { frontPath } from "../../../../constants/path";
-import { TabContext, TabList, TabPanel } from "@mui/lab";
 
-export const DeliveryAdminPage = memo(() => {
-  //Con el context accederemos a los permisos o roles, tambien al loader general para cargas
+export const DeliveryAdminPage = () => {
+  // const {validate, handleValidate} = useContext(ValidarBotonContext);
   const { setLoader } = useContext(Context);
-  const [form, handleInputChange, reset, setData] = useForm({
-    ID_TIPO_LISTADO: 1,
-    ID_TIPO_FILTRO: 1,
-    NUMERO_CUENTA: "",
-    ID_TIPO_ORDEN: 1,
+  const [openKeyboard, setOpenKeyboard] = useState(false);
+  const [openModal, setOpenModal] = useState(false);
+  const [form, setForm] = useState({
+    ID_TURNO: 0,
+    ID_TURNO_TARJETA: 0,
+    PRECIO_VENTA: "0",
+    PRECIO_COMPRA: "0",
+    MONTO_APERTURA_1: "0",
+    MONTO_APERTURA_2: "0",
+    FLG_ESTADO: true,
   });
-  const [openModal, setOpenModal] = useState(null); // modal
-  const [typeTecladoNumerico, setTypeTecladoNumerico] = useState("number"); // typo de teclado numerico o decimal
-  const [nameInputNumeric, setNameInputNumeric] = useState(null); // name del input
-  const [list, setList] = useState([]);
-  const [pedido, setPedidos] = useState([]);
-  const [totalPedido, setTotalPedidos] = useState(0);
+  const [nameInputNumeric, setNameInputNumeric] = useState("");
+  const { push } = useHistory();
 
-  const [estadosCanal, setEstadosCanal] = useState({});
-  const estacion = JSON.parse(localStorage.getItem("Estacion"));
+  const save = () => {
+    let estacion = JSON.parse(window.localStorage.getItem("Estacion"));
+    let data = Object.create(form);
 
-  const [ value, setValue ] = React.useState('1');
-
-  const changeTipoListado = (event, ID_TIPO_LISTADO) => {
-    setData({ ...form, ID_TIPO_LISTADO: ID_TIPO_LISTADO });
-    getEstadoPedidos(ID_TIPO_LISTADO);
-    setValue(ID_TIPO_LISTADO);
+    LoadUtil.loadByQueryId({
+      url: EnvConstants.GET_FW_FORM_URL_SAVE_BASE(),
+      queryId: 390,
+      params: {
+        ID_TURNO: data.ID_TURNO,
+        ID_TURNO_TARJETA: data.ID_TURNO_TARJETA,
+        ID_ESTACION: estacion?.ID_ESTACION,
+        ID_TIENDA: estacion?.ID_TIENDA,
+        PRECIO_VENTA: data.PRECIO_VENTA,
+        PRECIO_COMPRA: data.PRECIO_COMPRA,
+        MONTO_APERTURA_1: Number(data.MONTO_APERTURA_1),
+        MONTO_APERTURA_2: Number(data.MONTO_APERTURA_2),
+        FLG_ESTADO: data.FLG_ESTADO,
+      },
+      fnOk: ({dataObject}) => {
+        let updateSeason = {...estacion, ID_TURNO: dataObject?.ID_TURNO, FLG_ESTADO_TURNO: dataObject?.FLG_ESTADO_TURNO, ID_TURNO_TARJETA: dataObject?.ID_TURNO_TARJETA}
+        window.localStorage.setItem("Estacion", JSON.stringify(updateSeason))
+        MessageUtil('success', 'Caja aperturada', '');
+      },
+    });
   };
 
-  const handleOpenModal = (value, type) => {
-    setNameInputNumeric(value); // name del input
-    setOpenModal(true); // modal true o false
-    setTypeTecladoNumerico(type); // tipo de teclado default es number
+  const confirmar = () => {
+    save();
+    setOpenModal(true);
   };
 
-  const getEstadoPedidos = (ID = form.ID_TIPO_LISTADO) => {
+  const continuar = () => {
+    push(frontPath.DELIVERY_PEDIDO);
+  };
+
+  const loadTipoCAmbio = () => {
     setLoader(true);
     LoadUtil.loadByQueryId({
       url: EnvConstants.GET_FW_FORM_URL_LIST_BASE(),
-      queryId: 376,
-      params: { ID_TIPO_LISTADO: ID, ID_TIENDA: estacion.ID_TIENDA },
-      fnOk: (resp) => {
-        let hash = {};
-        let cantidad = resp.dataObject.CANTIDAD
-          ? JSON.parse(resp.dataObject.CANTIDAD)
-          : [];
-        let estadosAll = resp.dataObject.ESTADOS
-          ? JSON.parse(resp.dataObject.ESTADOS)
-          : [];
-        cantidad.forEach((el) => (hash[el.ID_ESTADO] = el.CANT));
-
-        setEstadosCanal({
-          TOTAL: 0,
-          ESTADOS: estadosAll,
-          CANTIDAD: hash,
+      queryId: 389,
+      params: {},
+      fnOk: ({ dataList }) => {
+        let tipoCambio = dataList[0];
+        setForm({
+          ...form,
+          PRECIO_VENTA: tipoCambio?.VALOR_VENTA,
+          PRECIO_COMPRA: tipoCambio?.VALOR_COMPRA,
         });
-
-        setLoader(false);
       },
     });
-  };
-
-  const searchPedidos = () => {
-    setLoader(true);
-    LoadUtil.loadByQueryId({
-      url: EnvConstants.GET_FW_FORM_URL_LIST_BASE(),
-      queryId: 352,
-      params: { ...form, ID_TIENDA: estacion.ID_TIENDA },
-      fnOk: (resp) => {
-        setPedidos(resp.dataList);
-        setTotalPedidos(resp.dataList ? resp.dataList.length : 0);
-        setLoader(false);
-      },
-    });
+    setLoader(false);
   };
 
   useEffect(() => {
-    searchPedidos();
-    getEstadoPedidos();
+    loadTipoCAmbio();
+    // window.sessionStorage.setItem("validarBoton", JSON.stringify(false));
   }, []);
-
-  useEffect(() => {
-    searchPedidos();
-  }, [form.ID_TIPO_LISTADO, form.ID_TIPO_ORDEN, form.NUMERO_CUENTA]);
 
   return (
     <IndexLayout footerBar={<FooterComponent />}>
-      <TabContext value={value}>
-        <Grid container spacing={2}>
-          {/* sx={{ paddingTop: 2, paddingBottom: 2, paddingLeft: 2, display: 'flex', flexDirection: 'column' }} */}
-          <Grid item xs={12}>
-            <Box>
-              <Grid container spacing={1}>
-                <TabList onChange={changeTipoListado}>
-                  <Tab label="PEDIDOS" value="1" />
-                  <Tab label="SALÓN" value="2" />
-                  <Tab label="DIFERIDOS" value="3" />
-                </TabList>
-                <Grid item xs={12} sm={6} md={3} lg={2} xl={2} xxl={2}>
-                  <Controls.SelectComponent
-                    className="css-bg-white"
-                    label=""
-                    list={List_Filtros.Vitrina}
-                    name="ID_TIPO_ORDEN"
-                    primaryItem="ORDENAR POR..."
-                    onChange={handleInputChange}
-                    value={form.ID_TIPO_ORDEN}
-                  />
-                </Grid>
-                <Grid item xs={12} sm={6} md={5} lg={4} xl={4} xxl={4}>
-                  <Controls.InputSearchComponent
-                    label="Ingresa número de cuenta"
-                    name="NUMERO_CUENTA"
-                    onChange={handleInputChange}
-                    value={form.NUMERO_CUENTA}
-                    icon={ICON.SEARCH}
-                    onClick={() => handleOpenModal("NUMERO_CUENTA")}
-                  />
-                </Grid>
-              </Grid>
+      <Grid container spacing={1} justifyContent="center">
+        <Grid item xs={7}>
+          <Box>
+            <Box style={{ marginBottom: "40px" }}>
+              <h2 style={{ textAlign: "center" }} className="color-principal">
+                VAMOS A APERTURAR NUESTRA CAJA
+              </h2>
             </Box>
-          </Grid>
+            <Box>
+              <Stack
+                flexDirection="row"
+                justifyContent="space-between"
+                alignItems="center"
+                mb={3}
+              >
+                <Grid item xs={4}>
+                  <span className="color-principal">MONEDA PRINCIPAL</span>
+                </Grid>
+                {}
+                <Grid item xs={6}>
+                  <Controls.InputComponent value="SOLES" disabled={true} />
+                </Grid>
+              </Stack>
+              <Stack
+                flexDirection="row"
+                justifyContent="space-between"
+                alignItems="center"
+                mb={3}
+              >
+                <Grid item xs={4}>
+                  <span className="color-principal">MONEDA EXTRAJERA</span>
+                </Grid>
+                <Grid item xs={6}>
+                  <Controls.InputComponent value="DOLARES" disabled={true} />
+                </Grid>
+              </Stack>
+              <Stack
+                flexDirection="row"
+                justifyContent="space-between"
+                alignItems="center"
+                mb={3}
+              >
+                <Grid item xs={4}>
+                  <span>PRECIO DE VENTA</span>
+                </Grid>
+                <Grid item xs={6}>
+                  <Controls.InputComponent
+                    type="decimal"
+                    name="PRECIO_VENTA"
+                    value={form.PRECIO_VENTA}
+                    onClick={() => {
+                      setOpenKeyboard(true);
+                      setNameInputNumeric("PRECIO_VENTA");
+                    }}
+                  />
+                </Grid>
+              </Stack>
+              <Stack
+                flexDirection="row"
+                justifyContent="space-between"
+                alignItems="center"
+                mb={3}
+              >
+                <Grid item xs={4}>
+                  <span>PRECIO DE COMPRA</span>
+                </Grid>
+                <Grid item xs={6}>
+                  <Controls.InputComponent
+                    type="decimal"
+                    name="PRECIO_COMPRA"
+                    value={form.PRECIO_COMPRA}
+                    onClick={() => {
+                      setOpenKeyboard(true);
+                      setNameInputNumeric("PRECIO_COMPRA");
+                    }}
+                  />
+                </Grid>
+              </Stack>
+              <Stack
+                flexDirection="row"
+                justifyContent="space-between"
+                alignItems="center"
+                mb={3}
+              >
+                <Grid item xs={4}>
+                  <span>INGRESA MONTOS DE INICIO DEL TURNO</span>
+                </Grid>
+                <Grid item xs={6}>
+                  <Grid container spacing={3}>
+                    <Grid item xs={6}>
+                      <Box
+                        className="button-light-blue"
+                        sx={{ padding: "3px 10px" }}
+                      >
+                        Monto Soles
+                      </Box>
+                      <br />
+                      <Controls.InputComponent
+                        type="decimal"
+                        name="MONTO_APERTURA_1"
+                        value={form.MONTO_APERTURA_1}
+                        onClick={() => {
+                          setOpenKeyboard(true);
+                          setNameInputNumeric("MONTO_APERTURA_1");
+                        }}
+                      />
+                    </Grid>
+                    <Grid item xs={6}>
+                      <Box
+                        className="button-light-blue"
+                        sx={{ padding: "3px 10px" }}
+                      >
+                        Monto Dólares
+                      </Box>
+                      <br />
+                      <Controls.InputComponent
+                        type="decimal"
+                        name="MONTO_APERTURA_2"
+                        value={form.MONTO_APERTURA_2}
+                        onClick={() => {
+                          setOpenKeyboard(true);
+                          setNameInputNumeric("MONTO_APERTURA_2");
+                        }}
+                      />
+                    </Grid>
+                  </Grid>
+                </Grid>
+              </Stack>
+            </Box>
+          </Box>
 
-          <Grid item xs={12}>
-            <Stack
-              direction="row"
-              spacing={2}
-              alignItems="center"
-              className="color-principal"
-              sx={{ padding: "0 20px" }}
-            >
-              <Box>{totalPedido} pedidos ingresados</Box>
+          <br />
 
-              {Object.entries(estadosCanal).length !== 0 &&
-                estadosCanal.ESTADOS &&
-                estadosCanal.ESTADOS.map((el, index) => (
-                  <Box
-                    sx={{ display: "flex", gap: "5px", alignItems: "center" }}
-                    key={index}
+          <Box>
+            <Grid container spacing={2} sx={{ pl: 2 }}>
+              <Grid item xs={12} sm={12} md={12} lg={12} xl={12} xxl={12}>
+                <React.Fragment>
+                  <Stack
+                    spacing={8}
+                    direction="row"
+                    justifyContent="center"
+                    alignItems="center"
                   >
-                    <Box sx={{ p: 1 }} className="css-bg-celeste">
-                      {estadosCanal.CANTIDAD[el.ID_ESTADO] || 0}
-                    </Box>
-                    <Box>{el.DESCRIPCION}</Box>
-                  </Box>
-                ))}
-            </Stack>
-          </Grid>
-
-          <Grid item xs={12}>
-            <TabPanel value="1">
-              <TableListaPedidos title="Ajuste Diario" data={pedido} searchPedidos={searchPedidos} />
-            </TabPanel>
-            <TabPanel value="2">
-              <TableListaPedidos title="Ajuste Diario" data={pedido} searchPedidos={searchPedidos} />
-            </TabPanel>
-            <TabPanel value="3">
-              <Typography variant="body1" component="span" sx={{ color: "#F45800", display: "flex", alignItems: "center" }}>{ICON.INFO} PEDIDOS DE HOY</Typography>
-              <TableListaPedidos title="Ajuste Diario" data={JSON.parse((pedido && pedido[0]?.PEDIDOS_HOY) || '[]')} searchPedidos={searchPedidos} />
-              <Typography variant="body1" component="span" sx={{ color: "#00011F", display: "flex", alignItems: "center" }}>{ICON.MESSAGE} PEDIDOS</Typography>
-              <TableListaPedidos title="Ajuste Diario" data={JSON.parse((pedido && pedido[0]?.PEDIDOS_MAÑANA) || '[]')} searchPedidos={searchPedidos} />
-            </TabPanel>
-          </Grid>
+                    <Controls.ButtonComponent
+                      title="CANCELAR"
+                      className="button-secondary"
+                      size="small"
+                    />
+                    <Controls.ButtonComponent
+                      title="CONFIRMAR"
+                      className="button-principal"
+                      size="small"
+                      // onClick={() => setOpenModal(true)}
+                      onClick={confirmar}
+                    />
+                  </Stack>
+                </React.Fragment>
+              </Grid>
+            </Grid>
+          </Box>
         </Grid>
-    </TabContext>
-          
-
-
-        {nameInputNumeric && openModal && (
-          <ModalSearchCuenta
-            openModalTecladoNumerico={openModal}
-            setOpenModalTecladoNumerico={setOpenModal}
-            type={typeTecladoNumerico}
-            formNumeric={form}
-            setFormNumeric={setData}
-            nameInputNumeric={nameInputNumeric}
-            setNameInputNumeric={setNameInputNumeric}
-          />
-        )}
+      </Grid>
+      {openKeyboard && (
+        <TecladoNumerico
+          openModalTecladoNumerico={openKeyboard}
+          setOpenModalTecladoNumerico={setOpenKeyboard}
+          type={"decimal"}
+          formNumeric={form}
+          setFormNumeric={setForm}
+          nameInputNumeric={nameInputNumeric}
+          setNameInputNumeric={setNameInputNumeric}
+        />
+      )}
+      {openModal && (
+        <ConfirmOpening
+          handleOpen={openModal}
+          handleClose={() => setOpenModal(false)}
+          continuar={continuar}
+          push={push}
+        />
+      )}
     </IndexLayout>
-  );
-});
-
-const TableListaPedidos = ({
-  title,
-  rowsPerPage,
-  page,
-  total,
-  onChangePage,
-  onChangeRow,
-  filter,
-  data,
-  searchPedidos
-}) => {
-  const { push } = useHistory();
-  const { setLoader } = useContext(Context);
-  const {
-    isAdmin,
-    closeOptionsAdmin,
-    optionsAdmin,
-    setDataLocalContext,
-    dataLocalContext,
-  } = useAdminContext();
-
-  // VARIABLES DE SEPERACION DE CUENTAS
-  const [idPedidoSeleccionado, setIdPedidoSeleccionado] = useState(
-    dataLocalContext?.ID_PEDIDO || null
-  );
-  const [pedidosSeleccionados, setPedidosSeleccionados] = useState(dataLocalContext?.PEDIDOS_SELECT || []);
-
-  const _new = () => {
-    localStorage.setItem("id", "");
-    push(`/almacen/ajuste-diario/ajuste-diario`);
-  };
-
-  const update = (id) => {
-    localStorage.setItem("id", `${id}`);
-    push(`/almacen/ajuste-diario/ajuste-diario/${id}`);
-  };
-
-  const togglePedidos = (row) => {
-    if (dataLocalContext && (row.ID_PEDIDO === parseInt(dataLocalContext.ID_PEDIDO))) return alert("No puedes seleccionar el mismo pedido");
-    
-    if ((pedidosSeleccionados.find(el => el.ID_PEDIDO === row.ID_PEDIDO ) ? true : false )) {
-      
-      const arrPedidos = pedidosSeleccionados.filter(
-        (el) => el.ID_PEDIDO !== row.ID_PEDIDO
-      );
-      return setPedidosSeleccionados(arrPedidos);
-    }
-    setPedidosSeleccionados([...pedidosSeleccionados, { CORRELATIVO: row.CORRELATIVO, ID_PEDIDO: row.ID_PEDIDO, ID_CANAL_VENTA: row.ID_CANAL_VENTA }]);
-  }
-
-  const dirigirPedidos = (row) => {
-    if (optionsAdmin.UNIR_CUENTA) {
-      if (row.ID_ESTADO === 7) return alert("No puedes agregar productos anulados")
-      togglePedidos(row)
-    } else if (optionsAdmin.SEPERACION_CUENTA) {
-      if (row.ID_ESTADO === 7) return alert("No puedes agregar productos anulados")
-      togglePedidos(row)
-    } else if (optionsAdmin.TRANSFERIR_PRODUCTOS) {
-      if (row.ID_ESTADO === 7) return alert("No puedes agregar productos anulados")
-      togglePedidos(row)
-    } else {
-      if (row.CANCELADO) {
-        push(`${frontPath.DELIVERY_PAGOS_PEDIDO}/${row.ID_PEDIDO}`);
-      } else if (row.ID_ESTADO === 7) {
-        push(`${frontPath.DELIVERY_PEDIDO_ANULADO}/${row.ID_PEDIDO}`);
-      } else if (row.ID_ESTADO === 8) {
-        push(`${frontPath.DELIVERY_PROGRAMAR_PEDIDO}/${row.ID_PEDIDO}`);
-      } else {
-        push(`${frontPath.DELIVERY_TOMA_PEDIDO}/${row.ID_PEDIDO}`);
-      }
-    }
-  };
-
-
-
-  // LOGICA DE UNIR CUENTAS
-  const unirCuentas = () => {
-    if (pedidosSeleccionados.length === 0) return;
-    pedidosSeleccionados[0].FLG_PRINCIPAL = true
-    setLoader(true);
-    LoadUtil.loadByQueryId({
-      url: EnvConstants.GET_FW_FORM_URL_SAVE_BASE(),
-      queryId: 385,
-      params: { PEDIDOS: pedidosSeleccionados },
-      fnOk: () => {
-        searchPedidos();
-        setDataLocalContext(null);
-        closeOptionsAdmin();
-        setLoader(false);
-      },
-    });
-  }
-
-  const handleCancelarSelect = () => {
-    closeOptionsAdmin();
-    setPedidosSeleccionados([]);
-  };
-
-  // LOGICA DE SEPARACION DE CUENTAS
-  const agregarSeparacionCuenta = () => {      
-    setDataLocalContext({
-      ID_PEDIDO: idPedidoSeleccionado,
-      PEDIDOS_SELECT: [...pedidosSeleccionados],
-    });
-    push(`${frontPath.DELIVERY_TOMA_PEDIDO}/${idPedidoSeleccionado}`);
-  };
-
-  const cancelarSepararCuentas = () => {
-    setPedidosSeleccionados([]);
-    push(`${frontPath.DELIVERY_TOMA_PEDIDO}/${idPedidoSeleccionado}`);
-  }
-
-  return (
-    <>
-      <Box
-        sx={{
-          width: "100%",
-          overflow: "auto",
-          maxHeight:
-            optionsAdmin.UNIR_CUENTA || optionsAdmin.SEPERACION_CUENTA || optionsAdmin.TRANSFERIR_PRODUCTOS
-              ? "380px"
-              : "520px",
-        }}
-        className="scrollbar-box"
-      >
-        {data?.length > 0 ? (
-          data.map((row, i) => (
-            <Box
-              sx={{ padding: "5px", paddingBottom: 1 }}
-              key={i}
-              onClick={() => dirigirPedidos(row)}
-            >
-              <CardPedidoComponent
-                idx={i}
-                row={row}
-                pedidosSeleccionados={pedidosSeleccionados}
-              />
-            </Box>
-          ))
-        ) : (
-          <TableContainer>
-            <Table>
-              <TableBody>
-                <TableRow>
-                  <TableCell p={10} colSpan={12} align="center">
-                    No existen resultados en la búsqueda realizada
-                  </TableCell>
-                </TableRow>
-              </TableBody>
-            </Table>
-          </TableContainer>
-        )}
-      </Box>
-
-      {optionsAdmin.UNIR_CUENTA && (
-        <Stack
-          direction="row"
-          alignItems="stretch"
-          spacing={2}
-          sx={{ padding: "5px", paddingBottom: 1, height: "140px" }}
-        >
-          <Box
-            sx={{ width: "70%", overflow: "auto" }}
-            className="card-celeste-claro"
-          >
-            <Typography variant="h6" sx={{ padding: "10px" }} component="span">
-              CUENTAS A UNIR
-            </Typography>
-            <Box>
-              {pedidosSeleccionados.map((nroPedido, index) => (
-                <Controls.ButtonComponent
-                  title={nroPedido.CORRELATIVO}
-                  key={index}
-                  className="button-secondary"
-                  sx={{ margin: "5px" }}
-                />
-              ))}
-            </Box>
-          </Box>
-          <Stack
-            direction="column"
-            spacing={2}
-            justifyContent="center"
-            alignItems="center"
-            sx={{ width: "30%" }}
-          >
-            <Controls.ButtonComponent
-              title="Confirmar"
-              className={"button-principal"}
-              onClick={unirCuentas}
-            />
-            <Controls.ButtonComponent
-              title="Cancelar"
-              onClick={handleCancelarSelect}
-              className={"button-secondary"}
-            />
-          </Stack>
-        </Stack>
-      )}
-
-      {optionsAdmin.SEPERACION_CUENTA && (
-        <Stack
-          direction="row"
-          alignItems="stretch"
-          spacing={2}
-          sx={{ padding: "5px", paddingBottom: 1, height: "140px" }}
-        >
-          <Box
-            sx={{ width: "70%", overflow: "auto" }}
-            className="card-celeste-claro"
-          >
-            <Typography variant="h6" sx={{ padding: "10px" }} component="span">
-              SELECCIONAR CUENTAS
-            </Typography>
-            <Box>
-              {pedidosSeleccionados.map((nroPedido, index) => (
-                <Controls.ButtonComponent
-                  title={nroPedido.CORRELATIVO}
-                  key={index}
-                  className="button-secondary"
-                  sx={{ margin: "5px" }}
-                />
-              ))}
-            </Box>
-          </Box>
-          <Stack
-            direction="column"
-            spacing={2}
-            justifyContent="center"
-            alignItems="center"
-            sx={{ width: "30%" }}
-          >
-            <Controls.ButtonComponent
-              title="Confirmar"
-              className={"button-principal"}
-              onClick={agregarSeparacionCuenta}
-            />
-            <Controls.ButtonComponent
-              title="Cancelar"
-              onClick={cancelarSepararCuentas}
-              className={"button-secondary"}
-            />
-          </Stack>
-        </Stack>
-      )}
-
-      {optionsAdmin.TRANSFERIR_PRODUCTOS && (
-        <Stack
-          direction="row"
-          alignItems="stretch"
-          spacing={2}
-          sx={{ padding: "5px", paddingBottom: 1, height: "140px" }}
-        >
-          <Box
-            sx={{ width: "70%", overflow: "auto" }}
-            className="card-celeste-claro"
-          >
-            <Typography variant="h6" sx={{ padding: "10px" }} component="span">
-              SELECCIONA CUENTAS PARA REALIZAR TRANSFERENCIAS
-            </Typography>
-            <Box>
-              {pedidosSeleccionados.map((nroPedido, index) => (
-                <Controls.ButtonComponent
-                  title={nroPedido.CORRELATIVO}
-                  key={index}
-                  className="button-secondary"
-                  sx={{ margin: "5px" }}
-                />
-              ))}
-            </Box>
-          </Box>
-          <Stack
-            direction="column"
-            spacing={2}
-            justifyContent="center"
-            alignItems="center"
-            sx={{ width: "30%" }}
-          >
-            <Controls.ButtonComponent
-              title="Confirmar"
-              className={"button-principal"}
-              onClick={agregarSeparacionCuenta}
-            />
-            <Controls.ButtonComponent
-              title="Cancelar"
-              onClick={cancelarSepararCuentas}
-              className={"button-secondary"}
-            />
-          </Stack>
-        </Stack>
-      )}
-    </>
   );
 };
 
-const numbers = [
-  { id: "NUMBER", value: "7" },
-  { id: "NUMBER", value: "8" },
-  { id: "NUMBER", value: "9" },
-  { id: "NUMBER", value: "4" },
-  { id: "NUMBER", value: "5" },
-  { id: "NUMBER", value: "6" },
-  { id: "NUMBER", value: "1" },
-  { id: "NUMBER", value: "2" },
-  { id: "NUMBER", value: "3" },
-  { id: "NUMBER", value: "0" },
-];
-
-const ModalSearchCuenta = ({
-  openModalTecladoNumerico: openModal,
-  setOpenModalTecladoNumerico: setOpenModal,
-  type = "number",
-  formNumeric,
-  setFormNumeric,
-  nameInputNumeric,
-  setNameInputNumeric,
-}) => {
-  const [enteredNumber, setEnteredNumber] = useState();
-  const actionTeclas = (value, number) => {
-    if (value === "NUMBER") {
-      if (type === "number") {
-        let numeroEntero = enteredNumber;
-        setEnteredNumber(numeroEntero.toString() + number);
-      }
-
-      if (type === "decimal") {
-        const unirTodosNumeros = enteredNumber.split(".").join("") + number;
-        let separarNumerosBeforePoint = unirTodosNumeros.split("");
-
-        if (separarNumerosBeforePoint[0] === "0") {
-          separarNumerosBeforePoint = separarNumerosBeforePoint
-            .slice(1, unirTodosNumeros.split("").length - 2)
-            .join("");
-        } else {
-          separarNumerosBeforePoint = separarNumerosBeforePoint
-            .slice(0, unirTodosNumeros.split("").length - 2)
-            .join("");
-        }
-
-        let separarNumerosAfterPoint = unirTodosNumeros
-          .split("")
-          .slice(
-            unirTodosNumeros.split("").length - 2,
-            unirTodosNumeros.split("").length
-          )
-          .join("");
-        let numeroFinal =
-          separarNumerosBeforePoint + "." + separarNumerosAfterPoint;
-
-        setEnteredNumber(numeroFinal);
-      }
-    }
-  };
-
-  const handleDelete = () => {
-    if (type === "number") {
-      const arrNumbers = enteredNumber.toString().split("");
-      arrNumbers.splice(-1, 1);
-      setEnteredNumber(arrNumbers.join("") || "");
-    }
-
-    if (type === "decimal") {
-      const unirTodosNumeros = enteredNumber.split(".").join("");
-      let longTotal = unirTodosNumeros.split("").length;
-      let separarNumerosBeforePoint =
-        unirTodosNumeros
-          .split("")
-          .slice(0, longTotal - 3)
-          .join("") || "0";
-
-      let separarNumerosAfterPoint = unirTodosNumeros
-        .split("")
-        .slice(longTotal - 3, longTotal);
-      separarNumerosAfterPoint.pop();
-      let numeroFinal =
-        separarNumerosBeforePoint + "." + separarNumerosAfterPoint.join("");
-
-      setEnteredNumber(numeroFinal);
-    }
-  };
-
-  const handleClickOperation = (value) => {
-    if (type === "number") {
-      if (parseInt(enteredNumber) === 0 && value === -1) return;
-      setEnteredNumber(parseInt(enteredNumber) + value);
-    }
-
-    if (type === "decimal") {
-      if (parseInt(enteredNumber) === 0 && value === -1) return;
-      setEnteredNumber((parseFloat(enteredNumber) + value).toFixed(2));
-    }
-  };
-
-  const closeModal = () => {
-    setOpenModal(false);
-    setNameInputNumeric(false);
-    if (type === "number") {
-      setEnteredNumber("0");
-    }
-
-    if (type === "decimal") {
-      setEnteredNumber("0.00");
-    }
-  };
-
-  const handleEnter = () => {
-    setOpenModal(false);
-    setNameInputNumeric(false);
-    setFormNumeric({ ...formNumeric, [nameInputNumeric]: enteredNumber });
-  };
-
-  useEffect(() => {
-    if (type === "number") {
-      setEnteredNumber("0");
-    }
-
-    if (type === "decimal") {
-      setEnteredNumber("0.00");
-    }
-  }, []);
-
-  useEffect(() => {
-    setEnteredNumber(formNumeric[nameInputNumeric]);
-  }, [nameInputNumeric]);
-
+const ConfirmOpening = ({ handleClose, handleOpen, push, continuar }) => {
   return (
-    <Controls.ModalComponent
-      handleOpen={openModal}
-      handleClose={closeModal}
-      maxWidth="xs"
-      title={"Ingresa Número de cuenta"}
-    >
-      <Controls.InputComponent
-        value={enteredNumber}
-        type="number"
-        name="NUMERO_CUENTA"
-        label="Número de cuenta"
-      />
-
-      <div className="tecladoNumerico">
-        <div
-          className="teclado__delete tecladoNumerico__button"
-          onClick={handleDelete}
+    <>
+      <BootstrapDialog
+        onClose={handleClose}
+        aria-labelledby="customized-dialog-title"
+        open={handleOpen}
+        fullWidth={true}
+        maxWidth={"sm"}
+      >
+        <Box
+          style={{
+            width: "95%",
+            height: "20px",
+            margin: "10px auto",
+            position: "relative",
+          }}
         >
-          <span>{ICON.BACKSPACE}</span>
-        </div>
-
-        <div className="teclado__numeros__proceso_pago">
-          {numbers &&
-            numbers.map((el) => (
-              <div
-                key={`number_${el.value}`}
-                onClick={() => actionTeclas(el.id, el.value)}
-                className="tecladoNumerico__button"
+          <IconButton
+            aria-label="close"
+            onClick={handleClose}
+            sx={{
+              position: "absolute",
+              right: "-10px",
+              top: "-10px",
+              color: "#070942",
+            }}
+          >
+            {ICON.CLOSE}
+          </IconButton>
+        </Box>
+        <DialogContent>
+          <Grid item xs={12} sm={12} md={12} lg={12} xl={12} xxl={12}>
+            <React.Fragment>
+              <Box
+                style={{
+                  textAlign: "center",
+                  margin: "auto",
+                  marginBottom: "20px",
+                  width: "434px",
+                }}
               >
-                {el.value}
-              </div>
-            ))}
-        </div>
-
-        <div
-          className="teclado__enter tecladoNumerico__button"
-          onClick={handleEnter}
-        >
-          <span>ENTER </span>
-          <span>{ICON.ENTER}</span>
-        </div>
-      </div>
-    </Controls.ModalComponent>
+                <Typography style={{ fontSize: "24px" }} color="initial">
+                  Apertura de caja satisfactoria
+                </Typography>
+              </Box>
+            </React.Fragment>
+          </Grid>
+          <DialogActions>
+            <Stack
+              p={1}
+              spacing={2}
+              width="100%"
+              direction="row"
+              justifyContent="center"
+              alignItems="center"
+            >
+              <Button
+                className="button-principal"
+                variant="contained"
+                // onClick={() => {
+                //   handleClose();
+                //   push('/pos/caja/caja-pedido');
+                // }}
+                onClick={continuar}
+              >
+                CONTINUAR
+              </Button>
+            </Stack>
+          </DialogActions>
+        </DialogContent>
+      </BootstrapDialog>
+    </>
   );
 };
