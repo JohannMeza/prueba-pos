@@ -8,6 +8,7 @@ export const DeliveryApertura = () => {
   useEffect(() => {
     let estacion = JSON.parse(window.localStorage.getItem("Estacion"));
 
+    console.log(estacion?.ID_TURNO)
     if(estacion?.ID_TURNO) push(frontPath.DELIVERY_PEDIDO);
     else push(frontPath.DELIVERY_APERTURA)
   }, []);

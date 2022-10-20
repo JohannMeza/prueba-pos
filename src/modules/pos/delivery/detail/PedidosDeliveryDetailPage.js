@@ -94,16 +94,8 @@ export const PedidosDeliveryDetailPage = memo(() => {
       queryId: 352,
       params: { ...form, ID_TIENDA: estacion.ID_TIENDA },
       fnOk: (resp) => {
-        if (value === "3") {
-          let { PEDIDOS_HOY, PEDIDOS_MAÑANA } = resp.dataList[0];
-          let total = JSON.parse(PEDIDOS_HOY || '[]').length + JSON.parse(PEDIDOS_MAÑANA || '[]').length
-          setPedidos(resp.dataList);
-          setTotalPedidos(total);
-        } else {
-          setPedidos(resp.dataList);
-          setTotalPedidos(resp.dataList ? resp.dataList.length : 0);
-        }
-
+        setPedidos(resp.dataList);
+        setTotalPedidos(resp.dataList ? resp.dataList.length : 0);
         setLoader(false);
       },
     });
@@ -191,9 +183,9 @@ export const PedidosDeliveryDetailPage = memo(() => {
             </TabPanel>
             <TabPanel value="3">
               <Typography variant="body1" component="span" sx={{ color: "#F45800", display: "flex", alignItems: "center" }}>{ICON.INFO} PEDIDOS DE HOY</Typography>
-              <TableListaPedidos title="Ajuste Diario" data={JSON.parse(pedido[0]?.PEDIDOS_HOY || '[]')} searchPedidos={searchPedidos} />
+              <TableListaPedidos title="Ajuste Diario" data={JSON.parse((pedido && pedido[0]?.PEDIDOS_HOY) || '[]')} searchPedidos={searchPedidos} />
               <Typography variant="body1" component="span" sx={{ color: "#00011F", display: "flex", alignItems: "center" }}>{ICON.MESSAGE} PEDIDOS</Typography>
-              <TableListaPedidos title="Ajuste Diario" data={JSON.parse(pedido[0]?.PEDIDOS_MAÑANA || '[]')} searchPedidos={searchPedidos} />
+              <TableListaPedidos title="Ajuste Diario" data={JSON.parse((pedido && pedido[0]?.PEDIDOS_MAÑANA) || '[]')} searchPedidos={searchPedidos} />
             </TabPanel>
           </Grid>
         </Grid>

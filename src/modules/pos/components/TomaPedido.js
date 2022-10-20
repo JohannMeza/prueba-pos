@@ -417,7 +417,7 @@ export default function TomaPedido({
                   width: "20%",
                 }}
               >
-                {dataCabecera?.NRO_MESA || dataCabecera.ID_PEDIDO}
+                {dataCabecera?.NRO_MESA || dataCabecera.PREFIJO}
               </Box>
               <Box
                 sx={{

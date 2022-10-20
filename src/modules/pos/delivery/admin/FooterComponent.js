@@ -48,8 +48,12 @@ export default function FooterComponent({ idPedido, page }) {
   };
 
   const openOptionAdminCierreCaja = (validator = false) => {
-    if (!validator) return setOpenModalCaja(true);
-    else push(frontPath.DELIVERY_CIERRE_CAJA);
+    if (!validator) {
+      return setOpenModalCaja(true);
+    } else {
+      openOptionsAdmin({ UNIR_CUENTA: false });
+      push(frontPath.DELIVERY_CIERRE_CAJA);
+    }
   };
 
 
@@ -145,10 +149,22 @@ export default function FooterComponent({ idPedido, page }) {
             textAlign: "center",
             alignItems: "center",
           }}
-          // onClick={() => openOptionAdmin("SEPERACION_CUENTA", false)}
-          onClick={() => handleOpenModalCondiciones({option: "SEPERACION_CUENTA", redirect: false})}
+          onClick={() => push(`/pos/administrador/documentos`)}
         >
-          <Typography sx={{ marginTop: "5px" }}> SEPARACION </Typography>
+          <Typography sx={{ marginTop: "5px" }}> DOCUMENTOS </Typography>
+        </Box>
+        <Box
+          sx={{
+            minWidth: "155px",
+            minHeight: "35px",
+            border: 1,
+            borderColor: "white",
+            textAlign: "center",
+            alignItems: "center",
+          }}
+          onClick={() => cierreCajaPage()}
+        >
+          <Typography sx={{ marginTop: "5px" }}> CIERRE TURNO </Typography>
         </Box>
       </Stack>
     );

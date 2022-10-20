@@ -2692,7 +2692,7 @@ const SepararCuentaPedidos = ({
                     width: "20%",
                   }}
                 >
-                  {dataCabecera.ID_PEDIDO}
+                  {dataCabecera?.NRO_MESA || dataCabecera.PREFIJO}
                 </Box>
                 <Box
                   sx={{
