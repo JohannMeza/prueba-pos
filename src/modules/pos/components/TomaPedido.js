@@ -378,7 +378,7 @@ export default function TomaPedido({
     {queryId: 406, params: {ID_PEDIDO, IMPRESO_TIENDA}},
     `REPORTE_COMANDAS.pdf`
   ).then( resp => {
-    // console.log(resp)
+    sendProductos()
     setLoader(false)});
   };
 
@@ -636,9 +636,7 @@ export default function TomaPedido({
                   if (productos.length === 0) {
                     alert("No tienes productos guardados para que puedas a enviar") 
                   } else { 
-
                     printComanda()
-                    sendProductos()
                   }
                 }}
               >
