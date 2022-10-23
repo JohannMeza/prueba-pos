@@ -444,7 +444,13 @@ const ModificadoresComponent = ({
                   : "styleBox styleBoxGrupo"
               }
               key={index}
-              onClick={() => dataCabecera.ID_ESTADO !== 7 && setModificadorSelect(el)}
+              onClick={() => {
+                if (dataCabecera.ID_ESTADO !== 7 ) {
+                  setProductSelect({...productSelect, CANTIDAD: cantProduct })
+                  setModificadorSelect(el)
+                }
+
+              }}
             >
               {el.NOMBRE_MODIFI}
             </Box>
@@ -496,7 +502,7 @@ const ModificadoresComponent = ({
                   {(modificadores && productSelect) && 
                     (typeof modificadores === "string" ? JSON.parse(modificadores) : modificadores).map((modificador, index) => 
                       <span key={index}>
-                        {modificador.VARIANTES && modificador.VARIANTES.map((el, index) => <span key={index} style={{ display: "block" }}>{modificador.NOMBRE_MODIFI} {el.NOMBRE}, </span>)}
+                        {modificador.VARIANTES && modificador.VARIANTES.map((el, index) => <span key={index} style={{ display: "block" }}>{modificador.NOMBRE_MODIFI} {el.NOMBRE} {el?.CANTIDAD || modificador?.CANTIDAD[el?.ID_VARIANTE]}</span>)}
                       </span>
                     )
                   }
