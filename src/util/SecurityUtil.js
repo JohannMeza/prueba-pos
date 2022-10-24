@@ -62,7 +62,7 @@ export class SecurityUtil {
         await StorageUtil.removeItemObject('AUTH_ADMIN');
         await StorageUtil.removeItemObject('AUTH_FULL');
         await StorageUtil.removeItemObject('AUTH_URL');
-        localStorage.removeItem("Estacion")
+        // localStorage.removeItem("Estacion")
         WindowUtil.reload();
     }
     static getMenu(){

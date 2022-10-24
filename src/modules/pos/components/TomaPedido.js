@@ -338,7 +338,12 @@ export default function TomaPedido({
     let arrProductsNotSend = productos.filter(producto => !producto.FLG_ENVIADO && producto.IMPRESION)
     let arrCombo = productos.filter(producto => !producto.FLG_ENVIADO && producto.PRODUCTO_VENTA === "Combo")
     let arrProductsCombo = []
-    arrCombo.forEach(combo => combo.COMBOS_ADD.forEach(producto => arrProductsCombo.push(producto)))
+    
+    arrCombo.forEach(combo => 
+      typeof combo?.COMBOS_ADD === "string" 
+        ? JSON.parse(combo?.COMBOS_ADD || "[]").forEach(producto => arrProductsCombo.push(producto))
+        : combo?.COMBOS_ADD.forEach(producto => arrProductsCombo.push(producto))
+    )
 
     let arrIdImpresoras = Array.from(arrProductsNotSend.concat(arrProductsCombo), producto => (producto.IMPRESION && !producto.FLG_ENVIADO) && Array.from(typeof producto.IMPRESION === "string" ? JSON.parse(producto.IMPRESION || '[]') : producto.IMPRESION, impresion => impresion.ID_TIENDA_IMPRESORA ))
     arrIdImpresoras.forEach(impresora => {
@@ -1336,7 +1341,7 @@ const ModalElegirMesa = ({handleOpen, handleClose, dataCabecera, updateCanalVent
   }, [])
 
   return (
-    <Controls.ModalComponent maxWidth="xs" title="Elegiste la Mesa" handleOpen={handleOpen} handleClose={handleClose}>
+    <Controls.ModalComponent maxWidth="xs" title={dataCabecera.ID_CANAL_VENTA === 1 ? `Elegiste la Mesa ${dataCabecera.NRO_MESA}` : ""} handleOpen={handleOpen} handleClose={handleClose}>
       <Grid container spacing={2}>
         <Grid item xs={12}>
           <Box>

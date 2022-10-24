@@ -166,7 +166,7 @@ const HeaderLayout = ({open, setOpen, title, headerBar}) => {
                     {dataUsuario?.NOMBRE_PERFIL}
                     </Typography>
                 </Stack>
-                <Stack spacing={0} direction="column" alignItems="center" justifyContent="center">
+                {/* <Stack spacing={0} direction="column" alignItems="center" justifyContent="center">
                 <Typography variant="body2" color="inherit" display="block">
                     {USER[0].name} {USER[0].lastname1}
                 </Typography>
@@ -174,7 +174,7 @@ const HeaderLayout = ({open, setOpen, title, headerBar}) => {
                 <Typography variant="body2" color="inherit" display="block">
                     {AUTH.role}
                 </Typography>
-                </Stack>
+                </Stack> */}
                         
                 <Controls.ButtonIconComponent title="Usuario" onClick={handleMenuBar} className="css-font-white" icon={ICON.MORE_VERT}/>
 
