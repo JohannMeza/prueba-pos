@@ -1341,7 +1341,7 @@ const ModalElegirMesa = ({handleOpen, handleClose, dataCabecera, updateCanalVent
   }, [])
 
   return (
-    <Controls.ModalComponent maxWidth="xs" title="Elegiste la Mesa" handleOpen={handleOpen} handleClose={handleClose}>
+    <Controls.ModalComponent maxWidth="xs" title={dataCabecera.ID_CANAL_VENTA === 1 ? `Elegiste la Mesa ${dataCabecera.NRO_MESA}` : ""} handleOpen={handleOpen} handleClose={handleClose}>
       <Grid container spacing={2}>
         <Grid item xs={12}>
           <Box>
