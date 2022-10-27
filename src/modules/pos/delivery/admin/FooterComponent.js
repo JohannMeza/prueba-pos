@@ -51,7 +51,6 @@ export default function FooterComponent({ idPedido, page }) {
     if (!validator) {
       return setOpenModalCaja(true);
     } else {
-      openOptionsAdmin({ UNIR_CUENTA: false });
       push(frontPath.DELIVERY_CIERRE_CAJA);
     }
   };
