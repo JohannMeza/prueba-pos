@@ -796,7 +796,7 @@ const VariantesComponent = ({
     let hash = {};
     let arrVariantesUnique = listVarianteSelect.filter(el => hash[returnIdBoton(el)] ? false : hash[returnIdBoton(el)] = true);
     let indice = modificadores.findIndex((el) => el.ID_MODIFICADOR === modificadorSelect.ID_MODIFICADOR);
-
+    arrVariantesUnique?.forEach(el => el.CANTIDAD = cantidad[el.ID_VARIANTE])
     modificadores[indice].VARIANTES = arrVariantesUnique;
     modificadores[indice].CANTIDAD = cantidad;
     modificadores[indice].ALL_VARIANTES = listVarianteSelect;
