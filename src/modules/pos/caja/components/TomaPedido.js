@@ -334,10 +334,16 @@ export default function TomaPedido({
 
   const printComanda = () => {
     let comanda = {};
+    let arrTiendasImpresora = []
     let arrProductsNotSend = productos.filter(producto => !producto.FLG_ENVIADO && producto.IMPRESION)
     let arrCombo = productos.filter(producto => !producto.FLG_ENVIADO && producto.PRODUCTO_VENTA === "Combo")
     let arrProductsCombo = []
-    arrCombo.forEach(combo => combo.COMBOS_ADD.forEach(producto => arrProductsCombo.push(producto)))
+    
+    arrCombo.forEach(combo => 
+      typeof combo?.COMBOS_ADD === "string" 
+        ? JSON.parse(combo?.COMBOS_ADD || "[]").forEach(producto => arrProductsCombo.push(producto))
+        : combo?.COMBOS_ADD.forEach(producto => arrProductsCombo.push(producto))
+    )
 
     let arrIdImpresoras = Array.from(arrProductsNotSend.concat(arrProductsCombo), producto => (producto.IMPRESION && !producto.FLG_ENVIADO) && Array.from(typeof producto.IMPRESION === "string" ? JSON.parse(producto.IMPRESION || '[]') : producto.IMPRESION, impresion => impresion.ID_TIENDA_IMPRESORA ))
     arrIdImpresoras.forEach(impresora => {
@@ -345,14 +351,26 @@ export default function TomaPedido({
         comanda[id] = {ID_TIENDA_IMPRESION: id}        
       })
     });
+    (arrIdImpresoras && arrIdImpresoras[0]) && arrIdImpresoras[0].forEach(el => {
+      let impresora = {
+        ID_TIENDA_IMPRESORA: el
+      }
 
-    arrProductsNotSend.concat(arrProductsCombo).forEach(producto => {
-      if (producto.FLG_ENVIADO) return
-      (typeof producto.IMPRESION === "string" ? JSON.parse(producto.IMPRESION || '[]') : producto.IMPRESION).forEach(impresora => {
-        let productosComanda = comanda[impresora.ID_TIENDA_IMPRESORA]?.PRODUCTOS || []
-        comanda[impresora.ID_TIENDA_IMPRESORA].PRODUCTOS = [...productosComanda, producto]
-      })
+      arrTiendasImpresora.push(impresora)
     })
+
+    comanda = {
+      ID_PEDIDO: dataCabecera.ID_PEDIDO,
+      IMPRESO_TIENDA: arrTiendasImpresora
+    }
+
+    // arrProductsNotSend.concat(arrProductsCombo).forEach(producto => {
+    //   if (producto.FLG_ENVIADO) return;
+    //   (typeof producto.IMPRESION === "string" ? JSON.parse(producto.IMPRESION || '[]') : producto?.IMPRESION || []).forEach(impresora => {
+    //     let productosComanda = comanda[impresora.ID_TIENDA_IMPRESORA]?.PRODUCTOS || []
+    //     comanda[impresora.ID_TIENDA_IMPRESORA].PRODUCTOS = [...productosComanda, producto]
+    //   })
+    // })
     
     searchReportComandas(dataCabecera.ID_PEDIDO, comanda)
     console.log(comanda)
@@ -368,6 +386,17 @@ export default function TomaPedido({
       console.log(resp)
       setLoader(false)});
   };
+
+  const searchPreCuenta = (ID_PEDIDO) => {
+    setLoader(true);
+    DownloadUtil.donwloadPost(
+      EnvConstants.GET_FW_URL_DOCUMENTO() + 'Documento_Pre_Cuenta', 
+      {queryId: 393, params: {ID_PEDIDO}},
+      `PRE CUENTA.pdf`)
+    .then( resp => {
+      console.log(resp)
+      setLoader(false)});
+    };
 
   useEffect(() => {
     dataCabecera.OBSERVACION && setData({OBSERVACION: dataCabecera.OBSERVACION || ""})
@@ -393,7 +422,8 @@ export default function TomaPedido({
                   width: "20%",
                 }}
               >
-                {dataCabecera?.NRO_MESA || dataCabecera.ID_PEDIDO}
+                {/* {dataCabecera?.NRO_MESA || dataCabecera.ID_PEDIDO} */}
+                {dataCabecera?.NRO_MESA || dataCabecera.PREFIJO}
               </Box>
               <Box
                 sx={{
@@ -606,7 +636,13 @@ export default function TomaPedido({
                 endIcon={ICON.SEND}
                 className="button-principal"
                 variant="outlined"
-                onClick={() => (productos.length === 0) ? alert("No tienes productos guardados para que puedas a enviar") : sendProductos()}
+                onClick={() => {
+                  if (productos.length === 0) {
+                    alert("No tienes productos guardados para que puedas a enviar") 
+                  } else { 
+                    printComanda()
+                  }
+                }}
               >
                 ENVIAR
               </Button>
@@ -1304,7 +1340,7 @@ const ModalElegirMesa = ({handleOpen, handleClose, dataCabecera, updateCanalVent
   }, [])
 
   return (
-    <Controls.ModalComponent maxWidth="xs" title="Elegiste la Mesa" handleOpen={handleOpen} handleClose={handleClose}>
+    <Controls.ModalComponent maxWidth="xs" title={dataCabecera.ID_CANAL_VENTA === 1 ? `Elegiste la Mesa ${dataCabecera.NRO_MESA}` : ""} handleOpen={handleOpen} handleClose={handleClose}>
       <Grid container spacing={2}>
         <Grid item xs={12}>
           <Box>

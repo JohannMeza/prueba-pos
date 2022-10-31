@@ -323,7 +323,7 @@ export const TomaPedidoPage = memo(() => {
       fnOk: (resp) => {
         getDataCabecera();
         // setLoader(false);
-        MessageUtil("success", "En hora buena!!", resp.message);
+        // MessageUtil("success", "En hora buena!!", resp.message);
       },
       fnError: (err) => {
         console.log(err);
@@ -2693,7 +2693,7 @@ const SepararCuentaPedidos = ({
                     width: "20%",
                   }}
                 >
-                  {dataCabecera.ID_PEDIDO}
+                  {dataCabecera?.NRO_MESA || dataCabecera.PREFIJO}
                 </Box>
                 <Box
                   sx={{
