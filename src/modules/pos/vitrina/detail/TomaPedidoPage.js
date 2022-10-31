@@ -321,8 +321,8 @@ export const TomaPedidoPage = memo(() => {
       params: { ...saveProduct },
       fnOk: (resp) => {
         getDataCabecera();
-        // setLoader(false);
-        MessageUtil("success", "En hora buena!!", resp.message);
+        setLoader(false);
+        // MessageUtil("success", "En hora buena!!", resp.message);
       },
       fnError: (err) => {
         console.log(err);

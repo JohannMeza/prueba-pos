@@ -334,7 +334,7 @@ export const PedidoPage = memo(() => {
       fnOk: (resp) => {
         getDataCabecera();
         setLoader(false);
-        MessageUtil("success", "En hora buena!!", resp.message);
+        // MessageUtil("success", "En hora buena!!", resp.message);
       },
       fnError: (err) => {
         console.log(err);

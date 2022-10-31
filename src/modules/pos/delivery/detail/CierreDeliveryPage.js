@@ -101,6 +101,7 @@ export const CierreDeliveryPage = () => {
       params: { ID_TURNO },
       fnOk: ({ dataList }) => {
         console.log(dataList);
+        setLoader(false);
         setData({
           ...data,
           MONTO_APERTURA_1: dataList[0].MONTO_APERTURA_1,
@@ -108,7 +109,6 @@ export const CierreDeliveryPage = () => {
           // TOTAL_1: dataList[0].MONTO_APERTURA_1,
           // TOTAL_2: dataList[0].MONTO_APERTURA_2,
         });
-        setLoader(false);
       },
     });
   };
