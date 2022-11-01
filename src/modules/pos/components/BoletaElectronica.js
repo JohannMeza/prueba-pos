@@ -34,36 +34,45 @@ const dataInitial = [
   { METODO_PAGO: "GIFT CARD PSA", MONTO: "S/. 100.00" },
 ];
 
-export default function EmisionCredito({ setIsPagado, dataCabecera, isPagado }) {
+export default function EmisionCredito({
+  setIsPagado,
+  dataCabecera,
+  isPagado,
+}) {
   const [openModal, setOpenModal] = useState(null);
-  const [cliente] = useState(dataCabecera.PEDIDO_PROGRAMADO ? JSON.parse(dataCabecera.PEDIDO_PROGRAMADO)[0] : {})
+  const [cliente] = useState(
+    dataCabecera.PEDIDO_PROGRAMADO
+      ? JSON.parse(dataCabecera.PEDIDO_PROGRAMADO)[0]
+      : {}
+  );
   const { setLoader } = useContext(Context);
-  const [dataEmision, setDataEmision] = useState({})
-  const [metodosPagos, setMetodosPagos] = useState([])
-  const [modalConfirmacion, setModalConfirmacion] = useState(false)
-  const [modalDelete, setModalDelete] = useState(false)
+  const [dataEmision, setDataEmision] = useState({});
+  const [metodosPagos, setMetodosPagos] = useState([]);
+  const [modalConfirmacion, setModalConfirmacion] = useState(false);
+  const [modalDelete, setModalDelete] = useState(false);
 
   const getDocumentoDetalle = () => {
-    setLoader(true)
+    setLoader(true);
     LoadUtil.loadByQueryId({
       url: EnvConstants.GET_FW_FORM_URL_SEARCH_BASE(),
       queryId: 370,
       params: { ID_PEDIDO: dataCabecera.ID_PEDIDO },
       fnOk: (resp) => {
-        setDataEmision(resp.dataObject)
-        setMetodosPagos(JSON.parse(resp?.dataObject?.METODO_PAGOS || '[]'))
-        setLoader(false)
+        console.log(resp);
+        setDataEmision(resp.dataObject);
+        setMetodosPagos(JSON.parse(resp?.dataObject?.METODO_PAGOS || "[]"));
+        setLoader(false);
       },
       fnError: (err) => {
-        console.log(err)
-      }
-    });  
-  }
+        console.log(err);
+      },
+    });
+  };
 
   useEffect(() => {
-    getDocumentoDetalle()
-  }, [])
-  
+    getDocumentoDetalle();
+  }, []);
+
   return (
     <Grid item xs={6} sx={{ height: "80vh" }}>
       <Paper
@@ -71,102 +80,138 @@ export default function EmisionCredito({ setIsPagado, dataCabecera, isPagado }) 
           height: "100%",
         }}
       >
-        <h2 className="css-font-blue" style={{ textAlign: "center" }}>
-          {dataEmision.TIPO_EMISION === "BOLETA" || dataEmision.TIPO_EMISION === "BOLETA CON DNI" ? "BOLETA" : "FACTURA"} ELECTRÓNICA <br /> EB002-00000012345
-        </h2>
+        {dataEmision.FLG_CUENTAS_CORRIENTES === false && (
+          <>
+            <h2 className="css-font-blue" style={{ textAlign: "center" }}>
+              {dataEmision.TIPO_EMISION === "BOLETA" ||
+              dataEmision.TIPO_EMISION === "BOLETA CON DNI"
+                ? "BOLETA"
+                : "FACTURA"}{" "}
+              ELECTRÓNICA <br /> {dataEmision.SERIE}-{dataEmision.NRO_DOCUMENTO}
+            </h2>
+
+            <br />
+
+            <Grid container spacing={2} direction="column" alignItems="center">
+              <TableContainer sx={{ width: 400 }}>
+                <Table>
+                  <TableBody>
+                    <TableRow>
+                      <TableCell sx={{ padding: "5px" }}>SERIE</TableCell>
+                      <TableCell sx={{ padding: "5px" }}>
+                        {dataEmision.SERIE}
+                      </TableCell>
+                    </TableRow>
+                    <TableRow>
+                      <TableCell sx={{ padding: "5px" }}>NUMERACION</TableCell>
+                      <TableCell sx={{ padding: "5px" }}>
+                        {dataEmision.NRO_DOCUMENTO}
+                      </TableCell>
+                    </TableRow>
+                    <TableRow>
+                      <TableCell sx={{ padding: "5px" }}>
+                        PUNTO DE CAJA
+                      </TableCell>
+                      <TableCell sx={{ padding: "5px" }}>123456</TableCell>
+                    </TableRow>
+                    <TableRow>
+                      <TableCell sx={{ padding: "5px" }}>CAJERO (A)</TableCell>
+                      <TableCell sx={{ padding: "5px" }}>
+                        EMILIA VALENZUELA PEREZ
+                      </TableCell>
+                    </TableRow>
+                    <TableRow>
+                      <TableCell sx={{ padding: "5px" }}>CLIENTE</TableCell>
+                      <TableCell sx={{ padding: "5px" }}>
+                        {dataEmision.NOMBRE_CLIENTE}
+                      </TableCell>
+                    </TableRow>
+                    <TableRow>
+                      <TableCell sx={{ padding: "5px" }}>DNI</TableCell>
+                      <TableCell sx={{ padding: "5px" }}>
+                        {cliente.DNI}
+                      </TableCell>
+                    </TableRow>
+                    <TableRow>
+                      <TableCell sx={{ padding: "5px" }}>CONCEPTO</TableCell>
+                      <TableCell sx={{ padding: "5px" }}>
+                        {dataEmision.CONCEPTO}
+                      </TableCell>
+                    </TableRow>
+                    <TableRow>
+                      <TableCell sx={{ padding: "5px" }}>MONTO</TableCell>
+                      <TableCell sx={{ padding: "5px" }}>
+                        S/{dataEmision.MONTO_PAGAR}
+                      </TableCell>
+                    </TableRow>
+                    <TableRow>
+                      <TableCell sx={{ padding: "5px" }}>
+                        MÉTODO DE PAGO
+                      </TableCell>
+                      <TableCell sx={{ padding: "5px" }}>
+                        {metodosPagos?.map((el, index) => (
+                          <Typography
+                            key={index}
+                            variant="body2"
+                            component="div"
+                          >
+                            {el.DESCRIPCION}
+                          </Typography>
+                        ))}
+                      </TableCell>
+                    </TableRow>
+                    <TableRow>
+                      <TableCell sx={{ padding: "5px" }}>ESTADO</TableCell>
+                      <TableCell sx={{ padding: "5px" }}>
+                        {dataEmision.ESTADO}
+                      </TableCell>
+                    </TableRow>
+                    <TableRow>
+                      <TableCell sx={{ padding: "5px" }}>
+                        FECHA Y HORA
+                      </TableCell>
+                      <TableCell sx={{ padding: "5px" }}>
+                        {new Date(
+                          dataEmision.FECHA_MODIFICACION
+                        ).toLocaleString()}
+                      </TableCell>
+                    </TableRow>
+                  </TableBody>
+                </Table>
+              </TableContainer>
+            </Grid>
+          </>
+        )}
 
         <br />
 
-        <Grid container spacing={2} direction="column" alignItems="center">
-          <TableContainer sx={{ width: 400 }}>
-            <Table>
-              <TableBody>
-                <TableRow>
-                  <TableCell sx={{ padding: "5px" }}>SERIE</TableCell>
-                  <TableCell sx={{ padding: "5px" }}>EB002</TableCell>
-                </TableRow>
-                <TableRow>
-                  <TableCell sx={{ padding: "5px" }}>NUMERACION</TableCell>
-                  <TableCell sx={{ padding: "5px" }}>00000012345</TableCell>
-                </TableRow>
-                <TableRow>
-                  <TableCell sx={{ padding: "5px" }}>PUNTO DE CAJA</TableCell>
-                  <TableCell sx={{ padding: "5px" }}>123456</TableCell>
-                </TableRow>
-                <TableRow>
-                  <TableCell sx={{ padding: "5px" }}>CAJERO (A)</TableCell>
-                  <TableCell sx={{ padding: "5px" }}>
-                    EMILIA VALENZUELA PEREZ
-                  </TableCell>
-                </TableRow>
-                <TableRow>
-                  <TableCell sx={{ padding: "5px" }}>CLIENTE</TableCell>
-                  <TableCell sx={{ padding: "5px" }}>{dataEmision.NOMBRE_CLIENTE}</TableCell>
-                </TableRow>
-                <TableRow>
-                  <TableCell sx={{ padding: "5px" }}>DNI</TableCell>
-                  <TableCell sx={{ padding: "5px" }}>{cliente.DNI}</TableCell>
-                </TableRow>
-                <TableRow>
-                  <TableCell sx={{ padding: "5px" }}>CONCEPTO</TableCell>
-                  <TableCell sx={{ padding: "5px" }}>{dataEmision.CONCEPTO}</TableCell>
-                </TableRow>
-                <TableRow>
-                  <TableCell sx={{ padding: "5px" }}>MONTO</TableCell>
-                  <TableCell sx={{ padding: "5px" }}>S/{dataEmision.MONTO_PAGAR}</TableCell>
-                </TableRow>
-                <TableRow>
-                  <TableCell sx={{ padding: "5px" }}>MÉTODO DE PAGO</TableCell>
-                  <TableCell sx={{ padding: "5px" }}>
-                    {
-                      metodosPagos?.map((el, index) => (
-                        <Typography key={index} variant="body2" component="div">{el.DESCRIPCION}</Typography>
-                      ))
-                    }
-                  </TableCell>
-                </TableRow>
-                <TableRow>
-                  <TableCell sx={{ padding: "5px" }}>ESTADO</TableCell>
-                  <TableCell sx={{ padding: "5px" }}>{dataEmision.ESTADO}</TableCell>
-                </TableRow>
-                <TableRow>
-                  <TableCell sx={{ padding: "5px" }}>FECHA Y HORA</TableCell>
-                  <TableCell sx={{ padding: "5px" }}>{ new Date(dataEmision.FECHA_MODIFICACION).toLocaleString()}</TableCell>
-                </TableRow>
-              </TableBody>
-            </Table>
-          </TableContainer>
+        <Stack
+          direction="row"
+          justifyContent="center"
+          spacing={1}
+          sx={{ padding: "5px 0", gap: "15px" }}
+        >
+          <Button variant="outlined" onClick={() => setOpenModal(true)}>
+            <Stack direction="column" spacing={0}>
+              <span>{ICON.PERSON}</span>
+              <span>IMPRIMIR</span>
+            </Stack>
+          </Button>
 
-          <br />
+          <Button variant="outlined" onClick={() => setModalConfirmacion(true)}>
+            <Stack direction="column" spacing={0}>
+              <span>{ICON.PRINT}</span>
+              <span>ELIMINAR</span>
+            </Stack>
+          </Button>
 
-          <Stack
-            direction="row"
-            justifyContent="space-between"
-            spacing={1}
-            sx={{ padding: "5px 0" }}
-          >
-            <Button variant="outlined" onClick={() => setOpenModal(true)}>
-              <Stack direction="column" spacing={0}>
-                <span>{ICON.PERSON}</span>
-                <span>IMPRIMIR</span>
-              </Stack>
-            </Button>
-
-            <Button variant="outlined" onClick={() => setModalConfirmacion(true)}>
-              <Stack direction="column" spacing={0}>
-                <span>{ICON.PRINT}</span>
-                <span>ELIMINAR</span>
-              </Stack>
-            </Button>
-
-            <Button variant="outlined" onClick={() => setIsPagado(!isPagado)}>
-              <Stack direction="column" spacing={0}>
-                <span>{ICON.DELETE}</span>
-                <span>EDITAR</span>
-              </Stack>
-            </Button>
-          </Stack>
-        </Grid>
+          <Button variant="outlined" onClick={() => setIsPagado(!isPagado)}>
+            <Stack direction="column" spacing={0}>
+              <span>{ICON.DELETE}</span>
+              <span>EDITAR</span>
+            </Stack>
+          </Button>
+        </Stack>
 
         {openModal && (
           <ModalEmisionCredito
@@ -182,7 +227,7 @@ export default function EmisionCredito({ setIsPagado, dataCabecera, isPagado }) 
           dataCabecera={dataCabecera}
         />
 
-        <ModalDelete 
+        <ModalDelete
           openModal={modalDelete}
           setOpenModal={setModalDelete}
           dataCabecera={dataCabecera}
@@ -241,7 +286,7 @@ const ModalEmisionCredito = ({ openModal, setOpenModal }) => {
             </Grid>
 
             <Grid item xs={3}>
-              <Controls.ButtonComponent title="AÑADIR" icon={ICON.ADD}/>
+              <Controls.ButtonComponent title="AÑADIR" icon={ICON.ADD} />
             </Grid>
           </Grid>
         </Grid>
@@ -286,9 +331,7 @@ const ModalEmisionCredito = ({ openModal, setOpenModal }) => {
           </Table>
         </TableContainer>
 
-        <TableContainer
-          sx={{ paddingLeft: "10px" }}
-        >
+        <TableContainer sx={{ paddingLeft: "10px" }}>
           <Table>
             <TableBody>
               <TableRow className="css-bg-stock">
@@ -300,8 +343,12 @@ const ModalEmisionCredito = ({ openModal, setOpenModal }) => {
                 <TableCell colSpan={2}>S/. 00.00</TableCell>
               </TableRow>
               <TableRow sx={{ background: "#01208B" }}>
-                <TableCell className="css-font-white">TOTAL DE CONSUMO</TableCell>
-                <TableCell colSpan={2} className="css-font-white">S/. 1000.00</TableCell>
+                <TableCell className="css-font-white">
+                  TOTAL DE CONSUMO
+                </TableCell>
+                <TableCell colSpan={2} className="css-font-white">
+                  S/. 1000.00
+                </TableCell>
               </TableRow>
             </TableBody>
           </Table>
@@ -333,7 +380,12 @@ const ModalEmisionCredito = ({ openModal, setOpenModal }) => {
   );
 };
 
-const ModalConfirmacionDelete = ({ dataCabecera, openModal, setOpenModal, setOpenModalDelete }) => {
+const ModalConfirmacionDelete = ({
+  dataCabecera,
+  openModal,
+  setOpenModal,
+  setOpenModalDelete,
+}) => {
   return (
     <Controls.ModalComponent
       handleOpen={openModal}
@@ -341,7 +393,10 @@ const ModalConfirmacionDelete = ({ dataCabecera, openModal, setOpenModal, setOpe
       maxWidth="xs"
     >
       <Grid container spacing={2} direction="row" justifyContent="center">
-        <h3 style={{ textAlign: "center" }}> ¿Deseas eliminar Boleta Electrónica {dataCabecera.CORRELATIVO}? </h3>
+        <h3 style={{ textAlign: "center" }}>
+          {" "}
+          ¿Deseas eliminar Boleta Electrónica {dataCabecera.CORRELATIVO}?{" "}
+        </h3>
 
         <Grid item xs={12}>
           <Stack
@@ -359,8 +414,8 @@ const ModalConfirmacionDelete = ({ dataCabecera, openModal, setOpenModal, setOpe
               title="CONFIRMAR"
               className={"button-principal"}
               onClick={() => {
-                setOpenModal(false)
-                setOpenModalDelete(true)
+                setOpenModal(false);
+                setOpenModalDelete(true);
               }}
             />
           </Stack>
@@ -370,43 +425,44 @@ const ModalConfirmacionDelete = ({ dataCabecera, openModal, setOpenModal, setOpe
   );
 };
 
-
-
 const ModalDelete = ({ dataCabecera, openModal, setOpenModal }) => {
   const { push } = useHistory();
   const emitirNotaCredito = () => {
-    push(`${frontPath.ADMIN_EMITIR_NOTA_CREDITO}/${dataCabecera.ID_PEDIDO}`)
-  }
-  
+    push(`${frontPath.ADMIN_EMITIR_NOTA_CREDITO}/${dataCabecera.ID_PEDIDO}`);
+  };
+
   return (
     <Controls.ModalComponent
-    handleOpen={openModal}
-    handleClose={() => setOpenModal(false)}
-    maxWidth="xs"
-  >
-    <Grid container spacing={2} direction="row" justifyContent="center">
-      <h3 style={{ textAlign: "center" }}> Boleta Electrónica {dataCabecera.CORRELATIVO} Eliminada con éxito </h3>
+      handleOpen={openModal}
+      handleClose={() => setOpenModal(false)}
+      maxWidth="xs"
+    >
+      <Grid container spacing={2} direction="row" justifyContent="center">
+        <h3 style={{ textAlign: "center" }}>
+          {" "}
+          Boleta Electrónica {dataCabecera.CORRELATIVO} Eliminada con éxito{" "}
+        </h3>
 
-      <Grid item xs={12}>
-        <Stack
-          spacing={2}
-          direction="row"
-          justifyContent="center"
-          alignItems="center"
-        >
-          <Controls.ButtonComponent
-            title="VOLVER"
-            className={"button-secondary"}
-            onClick={() => setOpenModal(false)}
-          />
-          <Controls.ButtonComponent
-            title="EMITIR NOTA C."
-            className={"button-principal"}
-            onClick={emitirNotaCredito}
-          />
-        </Stack>
+        <Grid item xs={12}>
+          <Stack
+            spacing={2}
+            direction="row"
+            justifyContent="center"
+            alignItems="center"
+          >
+            <Controls.ButtonComponent
+              title="VOLVER"
+              className={"button-secondary"}
+              onClick={() => setOpenModal(false)}
+            />
+            <Controls.ButtonComponent
+              title="EMITIR NOTA C."
+              className={"button-principal"}
+              onClick={emitirNotaCredito}
+            />
+          </Stack>
+        </Grid>
       </Grid>
-    </Grid>
-  </Controls.ModalComponent>
+    </Controls.ModalComponent>
   );
 };

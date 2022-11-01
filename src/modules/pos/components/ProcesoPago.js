@@ -76,6 +76,7 @@ export default function ProcesoPago({
   const [tipoCambio, setTipoCambio] = useState(null);
 
   const [openModalSearchCliente, setOpenModalSearchCliente] = useState(null);
+  const [openModalCuentasCorrientes, setOpenModalCuentasCorrientes] = useState(null);
   const [isSave, setIsSave] = useState(null);
   const [dataPagoEfectuado, setDataPagoEfectuado] = useState(dataInitial);
   const [idTipoCancelacion, setIdTipoCancelacion] = useState(null)
@@ -290,12 +291,13 @@ export default function ProcesoPago({
         "Advertencia!!",
         "No se agregó tipo cambio"
       );
+
     let tipoDocumento =
       tipoEmision === 1 || tipoEmision === 2
         ? tipoDocumentos[1]
         : tipoEmision === 3
-        ? tipoDocumentos[0]
-        : null;
+          ? tipoDocumentos[0]
+          : null;
 
     setLoader(true);
     LoadUtil.loadByQueryId({
@@ -326,7 +328,8 @@ export default function ProcesoPago({
         TIPO_CAMBIO: tipoCambio,
         ESTADO_FACTURACION: "Cancelado",
         FLG_CUENTAS_COBRAR: 0,
-        FLG_CORTESIAS: 0
+        FLG_CORTESIAS: 0,
+        FLG_CUENTAS_CORRIENTES: 0,
       },
       fnOk: () => {
         setLoader(false);
@@ -378,7 +381,8 @@ export default function ProcesoPago({
         TIPO_CAMBIO: tipoCambio,
         ESTADO_FACTURACION: "Por Cobrar",
         FLG_CUENTAS_COBRAR: 1,
-        FLG_CORTESIAS: 0
+        FLG_CORTESIAS: 0,
+        FLG_CUENTAS_CORRIENTES: 0,
       },
       fnOk: () => {
         setLoader(false);
@@ -394,7 +398,7 @@ export default function ProcesoPago({
       : tipoEmision === 3
       ? tipoDocumentos[0]
       : null;
-
+/*
     console.log({
       CODIGO: dataProcesoPago ? dataProcesoPago.CODIGO : null,
       CONCEPTO: "CONSUMO",
@@ -419,8 +423,83 @@ export default function ProcesoPago({
       TIPO_CAMBIO: tipoCambio,
       ESTADO_FACTURACION: "Cancelado",
       FLG_CUENTAS_COBRAR: 0,
-      FLG_CORTESIAS: 1
+      FLG_CORTESIAS: 1,
+      FLG_CUENTAS_CORRIENTES: 0
     })
+*/
+    setLoader(true);
+    LoadUtil.loadByQueryId({
+      url: EnvConstants.GET_FW_FORM_URL_SAVE_BASE(),
+      queryId: 368,
+      params: {
+        CODIGO: dataProcesoPago ? dataProcesoPago.CODIGO : null,
+        CONCEPTO: "CONSUMO",
+        ID_DOCUMENTO: dataProcesoPago ? dataProcesoPago.ID_DOCUMENTO : 0,
+        ID_PEDIDO: dataCabecera.ID_PEDIDO,
+        ID_CLIENTE: tipoEmision === 1 ? null : dataCliente.ID_CLIENTE,
+        TIPO_EMISION:
+          tipoEmision === 1
+            ? "BOLETA"
+            : tipoEmision === 2
+            ? "BOLETA CON DNI"
+            : tipoEmision === 3
+            ? "FACTURA"
+            : "",
+        MONTO_PAGAR: precioPedido.TOTAL,
+        MONTO_INGRESADO: 0,
+        DOCUMENTO_DETALLE: [],
+        ID_TIPO_DOCUMENTO: tipoDocumento.ID_TIPO_DOCUMENTO,
+        ID_TURNO: estacion.ID_TURNO,
+        ID_ESTACION: estacion.ID_ESTACION,
+        ID_TIENDA: estacion.ID_TIENDA,
+        TIPO_CAMBIO: tipoCambio,
+        ESTADO_FACTURACION: "Cancelado",
+        FLG_CUENTAS_COBRAR: 0,
+        FLG_CORTESIAS: 1,
+        FLG_CUENTAS_CORRIENTES: 0,
+      },
+      fnOk: () => {
+        setLoader(false);
+        redigirPedidoPagado()
+      },
+    });
+  }
+
+  const pagarCuentasCorrientes = (dataElementSelect) => {
+    let tipoDocumento =
+    tipoEmision === 1 || tipoEmision === 2
+      ? tipoDocumentos[1]
+      : tipoEmision === 3
+      ? tipoDocumentos[0]
+      : null;
+/*
+    console.log({
+      CODIGO: dataProcesoPago ? dataProcesoPago.CODIGO : null,
+      CONCEPTO: "CONSUMO",
+      ID_DOCUMENTO: dataProcesoPago ? dataProcesoPago.ID_DOCUMENTO : 0,
+      ID_PEDIDO: dataCabecera.ID_PEDIDO,
+      ID_CLIENTE: tipoEmision === 1 ? null : dataCliente.ID_CLIENTE,
+      TIPO_EMISION:
+        tipoEmision === 1
+          ? "BOLETA"
+          : tipoEmision === 2
+          ? "BOLETA CON DNI"
+          : tipoEmision === 3
+          ? "FACTURA"
+          : "",
+      MONTO_PAGAR: precioPedido.TOTAL,
+      MONTO_INGRESADO: 0,
+      DOCUMENTO_DETALLE: documentoDetalle,
+      ID_TIPO_DOCUMENTO: tipoDocumento.ID_TIPO_DOCUMENTO,
+      ID_TURNO: estacion.ID_TURNO,
+      ID_ESTACION: estacion.ID_ESTACION,
+      ID_TIENDA: estacion.ID_TIENDA,
+      TIPO_CAMBIO: tipoCambio,
+      ESTADO_FACTURACION: "Cancelado",
+      FLG_CUENTAS_COBRAR: 0,
+      FLG_CORTESIAS: 0,
+      FLG_CUENTAS_CORRIENTES: 1,
+    })*/
 
     setLoader(true);
     LoadUtil.loadByQueryId({
@@ -450,7 +529,9 @@ export default function ProcesoPago({
         TIPO_CAMBIO: tipoCambio,
         ESTADO_FACTURACION: "Cancelado",
         FLG_CUENTAS_COBRAR: 0,
-        FLG_CORTESIAS: 1
+        FLG_CORTESIAS: 0,
+        FLG_CUENTAS_CORRIENTES: 1,
+        ID_CLIENTE_LINEA_CREDITO: dataElementSelect.ID_CLIENTE
       },
       fnOk: () => {
         setLoader(false);
@@ -911,6 +992,7 @@ export default function ProcesoPago({
           documentoDetalle={documentoDetalle}
           setIdTipoCancelacion={setIdTipoCancelacion}
           setFormAccessAdmin={setFormAccessAdmin}
+          setOpenModalCuentasCorrientes={setOpenModalCuentasCorrientes}
         />
       )}
 
@@ -963,6 +1045,17 @@ export default function ProcesoPago({
           setOpenModal={setOpenModalSearchCliente}
           data={dataCliente}
           setData={setDataCliente}
+        />
+      )}
+
+      {openModalCuentasCorrientes && (
+        <ModalCuentasCorrientes
+          openModal={openModalCuentasCorrientes}
+          setOpenModal={setOpenModalCuentasCorrientes}
+          data={dataCliente}
+          setData={setDataCliente}
+          precioPedido={precioPedido}
+          pagarCuentasCorrientes={pagarCuentasCorrientes}
         />
       )}
 
@@ -1195,7 +1288,8 @@ const ModalCancelarProductos = ({
   setIsCuentasCobrar,
   documentoDetalle,
   setIdTipoCancelacion,
-  setFormAccessAdmin
+  setFormAccessAdmin,
+  setOpenModalCuentasCorrientes
 }) => {
   const [form] = useState({ SEARCH: "" });
   const {setLoader} = useContext(Context);
@@ -1235,6 +1329,7 @@ const ModalCancelarProductos = ({
   };
 
   const handleClickConfirmar = () => {    
+    console.log(dataElementSelect.DESCRIPCION)
     switch (dataElementSelect.DESCRIPCION) {
       case "Cuentas por Cobrar":
         if (!isAdmin) {
@@ -1248,6 +1343,20 @@ const ModalCancelarProductos = ({
           return alert("Hay metodos de pagos agregados")
         }
         setIsCuentasCobrar(dataElementSelect.DESCRIPCION);
+        setOpenModal(false);
+        break;
+      case "Cuentas Corrientes":
+        if (!isAdmin) {
+          setFormAccessAdmin(true)
+          setOpenModal(false);
+          return
+        }
+
+        if (documentoDetalle.length > 0) {
+          setOpenModal(false);
+          return alert("Hay metodos de pagos agregados")
+        }
+        setOpenModalCuentasCorrientes(true);
         setOpenModal(false);
         break;
       case "Efectivo":
@@ -1746,6 +1855,225 @@ const ModalAñadirCliente = ({ openModal, setOpenModal }) => {
   );
 };
 
+const ModalCuentasCorrientes = ({openModal, setOpenModal, setData, data, precioPedido, pagarCuentasCorrientes}) => {
+  const [openModalSuccess, setOpenModalSuccess] = useState(null);
+  const dataInitial = { SEARCH: "" };
+  const [openModalDireccion, setOpenModalDireccion] = useState(null);
+  const { setLoader } = useContext(Context);
+  const [clientes, setClientes] = useState([]);
+
+  const {
+    nameInputFocus,
+    setNameInputFocus,
+    resetNameInput,
+    handleInputTeclado,
+    dataForm,
+    setDataForm,
+    tableRef,
+    nameElementsScroll,
+    dataElementSelect,
+    setDataElementSelect,
+  } = useFormTeclado(dataInitial, true, {
+    name: "[data-cliente]",
+    table: useRef(null),
+  });
+
+  const searchClientes = () => {
+    setLoader(true);
+    LoadUtil.loadByQueryId({
+      url: EnvConstants.GET_FW_FORM_URL_LIST_BASE(),
+      queryId: 410,
+      params: { ...dataForm },
+      fnOk: (resp) => {
+        setClientes(resp.dataList);
+        setLoader(false);
+        resetNameInput();
+      },
+    });
+  };
+
+  const handleClickSelect = () => {
+    if (!dataElementSelect || !(dataElementSelect instanceof Object)) {
+      return setData({});
+    }
+
+    if (dataElementSelect.LINEA_CREDITO <= precioPedido.TOTAL) {
+      MessageUtil("warning", "Advertencia", "Tu linea de crédito no es suficiente");
+      return;
+    }
+
+    setOpenModalSuccess(true)
+  };
+
+  const handleClickConfirmar = () => {
+    pagarCuentasCorrientes(dataElementSelect)
+    setOpenModalSuccess(false)
+    setOpenModal(false)
+  }
+
+  useEffect(() => {
+    searchClientes()
+  }, [])
+
+  return (
+    <Controls.ModalComponent
+      handleOpen={openModal}
+      handleClose={() => setOpenModal(false)}
+      maxWidth="lg"
+    >
+      <Grid container spacing={2} direction="row" justifyContent="center">
+        <Grid item xs={7}>
+          <h2 style={{ textAlign: "center" }}>
+            SELECCIONA LA CUENTA CORRIENTE
+          </h2>
+          <Controls.InputSearchComponent
+            label="Ingrese el texto aquí"
+            name="SEARCH"
+            value={dataForm.SEARCH}
+            icon={ICON.SEARCH}
+            onClick={() => handleInputTeclado("SEARCH")}
+            onClickIcon={searchClientes}
+          />
+        </Grid>
+
+        <br />
+        <br />
+
+        <Grid item xs={12}>
+          <TableContainer
+            sx={{ height: 180 }}
+            ref={tableRef}
+            className="scrollbar-box"
+          >
+            <Table>
+              <TableBody>
+                {clientes && clientes.length !== 0 ? (
+                  clientes.map((el, index) => (
+                    <TableRow key={index}>
+                      <TableCell
+                        sx={{ padding: "10px 0", position: "relative" }}
+                        onClick={() => {
+                          setDataElementSelect(el);
+                          if (document.querySelector(`[data-cliente][style]`)) {
+                            document
+                              .querySelector(`[data-cliente][style]`)
+                              .removeAttribute("style");
+                          }
+                        }}
+                      >
+                        <Stack
+                          direction="row"
+                          justifyContent="space-between"
+                          className={
+                            dataElementSelect &&
+                            dataElementSelect.ID_CLIENTE === el.ID_CLIENTE
+                              ? "card-azul"
+                              : ""
+                          }
+                          alignItems="center"
+                          spacing={3}
+                          data-cliente={JSON.stringify(el)}
+                          sx={{
+                            padding: "10px 15px",
+                            border: "solid 1px #ccc",
+                            borderRadius: "5px",
+                            position: "relative",
+                            zIndex: "100",
+                          }}
+                        >
+                          <Box>
+                            <Box>{el.NOMBRE}</Box>
+                          </Box>
+                          <Box>S/ {el.LINEA_CREDITO}</Box>
+                        </Stack>
+                      </TableCell>
+                    </TableRow>
+                  ))
+                ) : (
+                  <TableRow>
+                    <TableCell sx={{ padding: "15px 0", position: "relative" }}>
+                      <Stack
+                        direction="row"
+                        justifyContent="space-between"
+                        alignItems="center"
+                        spacing={3}
+                        data-cliente
+                        sx={{
+                          padding: "5px 15px",
+                          border: "solid 1px #ccc",
+                          borderRadius: "5px",
+                          position: "relative",
+                          zIndex: "100",
+                          background: "#FFF",
+                        }}
+                      >
+                        <Box>
+                          <Box>CLIENTE NO ENCONTRADO</Box>
+                        </Box>
+                      </Stack>
+                    </TableCell>
+                  </TableRow>
+                )}
+              </TableBody>
+            </Table>
+          </TableContainer>
+        </Grid>
+
+        <br />
+
+        <Grid item xs={12}>
+          <Stack
+            spacing={2}
+            direction="row"
+            justifyContent="center"
+            alignItems="center"
+          >
+            <Controls.ButtonComponent
+              title="CANCELAR"
+              className={"button-secondary"}
+              onClick={() => setOpenModal(false)}
+            />
+            <Controls.ButtonComponent
+              title="CONFIRMAR"
+              className={"button-principal"}
+              onClick={handleClickSelect}
+            />
+          </Stack>
+        </Grid>
+      </Grid>
+
+      {nameInputFocus && (
+        <TecladoAlfanumerico
+          nameInputFocus={nameInputFocus}
+          setNameInputFocus={setNameInputFocus}
+          form={dataForm}
+          setForm={setDataForm}
+          nameElementsScroll={nameElementsScroll}
+          tableOverflow={tableRef}
+          dataElementSelect={dataElementSelect}
+          setDataElementSelect={setDataElementSelect}
+        />
+      )}
+
+      {openModalDireccion && (
+        <ModalAñadirCliente
+          openModal={openModalDireccion}
+          setOpenModal={setOpenModalDireccion}
+        />
+      )}
+
+      {openModalSuccess && (
+        <ModalSuccessOperacion
+          openModal={openModalSuccess}
+          setOpenModal={setOpenModalSuccess}
+          callback={handleClickConfirmar}
+          message="Consumo cargado con éxito"
+        />
+      )}
+    </Controls.ModalComponent>
+  );
+}
+
 const ModalCortesias = ({
   openModal,
   setOpenModal,
@@ -1909,10 +2237,11 @@ const ModalCortesias = ({
       )}
 
       {openModalSuccess && (
-        <ModalSuccessCortesias
+        <ModalSuccessOperacion
           openModal={openModalSuccess}
           setOpenModal={setOpenModalSuccess}
           callback={pagarPedidoCortesias}
+          message="Operación realizada con éxito"
         />
       )}
     </Controls.ModalComponent>
@@ -1989,9 +2318,10 @@ const ModalNombreCliente = ({ openModal, setOpenModal }) => {
       )}
 
       {openModalSuccess && (
-        <ModalSuccessCortesias
+        <ModalSuccessOperacion
           openModal={openModalSuccess}
           setOpenModal={setOpenModalSuccess}
+          message="Operación realizada con éxito"
         />
       )}
     </Controls.ModalComponent>
@@ -2141,7 +2471,7 @@ const ModalDatosCliente = ({ openModal, setOpenModal }) => {
   );
 };
 
-const ModalSuccessCortesias = ({ openModal, setOpenModal, callback }) => {
+const ModalSuccessOperacion = ({ openModal, setOpenModal, callback, message }) => {
   const handleClickContinuar = () => {
     setOpenModal(false);
     callback && callback();
@@ -2154,7 +2484,7 @@ const ModalSuccessCortesias = ({ openModal, setOpenModal, callback }) => {
       maxWidth="xs"
     >
       <Grid container spacing={2} direction="row" justifyContent="center">
-        <h3 style={{ textAlign: "center" }}>Operación realizada con éxito</h3>
+        <h3 style={{ textAlign: "center" }}>{message}</h3>
 
         <Grid item xs={12}>
           <Stack
