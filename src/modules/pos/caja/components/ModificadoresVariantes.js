@@ -237,6 +237,7 @@ const ModalSearchProduct = ({
     nameElementsScroll,
     dataElementSelect,
     setDataElementSelect,
+    handleClickCard
   } = useFormTeclado(form, true, {
     name: "[data-products]",
     table: useRef(null),
@@ -305,16 +306,7 @@ const ModalSearchProduct = ({
                     <TableRow key={index}>
                       <TableCell
                         sx={{ padding: "2PX", position: "relative" }}
-                        onClick={() => {
-                          setDataElementSelect(el);
-                          if (
-                            document.querySelector(`[data-products][style]`)
-                          ) {
-                            document
-                              .querySelector(`[data-products][style]`)
-                              .removeAttribute("style");
-                          }
-                        }}
+                        onClick={() => handleClickCard(el)}
                       >
                         <Stack
                           direction="row"
@@ -452,7 +444,13 @@ const ModificadoresComponent = ({
                   : "styleBox styleBoxGrupo"
               }
               key={index}
-              onClick={() => dataCabecera.ID_ESTADO !== 7 && setModificadorSelect(el)}
+              onClick={() => {
+                if (dataCabecera.ID_ESTADO !== 7 ) {
+                  setProductSelect({...productSelect, CANTIDAD: cantProduct })
+                  setModificadorSelect(el)
+                }
+
+              }}
             >
               {el.NOMBRE_MODIFI}
             </Box>
@@ -504,7 +502,7 @@ const ModificadoresComponent = ({
                   {(modificadores && productSelect) && 
                     (typeof modificadores === "string" ? JSON.parse(modificadores) : modificadores).map((modificador, index) => 
                       <span key={index}>
-                        {modificador.VARIANTES && modificador.VARIANTES.map((el, index) => <span key={index} style={{ display: "block" }}>{modificador.NOMBRE_MODIFI} {el.NOMBRE}, </span>)}
+                        {modificador.VARIANTES && modificador.VARIANTES.map((el, index) => <span key={index} style={{ display: "block" }}>{modificador.NOMBRE_MODIFI} {el.NOMBRE} {el?.CANTIDAD || modificador?.CANTIDAD[el?.ID_VARIANTE]}</span>)}
                       </span>
                     )
                   }
@@ -572,6 +570,7 @@ const ModificadoresComponent = ({
           setProductSelect={setProductSelect}
           modificadores={modificadores}
           dataCabecera={dataCabecera}
+          cantProduct={cantProduct}
         />
       }
     </Box>
@@ -584,7 +583,8 @@ const ModalObservacion = ({
   productSelect,
   setProductSelect,
   modificadores,
-  dataCabecera
+  dataCabecera,
+  cantProduct
 }) => {
   const {data, handleInputFormChange, resetForm} = useFormValidation({ OBSERVACION: productSelect.OBSERVACION || ""}); // STATE DE INPUTS AL ESCRIBIR
   const {
@@ -609,7 +609,7 @@ const ModalObservacion = ({
   }
 
   const guardarObservacion = () => {
-    setProductSelect({...productSelect, ...dataForm })
+    setProductSelect({...productSelect, ...dataForm, CANTIDAD: cantProduct })
     resetForm()
     setOpenModal(false)
   }
@@ -796,7 +796,7 @@ const VariantesComponent = ({
     let hash = {};
     let arrVariantesUnique = listVarianteSelect.filter(el => hash[returnIdBoton(el)] ? false : hash[returnIdBoton(el)] = true);
     let indice = modificadores.findIndex((el) => el.ID_MODIFICADOR === modificadorSelect.ID_MODIFICADOR);
-
+    arrVariantesUnique?.forEach(el => el.CANTIDAD = cantidad[el.ID_VARIANTE])
     modificadores[indice].VARIANTES = arrVariantesUnique;
     modificadores[indice].CANTIDAD = cantidad;
     modificadores[indice].ALL_VARIANTES = listVarianteSelect;

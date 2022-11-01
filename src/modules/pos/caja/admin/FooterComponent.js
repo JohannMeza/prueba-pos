@@ -70,8 +70,9 @@ function FooterComponent () {
     }
   };
 
-  const openOptionAdminCierreCaja = (validator = false) => {
+  const openOptionAdminCierreCaja = (validator = false, view) => {
     if (!validator) return setOpenModalCaja(true);
+    if (view === "Cierre caja") push(`/pos/caja/caja-cierre-caja`);
     else push(`/pos/caja/caja-cierre-caja`);
   };
 
@@ -162,7 +163,7 @@ function FooterComponent () {
               textAlign: "center",
               alignItems: "center",
             }}
-            onClick={() => {isAdmin ? push(`/pos/administrador/documentos`) : MessageUtil("warning", "Acceso solo a Administradores", '');}}
+            onClick={() => {push(`/pos/administrador/documentos`)}}
           >
             <Typography sx={{ marginTop: "5px" }}> DOCUMENTOS </Typography>
           </Box>

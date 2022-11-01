@@ -1,5 +1,4 @@
 import React, { memo, useState, useContext, useRef } from "react";
-import { useHistory } from "react-router-dom";
 import {
   Stack,
   Box,
@@ -16,6 +15,7 @@ import {
   TableBody,
   Paper,
 } from "@mui/material";
+import { useHistory } from "react-router";
 import IndexLayout from "../../../../framework/layout/dashboard-layout/IndexLayout";
 import ResumenTurno from "../components/ResumenTurno";
 import { Context } from "../../../../framework/layout/ContainerLayout";
@@ -71,6 +71,15 @@ export const CierreCajaPage = () => {
     TOTAL_2: "0.00",
   });
   const [tipoDetalle, setTipoDetalle] = useState(1);
+  const estacion = JSON.parse(localStorage.getItem("Estacion") || '{}')
+  const {push, goBack} = useHistory()
+  const toggleDrawer = () => goBack();
+
+  const headerBar = 
+  <Stack spacing={2} justifyContent="center" alignItems="center" direction="row">
+      <Box sx={{ width: '58px', height: '40px', borderRadius: '10px', textAlign: "center", alignItems: 'center', pt: 1, backgroundColor: "white", color: '#00011F'}} onClick={toggleDrawer}>  { ICON.BACK } </Box> 
+      <Box sx={{ textTransform: "uppercase" }}>CIERRE DE CAJA</Box>
+  </Stack>;
 
   const addTotal = () => {
     let total1 = 0;
@@ -238,6 +247,7 @@ export const CierreCajaPage = () => {
   const searchReportCaja = () => {
     setLoader(true);
     let {ID_TURNO} = JSON.parse(window.localStorage.getItem("Estacion"));
+    console.log(ID_TURNO);
 
     DownloadUtil.donwloadPost(
       EnvConstants.GET_FW_URL_REPORT() + 'Caja', 
@@ -261,7 +271,7 @@ export const CierreCajaPage = () => {
   }, []);
 
   return (
-    <IndexLayout footerBar={<FooterComponent />}>
+    <IndexLayout footerBar={<FooterComponent />} headerBar={headerBar}>
       <Grid container spacing={2}>
         <ResumenTurno
           groupComponent={groupComponent}

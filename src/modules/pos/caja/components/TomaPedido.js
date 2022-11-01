@@ -32,6 +32,8 @@ import { MessageUtil } from '../../../../util/MessageUtil';
 import { ComponentsUtil } from "../../../../util/ComponentsUtil";
 import { KeyNumeric } from "../../../../framework/components/keys/numeric/KeyNumeric";
 import useAdminContext from "../../../../hooks/useAdminContext";
+import { DownloadUtil } from "../../../../util/DownloadUtil";
+import { AccesoAdminModal } from "../../components/AccesoAdminModal";
 
 export default function TomaPedido({
   productos,
@@ -56,6 +58,8 @@ export default function TomaPedido({
   setListProductsSelect,
   actualizarCantProducto
 }) {
+  const { setLoader } = useContext(Context);
+
   const [openModalDelete, setOpenModalDelete] = useState();
   const [openModal, setOpenModal] = useState();
   const [openTeclado, setOpenTeclado] = useState(false);
@@ -239,11 +243,11 @@ export default function TomaPedido({
               { 
               parseFloat(el.TOTAL) !== parseFloat(el.TOTAL_SIN_DESCUENTO)
               ? 
-                <Box>
+                <Box sx={{ width: "80px" }}>
                   <Typography variant="subtitle2" component="div" sx={{ textDecoration: "line-through" }}>S/{ComponentsUtil.formatMoney(el.SUB_TOTAL * (el.CANTIDAD || 1))}</Typography>
                   <Typography variant="subtitle2" component="div" sx={{ color: "red" }}>S/{ComponentsUtil.formatMoney(el.TOTAL)}</Typography>
                 </Box>
-              : <Typography variant="subtitle2" component="div">S/{ComponentsUtil.formatMoney(el.TOTAL)}</Typography>
+              : <Typography sx={{ width: "80px" }} variant="subtitle2" component="div">S/{ComponentsUtil.formatMoney(el.TOTAL)}</Typography>
               }
 
               {el.FLG_ENVIADO ? (
@@ -289,7 +293,7 @@ export default function TomaPedido({
                 padding: "8px 10px",
                 borderRadius: "5px",
               }}
-              onClick={(e) => addQuantity(el.FLG_ENVIADO, el, e)}
+              // onClick={(e) => addQuantity(el.FLG_ENVIADO, el, e)}
             >
               {el.CANTIDAD || "01"}
             </span>
@@ -305,11 +309,11 @@ export default function TomaPedido({
               { 
               parseFloat(el.TOTAL) !== parseFloat(el.TOTAL_SIN_DESCUENTO)
               ? 
-                <Box>
+                <Box sx={{ width: "80px" }}>
                   <Typography variant="subtitle2" component="div" sx={{ textDecoration: "line-through" }}>S/{ComponentsUtil.formatMoney(el.TOTAL_SIN_DESCUENTO)}</Typography>
                   <Typography variant="subtitle2" component="div" sx={{ color: "red" }}>S/{ComponentsUtil.formatMoney(el.TOTAL)}</Typography>
                 </Box>
-              : <Typography variant="subtitle2" component="div">S/{ComponentsUtil.formatMoney(el.TOTAL)}</Typography>
+              : <Typography sx={{ width: "80px" }} variant="subtitle2" component="div">S/{ComponentsUtil.formatMoney(el.TOTAL)}</Typography>
               }
 
               {el.FLG_ENVIADO ? (
@@ -329,27 +333,70 @@ export default function TomaPedido({
   }
 
   const printComanda = () => {
-    let comanda = {}, idImpresorasUnique = [];
+    let comanda = {};
+    let arrTiendasImpresora = []
     let arrProductsNotSend = productos.filter(producto => !producto.FLG_ENVIADO && producto.IMPRESION)
-    let arrIdImpresoras = Array.from(arrProductsNotSend, producto => (producto.IMPRESION && !producto.FLG_ENVIADO) && Array.from(JSON.parse(producto.IMPRESION || '[]'), impresion => impresion.ID_TIENDA_IMPRESORA ))
+    let arrCombo = productos.filter(producto => !producto.FLG_ENVIADO && producto.PRODUCTO_VENTA === "Combo")
+    let arrProductsCombo = []
+    
+    arrCombo.forEach(combo => 
+      typeof combo?.COMBOS_ADD === "string" 
+        ? JSON.parse(combo?.COMBOS_ADD || "[]").forEach(producto => arrProductsCombo.push(producto))
+        : combo?.COMBOS_ADD.forEach(producto => arrProductsCombo.push(producto))
+    )
 
+    let arrIdImpresoras = Array.from(arrProductsNotSend.concat(arrProductsCombo), producto => (producto.IMPRESION && !producto.FLG_ENVIADO) && Array.from(typeof producto.IMPRESION === "string" ? JSON.parse(producto.IMPRESION || '[]') : producto.IMPRESION, impresion => impresion.ID_TIENDA_IMPRESORA ))
     arrIdImpresoras.forEach(impresora => {
       impresora?.forEach(id => {
         comanda[id] = {ID_TIENDA_IMPRESION: id}        
       })
     });
+    (arrIdImpresoras && arrIdImpresoras[0]) && arrIdImpresoras[0].forEach(el => {
+      let impresora = {
+        ID_TIENDA_IMPRESORA: el
+      }
 
-    productos.forEach(producto => {
-      if (producto.FLG_ENVIADO) return
-      JSON.parse(producto.IMPRESION || '[]').forEach(impresora => {
-        let productosComanda = comanda[impresora.ID_TIENDA_IMPRESORA]?.PRODUCTOS || []
-        comanda[impresora.ID_TIENDA_IMPRESORA].PRODUCTOS = [...productosComanda, producto]
-      })
+      arrTiendasImpresora.push(impresora)
     })
+
+    comanda = {
+      ID_PEDIDO: dataCabecera.ID_PEDIDO,
+      IMPRESO_TIENDA: arrTiendasImpresora
+    }
+
+    // arrProductsNotSend.concat(arrProductsCombo).forEach(producto => {
+    //   if (producto.FLG_ENVIADO) return;
+    //   (typeof producto.IMPRESION === "string" ? JSON.parse(producto.IMPRESION || '[]') : producto?.IMPRESION || []).forEach(impresora => {
+    //     let productosComanda = comanda[impresora.ID_TIENDA_IMPRESORA]?.PRODUCTOS || []
+    //     comanda[impresora.ID_TIENDA_IMPRESORA].PRODUCTOS = [...productosComanda, producto]
+    //   })
+    // })
     
+    searchReportComandas(dataCabecera.ID_PEDIDO, comanda)
     console.log(comanda)
-    
   }
+
+  const searchReportComandas = (ID_PEDIDO, IMPRESO_TIENDA) => {
+    setLoader(true);
+    DownloadUtil.donwloadPost(
+      EnvConstants.GET_FW_URL_REPORT() + 'Comandas', 
+      {queryId: 406, params: {ID_PEDIDO, IMPRESO_TIENDA}},
+      `REPORTE_COMANDAS.pdf`
+    ).then( resp => {
+      console.log(resp)
+      setLoader(false)});
+  };
+
+  const searchPreCuenta = (ID_PEDIDO) => {
+    setLoader(true);
+    DownloadUtil.donwloadPost(
+      EnvConstants.GET_FW_URL_DOCUMENTO() + 'Documento_Pre_Cuenta', 
+      {queryId: 393, params: {ID_PEDIDO}},
+      `PRE CUENTA.pdf`)
+    .then( resp => {
+      console.log(resp)
+      setLoader(false)});
+    };
 
   useEffect(() => {
     dataCabecera.OBSERVACION && setData({OBSERVACION: dataCabecera.OBSERVACION || ""})
@@ -375,7 +422,8 @@ export default function TomaPedido({
                   width: "20%",
                 }}
               >
-                {dataCabecera?.NRO_MESA || dataCabecera.ID_PEDIDO}
+                {/* {dataCabecera?.NRO_MESA || dataCabecera.ID_PEDIDO} */}
+                {dataCabecera?.NRO_MESA || dataCabecera.PREFIJO}
               </Box>
               <Box
                 sx={{
@@ -588,7 +636,13 @@ export default function TomaPedido({
                 endIcon={ICON.SEND}
                 className="button-principal"
                 variant="outlined"
-                onClick={() => (productos.length === 0) ? alert("No tienes productos guardados para que puedas a enviar") : sendProductos()}
+                onClick={() => {
+                  if (productos.length === 0) {
+                    alert("No tienes productos guardados para que puedas a enviar") 
+                  } else { 
+                    printComanda()
+                  }
+                }}
               >
                 ENVIAR
               </Button>
@@ -1286,7 +1340,7 @@ const ModalElegirMesa = ({handleOpen, handleClose, dataCabecera, updateCanalVent
   }, [])
 
   return (
-    <Controls.ModalComponent maxWidth="xs" title="Elegiste la Mesa" handleOpen={handleOpen} handleClose={handleClose}>
+    <Controls.ModalComponent maxWidth="xs" title={dataCabecera.ID_CANAL_VENTA === 1 ? `Elegiste la Mesa ${dataCabecera.NRO_MESA}` : ""} handleOpen={handleOpen} handleClose={handleClose}>
       <Grid container spacing={2}>
         <Grid item xs={12}>
           <Box>
@@ -1313,101 +1367,4 @@ const ModalElegirMesa = ({handleOpen, handleClose, dataCabecera, updateCanalVent
   )
 }
 
-const AccesoAdminModal = ({ openModal, setOpenModal }) => {
-  const { openOptionsAdmin } = useAdminContext();
-  const { setLoader } = useContext(Context);
-  const { data } = useFormValidation({
-    USERNAME: "",
-    PASSWORD: "",
-  }); // STATE DE INPUTS AL ESCRIBIR
-  const {
-    nameInputFocus,
-    setNameInputFocus,
-    handleInputTeclado,
-    dataForm,
-    setDataForm,
-  } = useFormTeclado(data);
-
-  const loginAdmin = async (e) => {
-    setLoader(true);
-    LoadUtil.loadByQueryId({
-      url: EnvConstants.GET_FW_FORM_URL_LIST_BASE(),
-      queryId: 383,
-      params: { ...dataForm },
-      fnOk: (resp) => {
-        setLoader(false);
-        if (resp.error) {
-          MessageUtil("warning", "Advertencia", resp.error);
-        } else {
-          MessageUtil("success", "¡En Hora Buena!", resp.message);
-          openOptionsAdmin({})
-          setOpenModal(false);
-        }
-      },
-    });
-  };
-
-  return (
-    <Controls.ModalComponent
-      handleOpen={openModal}
-      handleClose={() => setOpenModal(false)}
-      maxWidth="xl"
-    >
-      <Box>
-        <Typography variant="h6" component="div" sx={{ textAlign: "center" }}>
-          Requerimos Validar tu Identidad
-        </Typography>
-        <br />
-        <Grid container direction="row" spacing={3} justifyContent="center">
-          <Grid item xs={8}>
-            <Controls.InputComponent
-              label="Usuario"
-              name="USERNAME"
-              value={dataForm.USERNAME}
-              onClick={() => handleInputTeclado("USERNAME")}
-            />
-          </Grid>
-          <Grid item xs={8}>
-            <Controls.InputComponent
-              label="Contraseña"
-              name="PASSWORD"
-              type="PASSWORD"
-              value={dataForm.PASSWORD}
-              onClick={() => handleInputTeclado("PASSWORD")}
-            />
-          </Grid>
-          <Grid item xs={8}>
-            <Stack
-              spacing={2}
-              direction="row"
-              justifyContent="center"
-              alignItems="center"
-            >
-              <Controls.ButtonComponent
-                title="CANCELAR"
-                className={"button-secondary"}
-                onClick={() => setOpenModal(false)}
-              />
-              <Controls.ButtonComponent
-                title="CONFIRMAR"
-                onClick={(e) => loginAdmin(e)}
-                className={"button-principal"}
-              />
-            </Stack>
-          </Grid>
-        </Grid>
-        <br />
-      </Box>
-
-      {nameInputFocus && (
-        <TecladoAlfanumerico
-          nameInputFocus={nameInputFocus}
-          setNameInputFocus={setNameInputFocus}
-          form={dataForm}
-          setForm={setDataForm}
-        />
-      )}
-    </Controls.ModalComponent>
-  );
-};
 

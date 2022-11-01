@@ -32,7 +32,8 @@ export default function ResumenTurno({ groupComponent, setGroupComponent, data, 
   const [ openModalCaja, setOpenModalCaja ] = useState();
   const [openModalTeclado, setOpenModalTeclado] = useState(false);
   const [nameInputNumeric, setNameInputNumeric] = useState("");
-  const { push } = useHistory();
+  const {push, goBack} = useHistory()
+  const toggleDrawer = () => goBack();
 
   const handleImputChange = ({target}) => {
     let {name} = target;
@@ -124,7 +125,7 @@ export default function ResumenTurno({ groupComponent, setGroupComponent, data, 
       setOpenModal(true);
       cierreCaja(false);
       MessageUtil('success', 'Caja cerrada con exito!', '');
-        // searchReportCaja();
+      searchReportCaja();
     }
   };
 
@@ -293,6 +294,7 @@ export default function ResumenTurno({ groupComponent, setGroupComponent, data, 
             <Controls.ButtonComponent
               title="VOLVER"
               className={"button-secondary"}
+              onClick={toggleDrawer}
             />
             <Controls.ButtonComponent
               title="CONFIRMAR"

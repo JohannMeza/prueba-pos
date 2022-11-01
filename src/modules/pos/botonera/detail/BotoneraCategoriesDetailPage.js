@@ -104,14 +104,33 @@ const BotoneraCategoriesDetailPage = ({
   }
 
   const confirmCategories = () => {
-    const newCategorieTable = categoriesTemporary.map(categorie => {
-      return {
-        ...categorie,
-        BOTON: 0,
-        CHECK_ORDEN: true
+    // const newCategorieTable = categoriesTemporary.map(categorie => {
+    //   return {
+    //     ...categorie,
+    //     BOTON: 0,
+    //     CHECK_ORDEN: true
+    //   }
+    // });
+
+    // setCountSelectedCategories(newCategorieTable?.length);
+    // setCategories(newCategorieTable);
+    // handleClose();
+
+    const idCategories = [];
+    const newCategorieSelected = [];
+    categories.forEach(categories => idCategories.push(categories.ID_CATEGORIA));
+
+    categoriesTemporary.forEach(categorie => {
+      if (!idCategories.includes(categorie.ID_CATEGORIA)){
+        newCategorieSelected.push({ ...categorie, CHECK_ORDEN: true, BOTON: 0 })
       }
     });
 
+    /* Juntamos las categorias existentes con las nuevas ingresadas */
+    const newCategorieTable = [...categories, ...newCategorieSelected ];   
+
+
+    console.log(newCategorieTable);
     setCountSelectedCategories(newCategorieTable?.length);
     setCategories(newCategorieTable);
     handleClose();
