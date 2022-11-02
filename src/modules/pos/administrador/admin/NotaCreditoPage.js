@@ -9,8 +9,10 @@ import { Context } from '../../../../framework/layout/ContainerLayout';
 import { LoadUtil } from '../../../../framework/util/LoadUtil';
 import { EnvConstants } from '../../../../EnvConstants';
 import { useParams } from "react-router";
+import { useHistory } from "react-router";
 import { UrlUtil } from '../../../../util/UrlUtil';
 import { MessageUtil } from "../../../../util/MessageUtil";
+import { FooterComponent } from "./FooterComponent";
 
 export default function NotaCreditoPage() {
   const { setLoader } = useContext(Context);
@@ -26,6 +28,14 @@ export default function NotaCreditoPage() {
   // const { id } = useParams();
   const id = UrlUtil.getLastPath(window.location.pathname);
   const [isPagado, setIsPagado] = useState(true)
+  const { push, goBack } = useHistory()
+  const toggleDrawer = () => goBack();
+
+  const headerBar = 
+  <Stack spacing={2} justifyContent="center" alignItems="center" direction="row">
+      <Box sx={{ width: '58px', height: '40px', borderRadius: '10px', textAlign: "center", alignItems: 'center', pt: 1, backgroundColor: "white", color: '#00011F'}} onClick={toggleDrawer}>  { ICON.BACK } </Box> 
+      <Box sx={{ textTransform: "uppercase" }}>EMISION NOTA DE CRÉDITO</Box>
+  </Stack>;
 
   const agregarModificadores = (productosAñadidos = productos) => {
     if (productosAñadidos && productosAñadidos.length !== 0) {
@@ -85,7 +95,6 @@ export default function NotaCreditoPage() {
   }
 
   const searchNotaCredito = (NUMERACION, ID_TIPO_DOCUMENTO) => {
-    setLoader(true);
     LoadUtil.loadByQueryId({
       url: EnvConstants.GET_FW_FORM_URL_LIST_BASE(),
       queryId: 401,
@@ -100,7 +109,6 @@ export default function NotaCreditoPage() {
         setMetodoPago(dataObject.METODO_PAGO);
         getDataCabecera(dataObject.DATA.ID_PEDIDO);
         setViewPedido(true);
-        setLoader(false);
       }
     });
   };
@@ -115,7 +123,7 @@ export default function NotaCreditoPage() {
   }, []);
   
   return (
-    <IndexLayout>
+    <IndexLayout footerBar={<FooterComponent />} headerBar={headerBar}>
       <Grid container spacing={1} justifyContent="center" alignContent="center">
         <Grid item xs={12} >
           <Stack direction="row" alignItems="stretch" justifyContent="center">
