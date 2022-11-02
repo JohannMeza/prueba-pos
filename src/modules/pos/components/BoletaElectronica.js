@@ -52,6 +52,7 @@ export default function EmisionCredito({
   const [modalDelete, setModalDelete] = useState(false);
 
   const getDocumentoDetalle = () => {
+    console.log({ ID_PEDIDO: dataCabecera.ID_PEDIDO });
     setLoader(true);
     LoadUtil.loadByQueryId({
       url: EnvConstants.GET_FW_FORM_URL_SEARCH_BASE(),
