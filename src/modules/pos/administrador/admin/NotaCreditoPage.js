@@ -28,7 +28,7 @@ export default function NotaCreditoPage() {
   // const { id } = useParams();
   const id = UrlUtil.getLastPath(window.location.pathname);
   const [isPagado, setIsPagado] = useState(true)
-  const { push, goBack } = useHistory()
+  const { push, goBack } = useHistory();
   const toggleDrawer = () => goBack();
 
   const headerBar = 
