@@ -105,7 +105,7 @@ export const PedidosCajaDetailPage = () => {
 
   const searchPedidos = (formulario) => {
     console.log('Formulario');
-    console.log(formulario);
+    console.log({...formulario, ID_TIENDA: estacion?.ID_TIENDA});
     setLoader(true);
     LoadUtil.loadByQueryId({
       url: EnvConstants.GET_FW_FORM_URL_LIST_BASE(),
@@ -174,7 +174,7 @@ export const PedidosCajaDetailPage = () => {
   }, [form]);
 
   useEffect(() => {           
-    setForm({...form, ID_AREA: estacion?.ID_CANAL_VENTA})
+    // setForm({...form, ID_AREA: estacion?.ID_CANAL_VENTA})
     searchPedidos(form);
     // searchPedidos({...form, ID_AREA: estacion?.ID_CANAL_VENTA});
     listCanalVentas();

@@ -593,8 +593,8 @@ export default function TomaPedido({
               </Stack>
             </Button> */}
 
-            <Button variant="outlined">
-              <Stack direction="column" spacing={0} onClick={() => printComanda()}>
+            <Button variant="outlined" onClick={() => searchPreCuenta(dataCabecera.ID_PEDIDO)}>
+              <Stack direction="column" spacing={0}>
                 <span>{ICON.PRINT}</span>
                 <span>CUENTA</span>
               </Stack>

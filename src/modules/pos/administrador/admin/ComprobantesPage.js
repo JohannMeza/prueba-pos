@@ -112,7 +112,7 @@ export default function ComprobantesPage() {
       },
       fnOk: ({dataList}) => {     
         console.log(dataList);
-        setTiposDocumentos([...dataList, {value: 0, label: 'Nota de crédito'}])
+        setTiposDocumentos([...dataList, {value: 5, label: "Nota de crédito"}])
       }
     });
   };
@@ -283,8 +283,8 @@ export default function ComprobantesPage() {
                       <TableCell>{el.N_DOCUMENTO}</TableCell>
                       <TableCell>{el.FECHA}</TableCell>
                       <TableCell>{el.CLIENTE}</TableCell>
-                      <TableCell>{el.CAJA}</TableCell>
-                      <TableCell>{el.MONTO}</TableCell>
+                      <TableCell style={{textAlign: 'right'}}>{el.CAJA}</TableCell>
+                      <TableCell style={{textAlign: 'right'}}>{el.MONTO}</TableCell>
                       <TableCell>{el.ESTADO}</TableCell>
                     </TableRow>
                   ))}

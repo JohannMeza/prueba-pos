@@ -4,13 +4,15 @@ import { ICON } from "../../../../framework/components/form/icons/Icons";
 import IndexLayout from "../../../../framework/layout/dashboard-layout/IndexLayout";
 import EmisionCredito from "../../components/EmisionCredito";
 import RealizarPago from '../../components/RealizarPago';
-import BoletaElectronica from '../components/BoletaElectronica';
+import BoletaElectronica from '../../components/BoletaElectronica';
 import { Context } from '../../../../framework/layout/ContainerLayout';
 import { LoadUtil } from '../../../../framework/util/LoadUtil';
 import { EnvConstants } from '../../../../EnvConstants';
 import { useParams } from "react-router";
+import { useHistory } from "react-router";
 import { UrlUtil } from '../../../../util/UrlUtil';
 import { MessageUtil } from "../../../../util/MessageUtil";
+import { FooterComponent } from "./FooterComponent";
 
 export default function NotaCreditoPage() {
   const { setLoader } = useContext(Context);
@@ -22,10 +24,19 @@ export default function NotaCreditoPage() {
   const [precioPedido, setPrecioPedido] = useState({ SUBTOTAL: 0, TOTAL: 0, IGV: 0 })
   const estacion = JSON.parse(localStorage.getItem("Estacion") || '{}')
   const [viewPedido, setViewPedido] = useState(false);
+  const [viewEmisionCredito, setViewEmisionCredito] = useState(false);
   const [viewBoleta, setViewBoleta] = useState(false);
   // const { id } = useParams();
   const id = UrlUtil.getLastPath(window.location.pathname);
   const [isPagado, setIsPagado] = useState(true)
+  const { push, goBack } = useHistory();
+  const toggleDrawer = () => goBack();
+
+  const headerBar = 
+  <Stack spacing={2} justifyContent="center" alignItems="center" direction="row">
+      <Box sx={{ width: '58px', height: '40px', borderRadius: '10px', textAlign: "center", alignItems: 'center', pt: 1, backgroundColor: "white", color: '#00011F'}} onClick={toggleDrawer}>  { ICON.BACK } </Box> 
+      <Box sx={{ textTransform: "uppercase" }}>EMISION NOTA DE CRÉDITO</Box>
+  </Stack>;
 
   const agregarModificadores = (productosAñadidos = productos) => {
     if (productosAñadidos && productosAñadidos.length !== 0) {
@@ -44,24 +55,26 @@ export default function NotaCreditoPage() {
     }
   }
 
-  const getDataCabecera = (ID_PEDIDO) => {
+  function getDataCabecera(ID_PEDIDO) {
     console.log(ID_PEDIDO);
     setLoader(true)
     LoadUtil.loadByQueryId({
         url: EnvConstants.GET_FW_FORM_URL_LIST_BASE(),
         queryId: 351,
         params: { ID_PEDIDO },
-        fnOk: (resp) => {
+        fnOk: async (resp) => {
           console.log(resp);
           let idTienda = estacion?.ID_TIENDA;
-          setDataCabecera({ ...resp.dataObject, ID_TIENDA: idTienda });
+          await setDataCabecera({ ...resp.dataObject, ID_TIENDA: idTienda });
           setPrecioPedido({ SUBTOTAL: resp.dataObject.SUB_TOTAL, TOTAL: resp.dataObject.TOTAL, IGV: resp.dataObject.IGV });
           getProductos(resp.dataObject.ID_CANAL_VENTA, ID_PEDIDO)
+          setViewBoleta(true);
 
           delete dataCabecera.PRODUCTOS
         },
         fnError: (err) => {
           console.log(err)
+          setViewBoleta(true);
         }
     });  
   }
@@ -85,7 +98,6 @@ export default function NotaCreditoPage() {
   }
 
   const searchNotaCredito = (NUMERACION, ID_TIPO_DOCUMENTO) => {
-    setLoader(true);
     LoadUtil.loadByQueryId({
       url: EnvConstants.GET_FW_FORM_URL_LIST_BASE(),
       queryId: 401,
@@ -100,22 +112,23 @@ export default function NotaCreditoPage() {
         setMetodoPago(dataObject.METODO_PAGO);
         getDataCabecera(dataObject.DATA.ID_PEDIDO);
         setViewPedido(true);
-        setLoader(false);
       }
     });
   };
 
   useEffect(() => {
     if (id === 'new') {
-      setViewBoleta(true);
+      setViewEmisionCredito(true);
     } else {
+      console.log(id);
       getDataCabecera(id);
       setViewPedido(true);
+      // setViewBoleta(true);
     }
   }, []);
   
   return (
-    <IndexLayout>
+    <IndexLayout footerBar={<FooterComponent />} headerBar={headerBar}>
       <Grid container spacing={1} justifyContent="center" alignContent="center">
         <Grid item xs={12} >
           <Stack direction="row" alignItems="stretch" justifyContent="center">
@@ -131,7 +144,18 @@ export default function NotaCreditoPage() {
             ):(
               <Grid item xs={6} sx={{ height: "80vh" }}></Grid>
             )}
-            {viewBoleta ? (
+            {viewEmisionCredito &&
+              <EmisionCredito 
+              searchNotaCredito={searchNotaCredito}
+              documento={documento}
+              metodoPago={metodoPago}
+              estacion={estacion}
+            />
+            }
+            {viewBoleta &&
+              <BoletaElectronica setIsPagado={setIsPagado} dataCabecera={dataCabecera} isPagado={isPagado}/>
+            }
+            {/* {viewBoleta ? (
               <EmisionCredito 
               searchNotaCredito={searchNotaCredito}
               documento={documento}
@@ -141,7 +165,7 @@ export default function NotaCreditoPage() {
             ) : (
               <BoletaElectronica setIsPagado={setIsPagado} dataCabecera={dataCabecera} isPagado={isPagado}/>
             )
-            }
+            } */}
           </Stack>
         </Grid>
       </Grid>

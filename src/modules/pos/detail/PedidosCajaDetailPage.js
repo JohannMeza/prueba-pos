@@ -14,6 +14,7 @@ import FooterComponent from '../admin/FooterComponent';
 import { makeStyles } from '@material-ui/core/styles';
 import MenuItem from '@mui/material/MenuItem';
 import { TextField } from '@mui/material';
+const estacion = JSON.parse(localStorage.getItem("Estacion"));
 
 const useStyles = makeStyles({
   divFiltro: {
@@ -55,7 +56,7 @@ export const PedidosCajaDetailPage = memo(() => {
     LoadUtil.loadByQueryId({
       url: EnvConstants.GET_FW_FORM_URL_LIST_BASE(),
       queryId: 365,
-      params: {...formulario},
+      params: {...formulario, ID_TIENDA: estacion?.ID_TIENDA },
       fnOk: (resp) => {           
         console.log(resp)     
         setPedidos(resp.dataList);

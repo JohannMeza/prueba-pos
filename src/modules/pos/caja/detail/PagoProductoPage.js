@@ -127,6 +127,7 @@ export const PagoProductoPage = memo(() => {
           precioPedido={precioPedido}
           actualizarPedido={actualizarPedido}
           isSend={isSend}
+          vistaNotaCredito={false} //Retira el icono eliminar del producto
         />
         {
           isPagado === true && dataCabecera.ID_ESTADO === 5 
