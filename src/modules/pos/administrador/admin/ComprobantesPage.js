@@ -48,7 +48,7 @@ const dataInitialForm = {
   TIPO_DOCUMENTO: 0,
   ID_ESTADO: 0,
   ORDENAR_POR: 0,
-  DESDE: DateUtil.getDate,
+  DESDE: DateUtil.getFirstDate,
   HASTA: DateUtil.getDate,
   NRO_COMPROBANTE: "",
 }
