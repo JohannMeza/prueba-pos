@@ -46,7 +46,6 @@ export default function FooterComponent({ idPedido, page }) {
       },
     });
   };
-
   const openOptionAdminCierreCaja = (validator = false) => {
     if (!validator) {
       return setOpenModalCaja(true);
@@ -56,8 +55,8 @@ export default function FooterComponent({ idPedido, page }) {
   };
 
 
-  const openOptionAdmin = (option, redirectHome) => {
-    if (!isAdmin) return setOpenModal(true);
+  const openOptionAdmin = (option, redirectHome, accesoDirecto = false) => {
+    if (!isAdmin && !accesoDirecto) return setOpenModal(true);
     if (option === "UNIR_CUENTA") {
       openOptionsAdmin({ UNIR_CUENTA: true });
       setDataLocalContext(null);
@@ -300,7 +299,7 @@ export default function FooterComponent({ idPedido, page }) {
         </Stack>
       </Box>
       {openModal && (
-        <AccesoAdminModal openModal={openModal} setOpenModal={setOpenModal} />
+        <AccesoAdminModal openModal={openModal} setOpenModal={setOpenModal} options={options} callback={openOptionAdmin} />
       )}
       {openModalCaja && 
         <AccesoAdminModalCierreCaja openModal={openModalCaja} setOpenModal={setOpenModalCaja} openOptionAdminCierreCaja={openOptionAdminCierreCaja} setAdmin={setAdmin}/>

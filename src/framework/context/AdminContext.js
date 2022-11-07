@@ -21,14 +21,12 @@ const AdminContextProvider = ({children}) => {
     sessionStorage.setItem("AUTH_ADMIN", true)
     setIsAdmin(true)
     
-    if (isAdmin) {
-      setOptionsAdmin({
-        ...stateFunctions,
-        ...state
-      })
+    setOptionsAdmin({
+      ...stateFunctions,
+      ...state
+    })
 
-      sessionStorage.setItem("AUTH_ADMIN_PAGE", JSON.stringify({...stateFunctions, ...state}))
-    }
+    sessionStorage.setItem("AUTH_ADMIN_PAGE", JSON.stringify({...stateFunctions, ...state}))
   }
   
   const closeOptionsAdmin = () => {

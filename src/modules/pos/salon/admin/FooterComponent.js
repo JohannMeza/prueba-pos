@@ -23,8 +23,8 @@ export const FooterComponent = ({ idPedido }) => {
     if (id) return push(frontPath.SALON_ADMIN)
   }
 
-  const openOptionAdmin = (option, redirectHome) => {
-    if (!isAdmin) return setOpenModal(true);
+  const openOptionAdmin = (option, redirectHome, accesoDirecto = false) => {
+    if (!isAdmin && !accesoDirecto) return setOpenModal(true);
     if (option === "UNIR_CUENTA") {
       openOptionsAdmin({ UNIR_CUENTA: true });
       setDataLocalContext(null);
@@ -237,7 +237,7 @@ export const FooterComponent = ({ idPedido }) => {
       </Box>
 
       {openModal && (
-        <AccesoAdminModal openModal={openModal} setOpenModal={setOpenModal} />
+        <AccesoAdminModal openModal={openModal} setOpenModal={setOpenModal} options={options} callback={openOptionAdmin} />
       )}
 
       <ModalCondiciones 

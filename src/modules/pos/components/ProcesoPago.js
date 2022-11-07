@@ -54,7 +54,7 @@ export default function ProcesoPago({
   getDataCabecera,
   redigirPedidoPagado
 }) {
-  const { isAdmin } = useAdminContext();
+  const { isAdmin, openOptionsAdmin } = useAdminContext();
 
   const [openModal, setOpenModal] = useState(null);
   const [openModalCortesias, setOpenModalCortesias] = useState(null);
@@ -83,6 +83,8 @@ export default function ProcesoPago({
   const estacion = JSON.parse(localStorage.getItem("Estacion"));
   const {push} = useHistory()
   const [formAccessAdmin, setFormAccessAdmin] = useState(false)
+  const [options, setOptions] = useState("");
+
 
   // OTROS METODOS PAGOS
   const [isCuentasCobrar, setIsCuentasCobrar] = useState(false);
@@ -562,6 +564,19 @@ export default function ProcesoPago({
     }
   };
 
+  const accesoPagar = (options) => {
+    if (options === "Cuentas Corrientes") {
+      setOpenModalCuentasCorrientes(true);
+      openOptionsAdmin({})
+    } else if (options === "Cortesias") {
+      setOpenModalCortesias(true);
+      openOptionsAdmin({})
+    } else if (options === "Cuentas por Cobrar") {
+      setIsCuentasCobrar("Cuentas por Cobrar");
+      openOptionsAdmin({})
+    }
+  }
+
   useEffect(() => {
     calcularPago();
   }, [calcularPago, documentoDetalle]);
@@ -693,6 +708,7 @@ export default function ProcesoPago({
                   }}
                   onClick={() => {
                     if (!isAdmin) {
+                      setOptions("Cortesias")
                       setFormAccessAdmin(true)
                       return
                     }
@@ -993,6 +1009,7 @@ export default function ProcesoPago({
           setIdTipoCancelacion={setIdTipoCancelacion}
           setFormAccessAdmin={setFormAccessAdmin}
           setOpenModalCuentasCorrientes={setOpenModalCuentasCorrientes}
+          setOptions={setOptions}
         />
       )}
 
@@ -1059,7 +1076,7 @@ export default function ProcesoPago({
         />
       )}
 
-      <AccesoAdminModal openModal={formAccessAdmin} setOpenModal={setFormAccessAdmin} />
+      <AccesoAdminModal openModal={formAccessAdmin} setOpenModal={setFormAccessAdmin} options={{ option: options }} callback={accesoPagar} />
     </Grid>
   );
 }
@@ -1289,7 +1306,8 @@ const ModalCancelarProductos = ({
   documentoDetalle,
   setIdTipoCancelacion,
   setFormAccessAdmin,
-  setOpenModalCuentasCorrientes
+  setOpenModalCuentasCorrientes,
+  setOptions
 }) => {
   const [form] = useState({ SEARCH: "" });
   const {setLoader} = useContext(Context);
@@ -1329,12 +1347,12 @@ const ModalCancelarProductos = ({
   };
 
   const handleClickConfirmar = () => {    
-    console.log(dataElementSelect.DESCRIPCION)
     switch (dataElementSelect.DESCRIPCION) {
       case "Cuentas por Cobrar":
         if (!isAdmin) {
           setFormAccessAdmin(true)
           setOpenModal(false);
+          setOptions("Cuentas por Cobrar")
           return
         }
 
@@ -1349,6 +1367,7 @@ const ModalCancelarProductos = ({
         if (!isAdmin) {
           setFormAccessAdmin(true)
           setOpenModal(false);
+          setOptions("Cuentas Corrientes")
           return
         }
 

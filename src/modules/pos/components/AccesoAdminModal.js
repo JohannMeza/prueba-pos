@@ -10,7 +10,7 @@ import Controls from '../../../framework/components/Controls';
 import { Stack, Box, Typography, Grid } from '@mui/material'
 import TecladoAlfanumerico from './TecladoAlfanumerico';
 
-export const AccesoAdminModal = ({ openModal, setOpenModal }) => {
+export const AccesoAdminModal = ({ openModal, setOpenModal, callback, options }) => {
   const { openOptionsAdmin } = useAdminContext();
   const { setLoader } = useContext(Context);
   const { data } = useFormValidation({
@@ -39,8 +39,15 @@ export const AccesoAdminModal = ({ openModal, setOpenModal }) => {
           let dataAuth = JSON.parse(sessionStorage.getItem("AUTH_USER"));
           dataAuth[0].userId = resp.dataObject.ID_USUARIO
           sessionStorage.setItem("AUTH_USER", JSON.stringify(dataAuth))
+          
+          if (callback) {
+            let { option, redirect } = options;
+            callback(option, redirect, true)
+          } else {
+            openOptionsAdmin({}); 
+          }
+          
           MessageUtil("success", "¡En Hora Buena!", resp.message);
-          openOptionsAdmin({}); 
           setOpenModal(false);
         }
       },

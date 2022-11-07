@@ -15,6 +15,7 @@ import ImageListItem from '@material-ui/core/ImageListItem';
 import { LoadUtil } from '../../framework/util/LoadUtilCaja';
 import { EnvConstants } from '../../EnvConstants';
 import EstacionContext from '../../context/EstacionContext';
+import useAdminContext from '../../hooks/useAdminContext';
 
 const useStyles = makeStyles((theme) => ({
   paper: {
@@ -55,6 +56,7 @@ const LoginPage = (props) => {
   const {setEstacion} = useContext(EstacionContext);
   const [ loader, setLoader ] = React.useState(false);
   const [ loginForm, handleInputChange ] = useForm( {username: '', password: ''} );
+  const { openOptionsAdmin } = useAdminContext();
 
   const [data, setData] = React.useState(null);
   
@@ -72,9 +74,23 @@ const LoginPage = (props) => {
 			try {
         window.localStorage.setItem('Estacion', JSON.stringify(data));
         
-        SecurityUtil.login(loginForm['username'],  loginForm['password']).then( x => {
-          setLoader(false);
-        })
+        LoadUtil.loadByQueryId({
+          url: EnvConstants.GET_FW_FORM_URL_LIST_BASE(),
+          queryId: 383,
+          params: { USERNAME: loginForm['username'], PASSWORD: loginForm['password'] },
+          fnOk: (resp) => {
+            if (!resp.error) {
+              openOptionsAdmin({}); 
+            }
+            
+            setLoader(false);
+            SecurityUtil.login(loginForm['username'],  loginForm['password']).then( x => {
+              setLoader(false);
+            })
+          },
+        });
+        
+
 			} 
       catch (error) {
         setLoader(false);
