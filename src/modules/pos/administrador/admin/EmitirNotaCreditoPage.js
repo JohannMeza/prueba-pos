@@ -14,7 +14,7 @@ import { UrlUtil } from '../../../../util/UrlUtil';
 import { MessageUtil } from "../../../../util/MessageUtil";
 import { FooterComponent } from "./FooterComponent";
 
-export default function NotaCreditoPage() {
+export default function EmitirNotaCreditoPage() {
   const { setLoader } = useContext(Context);
   const [documento, setDocumento] = useState({});
   const [metodoPago, setMetodoPago] = useState({});
@@ -55,20 +55,18 @@ export default function NotaCreditoPage() {
     }
   }
 
-  function getDataCabecera(ID_PEDIDO) {
-    console.log(ID_PEDIDO);
+  const getDataCabecera = (ID_PEDIDO) => {
     setLoader(true)
     LoadUtil.loadByQueryId({
         url: EnvConstants.GET_FW_FORM_URL_LIST_BASE(),
         queryId: 351,
         params: { ID_PEDIDO },
-        fnOk: async (resp) => {
-          console.log(resp);
+        fnOk: (resp) => {
           let idTienda = estacion?.ID_TIENDA;
-          await setDataCabecera({ ...resp.dataObject, ID_TIENDA: idTienda });
+          setDataCabecera({ ...resp.dataObject, ID_TIENDA: idTienda });
           setPrecioPedido({ SUBTOTAL: resp.dataObject.SUB_TOTAL, TOTAL: resp.dataObject.TOTAL, IGV: resp.dataObject.IGV });
           getProductos(resp.dataObject.ID_CANAL_VENTA, ID_PEDIDO)
-          setViewBoleta(true);
+          // setViewBoleta(true);
 
           delete dataCabecera.PRODUCTOS
         },
@@ -76,6 +74,40 @@ export default function NotaCreditoPage() {
           console.log(err)
           setViewBoleta(true);
         }
+    });  
+  }
+
+  const getDocumento = (ID_PEDIDO) => {
+    setLoader(true)
+    LoadUtil.loadByQueryId({
+      url: EnvConstants.GET_FW_FORM_URL_SEARCH_BASE(),
+      queryId: 413,
+      params: { ID_PEDIDO },
+      fnOk: (resp) => {
+        setLoader(false);
+
+        let { dataObject } = resp;
+        if (resp.error) {
+          let { type, title, message } = JSON.parse(resp.error);
+          return MessageUtil(type, title, message)
+        }
+
+        if (dataObject) {
+          if (dataObject.ID_ESTADO === 3) {
+            getDataCabecera(id);
+            setViewPedido(true);
+            setViewBoleta(true);
+          } else {
+            setViewPedido(true);
+            setViewEmisionCredito(true);
+            searchNotaCredito(dataObject.NRO_DOCUMENTO, dataObject.ID_TIPO_DOCUMENTO)
+          }
+        }
+      },
+      fnError: (err) => {
+        console.log(err)
+        setLoader(false)
+      }
     });  
   }
 
@@ -105,13 +137,21 @@ export default function NotaCreditoPage() {
         NUMERACION,
         ID_TIPO_DOCUMENTO
       },
-      fnOk: ({dataObject}) => {     
-        console.log(dataObject);
-        if(dataObject.DATA == null) return MessageUtil('waring', 'No existe el documento!', '');
-        setDocumento(dataObject.DATA);
-        setMetodoPago(dataObject.METODO_PAGO);
-        getDataCabecera(dataObject.DATA.ID_PEDIDO);
-        setViewPedido(true);
+      fnOk: (resp) => {   
+        let { dataObject } = resp;
+
+        if (resp.error) {
+          let { type, title, message } = JSON.parse(resp.error);
+          return MessageUtil(type, title, message)
+        }
+        
+        if (dataObject) {
+          let { DATA, METODO_PAGO } = dataObject
+          setDocumento(JSON.parse(DATA));
+          setMetodoPago(JSON.parse(METODO_PAGO));
+          getDataCabecera(JSON.parse(DATA).ID_PEDIDO);
+          setViewPedido(true);
+        }
       }
     });
   };
@@ -120,10 +160,8 @@ export default function NotaCreditoPage() {
     if (id === 'new') {
       setViewEmisionCredito(true);
     } else {
-      console.log(id);
-      getDataCabecera(id);
-      setViewPedido(true);
-      // setViewBoleta(true);
+      getDocumento(id)
+      
     }
   }, []);
   
@@ -147,13 +185,20 @@ export default function NotaCreditoPage() {
             {viewEmisionCredito &&
               <EmisionCredito 
               searchNotaCredito={searchNotaCredito}
+              setViewPedido={setViewPedido}
               documento={documento}
+              setDocumento={setDocumento}
               metodoPago={metodoPago}
               estacion={estacion}
             />
             }
-            {viewBoleta &&
-              <BoletaElectronica setIsPagado={setIsPagado} dataCabecera={dataCabecera} isPagado={isPagado}/>
+            {(viewBoleta && Object.entries(dataCabecera || {}).length !== 0)&&
+              <BoletaElectronica 
+                setIsPagado={setIsPagado} 
+                dataCabecera={dataCabecera} 
+                isPagado={isPagado}
+                eliminado={true}
+              />
             }
             {/* {viewBoleta ? (
               <EmisionCredito 

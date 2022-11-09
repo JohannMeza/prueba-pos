@@ -16,23 +16,50 @@ import { Context } from '../../../framework/layout/ContainerLayout';
 import { LoadUtil } from '../../../framework/util/LoadUtil';
 import { EnvConstants } from '../../../EnvConstants';
 import { MessageUtil } from "../../../util/MessageUtil";
+import { useFormValidation } from "../../../hooks/useFormValidation";
+
+const dataInitial = {
+  ID_TIPO_DOCUMENTO: 0, 
+  NUMERACION: ''
+}
 
 export default function EmisionCredito({
   searchNotaCredito,
   documento,
+  setDocumento,
+  setViewPedido,
   metodoPago,
   estacion
 }) {
+  const validate = (fieldValues = data) => {
+    let temp = { ...errors };
+
+    if ('ID_TIPO_DOCUMENTO' in fieldValues){
+      if (fieldValues.ID_TIPO_DOCUMENTO === 0) {
+        MessageUtil("warning", "Advertencia", "Tienes que escoger un tipo de documento")
+        temp.ID_TIPO_DOCUMENTO = 'Este campo es requerido'
+      } else {
+        temp.ID_TIPO_DOCUMENTO = ''
+      }
+    }
+
+    if ('NUMERACION' in fieldValues){
+      temp.NUMERACION = (fieldValues.NUMERACION === '') ? 'Este campo es requerido' : '';
+    }
+   
+    setErrors({ ...temp })
+
+    if (fieldValues === data){
+      return Object.values(temp).every(x => x === "")
+    }
+  }
   const { setLoader } = useContext(Context);
   const [openModal, setOpenModal] = useState(null);
   const [isSearch, setIsSearch] = useState(false);
   const { push } = useHistory();
   const [openModalTeclado, setOpenModalTeclado] = useState(false);
   const [selectedImput, setSelectedImput] = useState('');
-  const [data, setData] = useState({
-    ID_TIPO_DOCUMENTO: 0,
-    NUMERACION: ''
-  })
+  const {data, setData, errors, setErrors, handleInputFormChange} = useFormValidation(dataInitial, true, validate)
   const [prefijo, setPrefijo] = useState('');
   const [serie, setSerie] = useState('');
   const [tipoDocumento, setTipoDocumento] = useState([]);
@@ -67,7 +94,7 @@ export default function EmisionCredito({
     setLoader(true);
     LoadUtil.loadByQueryId({
       url: EnvConstants.GET_FW_FORM_URL_LIST_BASE(),
-      queryId: 402,
+      queryId: 414,
       params: {
         ID_TIENDA: estacion?.ID_TIENDA
       },
@@ -95,12 +122,17 @@ export default function EmisionCredito({
         FECHA_DE_PAGO: documento.FECHA_CREACION,
         TIPO_EMISION: documento.TIPO_EMISION,
       },
-      fnOk: ({dataObject}) => {
-        console.log(dataObject);
+      fnOk: (resp) => {
+        let { dataObject } = resp;
+        if (resp.error) {
+          let { type, title, message } = JSON.parse(resp.error);
+          return MessageUtil(type, title, message);
+        }
+
         const {NUMERACION, SERIE} = dataObject.RESULTADO;
         setNotaCredito({...notaCredito, SERIE, NUMERACION});
-        MessageUtil('success', 'Nota emitida con exito!', '');
-
+        setOpenModal(true)
+        MessageUtil('success', resp.message, '');
         // localStorage.removeItem('Estacion');
         // MessageUtil('success', 'Caja cerrada con exito!', '');
       }
@@ -108,12 +140,14 @@ export default function EmisionCredito({
   };
 
   const buscarEmitir = () => {
-    if(!isSearch) {
-      searchNotaCredito(data.NUMERACION, data.ID_TIPO_DOCUMENTO);
-      return setIsSearch(true)
+    if (validate()) {
+      if (Object.entries(documento || {}).length === 0) {
+        // setIsSearch(true)
+        return searchNotaCredito(data.NUMERACION, data.ID_TIPO_DOCUMENTO);
+      } else {
+        emitirNota();
+      }      
     }
-    emitirNota();
-    setOpenModal(true)
   };
 
   const handleInputChangesRadio = (row) => {
@@ -131,6 +165,10 @@ export default function EmisionCredito({
     tipoDlocumento();
   }, [])
 
+  useEffect(() => {
+    setData({ ...data, NUMERACION: documento.NRO_DOCUMENTO || '' })
+  }, [documento])
+
   return (
     <Grid item xs={6} sx={{ height: "80vh", padding: '0 30px' }}>
       <h2 className="css-font-blue" style={{ textAlign: "center" }}>
@@ -138,7 +176,7 @@ export default function EmisionCredito({
       </h2>
 
       <Box sx={{ padding: "0 10px" }}>
-        <RadioGroup aria-labelledby="demo-form-control-label-placement" name="">
+        <RadioGroup aria-labelledby="demo-form-control-label-placement" name="ID_TIPO_DOCUMENTO" error={errors.ID_TIPO_DOCUMENTO}>
           TIPO DE DOCUMENTO
           <br />
           <br />
@@ -154,6 +192,8 @@ export default function EmisionCredito({
                   labelPlacement="end"
                   onChange={() => handleInputChangesRadio(row)}
                 />
+              
+                  
               </Grid>
             </Stack>
           ))}
@@ -195,8 +235,8 @@ export default function EmisionCredito({
                 flexDirection: "column",
                 alignItems: "center",
               }}
-            >
-              <Controls.InputComponent name="NUMERACION" onClick={handleImputChange} value={data.NUMERACION}/>
+            >                  
+              <Controls.InputComponent name="NUMERACION" onClick={handleImputChange} value={data.NUMERACION} error={errors.NUMERACION} />
               NUMERACIÓN
             </Box>
           </Stack>
@@ -275,7 +315,7 @@ export default function EmisionCredito({
                   minHeight: '40px'
                 }}
               >
-                <Box>{documento?.MONTO}</Box>
+                <Box>S/ {documento?.MONTO}</Box>
               </Grid>
             </Stack>
           </Box>
@@ -300,7 +340,7 @@ export default function EmisionCredito({
                 />
 
                 <Controls.ButtonComponent
-                  title={isSearch ? "EMITIR" : "BUSCAR"}
+                  title={Object.entries(documento || {}).length === 0 ? "BUSCAR" : "EMITIR"}
                   className="button-principal"
                   size="small"
                   onClick={buscarEmitir}
@@ -314,6 +354,10 @@ export default function EmisionCredito({
       {openModal && (
         <ModalEmisionCredito
           openModal={openModal}
+          data={data}
+          setData={setData}
+          setViewPedido={setViewPedido}
+          setDocumento={setDocumento}
           setOpenModal={setOpenModal}
           setIsSearch={setIsSearch}
           notaCredito={notaCredito}
@@ -330,17 +374,28 @@ export default function EmisionCredito({
           selectedImput={selectedImput}
           setSelectedImput={setSelectedImput}
           serie={serie}
+          setErrors={setErrors}
+          errors={errors}
         />
       )}
     </Grid>
   );
 }
 
-const ModalEmisionCredito = ({ openModal, setOpenModal, setIsSearch, notaCredito, salir }) => {
+const ModalEmisionCredito = ({ openModal, data, setData, setDocumento, setViewPedido, setOpenModal, setIsSearch, notaCredito, salir }) => {
+
+  const closeModal = () => {
+    setData({ ...data, NUMERACION: '' })
+    setViewPedido(false)
+    setDocumento({})
+    setIsSearch(false);
+    setOpenModal(false);
+  }
+  
   return (
     <Controls.ModalComponent
       handleOpen={openModal}
-      handleClose={() => setOpenModal(false)}
+      handleClose={salir}
       maxWidth="xs"
     >
       <Grid container spacing={2} direction="row" justifyContent="center">
@@ -358,10 +413,7 @@ const ModalEmisionCredito = ({ openModal, setOpenModal, setIsSearch, notaCredito
             <Controls.ButtonComponent
               title="EMITIR NUEVA"
               className={"button-secondary"}
-              onClick={() => {
-                setIsSearch(false);
-                setOpenModal(false);
-              }}
+              onClick={closeModal}
             />
             <Controls.ButtonComponent
               title="SALIR"

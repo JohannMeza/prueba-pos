@@ -26,6 +26,7 @@ import { EnvConstants } from "../../../../EnvConstants";
 import { useHistory } from "react-router";
 import { frontPath } from "../../../../constants/path";
 import { FooterComponent } from "./FooterComponent";
+import { MessageUtil } from "../../../../util/MessageUtil";
 
 const listFiltrarPor = [
   { label: "ELIMINADAS", value: 1 },
@@ -53,10 +54,17 @@ const dataInitialForm = {
   NRO_COMPROBANTE: "",
 }
 
+const dataListEstado = [
+  { label: "EMITIDO", value: 1 },
+  { label: "POR COBRAR", value: 2 },
+  { label: "CANCELADO", value: 3 },
+  { label: "ELIMINADO", value: 4 },
+]
+
 export default function ComprobantesPage() {
   const [documentos, setDocumentos] = useState([]);
   const [tiposDocumentos, setTiposDocumentos] = useState([]);
-  const [estadosDocumentos, setEstadosDocumentos] = useState([]);
+  const [estadosDocumentos, setEstadosDocumentos] = useState(dataListEstado);
   const { setLoader } = useContext(Context);
   const { push, goBack } = useHistory()
   const [data, handleInputChange, reset] = useForm(dataInitialForm)
@@ -81,7 +89,6 @@ export default function ComprobantesPage() {
   }
 
   const getDocumentos = () => {
-    console.log(data);
     setLoader(true);
     LoadUtil.loadByQueryId({
       url: EnvConstants.GET_FW_FORM_URL_LIST_BASE(),
@@ -95,7 +102,6 @@ export default function ComprobantesPage() {
         ORDER_LISTADO: data.ORDENAR_POR
       },
       fnOk: (resp) => {
-        console.log(resp);
         setDocumentos(resp?.dataList || [])
         setLoader(false);
       },
@@ -112,23 +118,23 @@ export default function ComprobantesPage() {
       },
       fnOk: ({dataList}) => {     
         console.log(dataList);
-        setTiposDocumentos([...dataList, {value: 5, label: "Nota de crédito"}])
+        setTiposDocumentos([...dataList])
       }
     });
   };
 
-  const listEstadosNotaCredito = () => {
-    setLoader(true);
-    LoadUtil.loadByQueryId({
-      url: EnvConstants.GET_FW_FORM_URL_LIST_BASE(),
-      queryId: 404,
-      params: {},
-      fnOk: (resp) => {
-        setEstadosDocumentos(resp.dataList)
-        setLoader(false);
-      }
-    });
-  }
+  // const listEstadosNotaCredito = () => {
+  //   setLoader(true);
+  //   LoadUtil.loadByQueryId({
+  //     url: EnvConstants.GET_FW_FORM_URL_LIST_BASE(),
+  //     queryId: 404,
+  //     params: {},
+  //     fnOk: (resp) => {
+  //       setEstadosDocumentos(resp.dataList)
+  //       setLoader(false);
+  //     }
+  //   });
+  // }
 
   const redirigirNotaCredito = (idPedido) => {
     // push(`${frontPath.ADMIN_PAGOS_PEDIDO}/${idPedido}`)
@@ -137,7 +143,6 @@ export default function ComprobantesPage() {
 
   useEffect(() => {
     listTipoDlocumento()
-    listEstadosNotaCredito()
     getDocumentos()
   }, [])
 
@@ -278,12 +283,24 @@ export default function ComprobantesPage() {
               <TableBody>
                 {documentos &&
                   documentos?.map((el, index) => (
-                    <TableRow key={index} onClick={() => redirigirNotaCredito(el.ID_PEDIDO)}>
-                      <TableCell>{el.DESCRIPCION}</TableCell>
-                      <TableCell>{el.N_DOCUMENTO}</TableCell>
-                      <TableCell>{el.FECHA}</TableCell>
+                    <TableRow key={index} onClick={() => {
+                      if (el.ID_PEDIDO) {
+                        console.log(el)
+                        if (el.FLG_NOTA_CREDITO === 1) {
+                          push(`/pos/administrador/ver_nota_credito/${el.ID_PEDIDO}`)
+                        } else {
+                          push(`/pos/administrador/emision_nota_credito/${el.ID_PEDIDO}`)
+                        }
+                      } else {
+                        MessageUtil("warning", "¡Advertencia!", "El documento seleccionado no tiene un pedido")
+
+                      }
+                    }}>
+                      <TableCell>{el.TIPO_EMISION}</TableCell>
+                      <TableCell>{el.NRO_DOCUMENTO}</TableCell>
+                      <TableCell>{el.FECHA_EMISION}</TableCell>
                       <TableCell>{el.CLIENTE}</TableCell>
-                      <TableCell style={{textAlign: 'right'}}>{el.CAJA}</TableCell>
+                      <TableCell style={{textAlign: 'right'}}>{el.NOMBRE_ESTACION}</TableCell>
                       <TableCell style={{textAlign: 'right'}}>{el.MONTO}</TableCell>
                       <TableCell>{el.ESTADO}</TableCell>
                     </TableRow>

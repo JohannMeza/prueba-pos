@@ -3055,13 +3055,13 @@ const ListasCuentasSelect = ({ dataCabecera, setIsSeparacionCuentas, handleClose
         </Button>
       </Stack>
       <br />
-      <Box sx={{ padding: "5px", overflow: "auto" }}>
+      <Box sx={{ padding: "5px", overflow: "auto", maxHeight: "350px" }}>
         {cuentasSeleccionadas.map((cuenta, index) => (
           <Card sx={{ padding: "8px", marginBottom: "5px" }} key={index}>
             <Stack direction="row" spacing={2} justifyContent="space-between">
               <Box>
                 <Typography variant="h6" component="div">
-                  SELECIONA CUENTA {cuenta.CORRELATIVO}
+                  SELECCIONA CUENTA {cuenta.CORRELATIVO}
                 </Typography>
                 <Stack direction="row" justifyContent="space-between" spacing={2}>
                   <Typography variant="subtitle" component="div">
@@ -3080,26 +3080,25 @@ const ListasCuentasSelect = ({ dataCabecera, setIsSeparacionCuentas, handleClose
             </Stack>
           </Card>
         ))}
-
-        <br />
-        <Stack
-          direction="row"
-          spacing={2}
-          justifyContent="center"
-          alignItems="center"
-        >
-          <Controls.ButtonComponent
-            title="Cancelar"
-            className={"button-secondary"}
-            onClick={btnCancelarProductos}
-          />
-          <Controls.ButtonComponent
-            title="Iniciar"
-            className={"button-principal"}
-            onClick={iniciarSeparacion}
-          />
-        </Stack>
       </Box>
+      <br />
+      <Stack
+        direction="row"
+        spacing={2}
+        justifyContent="center"
+        alignItems="center"
+      >
+        <Controls.ButtonComponent
+          title="Cancelar"
+          className={"button-secondary"}
+          onClick={btnCancelarProductos}
+        />
+        <Controls.ButtonComponent
+          title="Iniciar"
+          className={"button-principal"}
+          onClick={iniciarSeparacion}
+        />
+      </Stack>
       {openModalTeclado && (
         <TecladoNumerico
           openModalTecladoNumerico={openModalTeclado}

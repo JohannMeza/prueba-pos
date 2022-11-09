@@ -25,6 +25,7 @@ import { Context } from "../../../framework/layout/ContainerLayout";
 import { DateUtil } from "../../../util/DateUtil";
 import { frontPath } from "../../../constants/path";
 import { useHistory } from "react-router";
+import { MessageUtil } from "../../../util/MessageUtil";
 
 const dataInitial = [
   { METODO_PAGO: "EFECTIVO", MONTO: "S/. 100.00" },
@@ -38,6 +39,7 @@ export default function EmisionCredito({
   setIsPagado,
   dataCabecera,
   isPagado,
+  eliminado
 }) {
   const [openModal, setOpenModal] = useState(null);
   const [cliente] = useState(
@@ -50,9 +52,9 @@ export default function EmisionCredito({
   const [metodosPagos, setMetodosPagos] = useState([]);
   const [modalConfirmacion, setModalConfirmacion] = useState(false);
   const [modalDelete, setModalDelete] = useState(false);
+  const estacion = JSON.parse(localStorage.getItem("Estacion") || '{}')
 
   const getDocumentoDetalle = () => {
-    console.log({ ID_PEDIDO: dataCabecera.ID_PEDIDO });
     setLoader(true);
     LoadUtil.loadByQueryId({
       url: EnvConstants.GET_FW_FORM_URL_SEARCH_BASE(),
@@ -110,27 +112,21 @@ export default function EmisionCredito({
                       </TableCell>
                     </TableRow>
                     <TableRow>
-                      <TableCell sx={{ padding: "5px" }}>
-                        PUNTO DE CAJA
-                      </TableCell>
-                      <TableCell sx={{ padding: "5px" }}>123456</TableCell>
+                      <TableCell sx={{ padding: "5px" }}>PUNTO DE CAJA</TableCell>
+                      <TableCell sx={{ padding: "5px" }}>{estacion.NOMBRE_ESTACION}</TableCell>
                     </TableRow>
                     <TableRow>
                       <TableCell sx={{ padding: "5px" }}>CAJERO (A)</TableCell>
-                      <TableCell sx={{ padding: "5px" }}>
-                        EMILIA VALENZUELA PEREZ
-                      </TableCell>
+                      <TableCell sx={{ padding: "5px" }}>{dataEmision.NOMBRE_COMPLETO}</TableCell>
                     </TableRow>
                     <TableRow>
                       <TableCell sx={{ padding: "5px" }}>CLIENTE</TableCell>
-                      <TableCell sx={{ padding: "5px" }}>
-                        {dataEmision.NOMBRE_CLIENTE}
-                      </TableCell>
+                      <TableCell sx={{ padding: "5px" }}>{dataEmision.NOMBRE_CLIENTE}</TableCell>
                     </TableRow>
                     <TableRow>
                       <TableCell sx={{ padding: "5px" }}>DNI</TableCell>
                       <TableCell sx={{ padding: "5px" }}>
-                        {cliente.DNI}
+                        {dataEmision.NRO_IDENTIDAD}
                       </TableCell>
                     </TableRow>
                     <TableRow>
@@ -199,14 +195,14 @@ export default function EmisionCredito({
             </Stack>
           </Button>
 
-          <Button variant="outlined" onClick={() => setModalConfirmacion(true)}>
+          <Button disabled={eliminado} variant="outlined" onClick={() => setModalConfirmacion(true)}>
             <Stack direction="column" spacing={0}>
               <span>{ICON.PRINT}</span>
               <span>ELIMINAR</span>
             </Stack>
           </Button>
 
-          <Button variant="outlined" onClick={() => setIsPagado(!isPagado)}>
+          <Button disabled={eliminado} variant="outlined" onClick={() => setIsPagado(!isPagado)}>
             <Stack direction="column" spacing={0}>
               <span>{ICON.DELETE}</span>
               <span>EDITAR</span>
@@ -226,12 +222,14 @@ export default function EmisionCredito({
           setOpenModal={setModalConfirmacion}
           setOpenModalDelete={setModalDelete}
           dataCabecera={dataCabecera}
+          dataEmision={dataEmision}
         />
 
         <ModalDelete
           openModal={modalDelete}
           setOpenModal={setModalDelete}
           dataCabecera={dataCabecera}
+          dataEmision={dataEmision}
         />
       </Paper>
     </Grid>
@@ -386,7 +384,32 @@ const ModalConfirmacionDelete = ({
   openModal,
   setOpenModal,
   setOpenModalDelete,
+  dataEmision
 }) => {
+  const { setLoader } = useContext(Context);
+
+  const eliminarDocumento = () => {
+    setLoader(true);
+    LoadUtil.loadByQueryId({
+      url: EnvConstants.GET_FW_FORM_URL_SAVE_BASE(),
+      queryId: 411,
+      params: { ID_PEDIDO: dataCabecera.ID_PEDIDO },
+      fnOk: (resp) => {
+        setLoader(false);
+
+        if (resp.error) {
+          let { type, title, message } = JSON.parse(resp.error);
+          return MessageUtil(type, title, message)
+        }
+
+        MessageUtil('success', '¡En Hora Buena!', resp.message)
+      },
+      fnError: (err) => {
+        console.log(err);
+      },
+    });
+  }
+
   return (
     <Controls.ModalComponent
       handleOpen={openModal}
@@ -396,7 +419,7 @@ const ModalConfirmacionDelete = ({
       <Grid container spacing={2} direction="row" justifyContent="center">
         <h3 style={{ textAlign: "center" }}>
           {" "}
-          ¿Deseas eliminar Boleta Electrónica {dataCabecera.CORRELATIVO}?{" "}
+          ¿Deseas eliminar {dataEmision.TIPO_EMISION === "BOLETA" || dataEmision.TIPO_EMISION === "BOLETA CON DNI" ? "BOLETA" : "FACTURA"} Electrónica <br /> {dataEmision.SERIE}-{dataEmision.NRO_DOCUMENTO}?
         </h3>
 
         <Grid item xs={12}>
@@ -415,6 +438,7 @@ const ModalConfirmacionDelete = ({
               title="CONFIRMAR"
               className={"button-principal"}
               onClick={() => {
+                eliminarDocumento()
                 setOpenModal(false);
                 setOpenModalDelete(true);
               }}
@@ -426,7 +450,7 @@ const ModalConfirmacionDelete = ({
   );
 };
 
-const ModalDelete = ({ dataCabecera, openModal, setOpenModal }) => {
+const ModalDelete = ({ dataCabecera, openModal, setOpenModal, dataEmision }) => {
   const { push } = useHistory();
   const emitirNotaCredito = () => {
     push(`${frontPath.ADMIN_EMITIR_NOTA_CREDITO}/${dataCabecera.ID_PEDIDO}`);
@@ -441,7 +465,7 @@ const ModalDelete = ({ dataCabecera, openModal, setOpenModal }) => {
       <Grid container spacing={2} direction="row" justifyContent="center">
         <h3 style={{ textAlign: "center" }}>
           {" "}
-          Boleta Electrónica {dataCabecera.CORRELATIVO} Eliminada con éxito{" "}
+          {dataEmision.TIPO_EMISION === "BOLETA" || dataEmision.TIPO_EMISION === "BOLETA CON DNI" ? "BOLETA" : "FACTURA"} Electrónica {dataEmision.SERIE}-{dataEmision.NRO_DOCUMENTO} Eliminada con éxito{" "}
         </h3>
 
         <Grid item xs={12}>

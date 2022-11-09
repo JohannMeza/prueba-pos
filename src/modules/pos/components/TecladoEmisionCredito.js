@@ -36,7 +36,9 @@ export default function TecladoEmisionCredito ({
   prefijo,
   selectedImput,
   setSelectedImput,
-  serie
+  serie,
+  setErrors,
+  errors,
 }) {
   const [enteredNumber, setEnteredNumber] = useState();
   const [data, setData] = useState(form);
@@ -60,6 +62,7 @@ export default function TecladoEmisionCredito ({
   
   const confirmar = () => {
     setForm({...data});
+    data.NUMERACION && setErrors({})
     closeModal();
   };
 
