@@ -74,7 +74,7 @@ export default function NotaCredito({
         }}
       >
         <h2 className="css-font-blue" style={{ textAlign: "center" }}>
-          NOTA CRÉDITO <br /> {dataEmision.SERIE}-{dataEmision.NRO_DOCUMENTO}
+          NOTA CRÉDITO <br /> {dataEmision.SERIE}-{dataEmision.NUMERACION}
         </h2>
 
         <br />

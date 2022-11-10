@@ -990,8 +990,8 @@ export const TomaPedidoPage = memo(() => {
       },
       fnOk: (resp) => {
         getDataCabecera()
-        setDataLocalContext(null)
-        closeOptionsAdmin()
+        // setDataLocalContext(null)
+        // closeOptionsAdmin()
         setIsSeparacionCuentas(true)
         setLoader(false);
       },
@@ -1027,6 +1027,7 @@ export const TomaPedidoPage = memo(() => {
 
   useEffect(() => {
     getDataCabecera();
+    setDataLocalContext(null)
   }, []);
 
   useEffect(() => {
@@ -2972,13 +2973,14 @@ const ListasCuentasSelect = ({ dataCabecera, setIsSeparacionCuentas, handleClose
         ID_TURNO: estacion.ID_TURNO,
       },
       fnOk: (resp) => {
-        setCuentasSeleccionadas(resp.dataList || [])
-        setDataLocalContext({
-          ...dataLocalContext,
-          PEDIDOS_SELECT: resp.dataList
-        })
+        console.log(resp)
+        setCuentasSeleccionadas([...dataLocalContext?.PEDIDOS_SELECT || [], ...resp.dataList] || [])
+        setDataLocalContext({...dataLocalContext, PEDIDOS_SELECT: [...dataLocalContext?.PEDIDOS_SELECT || [], ...resp.dataList]})
         setLoader(false);
       },
+      fnError: (err) => {
+        console.log(err)
+      }
     });
   }
 
@@ -3125,7 +3127,7 @@ const ListasCuentasDesplazables = ({
   handleCloseSepararProductos,
   separarCuentas
 }) => {
-  const {dataLocalContext} = useAdminContext();
+  const {dataLocalContext, setDataLocalContext} = useAdminContext();
   const [cuentasSeleccionadas, setCuentasSeleccionadas] = useState(dataLocalContext?.PEDIDOS_SELECT || []);
   const [numeroPedidoVisible, setNumeroPedidoVisible] = useState(0)
   const [openModal, setOpenModal] = useState(false)
@@ -3441,6 +3443,9 @@ const ListasCuentasDesplazables = ({
         openModal={openModal}
         setOpenModal={setOpenModal}
         cuentasSeleccionadas={cuentasSeleccionadas}
+        setCuentasSeleccionadas={setCuentasSeleccionadas}
+        dataLocalContext={dataLocalContext}
+        setDataLocalContext={setDataLocalContext}
         separarCuentas={separarCuentas}
         />
       }
@@ -3513,11 +3518,14 @@ const ModalEditClientes = ({
   );
 };
 
-const ModalDeleteCuentasVacias = ({openModal, setOpenModal, cuentasSeleccionadas, separarCuentas}) => {
+const ModalDeleteCuentasVacias = ({openModal, setOpenModal, cuentasSeleccionadas, separarCuentas, setDataLocalContext, dataLocalContext}) => {
   const [cuentasVacias, setCuentasVacias] = useState(0) 
 
   const eliminarCuentasVacias = () => {
     setOpenModal(false)
+    let arrIdCuentasVacias = Array.from(cuentasVacias, cuenta => cuenta.ID_PEDIDO);
+    let arrPedidosSelect = dataLocalContext.PEDIDOS_SELECT.filter(el => !arrIdCuentasVacias.includes(el.ID_PEDIDO))
+    setDataLocalContext({...dataLocalContext, PEDIDOS_SELECT: arrPedidosSelect})
     separarCuentas(cuentasVacias)
   }
 
