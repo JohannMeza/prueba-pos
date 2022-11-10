@@ -1198,6 +1198,7 @@ export const TomaPedidoPage = memo(() => {
               dataCabecera={dataCabecera}
               setIsSeparacionCuentas={setIsSeparacionCuentas}
               handleCloseSepararProductos={handleCloseSepararProductos}
+              separarCuentas={separarCuentas}
             />
           ) : (
             <ListasCuentasDesplazables
@@ -2940,8 +2941,9 @@ const SepararCuentaPedidos = ({
   );
 };
 
-const ListasCuentasSelect = ({ dataCabecera, setIsSeparacionCuentas, handleCloseSepararProductos }) => {
+const ListasCuentasSelect = ({ dataCabecera, setIsSeparacionCuentas, handleCloseSepararProductos, separarCuentas }) => {
   const { push } = useHistory();
+  const [openModal, setOpenModal] = useState(false)
   const { closeOptionsAdmin, dataLocalContext, setDataLocalContext } = useAdminContext();
   const { setLoader } = useContext(Context);
   const estacion = JSON.parse(localStorage.getItem("Estacion") || '{}')
@@ -3006,14 +3008,25 @@ const ListasCuentasSelect = ({ dataCabecera, setIsSeparacionCuentas, handleClose
     });
   }
 
-  const btnCancelarProductos = () => {
+  const accionDespuesSeparar = () => {
     handleCloseSepararProductos()
     setDataLocalContext(null)
     closeOptionsAdmin()
   }
 
+  const btnCancelarProductos = () => {
+    let cuentasVacias = cuentasSeleccionadas.filter(cuenta => JSON.parse(cuenta.PRODUCTOS || '[]').length === 0)
+    if (cuentasVacias.length === 0) {
+      handleCloseSepararProductos()
+      setDataLocalContext(null)
+      closeOptionsAdmin()
+    } else {
+      setOpenModal(true)
+    }
+  }
+
   const handleSepararCuentaDelete = (cuenta) => {
-    const listCuentas = cuentasSeleccionadas.filter(el => el.ID !== cuenta.ID)
+    const listCuentas = cuentasSeleccionadas.filter(el => (el.ID !== cuenta.ID) || (el.ID_PEDIDO !== cuenta.ID_PEDIDO))
     setDataLocalContext({
       ...dataLocalContext,
       PEDIDOS_SELECT: listCuentas
@@ -3057,7 +3070,7 @@ const ListasCuentasSelect = ({ dataCabecera, setIsSeparacionCuentas, handleClose
         </Button>
       </Stack>
       <br />
-      <Box sx={{ padding: "5px", overflow: "auto", maxHeight: "350px" }}>
+      <Box sx={{ padding: "5px", overflow: "auto", maxHeight: "410px" }}>
         {cuentasSeleccionadas.map((cuenta, index) => (
           <Card sx={{ padding: "8px", marginBottom: "5px" }} key={index}>
             <Stack direction="row" spacing={2} justifyContent="space-between">
@@ -3111,6 +3124,19 @@ const ListasCuentasSelect = ({ dataCabecera, setIsSeparacionCuentas, handleClose
           setNameInputNumeric={setNameInputNumeric}
         />
       )}
+      {openModal && 
+      <ModalDeleteCuentasVacias
+        openModal={openModal}
+        setOpenModal={setOpenModal}
+        cuentasSeleccionadas={cuentasSeleccionadas}
+        setCuentasSeleccionadas={setCuentasSeleccionadas}
+        dataLocalContext={dataLocalContext}
+        setDataLocalContext={setDataLocalContext}
+        separarCuentas={separarCuentas}
+        accionDespuesSeparar={accionDespuesSeparar}
+        tipoMensaje={1}
+        />
+      }
     </Grid>
   );
 };
@@ -3447,6 +3473,7 @@ const ListasCuentasDesplazables = ({
         dataLocalContext={dataLocalContext}
         setDataLocalContext={setDataLocalContext}
         separarCuentas={separarCuentas}
+        tipoMensaje={2}
         />
       }
     </Grid>
@@ -3518,7 +3545,7 @@ const ModalEditClientes = ({
   );
 };
 
-const ModalDeleteCuentasVacias = ({openModal, setOpenModal, cuentasSeleccionadas, separarCuentas, setDataLocalContext, dataLocalContext}) => {
+const ModalDeleteCuentasVacias = ({openModal, setOpenModal, cuentasSeleccionadas, separarCuentas, setDataLocalContext, dataLocalContext, accionDespuesSeparar, tipoMensaje}) => {
   const [cuentasVacias, setCuentasVacias] = useState(0) 
 
   const eliminarCuentasVacias = () => {
@@ -3526,12 +3553,14 @@ const ModalDeleteCuentasVacias = ({openModal, setOpenModal, cuentasSeleccionadas
     let arrIdCuentasVacias = Array.from(cuentasVacias, cuenta => cuenta.ID_PEDIDO);
     let arrPedidosSelect = dataLocalContext.PEDIDOS_SELECT.filter(el => !arrIdCuentasVacias.includes(el.ID_PEDIDO))
     setDataLocalContext({...dataLocalContext, PEDIDOS_SELECT: arrPedidosSelect})
-    separarCuentas(cuentasVacias)
+    separarCuentas && separarCuentas(cuentasVacias)
+    accionDespuesSeparar && accionDespuesSeparar()
   }
-
+  
   const noEliminarCuentasVacias = () => {
     setOpenModal(false)
-    separarCuentas()
+    separarCuentas && separarCuentas()
+    accionDespuesSeparar && accionDespuesSeparar()
   }
 
   useEffect(() => {
@@ -3546,7 +3575,13 @@ const ModalDeleteCuentasVacias = ({openModal, setOpenModal, cuentasSeleccionadas
     maxWidth="xs"
   >
     <Grid container spacing={2} direction="row" justifyContent="center">
-      <h3 style={{ textAlign: "center" }}>Existen {cuentasVacias.length || 0} Cuentas vacías. ¿Deseas Eliminarlas?</h3>
+      <h3 style={{ textAlign: "center" }}>
+        {
+          tipoMensaje === 2
+          ? <>Existen {cuentasVacias.length || 0} Cuentas vacías. ¿Deseas Eliminarlas?</>
+          : <>¿Deseas cancelar la operación?</> 
+        }
+      </h3>
 
       <Grid item xs={12}>
         <Stack
