@@ -75,7 +75,7 @@ export default function TomaPedido({
   const [productoSelectForCantidad, setProductoSelectForCantidad] = useState(null)
   const [cantidadProductos, setCantidadProductos] = useState(dataCabecera.CANTIDAD_ITEMS)
   const [modalElegirMesaSalon, setModalElegirMesaSalon] = useState(false);
-  const {isAdmin} = useAdminContext();
+  const {isAdmin, openOptionsAdmin} = useAdminContext();
   const [openModalAdmin, setOpenModalAdmin] = useState(false)
 
   const addQuantity = (isSend, data, event) => {
@@ -386,6 +386,11 @@ export default function TomaPedido({
       console.log(resp)
       setLoader(false)});
   };
+
+  const accessoEliminar = (value) => {
+    setOpenModalDelete(value)
+    openOptionsAdmin({})
+  }
 
   const searchPreCuenta = (ID_PEDIDO) => {
     setLoader(true);
@@ -718,7 +723,7 @@ export default function TomaPedido({
       }
 
       {openModalAdmin && (
-        <AccesoAdminModal openModal={openModalAdmin} setOpenModal={setOpenModalAdmin} />
+        <AccesoAdminModal openModal={openModalAdmin} setOpenModal={setOpenModalAdmin} options={{option: true}} callback={accessoEliminar} />
       )}
     </Grid>
   );

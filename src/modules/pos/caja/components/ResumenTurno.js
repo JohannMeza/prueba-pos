@@ -27,7 +27,7 @@ import { useFormTeclado } from '../../../../hooks/useFormTeclado';
 import { useFormValidation } from '../../../../hooks/useFormValidation';
 import TecladoAlfanumerico from '../../components/TecladoAlfanumerico';
 
-export default function ResumenTurno({ groupComponent, setGroupComponent, data, setData, montos, tarjetaCredito, depositos, setForm, setTipo, total, observacion, searchReportCaja }) {
+export default function ResumenTurno({ groupComponent, setGroupComponent, data, setData, montos, depositos, montoOtros, setForm, setTipo, total, observacion, tarjetaCredito, despositosC, otros, searchReportCaja }) {
   const [openModal, setOpenModal] = useState(null);
   const [ openModalCaja, setOpenModalCaja ] = useState();
   const [openModalTeclado, setOpenModalTeclado] = useState(false);
@@ -45,6 +45,8 @@ export default function ResumenTurno({ groupComponent, setGroupComponent, data, 
     let estacion = JSON.parse(window.localStorage.getItem("Estacion"));
     let form = Object.create(data);
     const updateTarjeta = [];
+    const updateDeposito = [];
+    const updateOtros = [];
     tarjetaCredito.forEach(tarjeta => {
       let monto1 = 0;
       let monto2 = 0;
@@ -68,6 +70,40 @@ export default function ResumenTurno({ groupComponent, setGroupComponent, data, 
       })
     });
 
+    despositosC.forEach(deposito => {
+      let monto1 = 0;
+      let monto2 = 0;
+
+      Object.entries(depositos).forEach(([key, value]) => {
+        if (key === deposito.MONTO_1) monto1 = Number(value);
+        if (key === deposito.MONTO_2) monto2 = Number(value);
+      });
+      
+      updateDeposito.push({
+        ID_TIPO_CANCELACION: deposito.value,
+        DESCRIPCION: deposito.label,
+        MONTO_DEPOSITO_1: monto1,
+        MONTO_DEPOSITO_2: monto2,
+      })
+    });
+
+    otros.forEach(otro => {
+      let monto1 = 0;
+      let monto2 = 0;
+
+      Object.entries(montoOtros).forEach(([key, value]) => {
+        if (key === otro.MONTO_1) monto1 = Number(value);
+        if (key === otro.MONTO_2) monto2 = Number(value);
+      });
+      
+      updateOtros.push({
+        ID_TIPO_CANCELACION: otro.value,
+        DESCRIPCION: otro.label,
+        MONTO_OTROS_1: monto1,
+        MONTO_OTROS_2: monto2,
+      })
+    });
+
     console.log({
       ID_TURNO: estacion.ID_TURNO,
       MONTO_EFECTIVO_1: Number(form.MONTO_EFECTIVO_1),
@@ -85,6 +121,8 @@ export default function ResumenTurno({ groupComponent, setGroupComponent, data, 
       FLG_ESTADO: false,
       OBSERVACION: observacion.OBSERVACION,
       TARJETA: updateTarjeta,
+      DEPOSITO: updateDeposito,
+      OTROS: updateOtros,
     });
 
     LoadUtil.loadByQueryId({
@@ -109,11 +147,13 @@ export default function ResumenTurno({ groupComponent, setGroupComponent, data, 
         FLG_ESTADO: update,
         OBSERVACION: observacion.OBSERVACION,
         TARJETA: updateTarjeta,
+        DEPOSITO: updateDeposito,
+        OTROS: updateOtros,
       },
       fnOk: ({dataObject}) => {
         if(update) return MessageUtil('success', 'Monto ingresado con exito!', '');
 
-        localStorage.removeItem('Estacion');
+        // localStorage.removeItem('Estacion');
         MessageUtil('success', 'Caja cerrada con exito!', '');
       }
     });
@@ -130,7 +170,8 @@ export default function ResumenTurno({ groupComponent, setGroupComponent, data, 
   };
 
   const confirmCierre = () => {
-    openOptionAdminCierreCaja()
+    cierreCaja();
+    // openOptionAdminCierreCaja()
   };
   
   useEffect(() => {
@@ -249,7 +290,7 @@ export default function ResumenTurno({ groupComponent, setGroupComponent, data, 
                   <Paper 
                   sx={{ textAlign: "center", padding: "8px" }}
                   className={groupComponent === 6 ? "button-blue" : ""}
-                  onClick={() => setGroupComponent(6)}
+                  onClick={() => {setGroupComponent(6); setForm(montoOtros); setTipo(5)}}
                   >
                     OTROS
                   </Paper>

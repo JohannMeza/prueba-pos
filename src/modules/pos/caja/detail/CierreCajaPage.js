@@ -38,6 +38,8 @@ export const CierreCajaPage = () => {
   const [openModalTeclado, setOpenModalTeclado] = useState(false);
   const [nameInputNumeric, setNameInputNumeric] = useState("");
   const [canalVenta, setCanalVenta] = useState([]);
+  const [despositosC, setDepositosC] = useState([]);
+  const [otros, setOtros] = useState([]);
   const [tarjetaCredito, setTarjetaCredito] = useState([]);
   const [observacion, setObservacion] = useState({OBSERVACION: ''});
   const [form, setForm] = useState(null);
@@ -58,14 +60,9 @@ export const CierreCajaPage = () => {
     TOTAL_1: "0.000",
     TOTAL_2: "0.000",
   });
-  const [depositos, setDepositos] = useState({});
   const [montoTarjeta, setMontoTarjeta] = useState({});
-  const [otros, setOtros] = useState([
-    {value: 1, label: 'Otros 1', MONTO_1: '0.00', MONTO_2: '0.00'},
-    {value: 2, label: 'Otros 2', MONTO_1: '0.00', MONTO_2: '0.00'},
-    {value: 3, label: 'Otros 3', MONTO_1: '0.00', MONTO_2: '0.00'},
-    {value: 4, label: 'Otros 4', MONTO_1: '0.00', MONTO_2: '0.00'}
-  ]);
+  const [depositos, setDepositos] = useState({});
+  const [montoOtros, setMontoOtros] = useState({});
   const [total, setTotal] = useState({
     TOTAL_1: "0.00",
     TOTAL_2: "0.00",
@@ -151,6 +148,14 @@ export const CierreCajaPage = () => {
           MONTO_DEPOSITO_2: totalMonto2.toFixed(2),
         });
         break;
+      case 'OTRO':
+        iteracion(montoOtros);
+        setData({
+          ...data,
+          MONTO_OTROS_1: totalMonto1.toFixed(2),
+          MONTO_OTROS_2: totalMonto2.toFixed(2),
+        });
+        break;
     }
   };
 
@@ -158,29 +163,50 @@ export const CierreCajaPage = () => {
     return tipoPago === 1 ? name : name + "_PROPINA";
   };
 
-  const montosPorCanal = (ID_TURNO) => {
-    // LoadUtil.loadByQueryId({
-    //   url: EnvConstants.GET_FW_FORM_URL_LIST_BASE(),
-    //   queryId: 366,
-    //   fnOk: ({ dataList }) => {
-       
-    //   },
-    // });
-  };
+  // const listCanalVentas = () => {
+  //   LoadUtil.loadByQueryId({
+  //     url: EnvConstants.GET_FW_FORM_URL_LIST_BASE(),
+  //     queryId: 366,
+  //     fnOk: ({ dataList }) => {
+  //       const canalVenta = dataList;
+  //       let depositos = {};
+  //       const newCanalVenta = canalVenta.map((canal) => {
+  //         let { label } = canal;
+  //         let nameOne = "MONTO_" + label.replace(" ", "_").toUpperCase() + "_1";
+  //         let nameTwo = "MONTO_" + label.replace(" ", "_").toUpperCase() + "_2";
+  //         depositos = {
+  //           ...depositos,
+  //           [nameOne]: "0.000",
+  //           [nameTwo]: "0.000",
+  //         };
 
-  const listCanalVentas = () => {
+  //         return {
+  //           ...canal,
+  //           MONTO_1: nameOne,
+  //           MONTO_2: nameTwo,
+  //         };
+  //       });
+
+  //       console.log(newCanalVenta);
+  //       setCanalVenta(newCanalVenta);
+  //       setDepositos(depositos);
+  //     },
+  //   });
+  // };
+
+  const listDepositos = () => {
     LoadUtil.loadByQueryId({
       url: EnvConstants.GET_FW_FORM_URL_LIST_BASE(),
-      queryId: 366,
+      queryId: 415,
       fnOk: ({ dataList }) => {
-        const canalVenta = dataList;
-        let depositos = {};
-        const newCanalVenta = canalVenta.map((canal) => {
+        const depositos = dataList;
+        let depositosObj = {};
+        const newDepositos = depositos.map((canal) => {
           let { label } = canal;
           let nameOne = "MONTO_" + label.replace(" ", "_").toUpperCase() + "_1";
           let nameTwo = "MONTO_" + label.replace(" ", "_").toUpperCase() + "_2";
-          depositos = {
-            ...depositos,
+          depositosObj = {
+            ...depositosObj,
             [nameOne]: "0.000",
             [nameTwo]: "0.000",
           };
@@ -192,9 +218,40 @@ export const CierreCajaPage = () => {
           };
         });
 
-        console.log(newCanalVenta);
-        setCanalVenta(newCanalVenta);
-        setDepositos(depositos);
+        console.log(newDepositos);
+        setDepositosC(newDepositos);
+        setDepositos(depositosObj);
+      },
+    });
+  };
+
+  const listOtros = () => {
+    LoadUtil.loadByQueryId({
+      url: EnvConstants.GET_FW_FORM_URL_LIST_BASE(),
+      queryId: 416,
+      fnOk: ({ dataList }) => {
+        const otros = dataList;
+        let otrosObj = {};
+        const newOtros = otros.map((otro) => {
+          let { label } = otro;
+          let nameOne = "MONTO_" + label.replace(" ", "_").toUpperCase() + "_1";
+          let nameTwo = "MONTO_" + label.replace(" ", "_").toUpperCase() + "_2";
+          otrosObj = {
+            ...otrosObj,
+            [nameOne]: "0.000",
+            [nameTwo]: "0.000",
+          };
+
+          return {
+            ...otro,
+            MONTO_1: nameOne,
+            MONTO_2: nameTwo,
+          };
+        });
+
+        console.log(newOtros);
+        setOtros(newOtros);
+        setMontoOtros(otrosObj);
       },
     });
   };
@@ -237,11 +294,17 @@ export const CierreCajaPage = () => {
   };
 
   const tipoPagoSelecion = (type) => {
-    return type === 3 ? montoTarjeta : depositos;
+    if (type === 3) return montoTarjeta;
+    if (type === 4) return depositos;
+    if (type === 5) return montoOtros;
+    // return type === 3 ? montoTarjeta : depositos;
   };
 
   const setTipoPagoSelecion = (type) => {
-    return type === 3 ? setMontoTarjeta : setDepositos;
+    if (type === 3) return setMontoTarjeta;
+    if (type === 4) return setDepositos;
+    if (type === 5) return setMontoOtros;
+    // return type === 3 ? setMontoTarjeta : setDepositos;
   };
 
   const searchReportCaja = () => {
@@ -265,9 +328,9 @@ export const CierreCajaPage = () => {
     let estacion = JSON.parse(window.localStorage.getItem("Estacion"));
     console.log(estacion);
     searchTurno(estacion?.ID_TURNO);
-    listCanalVentas();
+    listDepositos();
+    listOtros();
     listTarjetaCredito();
-    montosPorCanal(estacion?.ID_TURNO);
   }, []);
 
   return (
@@ -280,11 +343,14 @@ export const CierreCajaPage = () => {
           setData={setData}
           montos={montoTarjeta}
           depositos={depositos}
+          montoOtros={montoOtros}
           setForm={setForm}
           setTipo={setTipo}
           total={total}
           observacion={observacion}
           tarjetaCredito={tarjetaCredito}
+          despositosC={despositosC}
+          otros={otros}
           searchReportCaja={searchReportCaja}
         />
         <Grid item xs={6} sx={{ height: "80vh" }}>
@@ -305,29 +371,6 @@ export const CierreCajaPage = () => {
                 <span>RESUMEN</span>
               </Stack>
             </Button>
-
-            {/* <Button 
-              variant="outlined" 
-              onClick={() => setGroupComponent(9)}
-              className={groupComponent === 9 ? "button-blue" : ""}
-            >
-              <Stack direction="column" spacing={0}>
-                <span>{ICON.PERSON}</span>
-                <span>DETALLES</span>
-              </Stack>
-            </Button>
-
-            <Button 
-              variant="outlined"
-              onClick={() => setGroupComponent(10)}
-              className={groupComponent === 10 ? "button-blue" : ""}
-            >
-              <Stack direction="column" spacing={0}>
-                <span>{ICON.PRINT}</span>
-                <span>DESCARGAR</span>
-              </Stack>
-            </Button> */}
-
             <Button 
               variant="outlined"
               onClick={() => {setGroupComponent(11); setModalObservaciones(true);}}
@@ -339,200 +382,7 @@ export const CierreCajaPage = () => {
               </Stack>
             </Button>
           </Stack>
-
           <br />
-          {/* EFECTIVO APERTURA */}
-          {groupComponent === 1 && (
-            <Container component="div">
-              {/* <Typography
-                variant="subtitle1"
-                sx={{ textTransform: "uppercase" }}
-                component="span"
-              >
-                Efectivo apertura
-              </Typography> */}
-            </Container>
-          )}
-          {/* EFECTIVO VENTAS */}
-          {/* {groupComponent === 2 && (
-            <Container component="div">
-              <Typography
-                variant="subtitle1"
-                sx={{ textTransform: "uppercase" }}
-                component="span"
-              >
-                Efectivo ventas
-              </Typography>
-              <Box
-                sx={{
-                  background: "#EBECFF",
-                  height: "60px",
-                  padding: "0 15px",
-                  display: "flex",
-                  justifyContent: "flex-end",
-                  alignItems: "center",
-                  borderRadius: "5px",
-                  marginBottom: "10px",
-                  fontSize: "20px",
-                }}
-              >
-                S/. 0000.00
-              </Box>
-              <Grid container spacing={3}>
-                <Grid item xs={6}>
-                  <Grid container>
-                    <Grid item xs={6}>
-                      ICON
-                    </Grid>
-                    <Grid item xs={6}>
-                      <Controls.InputComponent placeholder="000" />
-                    </Grid>
-                  </Grid>
-                  <Grid container>
-                    <Grid item xs={6}>
-                      ICON
-                    </Grid>
-                    <Grid item xs={6}>
-                      <Controls.InputComponent placeholder="000" />
-                    </Grid>
-                  </Grid>
-                  <Grid container>
-                    <Grid item xs={6}>
-                      ICON
-                    </Grid>
-                    <Grid item xs={6}>
-                      <Controls.InputComponent placeholder="000" />
-                    </Grid>
-                  </Grid>
-                  <Grid container>
-                    <Grid item xs={6}>
-                      ICON
-                    </Grid>
-                    <Grid item xs={6}>
-                      <Controls.InputComponent placeholder="000" />
-                    </Grid>
-                  </Grid>
-                  <Grid container>
-                    <Grid item xs={6}>
-                      ICON
-                    </Grid>
-                    <Grid item xs={6}>
-                      <Controls.InputComponent placeholder="000" />
-                    </Grid>
-                  </Grid>
-                  <Grid container>
-                    <Grid item xs={6}>
-                      ICON
-                    </Grid>
-                    <Grid item xs={6}>
-                      <Controls.InputComponent placeholder="000" />
-                    </Grid>
-                  </Grid>
-                  <br />
-                  <Grid container>
-                    <Stack
-                      spacing={2}
-                      direction="row"
-                      justifyContent="center"
-                      alignItems="center"
-                    >
-                      <Button variant="outlined" className="button-danger">
-                        <Stack direction="column" spacing={0}>
-                          <span>{ICON.CLOSE}</span>
-                          <span>Descartar</span>
-                        </Stack>
-                      </Button>
-
-                      <Button variant="outlined" className="button-principal">
-                        <Stack direction="column" spacing={0}>
-                          <span>{ICON.CHECK}</span>
-                          <span>Guardar</span>
-                        </Stack>
-                      </Button>
-                    </Stack>
-                  </Grid>
-                </Grid>
-                <Grid item xs={6}>
-                  <Grid container>
-                    <Grid item xs={6}>
-                      ICON
-                    </Grid>
-                    <Grid item xs={6}>
-                      <Controls.InputComponent placeholder="000" />
-                    </Grid>
-                  </Grid>
-                  <Grid container>
-                    <Grid item xs={6}>
-                      ICON
-                    </Grid>
-                    <Grid item xs={6}>
-                      <Controls.InputComponent placeholder="000" />
-                    </Grid>
-                  </Grid>
-                  <Grid container>
-                    <Grid item xs={6}>
-                      ICON
-                    </Grid>
-                    <Grid item xs={6}>
-                      <Controls.InputComponent placeholder="000" />
-                    </Grid>
-                  </Grid>
-                  <Grid container>
-                    <Grid item xs={6}>
-                      ICON
-                    </Grid>
-                    <Grid item xs={6}>
-                      <Controls.InputComponent placeholder="000" />
-                    </Grid>
-                  </Grid>
-                  <Grid container>
-                    <Grid item xs={6}>
-                      ICON
-                    </Grid>
-                    <Grid item xs={6}>
-                      <Controls.InputComponent placeholder="000" />
-                    </Grid>
-                  </Grid>
-                  <br />
-                  <Grid container>
-                    <Grid item xs={3} sx={styleButtonTeclado}>
-                      1
-                    </Grid>
-                    <Grid item xs={3} sx={styleButtonTeclado}>
-                      2
-                    </Grid>
-                    <Grid item xs={3} sx={styleButtonTeclado}>
-                      3
-                    </Grid>
-                    <Grid item xs={3} sx={styleButtonTeclado}>
-                      4
-                    </Grid>
-                    <Grid item xs={3} sx={styleButtonTeclado}>
-                      5
-                    </Grid>
-                    <Grid item xs={3} sx={styleButtonTeclado}>
-                      6
-                    </Grid>
-                    <Grid item xs={3} sx={styleButtonTeclado}>
-                      7
-                    </Grid>
-                    <Grid item xs={3} sx={styleButtonTeclado}>
-                      8
-                    </Grid>
-                    <Grid item xs={3} sx={styleButtonTeclado}>
-                      9
-                    </Grid>
-                    <Grid item xs={3} sx={styleButtonTeclado}>
-                      0
-                    </Grid>
-                    <Grid item xs={6} sx={styleButtonTeclado}>
-                      {ICON.BACKSPACE}
-                    </Grid>
-                  </Grid>
-                </Grid>
-              </Grid>
-            </Container>
-          )} */}
           {/* TARJETA VENTAS */}
           {groupComponent === 3 && (
             <Container component="div">
@@ -612,124 +462,6 @@ export const CierreCajaPage = () => {
                         </TableRow>
                       ))}
                   </TableBody>
-                  {/* <TableBody>
-                    <TableRow>
-                      <TableCell sx={{ padding: "5px" }}>
-                        <Paper sx={{ textAlign: "center", padding: "8px" }}>
-                          VISA
-                        </Paper>
-                      </TableCell>
-                      <TableCell sx={{ padding: "8px" }}>
-                        <Controls.InputComponent
-                          name={nameImput("MONTO_VISA_1")}
-                          onClick={handleImputChange}
-                          value={
-                            tipoPago === 1
-                              ? montos.MONTO_VISA_1
-                              : montos.MONTO_VISA_1_PROPINA
-                          }
-                        />
-                      </TableCell>
-                      <TableCell sx={{ padding: "8px" }}>
-                        <Controls.InputComponent
-                          name={nameImput("MONTO_VISA_2")}
-                          onClick={handleImputChange}
-                          value={
-                            tipoPago === 1
-                              ? montos.MONTO_VISA_2
-                              : montos.MONTO_VISA_2_PROPINA
-                          }
-                        />
-                      </TableCell>
-                    </TableRow>
-                    <TableRow>
-                      <TableCell sx={{ padding: "5px" }}>
-                        <Paper sx={{ textAlign: "center", padding: "8px" }}>
-                          MASTERCARD
-                        </Paper>
-                      </TableCell>
-                      <TableCell sx={{ padding: "8px" }}>
-                        <Controls.InputComponent
-                          name={nameImput("MONTO_MASTERCARD_1")}
-                          onClick={handleImputChange}
-                          value={
-                            tipoPago === 1
-                              ? montos.MONTO_MASTERCARD_1
-                              : montos.MONTO_MASTERCARD_1_PROPINA
-                          }
-                        />
-                      </TableCell>
-                      <TableCell sx={{ padding: "8px" }}>
-                        <Controls.InputComponent
-                          name={nameImput("MONTO_MASTERCARD_2")}
-                          onClick={handleImputChange}
-                          value={
-                            tipoPago === 1
-                              ? montos.MONTO_MASTERCARD_2
-                              : montos.MONTO_MASTERCARD_2_PROPINA
-                          }
-                        />
-                      </TableCell>
-                    </TableRow>
-                    <TableRow>
-                      <TableCell sx={{ padding: "5px" }}>
-                        <Paper sx={{ textAlign: "center", padding: "8px" }}>
-                          AMERICAN EXPRESS
-                        </Paper>
-                      </TableCell>
-                      <TableCell sx={{ padding: "8px" }}>
-                        <Controls.InputComponent
-                          name={nameImput("MONTO_AMERICAN_EXPRESS_1")}
-                          onClick={handleImputChange}
-                          value={
-                            tipoPago === 1
-                              ? montos.MONTO_AMERICAN_EXPRESS_1
-                              : montos.MONTO_AMERICAN_EXPRESS_1_PROPINA
-                          }
-                        />
-                      </TableCell>
-                      <TableCell sx={{ padding: "8px" }}>
-                        <Controls.InputComponent
-                          name={nameImput("MONTO_AMERICAN_EXPRESS_2")}
-                          onClick={handleImputChange}
-                          value={
-                            tipoPago === 1
-                              ? montos.MONTO_AMERICAN_EXPRESS_2
-                              : montos.MONTO_AMERICAN_EXPRESS_2_PROPINA
-                          }
-                        />
-                      </TableCell>
-                    </TableRow>
-                    <TableRow>
-                      <TableCell sx={{ padding: "5px" }}>
-                        <Paper sx={{ textAlign: "center", padding: "8px" }}>
-                          DINERS CLUB
-                        </Paper>
-                      </TableCell>
-                      <TableCell sx={{ padding: "8px" }}>
-                        <Controls.InputComponent
-                          name={nameImput("MONTO_DINERS_CLUB_1")}
-                          onClick={handleImputChange}
-                          value={
-                            tipoPago === 1
-                              ? montos.MONTO_DINERS_CLUB_1
-                              : montos.MONTO_DINERS_CLUB_1_PROPINA
-                          }
-                        />
-                      </TableCell>
-                      <TableCell sx={{ padding: "8px" }}>
-                        <Controls.InputComponent
-                          name={nameImput("MONTO_DINERS_CLUB_2")}
-                          onClick={handleImputChange}
-                          value={
-                            tipoPago === 1
-                              ? montos.MONTO_DINERS_CLUB_2
-                              : montos.MONTO_DINERS_CLUB_2_PROPINA
-                          }
-                        />
-                      </TableCell>
-                    </TableRow>
-                  </TableBody> */}
                 </Table>
               </TableContainer>
               <br />
@@ -780,8 +512,8 @@ export const CierreCajaPage = () => {
                     </TableRow>
                   </TableHead>
                   <TableBody>
-                    {canalVenta.length > 0 &&
-                      canalVenta.map((row, i) => (
+                    {despositosC.length > 0 &&
+                      despositosC.map((row, i) => (
                         <TableRow key={row.value}>
                           <TableCell sx={{ padding: "5px" }}>
                             <Paper sx={{ textAlign: "center", padding: "8px" }}>
@@ -879,14 +611,14 @@ export const CierreCajaPage = () => {
                           <Controls.InputComponent
                             name={row.MONTO_1}
                             onClick={handleImputChange}
-                            value={depositos?.[row.MONTO_1]}
+                            value={montoOtros?.[row.MONTO_1]}
                           />
                         </TableCell>
                         <TableCell sx={{ padding: "8px" }}>
                           <Controls.InputComponent
                             name={row.MONTO_2}
                             onClick={handleImputChange}
-                            value={depositos?.[row.MONTO_2]}
+                            value={montoOtros?.[row.MONTO_2]}
                           />
                         </TableCell>
                       </TableRow>
@@ -911,7 +643,7 @@ export const CierreCajaPage = () => {
               <Button
                 variant="outlined"
                 className="button-principal"
-                // onClick={() => guardarTarjetaVentas('DEPOSITO')}
+                onClick={() => guardarTarjetaVentas('OTRO')}
               >
                 <Stack direction="column" spacing={0}>
                   <span>{ICON.CHECK}</span>
@@ -919,92 +651,6 @@ export const CierreCajaPage = () => {
                 </Stack>
               </Button>
             </Stack>
-          </Container>
-          )}
-          {/* DETALLES */}
-          {groupComponent === 9 && (
-            <Container component="div">
-            <ButtonGroup
-              variant="contained"
-              aria-label="outlined primary button group"
-              sx={{
-                width: "100%",
-                textAlign: "center",
-                display: "flex",
-                flexDirection: "row",
-              }}
-            >
-              <Grid item xs={12} sm={12} md={12} lg={12} xl={12} xxl={12}>
-                <Controls.ButtonComponent
-                  title="TIPO DE VENTAS"
-                  className={
-                    tipoDetalle === 1 ? "button-secondary" : "button-light-blue"
-                  }
-                  size={"medium"}
-                  sx={{ width: "100%" }}
-                  onClick={() => setTipoDetalle(1)}
-                />
-              </Grid>
-              {/* <Grid item xs={12} sm={6} md={6} lg={6} xl={6} xxl={6}>
-                <Controls.ButtonComponent
-                  title="VENTA PRODUCTOS"
-                  className={
-                    tipoDetalle === 2 ? "button-secondary" : "button-light-blue"
-                  }
-                  size={"medium"}
-                  sx={{ width: "100%" }}
-                  onClick={() => setTipoDetalle(2)}
-                />
-              </Grid>
-              <Grid item xs={12} sm={6} md={6} lg={6} xl={6} xxl={6}>
-                <Controls.ButtonComponent
-                  title="OTROS"
-                  className={
-                    tipoDetalle === 3 ? "button-secondary" : "button-light-blue"
-                  }
-                  size={"medium"}
-                  sx={{ width: "100%" }}
-                  onClick={() => setTipoDetalle(3)}
-                />
-              </Grid> */}
-            </ButtonGroup>
-            <br />
-            <TableContainer sx={{ padding: "0 15px" }}>
-              {tipoDetalle === 1 && (
-              <Table>
-                <TableHead>
-                  <TableRow>
-                    <TableCell></TableCell>
-                    <TableCell className="css-bg-celeste">SOLES</TableCell>
-                    <TableCell className="css-bg-celeste">DÓLARES</TableCell>
-                  </TableRow>
-                </TableHead>
-                <TableBody>
-                  {canalVenta.length > 0 &&
-                    canalVenta.map((row, i) => (
-                      <TableRow key={row.value}>
-                        <TableCell sx={{ padding: "5px" }}>
-                          <Paper sx={{ textAlign: "center", padding: "8px" }}>
-                            {row.label.toUpperCase()}
-                          </Paper>
-                        </TableCell>
-                        <TableCell sx={{ padding: "8px" }}>
-                          <Controls.InputComponent
-                            name={row.MONTO_1}
-                            value={depositos?.[row.MONTO_1]}
-                          />
-                        </TableCell>
-                        <TableCell sx={{ padding: "8px" }}>
-                          <Controls.InputComponent
-                            name={row.MONTO_2}
-                            value={depositos?.[row.MONTO_2]}
-                          />
-                        </TableCell>
-                      </TableRow>
-                    ))}
-                </TableBody>
-              </Table>)}
-            </TableContainer>
           </Container>
           )}
         </Grid>
