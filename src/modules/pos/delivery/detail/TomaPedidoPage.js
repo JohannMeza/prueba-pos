@@ -65,6 +65,7 @@ export const TomaPedidoPage = memo(() => {
   const [isSeparacionCuentas, setIsSeparacionCuentas] = useState(true);
   const [pedidoVisible, setPedidoVisible] = useState({})
   const [isConfirmarSeparacion, setIsConfirmarSeparacion] = useState(false)
+  const { openOptionsAdmin } = useAdminContext();
 
   // ESTACION
   const estacion = JSON.parse(localStorage.getItem("Estacion") || '{}')
@@ -990,10 +991,12 @@ export const TomaPedidoPage = memo(() => {
         CUENTAS_VACIAS: cuentasVacias
       },
       fnOk: (resp) => {
-        getDataCabecera()
+        openOptionsAdmin({});
+        push(frontPath.DELIVERY_PEDIDO);
+        // getDataCabecera()
         // setDataLocalContext(null)
         // closeOptionsAdmin()
-        setIsSeparacionCuentas(true)
+        // setIsSeparacionCuentas(true)
         setLoader(false);
       },
     });
@@ -1224,6 +1227,7 @@ export const TomaPedidoPage = memo(() => {
               eliminarPedidosVacios={eliminarPedidosVacios}
               isConfirmarSeparacion={isConfirmarSeparacion}
               setIsConfirmarSeparacion={setIsConfirmarSeparacion}
+              getDataCabecera={getDataCabecera}
             />
           ) : (
             <ListasCuentasDesplazables
@@ -1241,6 +1245,7 @@ export const TomaPedidoPage = memo(() => {
               eliminarPedidosVacios={eliminarPedidosVacios}
               isConfirmarSeparacion={isConfirmarSeparacion}
               setIsConfirmarSeparacion={setIsConfirmarSeparacion}
+              getDataCabecera={getDataCabecera}
             />
           )}
         </Grid>
@@ -2969,7 +2974,7 @@ const SepararCuentaPedidos = ({
   );
 };
 
-const ListasCuentasSelect = ({ dataCabecera, setIsSeparacionCuentas, handleCloseSepararProductos, separarCuentas, eliminarPedidosVacios, isConfirmarSeparacion, setIsConfirmarSeparacion }) => {
+const ListasCuentasSelect = ({ dataCabecera, setIsSeparacionCuentas, handleCloseSepararProductos, separarCuentas, eliminarPedidosVacios, isConfirmarSeparacion, setIsConfirmarSeparacion, getDataCabecera }) => {
   const { push } = useHistory();
   const [openModal, setOpenModal] = useState(false)
   const { closeOptionsAdmin, dataLocalContext, setDataLocalContext } = useAdminContext();
@@ -2997,7 +3002,7 @@ const ListasCuentasSelect = ({ dataCabecera, setIsSeparacionCuentas, handleClose
       queryId: 386,
       params: { 
         CANTIDAD: nroNuevasCuentas.NUEVAS_CUENTAS,
-        ID_CANAL_VENTA: dataCabecera.ID_CANAL_VENTA,
+        ID_CANAL_VENTA: estacion.ID_CANAL_VENTA,
         ID_ESTACION: estacion.ID_ESTACION,
         ID_TIENDA: estacion.ID_TIENDA,
         ID_TURNO: estacion.ID_TURNO,
@@ -3046,11 +3051,13 @@ const ListasCuentasSelect = ({ dataCabecera, setIsSeparacionCuentas, handleClose
     if (isConfirmarSeparacion) {
       setIsConfirmarSeparacion(false)
       getPedidosSeleccionados()
-      handleCloseSepararProductos()
+      getDataCabecera()
+      // handleCloseSepararProductos()
     } else {
       let cuentasVacias = cuentasSeleccionadas?.filter(cuenta => JSON.parse(cuenta.PRODUCTOS || '[]').length === 0)
       if (cuentasVacias.length === 0) {
-        handleCloseSepararProductos()
+        getDataCabecera()
+        // handleCloseSepararProductos()
         setDataLocalContext(null)
         closeOptionsAdmin()
       } else {
@@ -3198,7 +3205,8 @@ const ListasCuentasDesplazables = ({
   separarCuentas,
   eliminarPedidosVacios,
   isConfirmarSeparacion, 
-  setIsConfirmarSeparacion
+  setIsConfirmarSeparacion,
+  getDataCabecera
 }) => {
   const {dataLocalContext, setDataLocalContext} = useAdminContext();
   const [cuentasSeleccionadas, setCuentasSeleccionadas] = useState(dataLocalContext?.PEDIDOS_SELECT || []);
@@ -3338,7 +3346,8 @@ const ListasCuentasDesplazables = ({
 
   const btnCancelarProductos = () => {
     setIsSeparacionCuentas(true)
-    handleCloseSepararProductos()
+    // handleCloseSepararProductos()
+    getDataCabecera()
   }
 
   const handleConfirmar = () => {
