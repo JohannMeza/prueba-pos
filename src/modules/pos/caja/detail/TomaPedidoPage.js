@@ -15,7 +15,8 @@ import {
   Card,
 } from "@mui/material";
 import IndexLayout from "../../../../framework/layout/dashboard-layout/IndexLayout";
-import TomaPedido from "../components/TomaPedido";
+// import TomaPedido from "../components/TomaPedido";
+import TomaPedido from "../../components/TomaPedido";
 import CategorySubcategory from "../../components/CategorySubcategory";
 import ModificadoresVariantes from "../../components/ModificadoresVariantes";
 import FooterComponent from "../admin/FooterComponent";
@@ -322,7 +323,7 @@ export const TomaPedidoPage = memo(() => {
       params: { ...saveProduct },
       fnOk: (resp) => {
         getDataCabecera();
-        setLoader(false);
+        // setLoader(false);
         // MessageUtil("success", "En hora buena!!", resp.message);
       },
       fnError: (err) => {
@@ -1111,6 +1112,7 @@ export const TomaPedidoPage = memo(() => {
               actualizarPedido={actualizarPedido}
               setListProductsSelect={setListProductsSelect}
               actualizarCantProducto={actualizarCantProducto}
+              isCaja={true}
             />
           )}
 
