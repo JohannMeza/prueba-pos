@@ -153,7 +153,7 @@ export default function ResumenTurno({ groupComponent, setGroupComponent, data, 
       fnOk: ({dataObject}) => {
         if(update) return MessageUtil('success', 'Monto ingresado con exito!', '');
 
-        // localStorage.removeItem('Estacion');
+        localStorage.removeItem('Estacion');
         MessageUtil('success', 'Caja cerrada con exito!', '');
       }
     });
@@ -170,8 +170,8 @@ export default function ResumenTurno({ groupComponent, setGroupComponent, data, 
   };
 
   const confirmCierre = () => {
-    cierreCaja();
-    // openOptionAdminCierreCaja()
+    // cierreCaja();
+    openOptionAdminCierreCaja()
   };
   
   useEffect(() => {

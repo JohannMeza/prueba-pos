@@ -56,7 +56,8 @@ export default function TomaPedido({
   setComboSelect,
   actualizarPedido,
   setListProductsSelect,
-  actualizarCantProducto
+  actualizarCantProducto,
+  isCaja = false,
 }) {
   const { setLoader } = useContext(Context);
 
@@ -626,33 +627,47 @@ export default function TomaPedido({
             >
               ENVIAR
             </Button> */}
-            {isSend ? (
+            {isCaja ? ( 
               <Button
                 endIcon={ICON.SEND}
                 className="button-principal"
                 variant="outlined"
-                onClick={() => {
-                  pagarPedido()
-                }}
-              >
+                onClick={pagarPedido}
+                >
                 PAGAR
               </Button>
-            ) : (
-              <Button
-                endIcon={ICON.SEND}
-                className="button-principal"
-                variant="outlined"
-                onClick={() => {
-                  if (productos.length === 0) {
-                    alert("No tienes productos guardados para que puedas a enviar") 
-                  } else { 
-                    printComanda()
-                  }
-                }}
-              >
-                ENVIAR
-              </Button>
-            )}
+              ) : (
+              <>
+                {isSend ? (
+                  <Button
+                    endIcon={ICON.SEND}
+                    className="button-principal"
+                    variant="outlined"
+                    onClick={() => {
+                      pagarPedido()
+                    }}
+                  >
+                    PAGAR
+                  </Button>
+                ) : (
+                  <Button
+                    endIcon={ICON.SEND}
+                    className="button-principal"
+                    variant="outlined"
+                    onClick={() => {
+                      if (productos.length === 0) {
+                        alert("No tienes productos guardados para que puedas a enviar") 
+                      } else { 
+                        printComanda()
+                      }
+                    }}
+                  >
+                    ENVIAR
+                  </Button>
+                )}
+              </>
+              )
+            }
           </Stack>
 
           {openModal && (
