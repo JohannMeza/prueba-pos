@@ -19,6 +19,7 @@ import useAdminContext from '../../../../hooks/useAdminContext';
 
 const CardPedidoComponent = memo(({idx,row, pedidosSeleccionados = []}) => {
   const theme = useTheme();
+
   const { isAdmin, optionsAdmin } = useAdminContext();
   return (
     <Card key={`${row?.ID_PEDIDO}_${idx}`} sx={{display: "flex", flexDirection: "column", borderRadius: '0.9rem'}} elevation={6}> 
@@ -124,7 +125,7 @@ const CardPedidoComponent = memo(({idx,row, pedidosSeleccionados = []}) => {
               {
                 (optionsAdmin.UNIR_CUENTA || optionsAdmin.SEPERACION_CUENTA || optionsAdmin.TRANSFERIR_PRODUCTOS) && 
                 <Grid item xs={1} alignItems="center">
-                  <Controls.CheckComponent checked={(pedidosSeleccionados.find(el => el.ID_PEDIDO === row.ID_PEDIDO ) ? true : false )} />
+                  <Controls.CheckComponent checked={pedidosSeleccionados[row.ID_PEDIDO] ? true : false} />
                 </Grid>
               }
             </Grid>
