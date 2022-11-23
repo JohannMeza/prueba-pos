@@ -247,6 +247,11 @@ const TableListaPedidos = ({
 
   const togglePedidos = (row) => {
     if (dataLocalContext && (row.ID_PEDIDO === parseInt(dataLocalContext.ID_PEDIDO))) return alert("No puedes seleccionar el mismo pedido");
+
+    if (pedidosSeleccionados[row.ID_PEDIDO]?.FLG_PRINCIPAL) {
+      return alert("No puedes deseleccionar este pedido");
+    }
+    
     if (pedidosSeleccionados[row.ID_PEDIDO]) {
       delete pedidosSeleccionados[row.ID_PEDIDO];
       return setPedidosSeleccionados({...pedidosSeleccionados});
@@ -413,7 +418,7 @@ const TableListaPedidos = ({
                 <Controls.ButtonComponent
                   title={pedidosSeleccionados[nroPedido].CORRELATIVO}
                   key={index}
-                  className="button-secondary"
+                  className={pedidosSeleccionados[nroPedido]?.FLG_PRINCIPAL === true ? "card-azul" : "button-secondary"}
                   sx={{ margin: "5px" }}
                 />
               ))}

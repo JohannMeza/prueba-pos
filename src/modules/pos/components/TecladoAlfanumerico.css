@@ -19,7 +19,7 @@
   position: relative;
 }
 
-.tecladoVirtual > div:not(:last-child) {
+.tecladoVirtual > div:not(:last-child.closeButtonTeclado) {
   display: flex;
   justify-content: center;
   align-items: center;

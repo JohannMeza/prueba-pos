@@ -39,7 +39,8 @@ export default function EmisionCredito({
   setIsPagado,
   dataCabecera,
   isPagado,
-  eliminado
+  eliminado,
+  getDocumento
 }) {
   const [openModal, setOpenModal] = useState(null);
   const [cliente] = useState(
@@ -195,10 +196,10 @@ export default function EmisionCredito({
             </Stack>
           </Button>
 
-          <Button disabled={eliminado} variant="outlined" onClick={() => setModalConfirmacion(true)}>
+          <Button variant="outlined" onClick={() => getDocumento()}>
             <Stack direction="column" spacing={0}>
               <span>{ICON.PRINT}</span>
-              <span>ELIMINAR</span>
+              <span>EMITIR N. CRÉDITO</span>
             </Stack>
           </Button>
 

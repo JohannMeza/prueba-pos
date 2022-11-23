@@ -1317,6 +1317,7 @@ const ModalCancelarProductos = ({
   const {
     nameInputFocus,
     setNameInputFocus,
+    resetNameInput,
     handleInputTeclado,
     dataForm,
     setDataForm,
@@ -1324,6 +1325,7 @@ const ModalCancelarProductos = ({
     nameElementsScroll,
     dataElementSelect,
     setDataElementSelect,
+    handleClickCard
   } = useFormTeclado(form, true, {
     name: "[data-cancelar]",
     table: useRef(null),
@@ -1340,13 +1342,16 @@ const ModalCancelarProductos = ({
         DESCRIPCION: dataForm.SEARCH,
       },
       fnOk: (resp) => {
-        setData(resp.dataList);
         setLoader(false);
+        setData(resp.dataList);
+        resetNameInput()
       },
     });
   };
 
   const handleClickConfirmar = () => {    
+    if (Object.entries(dataElementSelect).length === 0) return MessageUtil("warning", "Advertencia", "Todavia no se ha seleccionado un medio de pago")
+
     switch (dataElementSelect.DESCRIPCION) {
       case "Cuentas por Cobrar":
         if (!isAdmin) {
@@ -1433,24 +1438,11 @@ const ModalCancelarProductos = ({
                     <TableRow key={index}>
                       <TableCell
                         sx={{ padding: "2px", position: "relative" }}
-                        onClick={() => {
-                          setDataElementSelect(el);
-                          if (
-                            document.querySelector(`[data-cancelar][style]`)
-                          ) {
-                            document
-                              .querySelector(`[data-cancelar][style]`)
-                              .removeAttribute("style");
-                          }
-                        }}
+                        onClick={() => handleClickCard(el)}
                       >
                         <Box
                           data-cancelar={JSON.stringify(el)}
-                          className={
-                            dataElementSelect && dataElementSelect === el
-                              ? "card-azul"
-                              : ""
-                          }
+                          className={dataElementSelect && dataElementSelect === el ? "card-azul" : "" }
                           sx={{
                             padding: "10px 15px",
                             border: "solid 1px #ccc",

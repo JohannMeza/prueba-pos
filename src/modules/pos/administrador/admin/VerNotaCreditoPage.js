@@ -59,7 +59,6 @@ export default function VerNotaCreditoPage() {
         queryId: 351,
         params: { ID_PEDIDO },
         fnOk: (resp) => {
-          console.log(resp);
           let idTienda = estacion?.ID_TIENDA;
           setDataCabecera({ ...resp.dataObject, ID_TIENDA: idTienda });
           setPrecioPedido({ SUBTOTAL: resp.dataObject.SUB_TOTAL, TOTAL: resp.dataObject.TOTAL, IGV: resp.dataObject.IGV });

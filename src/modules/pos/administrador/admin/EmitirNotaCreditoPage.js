@@ -77,7 +77,7 @@ export default function EmitirNotaCreditoPage() {
     });  
   }
 
-  const getDocumento = (ID_PEDIDO) => {
+  const getDocumento = (ID_PEDIDO = id) => {
     setLoader(true)
     LoadUtil.loadByQueryId({
       url: EnvConstants.GET_FW_FORM_URL_SEARCH_BASE(),
@@ -97,7 +97,9 @@ export default function EmitirNotaCreditoPage() {
             getDataCabecera(id);
             setViewPedido(true);
             setViewBoleta(true);
+            setViewEmisionCredito(false);
           } else {
+            setViewBoleta(false);
             setViewPedido(true);
             setViewEmisionCredito(true);
             searchNotaCredito(dataObject.NRO_DOCUMENTO, dataObject.ID_TIPO_DOCUMENTO)
@@ -190,6 +192,8 @@ export default function EmitirNotaCreditoPage() {
               setDocumento={setDocumento}
               metodoPago={metodoPago}
               estacion={estacion}
+              setViewEmisionCredito={setViewEmisionCredito}
+              setViewBoleta={setViewBoleta}
             />
             }
             {(viewBoleta && Object.entries(dataCabecera || {}).length !== 0)&&
@@ -198,6 +202,7 @@ export default function EmitirNotaCreditoPage() {
                 dataCabecera={dataCabecera} 
                 isPagado={isPagado}
                 eliminado={true}
+                getDocumento={getDocumento}
               />
             }
             {/* {viewBoleta ? (

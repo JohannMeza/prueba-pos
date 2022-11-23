@@ -410,21 +410,27 @@ const TableListaPedidos = ({ data, searchPedidos }) => {
 
     // VARIABLES DE SEPERACION DE CUENTAS
     const [idPedidoSeleccionado, setIdPedidoSeleccionado] = useState(dataLocalContext?.ID_PEDIDO || null);
-    const [pedidosSeleccionados, setPedidosSeleccionados] = useState(dataLocalContext?.PEDIDOS_SELECT || []);
-
+    const [pedidosSeleccionados, setPedidosSeleccionados] = useState([]);
 
     const togglePedidos = (row) => {
         if (dataLocalContext && (row.ID_PEDIDO === parseInt(dataLocalContext.ID_PEDIDO))) return alert("No puedes seleccionar el mismo pedido");
-        
-        if ((pedidosSeleccionados.find(el => el.ID_PEDIDO === row.ID_PEDIDO ) ? true : false )) {
-          
-          const arrPedidos = pedidosSeleccionados.filter(
-            (el) => el.ID_PEDIDO !== row.ID_PEDIDO
-          );
-          return setPedidosSeleccionados(arrPedidos);
+        console.log(pedidosSeleccionados)
+        if (pedidosSeleccionados[row.ID_PEDIDO]?.FLG_PRINCIPAL) {
+            return alert("No puedes deseleccionar este pedido");
         }
-        setPedidosSeleccionados([...pedidosSeleccionados, { CORRELATIVO: row.CORRELATIVO, ID_PEDIDO: row.ID_PEDIDO, ID_CANAL_VENTA: row.ID_CANAL_VENTA }]);
-    }
+        
+        if (dataLocalContext && (row.ID_PEDIDO === parseInt(dataLocalContext.ID_PEDIDO))) return alert("No puedes seleccionar el mismo pedido");
+        if (pedidosSeleccionados[row.ID_PEDIDO]) {
+          delete pedidosSeleccionados[row.ID_PEDIDO];
+          return setPedidosSeleccionados({...pedidosSeleccionados});
+        }
+    
+        if (Object.entries(pedidosSeleccionados).length === 0) {
+          setPedidosSeleccionados({ ...pedidosSeleccionados, [row.ID_PEDIDO]: { CORRELATIVO: row.CORRELATIVO, ID_PEDIDO: row.ID_PEDIDO, ID_CANAL_VENTA: row.ID_CANAL_VENTA, FLG_PRINCIPAL: true } });
+        } else {
+          setPedidosSeleccionados({ ...pedidosSeleccionados, [row.ID_PEDIDO]: { CORRELATIVO: row.CORRELATIVO, ID_PEDIDO: row.ID_PEDIDO, ID_CANAL_VENTA: row.ID_CANAL_VENTA } });
+        }
+      }
 
     const dirigirPedidos = (row) => {
         if (optionsAdmin.UNIR_CUENTA) {
@@ -449,21 +455,30 @@ const TableListaPedidos = ({ data, searchPedidos }) => {
 
     // LOGICA DE UNIR CUENTAS
     const unirCuentas = () => {
-        if (pedidosSeleccionados.length === 0) return;
-        pedidosSeleccionados[0].FLG_PRINCIPAL = true
+        let arrPedidos = [];
+        if (Object.entries(pedidosSeleccionados).length === 0) return;
+        
+        for (let pedidoSelect in pedidosSeleccionados) {
+          if (pedidosSeleccionados[pedidoSelect].FLG_PRINCIPAL) {
+            arrPedidos.unshift(pedidosSeleccionados[pedidoSelect])
+          } else {
+            arrPedidos.push(pedidosSeleccionados[pedidoSelect])
+          }
+        }
+        
         setLoader(true);
         LoadUtil.loadByQueryId({
-        url: EnvConstants.GET_FW_FORM_URL_SAVE_BASE(),
-        queryId: 385,
-        params: { PEDIDOS: pedidosSeleccionados },
-        fnOk: () => {
+          url: EnvConstants.GET_FW_FORM_URL_SAVE_BASE(),
+          queryId: 385,
+          params: { PEDIDOS: arrPedidos },
+          fnOk: () => {
             searchPedidos();
             setDataLocalContext(null);
             closeOptionsAdmin();
             setLoader(false);
-        },
+          },
         });
-    }
+      }
 
     const handleCancelarSelect = () => {
         closeOptionsAdmin();
@@ -472,9 +487,20 @@ const TableListaPedidos = ({ data, searchPedidos }) => {
 
     // LOGICA DE SEPARACION DE CUENTAS
     const agregarSeparacionCuenta = () => {      
+        let arrPedidos = [];
+        if (Object.entries(pedidosSeleccionados).length === 0) return;
+        
+        for (let pedidoSelect in pedidosSeleccionados) {
+          if (pedidosSeleccionados[pedidoSelect].FLG_PRINCIPAL) {
+            arrPedidos.unshift(pedidosSeleccionados[pedidoSelect])
+          } else {
+            arrPedidos.push(pedidosSeleccionados[pedidoSelect])
+          }
+        }
+    
         setDataLocalContext({
-        ID_PEDIDO: idPedidoSeleccionado,
-        PEDIDOS_SELECT: [...pedidosSeleccionados],
+          ID_PEDIDO: idPedidoSeleccionado,
+          PEDIDOS_SELECT: arrPedidos,
         });
         push(`${frontPath.SALON_TOMA_PEDIDO}/${idPedidoSeleccionado}`);
     };
@@ -484,7 +510,18 @@ const TableListaPedidos = ({ data, searchPedidos }) => {
         push(`${frontPath.SALON_TOMA_PEDIDO}/${idPedidoSeleccionado}`);
     }
     
-
+    useState(() => {
+        let objPedidos = {};
+    
+        dataLocalContext?.PEDIDOS_SELECT.forEach(pedido => {
+          objPedidos = {
+            ...objPedidos,
+            [pedido.ID_PEDIDO]: pedido
+          }
+        })
+    
+        setPedidosSeleccionados(objPedidos)
+    }, [])
 
     return (
         <>
@@ -532,11 +569,11 @@ const TableListaPedidos = ({ data, searchPedidos }) => {
                     CUENTAS A UNIR
                     </Typography>
                     <Box>
-                    {pedidosSeleccionados.map((nroPedido, index) => (
+                    {Object.keys(pedidosSeleccionados).map((nroPedido, index) => (
                         <Controls.ButtonComponent
-                        title={nroPedido.CORRELATIVO}
+                        title={pedidosSeleccionados[nroPedido].CORRELATIVO}
                         key={index}
-                        className="button-secondary"
+                        className={pedidosSeleccionados[nroPedido]?.FLG_PRINCIPAL === true ? "card-azul" : "button-secondary"}
                         sx={{ margin: "5px" }}
                         />
                     ))}
@@ -578,9 +615,9 @@ const TableListaPedidos = ({ data, searchPedidos }) => {
                     SELECCIONAR CUENTAS
                     </Typography>
                     <Box>
-                    {pedidosSeleccionados.map((nroPedido, index) => (
+                    {Object.keys(pedidosSeleccionados).map((nroPedido, index) => (
                         <Controls.ButtonComponent
-                        title={nroPedido.CORRELATIVO}
+                        title={pedidosSeleccionados[nroPedido].CORRELATIVO}
                         key={index}
                         className="button-secondary"
                         sx={{ margin: "5px" }}
@@ -624,9 +661,9 @@ const TableListaPedidos = ({ data, searchPedidos }) => {
                     SELECCIONA CUENTAS PARA REALIZAR TRANSFERENCIAS
                     </Typography>
                     <Box>
-                    {pedidosSeleccionados.map((nroPedido, index) => (
+                    {Object.keys(pedidosSeleccionados).map((nroPedido, index) => (
                         <Controls.ButtonComponent
-                        title={nroPedido.CORRELATIVO}
+                        title={pedidosSeleccionados[nroPedido].CORRELATIVO}
                         key={index}
                         className="button-secondary"
                         sx={{ margin: "5px" }}

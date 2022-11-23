@@ -7,6 +7,7 @@ import {
   RadioGroup,
   Stack,
   Switch,
+  Typography,
 } from "@mui/material";
 import Controls from "../../../framework/components/Controls";
 import { Box } from "@mui/system";
@@ -29,7 +30,9 @@ export default function EmisionCredito({
   setDocumento,
   setViewPedido,
   metodoPago,
-  estacion
+  estacion,
+  setViewEmisionCredito,
+  setViewBoleta
 }) {
   const validate = (fieldValues = data) => {
     let temp = { ...errors };
@@ -99,7 +102,6 @@ export default function EmisionCredito({
         ID_TIENDA: estacion?.ID_TIENDA
       },
       fnOk: ({dataList}) => {     
-        console.log(dataList);
         setTipoDocumento(dataList)
         setLoader(false);
       }
@@ -181,8 +183,8 @@ export default function EmisionCredito({
           <br />
           <br />
           <Stack direction="row" justifyContent="center" spacing={3}>
-          {tipoDocumento.length > 0 && tipoDocumento.map(row => (
-            <Stack direction="row" spacing={3} alignItems="center" key={row.value}> 
+          {tipoDocumento.length > 0 && tipoDocumento.map((row, index) => (
+            <Stack direction="row" key={index} spacing={3} alignItems="center"> 
               <Grid item xs={9} sm={9} md={9} lg={9} xl={9} xxl={9}>
                 <FormControlLabel
                   value={row.value}
@@ -192,8 +194,6 @@ export default function EmisionCredito({
                   labelPlacement="end"
                   onChange={() => handleInputChangesRadio(row)}
                 />
-              
-                  
               </Grid>
             </Stack>
           ))}
@@ -263,8 +263,8 @@ export default function EmisionCredito({
                   minHeight: '40px'
                 }}
               >
-                {metodoPago?.length > 0 && metodoPago?.map(row => (
-                  <Box key={row.value}>{row.DESCRIPCION}</Box>
+                {metodoPago?.length > 0 && metodoPago?.map((row, index) => (
+                  <Box key={index}>{row.DESCRIPCION}</Box>
                 ))}
               </Grid>
             </Stack>
@@ -347,6 +347,18 @@ export default function EmisionCredito({
                 />
               </Stack>
             </React.Fragment>
+            <Typography 
+              variant="body3" 
+              component="div" 
+              className="css-font-blue" 
+              sx={{ marginTop: "30px", textDecoration: "underline", textAlign: "center", cursor: "pointer" }}
+              onClick={() => {
+                setViewEmisionCredito(false); 
+                setViewBoleta(true)
+              }}
+              >
+                <b>Ver Comprobante</b>
+              </Typography>
           </Grid>
         </Grid>
       </Box>

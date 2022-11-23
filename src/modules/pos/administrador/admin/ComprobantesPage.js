@@ -117,7 +117,6 @@ export default function ComprobantesPage() {
         ID_TIENDA: estacion?.ID_TIENDA
       },
       fnOk: ({dataList}) => {     
-        console.log(dataList);
         setTiposDocumentos([...dataList])
       }
     });
