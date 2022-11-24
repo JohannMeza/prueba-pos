@@ -47,6 +47,7 @@ export const VitrinaAdminPage = memo(() => {
   const estacion = JSON.parse(localStorage.getItem("Estacion"));
 
   const [ value, setValue ] = React.useState('1');
+  const [pedidosSelectPadre, setPedidosSelectPadre] = useState([])
 
   const changeTipoListado = (event, ID_TIPO_LISTADO) => {
     setData({ ...form, ID_TIPO_LISTADO: ID_TIPO_LISTADO });
@@ -184,16 +185,16 @@ export const VitrinaAdminPage = memo(() => {
 
           <Grid item xs={12}>
             <TabPanel value="1">
-              <TableListaPedidos title="Ajuste Diario" data={pedido} searchPedidos={searchPedidos} />
+              <TableListaPedidos title="Ajuste Diario" data={pedido} searchPedidos={searchPedidos} setPedidosSelectPadre={setPedidosSelectPadre} pedidosSelectPadre={pedidosSelectPadre} />
             </TabPanel>
             <TabPanel value="2">
-              <TableListaPedidos title="Ajuste Diario" data={pedido} searchPedidos={searchPedidos} />
+              <TableListaPedidos title="Ajuste Diario" data={pedido} searchPedidos={searchPedidos} setPedidosSelectPadre={setPedidosSelectPadre} pedidosSelectPadre={pedidosSelectPadre} />
             </TabPanel>
             <TabPanel value="3">
               <Typography variant="body1" component="span" sx={{ color: "#F45800", display: "flex", alignItems: "center" }}>{ICON.INFO} PEDIDOS DE HOY</Typography>
-              <TableListaPedidos title="Ajuste Diario" data={JSON.parse((pedido && pedido[0]?.PEDIDOS_HOY) || '[]')} searchPedidos={searchPedidos} />
+              <TableListaPedidos title="Ajuste Diario" data={JSON.parse((pedido && pedido[0]?.PEDIDOS_HOY) || '[]')} searchPedidos={searchPedidos} setPedidosSelectPadre={setPedidosSelectPadre} pedidosSelectPadre={pedidosSelectPadre} />
               <Typography variant="body1" component="span" sx={{ color: "#00011F", display: "flex", alignItems: "center" }}>{ICON.MESSAGE} PEDIDOS</Typography>
-              <TableListaPedidos title="Ajuste Diario" data={JSON.parse((pedido && pedido[0]?.PEDIDOS_MAÑANA) || '[]')} searchPedidos={searchPedidos} />
+              <TableListaPedidos title="Ajuste Diario" data={JSON.parse((pedido && pedido[0]?.PEDIDOS_MAÑANA) || '[]')} searchPedidos={searchPedidos} setPedidosSelectPadre={setPedidosSelectPadre} pedidosSelectPadre={pedidosSelectPadre} />
             </TabPanel>
           </Grid>
         </Grid>
@@ -216,17 +217,7 @@ export const VitrinaAdminPage = memo(() => {
   );
 });
 
-const TableListaPedidos = ({
-  title,
-  rowsPerPage,
-  page,
-  total,
-  onChangePage,
-  onChangeRow,
-  filter,
-  data,
-  searchPedidos
-}) => {
+const TableListaPedidos = ({title, data, searchPedidos, pedidosSelectPadre, setPedidosSelectPadre}) => {
   const { push } = useHistory();
   const { setLoader } = useContext(Context);
   const {
@@ -241,7 +232,7 @@ const TableListaPedidos = ({
   const [idPedidoSeleccionado, setIdPedidoSeleccionado] = useState(
     dataLocalContext?.ID_PEDIDO || null
   );
-  const [pedidosSeleccionados, setPedidosSeleccionados] = useState([]);
+  const [pedidosSeleccionados, setPedidosSeleccionados] = useState(pedidosSelectPadre);
 
   const _new = () => {
     localStorage.setItem("id", "");
@@ -255,33 +246,44 @@ const TableListaPedidos = ({
 
   const togglePedidos = (row) => {
     if (dataLocalContext && (row.ID_PEDIDO === parseInt(dataLocalContext.ID_PEDIDO))) return alert("No puedes seleccionar el mismo pedido");
-    console.log(pedidosSeleccionados)
+
     if (pedidosSeleccionados[row.ID_PEDIDO]?.FLG_PRINCIPAL) {
-        return alert("No puedes deseleccionar este pedido");
+      return alert("No puedes deseleccionar este pedido");
     }
     
-    if (dataLocalContext && (row.ID_PEDIDO === parseInt(dataLocalContext.ID_PEDIDO))) return alert("No puedes seleccionar el mismo pedido");
     if (pedidosSeleccionados[row.ID_PEDIDO]) {
       delete pedidosSeleccionados[row.ID_PEDIDO];
       return setPedidosSeleccionados({...pedidosSeleccionados});
     }
 
+    
     if (Object.entries(pedidosSeleccionados).length === 0) {
       setPedidosSeleccionados({ ...pedidosSeleccionados, [row.ID_PEDIDO]: { CORRELATIVO: row.CORRELATIVO, ID_PEDIDO: row.ID_PEDIDO, ID_CANAL_VENTA: row.ID_CANAL_VENTA, FLG_PRINCIPAL: true } });
+      setDataLocalContext({
+        ID_PEDIDO: null,
+        PEDIDOS_SELECT: { ...pedidosSeleccionados, [row.ID_PEDIDO]: { CORRELATIVO: row.CORRELATIVO, ID_PEDIDO: row.ID_PEDIDO, ID_CANAL_VENTA: row.ID_CANAL_VENTA, FLG_PRINCIPAL: true } },
+      });
     } else {
       setPedidosSeleccionados({ ...pedidosSeleccionados, [row.ID_PEDIDO]: { CORRELATIVO: row.CORRELATIVO, ID_PEDIDO: row.ID_PEDIDO, ID_CANAL_VENTA: row.ID_CANAL_VENTA } });
+      setDataLocalContext({
+        ID_PEDIDO: null,
+        PEDIDOS_SELECT: { ...pedidosSeleccionados, [row.ID_PEDIDO]: { CORRELATIVO: row.CORRELATIVO, ID_PEDIDO: row.ID_PEDIDO, ID_CANAL_VENTA: row.ID_CANAL_VENTA } },
+      });
     }
   }
 
   const dirigirPedidos = (row) => {
     if (optionsAdmin.UNIR_CUENTA) {
-      if (row.ID_ESTADO === 7) return alert("No puedes agregar productos anulados")
+      if (row.ID_ESTADO === 7) return alert("No puedes agregar pedidos anulados")
+      if (row.ID_ESTADO === 5) return alert("No puedes agregar pedidos cerrados")
       togglePedidos(row)
     } else if (optionsAdmin.SEPERACION_CUENTA) {
-      if (row.ID_ESTADO === 7) return alert("No puedes agregar productos anulados")
+      if (row.ID_ESTADO === 7) return alert("No puedes agregar pedidos anulados")
+      if (row.ID_ESTADO === 5) return alert("No puedes agregar pedidos cerrados")
       togglePedidos(row)
     } else if (optionsAdmin.TRANSFERIR_PRODUCTOS) {
-      if (row.ID_ESTADO === 7) return alert("No puedes agregar productos anulados")
+      if (row.ID_ESTADO === 7) return alert("No puedes agregar pedidos anulados")
+      if (row.ID_ESTADO === 5) return alert("No puedes agregar pedidos cerrados")
       togglePedidos(row)
     } else {
       if (row.CANCELADO) {
@@ -327,6 +329,7 @@ const TableListaPedidos = ({
 
   const handleCancelarSelect = () => {
     closeOptionsAdmin();
+    setDataLocalContext(null);
     setPedidosSeleccionados([]);
   };
 
@@ -355,18 +358,28 @@ const TableListaPedidos = ({
     push(`${frontPath.VITRINA_TOMA_PEDIDO}/${idPedidoSeleccionado}`);
   }
 
-  useState(() => {
+  useEffect(() => {
+    setPedidosSelectPadre(pedidosSeleccionados)
+  }, [pedidosSeleccionados])
+
+  useEffect(() => {
     let objPedidos = {};
 
-    dataLocalContext?.PEDIDOS_SELECT.forEach(pedido => {
-      objPedidos = {
-        ...objPedidos,
-        [pedido.ID_PEDIDO]: pedido
+    if (dataLocalContext) {
+      if (dataLocalContext?.ID_PEDIDO) { // SEPARACION CUENTAS
+        dataLocalContext?.PEDIDOS_SELECT?.forEach(pedido => {
+          objPedidos = {
+            ...objPedidos,
+            [pedido.ID_PEDIDO]: pedido
+          }
+        })
+      } else { // UNION DE CUENTAS
+        objPedidos = dataLocalContext?.PEDIDOS_SELECT || {};
       }
-    })
+    }
 
     setPedidosSeleccionados(objPedidos)
-}, [])
+  }, [])
 
   return (
     <>

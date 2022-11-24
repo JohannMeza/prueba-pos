@@ -30,6 +30,7 @@ export default function EmisionCredito({
   setDocumento,
   setViewPedido,
   metodoPago,
+  setMetodoPago,
   estacion,
   setViewEmisionCredito,
   setViewBoleta
@@ -373,6 +374,7 @@ export default function EmisionCredito({
           setOpenModal={setOpenModal}
           setIsSearch={setIsSearch}
           notaCredito={notaCredito}
+          setMetodoPago={setMetodoPago}
           salir={salir}
         />
       )}
@@ -394,7 +396,7 @@ export default function EmisionCredito({
   );
 }
 
-const ModalEmisionCredito = ({ openModal, data, setData, setDocumento, setViewPedido, setOpenModal, setIsSearch, notaCredito, salir }) => {
+const ModalEmisionCredito = ({ openModal, data, setData, setDocumento, setViewPedido, setOpenModal, setIsSearch, notaCredito, salir, setMetodoPago }) => {
 
   const closeModal = () => {
     setData({ ...data, NUMERACION: '' })
@@ -402,6 +404,7 @@ const ModalEmisionCredito = ({ openModal, data, setData, setDocumento, setViewPe
     setDocumento({})
     setIsSearch(false);
     setOpenModal(false);
+    setMetodoPago({})
   }
   
   return (

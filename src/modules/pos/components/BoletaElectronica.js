@@ -196,10 +196,10 @@ export default function EmisionCredito({
             </Stack>
           </Button>
 
-          <Button variant="outlined" onClick={() => getDocumento()}>
+          <Button disabled={!getDocumento && eliminado} variant="outlined" onClick={() => getDocumento ? getDocumento() : setModalConfirmacion(true)}>
             <Stack direction="column" spacing={0}>
               <span>{ICON.PRINT}</span>
-              <span>EMITIR N. CRÉDITO</span>
+              <span>{getDocumento ? "EMITIR N. CRÉDITO": "ELIMINAR"}</span>
             </Stack>
           </Button>
 

@@ -191,6 +191,7 @@ export default function EmitirNotaCreditoPage() {
               documento={documento}
               setDocumento={setDocumento}
               metodoPago={metodoPago}
+              setMetodoPago={setMetodoPago}
               estacion={estacion}
               setViewEmisionCredito={setViewEmisionCredito}
               setViewBoleta={setViewBoleta}

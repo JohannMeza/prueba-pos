@@ -45,6 +45,7 @@ export const SalonAdminPage = memo((props) => {
     const [ totalPedido, setTotalPedidos ] = useState(0);
 
     const { dataLocalContext, setDataLocalContext } = useAdminContext();
+    const [pedidosSelectPadre, setPedidosSelectPadre] = useState([])
 
     const estacion = JSON.parse(localStorage.getItem("Estacion") || '{}');
     const toggleDrawer = (newOpen) => {
@@ -205,7 +206,7 @@ export const SalonAdminPage = memo((props) => {
                 <Grid item xs={12}>
                     <Box sx={{p:1}}>
                         <Box>{totalPedido} pedidos ingresados</Box>
-                        <TableListaPedidos data={pedido} searchPedidos={searchPedidos} />
+                        <TableListaPedidos data={pedido} searchPedidos={searchPedidos} setPedidosSelectPadre={setPedidosSelectPadre} pedidosSelectPadre={pedidosSelectPadre} />
                     </Box>
                 </Grid>
 
@@ -397,7 +398,7 @@ const ModalElegirMesa = ({handleOpen, handleClose, params, addMesa, estacion}) =
     )
 }
 
-const TableListaPedidos = ({ data, searchPedidos }) => {
+const TableListaPedidos = ({ data, searchPedidos, pedidosSelectPadre, setPedidosSelectPadre }) => {
     const { push } = useHistory();
     const { setLoader } = useContext(Context);
     const {
@@ -410,38 +411,49 @@ const TableListaPedidos = ({ data, searchPedidos }) => {
 
     // VARIABLES DE SEPERACION DE CUENTAS
     const [idPedidoSeleccionado, setIdPedidoSeleccionado] = useState(dataLocalContext?.ID_PEDIDO || null);
-    const [pedidosSeleccionados, setPedidosSeleccionados] = useState([]);
+    const [pedidosSeleccionados, setPedidosSeleccionados] = useState(pedidosSelectPadre);
 
     const togglePedidos = (row) => {
         if (dataLocalContext && (row.ID_PEDIDO === parseInt(dataLocalContext.ID_PEDIDO))) return alert("No puedes seleccionar el mismo pedido");
-        console.log(pedidosSeleccionados)
+    
         if (pedidosSeleccionados[row.ID_PEDIDO]?.FLG_PRINCIPAL) {
-            return alert("No puedes deseleccionar este pedido");
+          return alert("No puedes deseleccionar este pedido");
         }
         
-        if (dataLocalContext && (row.ID_PEDIDO === parseInt(dataLocalContext.ID_PEDIDO))) return alert("No puedes seleccionar el mismo pedido");
         if (pedidosSeleccionados[row.ID_PEDIDO]) {
           delete pedidosSeleccionados[row.ID_PEDIDO];
           return setPedidosSeleccionados({...pedidosSeleccionados});
         }
     
+        
         if (Object.entries(pedidosSeleccionados).length === 0) {
           setPedidosSeleccionados({ ...pedidosSeleccionados, [row.ID_PEDIDO]: { CORRELATIVO: row.CORRELATIVO, ID_PEDIDO: row.ID_PEDIDO, ID_CANAL_VENTA: row.ID_CANAL_VENTA, FLG_PRINCIPAL: true } });
+          setDataLocalContext({
+            ID_PEDIDO: null,
+            PEDIDOS_SELECT: { ...pedidosSeleccionados, [row.ID_PEDIDO]: { CORRELATIVO: row.CORRELATIVO, ID_PEDIDO: row.ID_PEDIDO, ID_CANAL_VENTA: row.ID_CANAL_VENTA, FLG_PRINCIPAL: true } },
+          });
         } else {
           setPedidosSeleccionados({ ...pedidosSeleccionados, [row.ID_PEDIDO]: { CORRELATIVO: row.CORRELATIVO, ID_PEDIDO: row.ID_PEDIDO, ID_CANAL_VENTA: row.ID_CANAL_VENTA } });
+          setDataLocalContext({
+            ID_PEDIDO: null,
+            PEDIDOS_SELECT: { ...pedidosSeleccionados, [row.ID_PEDIDO]: { CORRELATIVO: row.CORRELATIVO, ID_PEDIDO: row.ID_PEDIDO, ID_CANAL_VENTA: row.ID_CANAL_VENTA } },
+          });
         }
-      }
+    }
 
     const dirigirPedidos = (row) => {
         if (optionsAdmin.UNIR_CUENTA) {
-          if (row.ID_ESTADO === 7) return alert("No puedes agregar productos anulados")
-          togglePedidos(row)
+            if (row.ID_ESTADO === 7) return alert("No puedes agregar pedidos anulados")
+            if (row.ID_ESTADO === 5) return alert("No puedes agregar pedidos cerrados")
+            togglePedidos(row)
         } else if (optionsAdmin.SEPERACION_CUENTA) {
-          if (row.ID_ESTADO === 7) return alert("No puedes agregar productos anulados")
-          togglePedidos(row)
+            if (row.ID_ESTADO === 7) return alert("No puedes agregar pedidos anulados")
+            if (row.ID_ESTADO === 5) return alert("No puedes agregar pedidos cerrados")
+            togglePedidos(row)
         } else if (optionsAdmin.TRANSFERIR_PRODUCTOS) {
-          if (row.ID_ESTADO === 7) return alert("No puedes agregar productos anulados")
-          togglePedidos(row)
+            if (row.ID_ESTADO === 7) return alert("No puedes agregar pedidos anulados")
+            if (row.ID_ESTADO === 5) return alert("No puedes agregar pedidos cerrados")
+            togglePedidos(row)
         } else {
           if (row.ID_ESTADO === 5) {
             push(`${frontPath.SALON_PEDIDO_ANULADO}/${row.ID_PEDIDO}`);
@@ -482,6 +494,7 @@ const TableListaPedidos = ({ data, searchPedidos }) => {
 
     const handleCancelarSelect = () => {
         closeOptionsAdmin();
+        setDataLocalContext(null);
         setPedidosSeleccionados([]);
     };
 
@@ -509,16 +522,26 @@ const TableListaPedidos = ({ data, searchPedidos }) => {
         setPedidosSeleccionados([]);
         push(`${frontPath.SALON_TOMA_PEDIDO}/${idPedidoSeleccionado}`);
     }
+
+    useEffect(() => {
+        setPedidosSelectPadre(pedidosSeleccionados)
+    }, [pedidosSeleccionados])
     
-    useState(() => {
+    useEffect(() => {
         let objPedidos = {};
     
-        dataLocalContext?.PEDIDOS_SELECT.forEach(pedido => {
-          objPedidos = {
-            ...objPedidos,
-            [pedido.ID_PEDIDO]: pedido
+        if (dataLocalContext) {
+          if (dataLocalContext?.ID_PEDIDO) { // SEPARACION CUENTAS
+            dataLocalContext?.PEDIDOS_SELECT?.forEach(pedido => {
+              objPedidos = {
+                ...objPedidos,
+                [pedido.ID_PEDIDO]: pedido
+              }
+            })
+          } else { // UNION DE CUENTAS
+            objPedidos = dataLocalContext?.PEDIDOS_SELECT || {};
           }
-        })
+        }
     
         setPedidosSeleccionados(objPedidos)
     }, [])
