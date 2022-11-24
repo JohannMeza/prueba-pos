@@ -3063,13 +3063,32 @@ const ListasCuentasSelect = ({ dataCabecera, setIsSeparacionCuentas, handleClose
     }
   }
 
-  const handleSepararCuentaDelete = (cuenta) => {
+const handleSepararCuentaDelete = (cuenta) => {
     const listCuentas = cuentasSeleccionadas.filter(el => (el.ID !== cuenta.ID) || (el.ID_PEDIDO !== cuenta.ID_PEDIDO))
-    setDataLocalContext({
-      ...dataLocalContext,
-      PEDIDOS_SELECT: listCuentas
-    })
-    setCuentasSeleccionadas(listCuentas)
+
+    if (cuenta.PRODUCTOS) {
+      setDataLocalContext({ ...dataLocalContext, PEDIDOS_SELECT: listCuentas })
+      setCuentasSeleccionadas(listCuentas)
+    } else {
+      setLoader(true);
+      LoadUtil.loadByQueryId({
+        url: EnvConstants.GET_FW_FORM_URL_SAVE_BASE(),
+        queryId: 418,
+        params: { ID_PEDIDO: cuenta.ID_PEDIDO },
+        fnOk: (resp) => {
+          setLoader(false);
+          console.log(resp)
+          if (resp.error) {
+            let { type, title, message } = resp.error;
+            MessageUtil(type, title, message)
+          }
+
+          MessageUtil("success", "¡¡¡En Hora Buena!!!", resp.message)
+          setDataLocalContext({ ...dataLocalContext, PEDIDOS_SELECT: listCuentas })
+          setCuentasSeleccionadas(listCuentas)
+        },
+      });
+    }
   }
 
   const confirmarSeparacion = () => {
