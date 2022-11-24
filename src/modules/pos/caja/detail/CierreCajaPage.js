@@ -286,7 +286,6 @@ export const CierreCajaPage = () => {
           };
         });
 
-        console.log(newTarjeta);
         setTarjetaCredito(newTarjeta);
         setMontoTarjeta(montoTarjetas);
       },
@@ -314,7 +313,7 @@ export const CierreCajaPage = () => {
 
     DownloadUtil.donwloadPost(
       EnvConstants.GET_FW_URL_REPORT() + 'Caja', 
-      {queryId: 395, params: {ID_TURNO}},
+      {queryId: 395, params: {ID_TURNO, ID_TURNO: estacion?.ID_TURNO}},
       `REPORTE_CAJA.pdf`
     ).then( resp => {
       setLoader(false)});
@@ -386,13 +385,6 @@ export const CierreCajaPage = () => {
           {/* TARJETA VENTAS */}
           {groupComponent === 3 && (
             <Container component="div">
-              <Typography
-                variant="subtitle1"
-                sx={{ textTransform: "uppercase" }}
-                component="span"
-              >
-                Tarjeta ventas
-              </Typography>
               <ButtonGroup
                 variant="contained"
                 aria-label="outlined primary button group"
@@ -427,7 +419,7 @@ export const CierreCajaPage = () => {
                 </Grid>
               </ButtonGroup>
               <br />
-              <TableContainer sx={{ padding: "0 15px" }}>
+              <TableContainer sx={{ padding: "0 15px" }} style={{ maxHeight: 400, overflowY: tarjetaCredito.length > 5 ? 'scroll' : 'hidden'}}>
                 <Table>
                   <TableHead>
                     <TableRow>
@@ -494,15 +486,8 @@ export const CierreCajaPage = () => {
           {/* DEPOSITOS */}
           {groupComponent === 4 && (
             <Container component="div">
-              <Typography
-                variant="subtitle1"
-                sx={{ textTransform: "uppercase" }}
-                component="span"
-              >
-                Depositos
-              </Typography>
-              <br />
-              <TableContainer sx={{ padding: "0 15px" }}>
+
+              <TableContainer sx={{ padding: "0 15px" }} style={{ maxHeight: 400, overflowY: despositosC.length > 5 ? 'scroll' : 'hidden'}}>
                 <Table>
                   <TableHead>
                     <TableRow>
@@ -581,15 +566,7 @@ export const CierreCajaPage = () => {
           {/* OTROS */}
           {groupComponent === 6 && (
             <Container component="div">
-            <Typography
-              variant="subtitle1"
-              sx={{ textTransform: "uppercase" }}
-              component="span"
-            >
-              Otros
-            </Typography>
-            <br />
-            <TableContainer sx={{ padding: "0 15px" }}>
+            <TableContainer sx={{ padding: "0 15px" }} style={{ maxHeight: 400, overflowY: otros.length > 5 ? 'scroll' : 'hidden'}}>
               <Table>
                 <TableHead>
                   <TableRow>
