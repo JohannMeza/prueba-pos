@@ -36,9 +36,9 @@ export const AccesoAdminModal = ({ openModal, setOpenModal, callback, options })
         if (resp.error) {
           MessageUtil("warning", "Advertencia", resp.error);
         } else {
-          let dataAuth = JSON.parse(sessionStorage.getItem("AUTH_USER"));
-          dataAuth[0].userId = resp.dataObject.ID_USUARIO
-          sessionStorage.setItem("AUTH_USER", JSON.stringify(dataAuth))
+          // let dataAuth = JSON.parse(sessionStorage.getItem("AUTH_USER"));
+          // dataAuth[0].userId = resp.dataObject.ID_USUARIO
+          // sessionStorage.setItem("AUTH_USER", JSON.stringify(dataAuth))
           
           if (callback) {
             let { option, redirect } = options;

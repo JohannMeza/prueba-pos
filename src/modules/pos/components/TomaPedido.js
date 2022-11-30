@@ -1169,7 +1169,7 @@ const ModalDeleteMotivo = ({
   });
 
   const eliminarProductos = () => {
-    if (Object.entries(dataElementSelect).length === 0) return alert("Selecciona un pedido");
+    if (Object.entries(dataElementSelect).length === 0) return alert("Selecciona un motivo");
     eliminarMultiProductos(multiSelectProduct, dataElementSelect)
     setMultiSelectProduct([])
     closeModal()

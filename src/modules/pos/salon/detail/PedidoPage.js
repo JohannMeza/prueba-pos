@@ -71,7 +71,6 @@ export const PedidoPage = memo(() => {
   const [pedidoVisible, setPedidoVisible] = useState({});
   const [isConfirmarSeparacion, setIsConfirmarSeparacion] = useState(false)
   const { openOptionsAdmin } = useAdminContext();
-
   // ESTACION
   const estacion = JSON.parse(localStorage.getItem("Estacion") || "{}");
 
@@ -200,7 +199,7 @@ export const PedidoPage = memo(() => {
     if (!estacion.ID_ESTACION || typeof estacion === "string")
       return alert("No hay estacion");
 
-    setLoader(true);
+    // setLoader(true);
     LoadUtil.loadByQueryId({
       url: EnvConstants.GET_FW_FORM_URL_LIST_BASE(),
       queryId: 351,
@@ -215,7 +214,7 @@ export const PedidoPage = memo(() => {
         getProductos(resp.dataObject.ID_CANAL_VENTA, idTienda);
         delete dataCabecera.PRODUCTOS;
         if (!estacion) return alert("No hay Estacion");
-        setLoader(false);
+        // setLoader(false);
       },
     });
   };
@@ -224,7 +223,7 @@ export const PedidoPage = memo(() => {
     idCanalVenta = dataCabecera.ID_CANAL_VENTA,
     idTienda = dataCabecera.ID_TIENDA
   ) => {
-    setLoader(true);
+    // setLoader(true);
     LoadUtil.loadByQueryId({
       url: EnvConstants.GET_FW_FORM_URL_LIST_BASE(),
       queryId: 369,
@@ -243,7 +242,7 @@ export const PedidoPage = memo(() => {
             : true
         );
         agregarModificadores(resp.dataList);
-        setLoader(false);
+        // setLoader(false);
       },
     });
   };
@@ -282,6 +281,7 @@ export const PedidoPage = memo(() => {
         ID_PRODUCTOS: arrProductosDelete,
         ID_ORDEN: multiProductos.length === 0 ? true : null,
         ID_PEDIDO: dataCabecera.ID_PEDIDO,
+        ID_CANAL_VENTA: estacion.ID_CANAL_VENTA
       },
       fnOk: (resp) => {
         if (multiProductos.length === 0) {
@@ -328,14 +328,14 @@ export const PedidoPage = memo(() => {
         product.COMBO_PRODUCTO && JSON.parse(product.COMBO_PRODUCTO),
     };
 
-    setLoader(true);
+    // setLoader(true);
     LoadUtil.loadByQueryId({
       url: EnvConstants.GET_FW_FORM_URL_SAVE_BASE(),
       queryId: 354,
       params: { ...saveProduct },
       fnOk: (resp) => {
         getDataCabecera();
-        setLoader(false);
+        // setLoader(false);
         // MessageUtil("success", "En hora buena!!", resp.message);
       },
       fnError: (err) => {
@@ -1078,7 +1078,6 @@ export const PedidoPage = memo(() => {
 
   useEffect(() => {
     getDataCabecera();
-    setDataLocalContext(null)
   }, []);
 
   useEffect(() => {
@@ -3073,8 +3072,10 @@ const ListasCuentasSelect = ({ dataCabecera, setIsSeparacionCuentas, handleClose
         ID_ESTACION: estacion.ID_ESTACION,
         ID_TIENDA: estacion.ID_TIENDA,
         ID_TURNO: estacion.ID_TURNO,
+        ID_PEDIDO_PADRE: dataCabecera.ID_PEDIDO
       },
       fnOk: (resp) => {
+        setNroNuevasCuentas({NUEVAS_CUENTAS: 0})
         setCuentasSeleccionadas([...dataLocalContext?.PEDIDOS_SELECT || [], ...resp.dataList] || [])
         setDataLocalContext({...dataLocalContext, PEDIDOS_SELECT: [...dataLocalContext?.PEDIDOS_SELECT || [], ...resp.dataList]})
         setLoader(false);
@@ -3118,7 +3119,7 @@ const ListasCuentasSelect = ({ dataCabecera, setIsSeparacionCuentas, handleClose
       // handleCloseSepararProductos()
     } else {
       let cuentasVacias = cuentasSeleccionadas?.filter(cuenta => JSON.parse(cuenta.PRODUCTOS || '[]').length === 0)
-      if (cuentasVacias.length === 0) {
+      if (cuentasVacias?.length === 0) {
         getDataCabecera()
         // handleCloseSepararProductos()
         setDataLocalContext(null)
@@ -3131,7 +3132,7 @@ const ListasCuentasSelect = ({ dataCabecera, setIsSeparacionCuentas, handleClose
   }
 
 
-const handleSepararCuentaDelete = (cuenta) => {
+  const handleSepararCuentaDelete = (cuenta) => {
     const listCuentas = cuentasSeleccionadas.filter(el => (el.ID !== cuenta.ID) || (el.ID_PEDIDO !== cuenta.ID_PEDIDO))
 
     if (cuenta.PRODUCTOS) {
@@ -3145,7 +3146,6 @@ const handleSepararCuentaDelete = (cuenta) => {
         params: { ID_PEDIDO: cuenta.ID_PEDIDO },
         fnOk: (resp) => {
           setLoader(false);
-          console.log(resp)
           if (resp.error) {
             let { type, title, message } = resp.error;
             MessageUtil(type, title, message)
@@ -3691,7 +3691,7 @@ const ModalDeleteCuentasVacias = ({openModal, setOpenModal, cuentasSeleccionadas
   };
 
   useEffect(() => {
-    let arrCuentasVacias = cuentasSeleccionadas.filter(
+    let arrCuentasVacias = cuentasSeleccionadas?.filter(
       (cuenta) => JSON.parse(cuenta.PRODUCTOS || "[]").length === 0
     );
     setCuentasVacias(arrCuentasVacias);

@@ -17,12 +17,12 @@ import { ComponentsUtil } from "../../../../util/ComponentsUtil";
 import Controls from '../../Controls';
 import useAdminContext from '../../../../hooks/useAdminContext';
 
-const CardPedidoComponent = memo(({idx,row, pedidosSeleccionados = []}) => {
+const CardPedidoComponent = memo(({idx,row, pedidosSeleccionados = [], sx}) => {
   const theme = useTheme();
 
   const { isAdmin, optionsAdmin } = useAdminContext();
   return (
-    <Card key={`${row?.ID_PEDIDO}_${idx}`} sx={{display: "flex", flexDirection: "column", borderRadius: '0.9rem'}} elevation={6}> 
+    <Card key={`${row?.ID_PEDIDO}_${idx}`} sx={{display: "flex", flexDirection: "column", borderRadius: '0.9rem', ...sx}} elevation={6}> 
       <Grid container spacing={2}>
         <Grid item xs={1} sm={1} md={1} lg={1} xl={1} xxl={1} alignSelf="stretch" textAlign="center"
         sx={{ height: "auto", display: "flex", alignItems: "center" }}
@@ -123,7 +123,7 @@ const CardPedidoComponent = memo(({idx,row, pedidosSeleccionados = []}) => {
               </Grid>
 
               {
-                (optionsAdmin.UNIR_CUENTA || optionsAdmin.SEPERACION_CUENTA || optionsAdmin.TRANSFERIR_PRODUCTOS) && 
+                ((optionsAdmin.UNIR_CUENTA || optionsAdmin.SEPERACION_CUENTA || optionsAdmin.TRANSFERIR_PRODUCTOS) && row.CUENTA_INDEPENDIENTE !== false) && 
                 <Grid item xs={1} alignItems="center">
                   <Controls.CheckComponent checked={pedidosSeleccionados[row.ID_PEDIDO] ? true : false} />
                 </Grid>

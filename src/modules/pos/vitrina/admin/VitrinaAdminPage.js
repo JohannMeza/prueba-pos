@@ -247,7 +247,7 @@ const TableListaPedidos = ({title, data, searchPedidos, pedidosSelectPadre, setP
   const togglePedidos = (row) => {
     if (dataLocalContext && (row.ID_PEDIDO === parseInt(dataLocalContext.ID_PEDIDO))) return alert("No puedes seleccionar el mismo pedido");
 
-    if (pedidosSeleccionados[row.ID_PEDIDO]?.FLG_PRINCIPAL) {
+    if (pedidosSeleccionados[row.ID_PEDIDO]?.FLG_PRINCIPAL && optionsAdmin.UNIR_CUENTA) {
       return alert("No puedes deseleccionar este pedido");
     }
     
@@ -260,13 +260,13 @@ const TableListaPedidos = ({title, data, searchPedidos, pedidosSelectPadre, setP
     if (Object.entries(pedidosSeleccionados).length === 0) {
       setPedidosSeleccionados({ ...pedidosSeleccionados, [row.ID_PEDIDO]: { CORRELATIVO: row.CORRELATIVO, ID_PEDIDO: row.ID_PEDIDO, ID_CANAL_VENTA: row.ID_CANAL_VENTA, FLG_PRINCIPAL: true } });
       setDataLocalContext({
-        ID_PEDIDO: null,
+        ID_PEDIDO: optionsAdmin.UNIR_CUENTA ? null : dataLocalContext.ID_PEDIDO,
         PEDIDOS_SELECT: { ...pedidosSeleccionados, [row.ID_PEDIDO]: { CORRELATIVO: row.CORRELATIVO, ID_PEDIDO: row.ID_PEDIDO, ID_CANAL_VENTA: row.ID_CANAL_VENTA, FLG_PRINCIPAL: true } },
       });
     } else {
       setPedidosSeleccionados({ ...pedidosSeleccionados, [row.ID_PEDIDO]: { CORRELATIVO: row.CORRELATIVO, ID_PEDIDO: row.ID_PEDIDO, ID_CANAL_VENTA: row.ID_CANAL_VENTA } });
       setDataLocalContext({
-        ID_PEDIDO: null,
+        ID_PEDIDO: optionsAdmin.UNIR_CUENTA ? null : dataLocalContext.ID_PEDIDO,
         PEDIDOS_SELECT: { ...pedidosSeleccionados, [row.ID_PEDIDO]: { CORRELATIVO: row.CORRELATIVO, ID_PEDIDO: row.ID_PEDIDO, ID_CANAL_VENTA: row.ID_CANAL_VENTA } },
       });
     }
@@ -319,8 +319,9 @@ const TableListaPedidos = ({title, data, searchPedidos, pedidosSelectPadre, setP
       queryId: 385,
       params: { PEDIDOS: arrPedidos },
       fnOk: () => {
-        searchPedidos();
         setDataLocalContext(null);
+        setPedidosSeleccionados([]);
+        searchPedidos();
         closeOptionsAdmin();
         setLoader(false);
       },

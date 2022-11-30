@@ -323,7 +323,7 @@ export const TomaPedidoPage = memo(() => {
       params: { ...saveProduct },
       fnOk: (resp) => {
         getDataCabecera();
-        setLoader(false);
+        // setLoader(false);
         // MessageUtil("success", "En hora buena!!", resp.message);
       },
       fnError: (err) => {
@@ -1052,7 +1052,7 @@ export const TomaPedidoPage = memo(() => {
 
   useEffect(() => {
     getDataCabecera();
-    setDataLocalContext(null)
+    // setDataLocalContext(null)
   }, []);
 
   useEffect(() => {

@@ -409,6 +409,7 @@ const TableListaPedidos = ({ data, searchPedidos, pedidosSelectPadre, setPedidos
         dataLocalContext,
     } = useAdminContext();
 
+
     // VARIABLES DE SEPERACION DE CUENTAS
     const [idPedidoSeleccionado, setIdPedidoSeleccionado] = useState(dataLocalContext?.ID_PEDIDO || null);
     const [pedidosSeleccionados, setPedidosSeleccionados] = useState(pedidosSelectPadre);
@@ -416,7 +417,7 @@ const TableListaPedidos = ({ data, searchPedidos, pedidosSelectPadre, setPedidos
     const togglePedidos = (row) => {
         if (dataLocalContext && (row.ID_PEDIDO === parseInt(dataLocalContext.ID_PEDIDO))) return alert("No puedes seleccionar el mismo pedido");
     
-        if (pedidosSeleccionados[row.ID_PEDIDO]?.FLG_PRINCIPAL) {
+        if (pedidosSeleccionados[row.ID_PEDIDO]?.FLG_PRINCIPAL && optionsAdmin.UNIR_CUENTA) {
           return alert("No puedes deseleccionar este pedido");
         }
         
@@ -429,13 +430,13 @@ const TableListaPedidos = ({ data, searchPedidos, pedidosSelectPadre, setPedidos
         if (Object.entries(pedidosSeleccionados).length === 0) {
           setPedidosSeleccionados({ ...pedidosSeleccionados, [row.ID_PEDIDO]: { CORRELATIVO: row.CORRELATIVO, ID_PEDIDO: row.ID_PEDIDO, ID_CANAL_VENTA: row.ID_CANAL_VENTA, FLG_PRINCIPAL: true } });
           setDataLocalContext({
-            ID_PEDIDO: null,
+            ID_PEDIDO: optionsAdmin.UNIR_CUENTA ? null : dataLocalContext.ID_PEDIDO,
             PEDIDOS_SELECT: { ...pedidosSeleccionados, [row.ID_PEDIDO]: { CORRELATIVO: row.CORRELATIVO, ID_PEDIDO: row.ID_PEDIDO, ID_CANAL_VENTA: row.ID_CANAL_VENTA, FLG_PRINCIPAL: true } },
           });
         } else {
           setPedidosSeleccionados({ ...pedidosSeleccionados, [row.ID_PEDIDO]: { CORRELATIVO: row.CORRELATIVO, ID_PEDIDO: row.ID_PEDIDO, ID_CANAL_VENTA: row.ID_CANAL_VENTA } });
           setDataLocalContext({
-            ID_PEDIDO: null,
+            ID_PEDIDO: optionsAdmin.UNIR_CUENTA ? null : dataLocalContext.ID_PEDIDO,
             PEDIDOS_SELECT: { ...pedidosSeleccionados, [row.ID_PEDIDO]: { CORRELATIVO: row.CORRELATIVO, ID_PEDIDO: row.ID_PEDIDO, ID_CANAL_VENTA: row.ID_CANAL_VENTA } },
           });
         }
@@ -445,23 +446,25 @@ const TableListaPedidos = ({ data, searchPedidos, pedidosSelectPadre, setPedidos
         if (optionsAdmin.UNIR_CUENTA) {
             if (row.ID_ESTADO === 7) return alert("No puedes agregar pedidos anulados")
             if (row.ID_ESTADO === 5) return alert("No puedes agregar pedidos cerrados")
-            togglePedidos(row)
+            row.CUENTA_INDEPENDIENTE !== false && togglePedidos(row)
         } else if (optionsAdmin.SEPERACION_CUENTA) {
             if (row.ID_ESTADO === 7) return alert("No puedes agregar pedidos anulados")
             if (row.ID_ESTADO === 5) return alert("No puedes agregar pedidos cerrados")
-            togglePedidos(row)
+            row.CUENTA_INDEPENDIENTE !== false && togglePedidos(row)
         } else if (optionsAdmin.TRANSFERIR_PRODUCTOS) {
             if (row.ID_ESTADO === 7) return alert("No puedes agregar pedidos anulados")
             if (row.ID_ESTADO === 5) return alert("No puedes agregar pedidos cerrados")
-            togglePedidos(row)
+            row.CUENTA_INDEPENDIENTE !== false && togglePedidos(row)
         } else {
-          if (row.ID_ESTADO === 5) {
-            push(`${frontPath.SALON_PEDIDO_ANULADO}/${row.ID_PEDIDO}`);
-          } else if (row.ID_ESTADO === 7) {
-            push(`${frontPath.SALON_PEDIDO_ANULADO}/${row.ID_PEDIDO}`);
-          } else {
-            push(`${frontPath.SALON_TOMA_PEDIDO}/${row.ID_PEDIDO}`);
-          }
+            if (row.CUENTA_INDEPENDIENTE === false) {
+                push(`${frontPath.SALON_TOMA_PEDIDO}/${row.CUENTA_PADRE}`);
+            } else if (row.ID_ESTADO === 5) {
+                push(`${frontPath.SALON_PEDIDO_ANULADO}/${row.ID_PEDIDO}`);
+            } else if (row.ID_ESTADO === 7) {
+                push(`${frontPath.SALON_PEDIDO_ANULADO}/${row.ID_PEDIDO}`);
+            } else {
+                push(`${frontPath.SALON_TOMA_PEDIDO}/${row.ID_PEDIDO}`);
+            }
         }
     };
 
@@ -482,10 +485,14 @@ const TableListaPedidos = ({ data, searchPedidos, pedidosSelectPadre, setPedidos
         LoadUtil.loadByQueryId({
           url: EnvConstants.GET_FW_FORM_URL_SAVE_BASE(),
           queryId: 385,
-          params: { PEDIDOS: arrPedidos },
+          params: { 
+            PEDIDOS: arrPedidos, 
+            ID_CANAL_VENTA: 1 // estacion.ID_CANAL_VENTA 
+          },
           fnOk: () => {
-            searchPedidos();
             setDataLocalContext(null);
+            setPedidosSeleccionados([]);
+            searchPedidos();
             closeOptionsAdmin();
             setLoader(false);
           },
@@ -560,8 +567,14 @@ const TableListaPedidos = ({ data, searchPedidos, pedidosSelectPadre, setPedidos
                 className="scrollbar-box"
             >
             {(data?.length > 0) ? data.map((row,i) => (
-                <Box sx={{ padding: "5px", pb: 1, cursor: 'pointer'}} key={i} onClick={() => dirigirPedidos(row)}>
-                    <CardPedidoComponent idx={i} row={row} pedidosSeleccionados={pedidosSeleccionados}/>
+                <Box sx={{ 
+                    padding: "5px", 
+                    pb: 1, 
+                    cursor: 'pointer', 
+                    display: "flex",
+                    justifyContent: "flex-end"
+                }} key={i} onClick={() => dirigirPedidos(row)}>
+                    <CardPedidoComponent idx={i} row={row} pedidosSeleccionados={pedidosSeleccionados} sx={{width: row.CUENTA_INDEPENDIENTE === false ? "95%" : "100%",}}/>
                 </Box>                                       
             )) : (
                 <Table>

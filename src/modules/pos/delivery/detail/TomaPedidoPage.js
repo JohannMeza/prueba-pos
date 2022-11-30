@@ -1052,7 +1052,7 @@ export const TomaPedidoPage = memo(() => {
 
   useEffect(() => {
     getDataCabecera();
-    setDataLocalContext(null)
+    // setDataLocalContext(null)
   }, []);
 
   useEffect(() => {
