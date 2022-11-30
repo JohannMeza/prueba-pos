@@ -2542,7 +2542,7 @@ const SepararCuentaPedidos = ({
   const [multiSelectProduct,] = useState([]);
 
   const editClient = () => {
-    setModalEditClient(true);
+    // setModalEditClient(true);
   };
 
   const calcularCantItems = () => {
@@ -2782,6 +2782,7 @@ const SepararCuentaPedidos = ({
                 >
                   {ICON.PERSON} {dataCabecera.NOMBRE_CANAL_VENTA}
                 </Box>
+
                 {dataCabecera.NOMBRE_CANAL_VENTA === "Salon" && (
                   <>
                     <Box
@@ -2802,10 +2803,11 @@ const SepararCuentaPedidos = ({
                         width: "100%",
                       }}
                     >
-                      {ICON.GROUP} {dataCabecera.COMENSALES || ""}
+                      {ICON.GROUP} {dataCabecera.COMENSALES || "0"}
                     </Box>
                   </>
                 )}
+                
                 <Box
                   sx={{
                     display: "flex",

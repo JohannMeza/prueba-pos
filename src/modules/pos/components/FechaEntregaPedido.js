@@ -30,6 +30,7 @@ import { frontPath } from "../../../constants/path";
 const initialState = {
   NOMBRE: "",
   DIRECCION: "",
+  TELEFONO: "",
   FECHA_ENTREGA: "",
   DESDE: "",
   HASTA: ""
@@ -77,7 +78,6 @@ export default function FechaEntregaPedido({ dataCabecera, toggleDrawer, redirig
   const [openModalSave, setOpenModalSave] = useState();
   const [openModalSearchCliente, setOpenModalSearchCliente] = useState(null);
   const { push } = useHistory();
-
   const [form, setForm] = useState({ TEXTO_BUSQUEDA: "" });
   const {data, setData, errors, setErrors, handleInputFormChange, resetForm} = useFormValidation({...initialState, OBSERVACION: dataCabecera.OBSERVACION}, true, validate);
   const [isSave, setIsSave] = useState(null);
@@ -115,7 +115,6 @@ export default function FechaEntregaPedido({ dataCabecera, toggleDrawer, redirig
       queryId: 409,
       params: { ID_PEDIDO: dataCabecera.ID_PEDIDO },
       fnOk: (resp) => {
-        console.log(resp)
         if (resp.message) {
           MessageUtil("success", "En hora buena!!", resp.message)
         }
@@ -147,44 +146,39 @@ export default function FechaEntregaPedido({ dataCabecera, toggleDrawer, redirig
         sx={{ height: "100%" }}
       >
         <Box>
-          <Box>
+          {/* <Box>
             <Controls.InputSearchComponent
               label="Búsqueda de cliente"
               name="TEXTO_BUSQUEDA"
               icon={ICON.SEARCH}
               value={form.TEXTO_BUSQUEDA}
-              onClick={() => (isSave) ? false : setOpenModalSearchCliente(true)}
               disabled={(isSave) ? true : false}
             />
-          </Box>
-          <br />
+          </Box> */}
+          {/* <br /> */}
           <Stack direction="column" spacing={2}>
-            <Paper>
-              <Stack direction="row" spacing={2}>
-                <Controls.InputComponent
-                  label="Nombre"
-                  name="NOMBRE"
-                  value={data.NOMBRE}
-                  onChange={handleInputFormChange}
-                  icon={ICON.PERSON}
-                  error={errors.NOMBRE}
-                  disabled={isSave ? true: false}
-                />
-              </Stack>
-            </Paper>
-            <Paper>
-              <Stack direction="row" spacing={2}>
-                <Controls.InputComponent
-                  label="Dirección"
-                  name="DIRECCION"
-                  value={data.DIRECCION}
-                  onChange={handleInputFormChange}
-                  icon={ICON.PERSON}
-                  error={errors.DIRECCION}
-                  disabled={isSave ? true: false}
-                />
-              </Stack>
-            </Paper>
+            <Controls.InputComponent
+              label="Nombre"
+              name="NOMBRE"
+              value={data.NOMBRE}
+              icon={ICON.PERSON}
+              onClick={() => (isSave) ? false : setOpenModalSearchCliente(true)}
+              disabled={isSave ? true: false}
+            />
+            <Controls.InputComponent
+              label="Dirección"
+              name="DIRECCION"
+              value={data.DIRECCION}
+              icon={ICON.PERSON}
+              disabled={isSave ? true: false}
+            />
+            <Controls.InputComponent
+              label="Teléfono"
+              name="TELEFONO"
+              value={data.TELEFONO}
+              icon={ICON.PERSON}
+              disabled={isSave ? true: false}
+            />
           </Stack>
           <Stack direction="row" justifyContent="space-between" spacing={2}>
             <Box sx={{ width: "100%" }}>
@@ -462,7 +456,8 @@ const ModalSavePedido = ({ openModalSave, setOpenModalSave }) => {
 const ModalSearchCliente = ({ openModal, setOpenModal, setData, data, ModalSavePedido }) => {
   const dataInitial = { SEARCH: "" }
   const [openModalDireccion, setOpenModalDireccion] = useState(null);
-  const { setLoader } = useContext(Context);
+  const [idCliente, setIdCliente] = useState(null);
+  const {setLoader} = useContext(Context);
   const [clientes, setClientes] = useState([]);
   const {
     nameInputFocus, 
@@ -502,13 +497,19 @@ const ModalSearchCliente = ({ openModal, setOpenModal, setData, data, ModalSaveP
   const handleClickSelect = () => {
     if (!dataElementSelect) return;
     setOpenModal(false)
-    let { NOMBRE, DIRECCION, ID_CLIENTE } = dataElementSelect;
+    let { NOMBRE, DIRECCION, ID_CLIENTE, TELEFONO } = dataElementSelect;
     setData({
       ...data,
       NOMBRE,
       DIRECCION,
-      ID_CLIENTE
+      ID_CLIENTE,
+      TELEFONO
     })
+  }
+
+  const openModalEditarCliente = (data) => {
+    setOpenModalDireccion(true)
+    setIdCliente(data.ID_CLIENTE)
   }
 
   return (
@@ -568,6 +569,14 @@ const ModalSearchCliente = ({ openModal, setOpenModal, setData, data, ModalSaveP
                           <Box>
                             <Box>{el.NOMBRE}</Box>
                           </Box>
+                          <Stack direction="row" alignItems="center" spacing={3} className="elemento-no-afectado">
+                            <Controls.ButtonComponent
+                              icon={ICON.ADD}
+                              title="EDITAR CLIENTE"
+                              className="button-secondary"
+                              onClick={() => openModalEditarCliente(el)}
+                            />
+                          </Stack>
                         </Stack>
                       </TableCell>
                     </TableRow>
@@ -650,13 +659,17 @@ const ModalSearchCliente = ({ openModal, setOpenModal, setData, data, ModalSaveP
         <ModalAñadirCliente
           openModal={openModalDireccion}
           setOpenModal={setOpenModalDireccion}
+          idCliente={idCliente}
+          setIdCliente={setIdCliente}
+          searchClientes={searchClientes}
+          setDataElementSelect={setDataElementSelect}
         />
       )}
     </Controls.ModalComponent>
   );
 };
 
-const ModalAñadirCliente = ({ openModal, setOpenModal }) => {
+const ModalAñadirCliente = ({ openModal, setOpenModal, idCliente, setIdCliente, searchClientes, setDataElementSelect }) => {
   const { setLoader } = useContext(Context);
   const dataCliente = {
     DNI: "",
@@ -722,8 +735,6 @@ const ModalAñadirCliente = ({ openModal, setOpenModal }) => {
       ...dataForm,
       [arr]: [...dataForm[arr], { ...dataCliente[arr][0], ESTADO: false }],
     });
-
-    
   };
 
   useEffect(() => {
@@ -734,31 +745,81 @@ const ModalAñadirCliente = ({ openModal, setOpenModal }) => {
 
   const guardarDatosCliente = (e) => {
     e.preventDefault();
-    if (validate()) {    
-      setLoader(true)
-      LoadUtil.loadByQueryId({
-        url: EnvConstants.GET_FW_FORM_URL_SAVE_BASE(),
-        queryId: 334,
-        params: { ...dataForm },
-        fnOk: (resp) => {
-          const message = resp?.message;
-          setLoader(false)
-          MessageUtil("success", "En Hora buena!", message);
-          setOpenModal(false)
-        },
-      });
+    if (idCliente) { // update
+      if (validate()) {    
+        setLoader(true)
+        LoadUtil.loadByQueryId({
+          url: EnvConstants.GET_FW_FORM_URL_SAVE_BASE(),
+          queryId: 419,
+          params: { ...dataForm, ID_CLIENTE: idCliente },
+          fnOk: (resp) => {
+            setLoader(false);
+            searchClientes()
+            setOpenModal(false)
+            setIdCliente(null)
+            setDataElementSelect(null)
+            if (resp.error) {
+              let {type, title, message} = resp.error;
+              return MessageUtil(type, title, message);
+            }
+            
+            const message = resp?.message;
+            MessageUtil("success", "En Hora buena!", message);
+          },
+        });
+      }
+    } else { // save
+      if (validate()) {    
+        setLoader(true)
+        LoadUtil.loadByQueryId({
+          url: EnvConstants.GET_FW_FORM_URL_SAVE_BASE(),
+          queryId: 334,
+          params: { ...dataForm, ID_CLIENTE: idCliente  },
+          fnOk: (resp) => {
+            const message = resp?.message;
+            setLoader(false)
+            setOpenModal(false)
+            searchClientes()
+            setIdCliente(null)
+            setDataElementSelect(null)
+            MessageUtil("success", "En Hora buena!", message);
+          },
+        });
+      }
     }
   }
+
+  const getDataCliente = (idCliente) => {
+    LoadUtil.loadByQueryId({
+      url: EnvConstants.GET_FW_FORM_URL_SEARCH_BASE(),
+      queryId: 420,
+      params: { id: idCliente },
+      fnOk: (resp) => {
+        let objData = {
+          DNI: resp.dataObject?.NRO_IDENTIDAD,
+          NOMBRE: resp.dataObject?.RAZON_SOCIAL,
+          LIST_DIRECCION: JSON.parse(resp.dataObject?.LIST_DIRECCION || "[]"),
+          LIST_TELEFONO: JSON.parse(resp.dataObject?.LIST_TELEFONO || "[]")
+        }
+
+        setData(objData)
+        setDataForm(objData)
+      },
+    });
+  }
+
+  useEffect(() => {
+    if (idCliente) getDataCliente(idCliente)
+  }, [idCliente])
 
   return (
     <Controls.ModalComponent
       handleOpen={openModal}
-      handleClose={() => setOpenModal(false)}
+      handleClose={() => {setOpenModal(false); setIdCliente(null)}}
       maxWidth="lg"
     >
-
-        <form onSubmit={guardarDatosCliente}>
-      <Grid container spacing={2} direction="row" justifyContent="center">
+      <form onSubmit={guardarDatosCliente}>
+        <Grid container spacing={2} direction="row" justifyContent="center">
           <Grid item xs={6}>
             <h2 style={{ textAlign: "center" }}>COMPLETA DATOS DE CLIENTE</h2>
           </Grid>
@@ -768,7 +829,7 @@ const ModalAñadirCliente = ({ openModal, setOpenModal }) => {
           <Grid
             item
             xs={12}
-            sx={{ height: 200, overflow: "auto" }}
+            sx={{ height: 400, overflow: "auto" }}
             className="scrollbar-box"
           >
 
@@ -962,10 +1023,10 @@ const ModalAñadirCliente = ({ openModal, setOpenModal }) => {
               <Controls.ButtonComponent
                 title="CANCELAR"
                 className={"button-secondary"}
-                onClick={() => setOpenModal(false)}
+                onClick={() => {setOpenModal(false); setIdCliente(null)}}
               />
               <Controls.ButtonComponent
-                title="CONFIRMAR"
+                title={idCliente ? "ACTUALIZAR" : "CONFIRMAR"}
                 type="submit"
                 className={"button-principal"}
               />
