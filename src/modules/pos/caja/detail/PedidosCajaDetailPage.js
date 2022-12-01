@@ -18,6 +18,8 @@ import { BootstrapDialog, BootstrapDialogTitle } from "../../../../framework/com
 import IconButton from "@mui/material/IconButton";
 import PersonIcon from '@mui/icons-material/Person';
 import { MessageUtil } from '../../../../util/MessageUtil';
+import useAdminContext from '../../../../hooks/useAdminContext';
+import { frontPath } from '../../../../constants/path';
 
 const useStyles = makeStyles({
   divFiltro: {
@@ -65,6 +67,7 @@ export const PedidosCajaDetailPage = () => {
   const [activeCard, setActiveCard] = useState(0); // Activa la tarjeta del moso seleccionada
   const [ idPerfil, setIdPerfil ] = useState(0);
   const estacion = JSON.parse(localStorage.getItem("Estacion"));
+  const [pedidosSelectPadre, setPedidosSelectPadre] = useState([])
 
   const handleOpenModal = (value, type) => {
     setNameInputNumeric(value); // name del input
@@ -78,8 +81,6 @@ export const PedidosCajaDetailPage = () => {
 
   const confirmar = () => {
     let {ID_PEDIDO, ID_USUARIO} = JSON.parse(window.sessionStorage.getItem("CAMARERO"));
-    console.log(ID_PEDIDO);
-    console.log(ID_USUARIO);
     LoadUtil.loadByQueryId({
       url: EnvConstants.GET_FW_FORM_URL_SAVE_BASE(),
       queryId: 397,
@@ -104,15 +105,12 @@ export const PedidosCajaDetailPage = () => {
   }
 
   const searchPedidos = (formulario) => {
-    console.log('Formulario');
-    console.log({...formulario, ID_TIENDA: estacion?.ID_TIENDA});
     setLoader(true);
     LoadUtil.loadByQueryId({
       url: EnvConstants.GET_FW_FORM_URL_LIST_BASE(),
       queryId: 365,
       params: {...formulario, ID_TIENDA: estacion?.ID_TIENDA},
       fnOk: ({dataObject}) => {     
-        console.log(dataObject);      
         setPedidos(dataObject.PEDIDOS);
         setTotalPedidos(dataObject.PEDIDOS ? dataObject.PEDIDOS.length : 0);
         setTotalEstados({
@@ -163,7 +161,6 @@ export const PedidosCajaDetailPage = () => {
       queryId: 392, //8090
       params: {},
       fnOk: ({dataObject}) => {
-        console.log(dataObject);
         setIdPerfil(dataObject?.ID_PERFIL ? dataObject?.ID_PERFIL : 0)
       }
     });
@@ -256,6 +253,7 @@ export const PedidosCajaDetailPage = () => {
             setModalMoso={setModalMoso}
             setActiveCard={setActiveCard}
             idPerfil={idPerfil}
+            pedidosSelectPadre={pedidosSelectPadre}
           />
         </Grid>
       </Grid>
@@ -285,19 +283,86 @@ export const PedidosCajaDetailPage = () => {
   );
 };
 
-const TableListaPedidos = ({title, rowsPerPage, page, total, onChangePage, onChangeRow, filter, data, setModalMoso, setActiveCard, idPerfil}) => {
+const TableListaPedidos = ({title, rowsPerPage, page, total, onChangePage, onChangeRow, filter, pedidosSelectPadre, data, setModalMoso, setActiveCard, idPerfil}) => {
     const { push } = useHistory();
     const { setLoader } = useContext(Context);
+    const {
+      isAdmin,
+      closeOptionsAdmin,
+      optionsAdmin,
+      setDataLocalContext,
+      dataLocalContext,
+  } = useAdminContext();
 
-    const dirigirPedidos = (id) => {
-      push(`/pos/caja/caja-toma-pedido/${id}`);
+    // VARIABLES DE SEPERACION DE CUENTAS
+    const [idPedidoSeleccionado, setIdPedidoSeleccionado] = useState(dataLocalContext?.ID_PEDIDO || null);
+    const [pedidosSeleccionados, setPedidosSeleccionados] = useState(pedidosSelectPadre);
+
+    const togglePedidos = (row) => {
+      if (dataLocalContext && (row.ID_PEDIDO === parseInt(dataLocalContext.ID_PEDIDO))) return alert("No puedes seleccionar el mismo pedido");
+  
+      if (pedidosSeleccionados[row.ID_PEDIDO]?.FLG_PRINCIPAL && optionsAdmin.UNIR_CUENTA) {
+        return alert("No puedes deseleccionar este pedido");
+      }
+      
+      if (pedidosSeleccionados[row.ID_PEDIDO]) {
+        delete pedidosSeleccionados[row.ID_PEDIDO];
+        return setPedidosSeleccionados({...pedidosSeleccionados});
+      }
+  
+      
+      if (Object.entries(pedidosSeleccionados).length === 0) {
+        setPedidosSeleccionados({ ...pedidosSeleccionados, [row.ID_PEDIDO]: { CORRELATIVO: row.CORRELATIVO, ID_PEDIDO: row.ID_PEDIDO, ID_CANAL_VENTA: row.ID_CANAL_VENTA, FLG_PRINCIPAL: true } });
+        setDataLocalContext({
+          ID_PEDIDO: optionsAdmin.UNIR_CUENTA ? null : dataLocalContext.ID_PEDIDO,
+          PEDIDOS_SELECT: { ...pedidosSeleccionados, [row.ID_PEDIDO]: { CORRELATIVO: row.CORRELATIVO, ID_PEDIDO: row.ID_PEDIDO, ID_CANAL_VENTA: row.ID_CANAL_VENTA, FLG_PRINCIPAL: true } },
+        });
+      } else {
+        setPedidosSeleccionados({ ...pedidosSeleccionados, [row.ID_PEDIDO]: { CORRELATIVO: row.CORRELATIVO, ID_PEDIDO: row.ID_PEDIDO, ID_CANAL_VENTA: row.ID_CANAL_VENTA } });
+        setDataLocalContext({
+          ID_PEDIDO: optionsAdmin.UNIR_CUENTA ? null : dataLocalContext.ID_PEDIDO,
+          PEDIDOS_SELECT: { ...pedidosSeleccionados, [row.ID_PEDIDO]: { CORRELATIVO: row.CORRELATIVO, ID_PEDIDO: row.ID_PEDIDO, ID_CANAL_VENTA: row.ID_CANAL_VENTA } },
+        });
+      }
+  }
+
+    const dirigirPedidos = (row) => {
+      if (optionsAdmin.UNIR_CUENTA) {
+        if (row.ID_ESTADO === 7) return alert("No puedes agregar pedidos anulados")
+        if (row.ID_ESTADO === 5) return alert("No puedes agregar pedidos cerrados")
+        row.CUENTA_INDEPENDIENTE !== false && togglePedidos(row)
+    } else if (optionsAdmin.SEPERACION_CUENTA) {
+        if (row.ID_ESTADO === 7) return alert("No puedes agregar pedidos anulados")
+        if (row.ID_ESTADO === 5) return alert("No puedes agregar pedidos cerrados")
+        row.CUENTA_INDEPENDIENTE !== false && togglePedidos(row)
+    } else if (optionsAdmin.TRANSFERIR_PRODUCTOS) {
+        if (row.ID_ESTADO === 7) return alert("No puedes agregar pedidos anulados")
+        if (row.ID_ESTADO === 5) return alert("No puedes agregar pedidos cerrados")
+        row.CUENTA_INDEPENDIENTE !== false && togglePedidos(row)
+    } else {
+        if (row.CUENTA_INDEPENDIENTE === false) {
+            push(`${frontPath.CAJA_TOMA_PEDIDO}/${row.CUENTA_PADRE}`);
+        } else if (row.ID_ESTADO === 5) {
+            // push(`${frontPath.SALON_PEDIDO_ANULADO}/${row.ID_PEDIDO}`);
+        } else if (row.ID_ESTADO === 7) {
+            // push(`${frontPath.SALON_PEDIDO_ANULADO}/${row.ID_PEDIDO}`);
+        } else {
+            push(`${frontPath.CAJA_TOMA_PEDIDO}/${row.ID_PEDIDO}`);
+        }
+      }
     }
 
     return (
         <Box sx={{ width: '100%', overflow: "auto", height: "520px" }} className="scrollbar-box">
           {(data?.length > 0) ? data.map((row,i) => (
-          <Box sx={{ padding: "5px",paddingBottom: 1}} key={i} >
-            <CardPedidoComponent idx={i} row={row} dirigirPedidos={dirigirPedidos} setModalMoso={setModalMoso} setActiveCard={setActiveCard} idPerfil={idPerfil}/>
+          <Box sx={{ 
+            padding: "5px", 
+            pb: 1, 
+            cursor: 'pointer', 
+            display: "flex",
+            justifyContent: "flex-end"
+          }} key={i} >
+            <CardPedidoComponent idx={i} row={row} dirigirPedidos={dirigirPedidos} setModalMoso={setModalMoso} setActiveCard={setActiveCard} idPerfil={idPerfil} sx={{width: row.CUENTA_INDEPENDIENTE === false ? "95%" : "100%"}}/>
           </Box>                                       
           )) : (
           <TableRow>
@@ -666,7 +731,6 @@ const ModalCamarero = ({ handleClose, handleOpen, confirmar, camarero, setCamare
       queryId: 394,
       params: {ID_TIENDA},
       fnOk: ({dataList}) => { 
-        console.log(dataList);
         setCamarero(dataList);
       }
     });

@@ -333,7 +333,8 @@ export default function ProcesoPago({
         FLG_CORTESIAS: 0,
         FLG_CUENTAS_CORRIENTES: 0,
       },
-      fnOk: () => {
+      fnOk: (resp) => {
+        console.log(resp)
         setLoader(false);
         redigirPedidoPagado()
       },

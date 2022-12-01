@@ -225,7 +225,6 @@ export const TomaPedidoPage = memo(() => {
         ID_TIENDA: idTienda,
       },
       fnOk: (resp) => {
-        console.log(resp.dataList);
         setProductos(resp.dataList || []);
         setIsSend(
           Array.from(resp.dataList, (el) => el.FLG_ENVIADO === true).includes(

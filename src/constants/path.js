@@ -26,4 +26,11 @@ export const frontPath = {
   ADMIN_EMITIR_NOTA_CREDITO:    "/pos/administrador/emision_nota_credito",
   ADMIN_COMPROBANTES:           "/pos/administrador/comprobantes",
   ADMIN_PAGOS_PEDIDO:           "/pos/administrador/pagos-pedido",
+  // PATH CAJA
+  CAJA_ADMIN:               "/pos/caja/caja-admin",
+  CAJA_APERTURA:            "/pos/caja/caja-apertura",
+  CAJA_PEDIDO:              "/pos/caja/caja-pedido",
+  CAJA_TOMA_PEDIDO:         "/pos/caja/caja-toma-pedido",
+  CAJA_PAGOS_PEDIDO:        "/pos/caja/caja-pago-producto",
+  CAJA_CIERRE_CAJA:         "/pos/caja/caja-cierre-caja",
 }

@@ -35,7 +35,7 @@ const useStyles = makeStyles({
   }
 });
 
-const CardPedidoComponent = memo(({idx,row, pedidosSeleccionados = [], dirigirPedidos, setModalMoso, setActiveCard, idPerfil}) => {
+const CardPedidoComponent = memo(({idx,row, pedidosSeleccionados = [], dirigirPedidos, setModalMoso, setActiveCard, idPerfil, sx}) => {
   const classes = useStyles();
   const theme = useTheme();
   const { isAdmin, optionsAdmin } = useAdminContext();
@@ -48,7 +48,7 @@ const CardPedidoComponent = memo(({idx,row, pedidosSeleccionados = [], dirigirPe
 
   return (
     <>
-      <Card key={`${row?.ID_PEDIDO}_${idx}`} sx={{display: "flex", flexDirection: "column", borderRadius: '0.9rem', position: 'relative'}} elevation={6}> 
+      <Card key={`${row?.ID_PEDIDO}_${idx}`} sx={{display: "flex", flexDirection: "column", borderRadius: '0.9rem', position: 'relative', ...sx}} elevation={6}> 
         <Grid container spacing={2}>
           <Grid item xs={1} sm={1} md={1} lg={1} xl={1} xxl={1} alignSelf="stretch" textAlign="center"
             sx={{ height: "auto", display: "flex", alignItems: "center" }}
@@ -94,7 +94,7 @@ const CardPedidoComponent = memo(({idx,row, pedidosSeleccionados = [], dirigirPe
               <Grid container spacing={2} sx={{ paddingRight: 2, paddingTop: 0.5}}>
 
                   <Grid item xs={3} sm={3} md={3} lg={3} xl={3} xxl={3}>
-                    <Stack direction="column" spacing={0.5} alignItems="left" justifyContent="left" onClick={() => dirigirPedidos(row.ID_PEDIDO)}>
+                    <Stack direction="column" spacing={0.5} alignItems="left" justifyContent="left" onClick={() => dirigirPedidos(row)}>
                       <Typography variant="subtitle2" gutterBottom  component="div">{row.CORRELATIVO}</Typography>
                       <Stack direction="row" spacing={0.5} alignItems="center" justifyContent="left" sx={{color:'gray'}}>
                         {ICON.PERSON}
@@ -123,7 +123,7 @@ const CardPedidoComponent = memo(({idx,row, pedidosSeleccionados = [], dirigirPe
                   </Grid>
                   )}
 
-                  <Grid item xs={2} sm={2} md={2} lg={2} xl={2} xxl={2} onClick={() => dirigirPedidos(row.ID_PEDIDO)}>
+                  <Grid item xs={2} sm={2} md={2} lg={2} xl={2} xxl={2} onClick={() => dirigirPedidos(row)}>
                     <Stack direction="column" spacing={0.5} alignItems="left" justifyContent="left">
                      {row?.TIEMPO &&
                      <Stack direction="row" spacing={0.5} alignItems="center" justifyContent="left">
@@ -152,7 +152,7 @@ const CardPedidoComponent = memo(({idx,row, pedidosSeleccionados = [], dirigirPe
                     )
                   }
 
-                  <Grid item xs={3} sm={3} md={3} lg={3} xl={3} xxl={3} onClick={() => dirigirPedidos(row.ID_PEDIDO)}>
+                  <Grid item xs={3} sm={3} md={3} lg={3} xl={3} xxl={3} onClick={() => dirigirPedidos(row)}>
                     
                   {(row.ID_ESTADO == 8)? 
                   (
@@ -166,7 +166,7 @@ const CardPedidoComponent = memo(({idx,row, pedidosSeleccionados = [], dirigirPe
                     
                   </Grid>
 
-                  <Grid item xs={2} sm={2} md={2} lg={2} xl={2} xxl={2} alignSelf="center" onClick={() => dirigirPedidos(row.ID_PEDIDO)}>
+                  <Grid item xs={2} sm={2} md={2} lg={2} xl={2} xxl={2} alignSelf="center" onClick={() => dirigirPedidos(row)}>
                     <Stack direction="row" spacing={0.5}>
                       {/* <Typography variant="subtitle2" gutterBottom  component="div">S/{ComponentsUtil.formatMoney(row.MONTO)}</Typography>                   */}
                       <Typography variant="subtitle2" gutterBottom  component="div">{row.MONTO}</Typography>                  
@@ -174,8 +174,8 @@ const CardPedidoComponent = memo(({idx,row, pedidosSeleccionados = [], dirigirPe
                   </Grid>
 
                   {
-                    (optionsAdmin.UNIR_CUENTA || optionsAdmin.SEPERACION_CUENTA || optionsAdmin.TRANSFERIR_PRODUCTOS) && 
-                    <Grid item xs={1} alignItems="center" onClick={() => dirigirPedidos(row.ID_PEDIDO)}>
+                    ((optionsAdmin.UNIR_CUENTA || optionsAdmin.SEPERACION_CUENTA || optionsAdmin.TRANSFERIR_PRODUCTOS) && row.CUENTA_INDEPENDIENTE !== false) && 
+                    <Grid item xs={1} alignItems="center" onClick={() => dirigirPedidos(row)}>
                       <Controls.CheckComponent checked={(pedidosSeleccionados.find(el => el.ID_PEDIDO === row.ID_PEDIDO ) ? true : false )} />
                     </Grid>
                   }

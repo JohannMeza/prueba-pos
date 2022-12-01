@@ -220,6 +220,7 @@ export const VitrinaAdminPage = memo(() => {
 const TableListaPedidos = ({title, data, searchPedidos, pedidosSelectPadre, setPedidosSelectPadre}) => {
   const { push } = useHistory();
   const { setLoader } = useContext(Context);
+  const estacion = JSON.parse(localStorage.getItem("Estacion"));
   const {
     isAdmin,
     closeOptionsAdmin,
@@ -276,17 +277,19 @@ const TableListaPedidos = ({title, data, searchPedidos, pedidosSelectPadre, setP
     if (optionsAdmin.UNIR_CUENTA) {
       if (row.ID_ESTADO === 7) return alert("No puedes agregar pedidos anulados")
       if (row.ID_ESTADO === 5) return alert("No puedes agregar pedidos cerrados")
-      togglePedidos(row)
+      row.CUENTA_INDEPENDIENTE !== false && togglePedidos(row)
     } else if (optionsAdmin.SEPERACION_CUENTA) {
       if (row.ID_ESTADO === 7) return alert("No puedes agregar pedidos anulados")
       if (row.ID_ESTADO === 5) return alert("No puedes agregar pedidos cerrados")
-      togglePedidos(row)
+      row.CUENTA_INDEPENDIENTE !== false && togglePedidos(row)
     } else if (optionsAdmin.TRANSFERIR_PRODUCTOS) {
       if (row.ID_ESTADO === 7) return alert("No puedes agregar pedidos anulados")
       if (row.ID_ESTADO === 5) return alert("No puedes agregar pedidos cerrados")
-      togglePedidos(row)
+      row.CUENTA_INDEPENDIENTE !== false && togglePedidos(row)
     } else {
-      if (row.CANCELADO) {
+      if (row.CUENTA_INDEPENDIENTE === false) {
+        push(`${frontPath.VITRINA_TOMA_PEDIDO}/${row.CUENTA_PADRE}`);
+      } else if (row.CANCELADO) {
         push(`${frontPath.VITRINA_PAGOS_PEDIDO}/${row.ID_PEDIDO}`);
       } else if (row.ID_ESTADO === 7) {
         push(`${frontPath.VITRINA_PEDIDO_ANULADO}/${row.ID_PEDIDO}`);
@@ -317,7 +320,7 @@ const TableListaPedidos = ({title, data, searchPedidos, pedidosSelectPadre, setP
     LoadUtil.loadByQueryId({
       url: EnvConstants.GET_FW_FORM_URL_SAVE_BASE(),
       queryId: 385,
-      params: { PEDIDOS: arrPedidos },
+      params: { PEDIDOS: arrPedidos, ID_CANAL_VENTA: estacion.ID_CANAL_VENTA },
       fnOk: () => {
         setDataLocalContext(null);
         setPedidosSeleccionados([]);
@@ -398,7 +401,13 @@ const TableListaPedidos = ({title, data, searchPedidos, pedidosSelectPadre, setP
         {data?.length > 0 ? (
           data.map((row, i) => (
             <Box
-              sx={{ padding: "5px", paddingBottom: 1 }}
+              sx={{ 
+                padding: "5px", 
+                pb: 1, 
+                cursor: 'pointer', 
+                display: "flex",
+                justifyContent: "flex-end"
+              }} 
               key={i}
               onClick={() => dirigirPedidos(row)}
             >
@@ -406,6 +415,7 @@ const TableListaPedidos = ({title, data, searchPedidos, pedidosSelectPadre, setP
                 idx={i}
                 row={row}
                 pedidosSeleccionados={pedidosSeleccionados}
+                sx={{width: row.CUENTA_INDEPENDIENTE === false ? "95%" : "100%"}}
               />
             </Box>
           ))
