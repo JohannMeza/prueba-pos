@@ -166,7 +166,25 @@ export const PedidosDeliveryDetailPage = memo(() => {
                     sx={{ display: "flex", gap: "5px", alignItems: "center" }}
                     key={index}
                   >
-                    <Box sx={{ p: 1 }} className="css-bg-celeste">
+                    <Box sx={{ p: 1 }} className={(
+                      el.ID_ESTADO === 1 // ORDEN VACIA
+                      ? "" 
+                      : el.ID_ESTADO === 2 // ORDEN INCOMPLETA
+                      ? "card-celeste-claro" 
+                      : el.ID_ESTADO === 3 // ORDEN ENVIADA
+                      ? "card-azul" 
+                      : el.ID_ESTADO === 4 // PEDIDO SIN MOVIMIENTO
+                      ? "card-rojo"
+                      :  el.ID_ESTADO === 5 // ORDEN CERRADA
+                      ? "card-gray"
+                      :  el.ID_ESTADO === 6 // ORDEN UNIDAD TRANSFERIDA
+                      ? ""
+                      : el.ID_ESTADO === 7 // ORDEN ANULADA
+                      ? "card-black"
+                      : el.ID_ESTADO === 8 // ORDEN DIFERIDA
+                      ? "card-anaranjado"
+                      : ""
+                    )}>
                       {estadosCanal.CANTIDAD[el.ID_ESTADO] || 0}
                     </Box>
                     <Box>{el.DESCRIPCION}</Box>
@@ -177,16 +195,16 @@ export const PedidosDeliveryDetailPage = memo(() => {
 
           <Grid item xs={12}>
             <TabPanel value="1">
-              <TableListaPedidos title="Ajuste Diario" data={pedido} searchPedidos={searchPedidos} setPedidosSelectPadre={setPedidosSelectPadre} pedidosSelectPadre={pedidosSelectPadre} />
+              <TableListaPedidos value={1} title="Ajuste Diario" data={pedido} searchPedidos={searchPedidos} setPedidosSelectPadre={setPedidosSelectPadre} pedidosSelectPadre={pedidosSelectPadre} />
             </TabPanel>
             <TabPanel value="2">
-              <TableListaPedidos title="Ajuste Diario" data={pedido} searchPedidos={searchPedidos} setPedidosSelectPadre={setPedidosSelectPadre} pedidosSelectPadre={pedidosSelectPadre} />
+              <TableListaPedidos value={2} title="Ajuste Diario" data={pedido} searchPedidos={searchPedidos} setPedidosSelectPadre={setPedidosSelectPadre} pedidosSelectPadre={pedidosSelectPadre} />
             </TabPanel>
             <TabPanel value="3">
               <Typography variant="body1" component="span" sx={{ color: "#F45800", display: "flex", alignItems: "center" }}>{ICON.INFO} PEDIDOS DE HOY</Typography>
-              <TableListaPedidos title="Ajuste Diario" data={JSON.parse((pedido && pedido[0]?.PEDIDOS_HOY) || '[]')} searchPedidos={searchPedidos} setPedidosSelectPadre={setPedidosSelectPadre} pedidosSelectPadre={pedidosSelectPadre} />
+              <TableListaPedidos value={3} title="Ajuste Diario" data={JSON.parse((pedido && pedido[0]?.PEDIDOS_HOY) || '[]')} searchPedidos={searchPedidos} setPedidosSelectPadre={setPedidosSelectPadre} pedidosSelectPadre={pedidosSelectPadre} />
               <Typography variant="body1" component="span" sx={{ color: "#00011F", display: "flex", alignItems: "center" }}>{ICON.MESSAGE} PEDIDOS</Typography>
-              <TableListaPedidos title="Ajuste Diario" data={JSON.parse((pedido && pedido[0]?.PEDIDOS_MAÑANA) || '[]')} searchPedidos={searchPedidos} setPedidosSelectPadre={setPedidosSelectPadre} pedidosSelectPadre={pedidosSelectPadre} />
+              <TableListaPedidos value={3} title="Ajuste Diario" data={JSON.parse((pedido && pedido[0]?.PEDIDOS_MAÑANA) || '[]')} searchPedidos={searchPedidos} setPedidosSelectPadre={setPedidosSelectPadre} pedidosSelectPadre={pedidosSelectPadre} />
             </TabPanel>
           </Grid>
         </Grid>
@@ -209,7 +227,7 @@ export const PedidosDeliveryDetailPage = memo(() => {
   );
 });
 
-const TableListaPedidos = ({title, data, searchPedidos, pedidosSelectPadre, setPedidosSelectPadre}) => {
+const TableListaPedidos = ({title, data, searchPedidos, pedidosSelectPadre, setPedidosSelectPadre, value}) => {
   const { push } = useHistory();
   const { setLoader } = useContext(Context);
   const estacion = JSON.parse(localStorage.getItem("Estacion"));
@@ -249,7 +267,6 @@ const TableListaPedidos = ({title, data, searchPedidos, pedidosSelectPadre, setP
       return setPedidosSeleccionados({...pedidosSeleccionados});
     }
 
-    
     if (Object.entries(pedidosSeleccionados).length === 0) {
       setPedidosSeleccionados({ ...pedidosSeleccionados, [row.ID_PEDIDO]: { CORRELATIVO: row.CORRELATIVO, ID_PEDIDO: row.ID_PEDIDO, ID_CANAL_VENTA: row.ID_CANAL_VENTA, FLG_PRINCIPAL: true } });
       setDataLocalContext({
@@ -267,19 +284,19 @@ const TableListaPedidos = ({title, data, searchPedidos, pedidosSelectPadre, setP
 
   const dirigirPedidos = (row) => {
     if (optionsAdmin.UNIR_CUENTA) {
-      if (row.ID_ESTADO === 7) return alert("No puedes agregar pedidos anulados")
-      if (row.ID_ESTADO === 5) return alert("No puedes agregar pedidos cerrados")
-      row.CUENTA_INDEPENDIENTE !== false && togglePedidos(row)
+      if (row.ID_ESTADO === 7) return alert("No puedes agregar pedidos anulados");
+      if (row.ID_ESTADO === 5) return alert("No puedes agregar pedidos cerrados");
+      (row.CUENTA_INDEPENDIENTE !== false || value !== 2) && togglePedidos(row)
     } else if (optionsAdmin.SEPERACION_CUENTA) {
-      if (row.ID_ESTADO === 7) return alert("No puedes agregar pedidos anulados")
-      if (row.ID_ESTADO === 5) return alert("No puedes agregar pedidos cerrados")
-      row.CUENTA_INDEPENDIENTE !== false && togglePedidos(row)
+      if (row.ID_ESTADO === 7) return alert("No puedes agregar pedidos anulados");
+      if (row.ID_ESTADO === 5) return alert("No puedes agregar pedidos cerrados");
+      (row.CUENTA_INDEPENDIENTE !== false || value !== 2) && togglePedidos(row);
     } else if (optionsAdmin.TRANSFERIR_PRODUCTOS) {
-      if (row.ID_ESTADO === 7) return alert("No puedes agregar pedidos anulados")
-      if (row.ID_ESTADO === 5) return alert("No puedes agregar pedidos cerrados")
-      row.CUENTA_INDEPENDIENTE !== false && togglePedidos(row)
+      if (row.ID_ESTADO === 7) return alert("No puedes agregar pedidos anulados");
+      if (row.ID_ESTADO === 5) return alert("No puedes agregar pedidos cerrados");
+      (row.CUENTA_INDEPENDIENTE !== false || value !== 2) && togglePedidos(row)
     } else {
-      if (row.CUENTA_INDEPENDIENTE === false) {
+      if (row.CUENTA_INDEPENDIENTE === false && value === 2) {
         push(`${frontPath.DELIVERY_TOMA_PEDIDO}/${row.CUENTA_PADRE}`);
       } else  if (row.CANCELADO) {
         push(`${frontPath.DELIVERY_PAGOS_PEDIDO}/${row.ID_PEDIDO}`);
@@ -408,7 +425,8 @@ const TableListaPedidos = ({title, data, searchPedidos, pedidosSelectPadre, setP
                 idx={i}
                 row={row}
                 pedidosSeleccionados={pedidosSeleccionados}
-                sx={{width: row.CUENTA_INDEPENDIENTE === false ? "95%" : "100%"}}
+                sx={{width: row.CUENTA_INDEPENDIENTE === false && value === 2 ? "95%" : "100%"}}
+                value={value}
               />
             </Box>
           ))

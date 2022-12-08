@@ -206,7 +206,7 @@ export const SalonAdminPage = memo((props) => {
                 <Grid item xs={12}>
                     <Box sx={{p:1}}>
                         <Box>{totalPedido} pedidos ingresados</Box>
-                        <TableListaPedidos data={pedido} searchPedidos={searchPedidos} setPedidosSelectPadre={setPedidosSelectPadre} pedidosSelectPadre={pedidosSelectPadre} />
+                        <TableListaPedidos value={2} data={pedido} searchPedidos={searchPedidos} setPedidosSelectPadre={setPedidosSelectPadre} pedidosSelectPadre={pedidosSelectPadre} />
                     </Box>
                 </Grid>
 
@@ -398,7 +398,7 @@ const ModalElegirMesa = ({handleOpen, handleClose, params, addMesa, estacion}) =
     )
 }
 
-const TableListaPedidos = ({ data, searchPedidos, pedidosSelectPadre, setPedidosSelectPadre }) => {
+const TableListaPedidos = ({ data, searchPedidos, pedidosSelectPadre, setPedidosSelectPadre, value}) => {
     const { push } = useHistory();
     const { setLoader } = useContext(Context);
     const {
@@ -444,16 +444,16 @@ const TableListaPedidos = ({ data, searchPedidos, pedidosSelectPadre, setPedidos
 
     const dirigirPedidos = (row) => {
         if (optionsAdmin.UNIR_CUENTA) {
-            if (row.ID_ESTADO === 7) return alert("No puedes agregar pedidos anulados")
-            if (row.ID_ESTADO === 5) return alert("No puedes agregar pedidos cerrados")
+            if (row.ID_ESTADO === 7) return alert("No puedes agregar pedidos anulados");
+            if (row.ID_ESTADO === 5) return alert("No puedes agregar pedidos cerrados");
             row.CUENTA_INDEPENDIENTE !== false && togglePedidos(row)
         } else if (optionsAdmin.SEPERACION_CUENTA) {
-            if (row.ID_ESTADO === 7) return alert("No puedes agregar pedidos anulados")
-            if (row.ID_ESTADO === 5) return alert("No puedes agregar pedidos cerrados")
+            if (row.ID_ESTADO === 7) return alert("No puedes agregar pedidos anulados");
+            if (row.ID_ESTADO === 5) return alert("No puedes agregar pedidos cerrados");
             row.CUENTA_INDEPENDIENTE !== false && togglePedidos(row)
         } else if (optionsAdmin.TRANSFERIR_PRODUCTOS) {
-            if (row.ID_ESTADO === 7) return alert("No puedes agregar pedidos anulados")
-            if (row.ID_ESTADO === 5) return alert("No puedes agregar pedidos cerrados")
+            if (row.ID_ESTADO === 7) return alert("No puedes agregar pedidos anulados");
+            if (row.ID_ESTADO === 5) return alert("No puedes agregar pedidos cerrados");
             row.CUENTA_INDEPENDIENTE !== false && togglePedidos(row)
         } else {
             if (row.CUENTA_INDEPENDIENTE === false) {

@@ -475,7 +475,7 @@ export default function TomaPedido({
                   textTransform: "uppercase"
                 }}
               >
-                {ICON.PERSON} {dataCabecera.NOMBRE_CANAL_VENTA}
+                {ICON.ASSIGNMENT} {dataCabecera.NOMBRE_CANAL_VENTA}
               </Box>
               {
                 dataCabecera.NOMBRE_CANAL_VENTA === "Salon" &&
@@ -586,7 +586,7 @@ export default function TomaPedido({
               productos.length === 0 ? alert("No tienes productos guardados para aplicar descuento") : setOpenModal(true)
             }}>
               <Stack direction="column" spacing={0}>
-                <span>{ICON.PERSON}</span>
+                <span>{ICON.PERCENT}</span>
                 <span>DESCTO.</span>
               </Stack>
             </Button>

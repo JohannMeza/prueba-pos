@@ -53,6 +53,7 @@ import KeyboardHideIcon from '@mui/icons-material/KeyboardHide';
 import RemoveIcon from '@mui/icons-material/Remove';
 import SubdirectoryArrowLeftIcon from '@mui/icons-material/SubdirectoryArrowLeft';
 import MessageIcon from '@mui/icons-material/Message';
+import PercentIcon from '@mui/icons-material/Percent';
 
 export const ICON = {
   CLOSE     : <CloseIcon />,
@@ -112,5 +113,6 @@ export const ICON = {
   MINUS: <RemoveIcon/>,
   ENTER: <SubdirectoryArrowLeftIcon/>,
   MESSAGE: <MessageIcon/>,
-  COMMENT: <AddCommentIcon/>
+  COMMENT: <AddCommentIcon/>,
+  PERCENT: <PercentIcon/>,
 };

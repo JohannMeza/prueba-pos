@@ -26,12 +26,13 @@ import { EnvConstants } from "../../../EnvConstants";
 import { MessageUtil } from "../../../util/MessageUtil";
 import { useHistory } from "react-router";
 import { frontPath } from "../../../constants/path";
+import { DateUtil } from "../../../util/DateUtil";
 
 const initialState = {
   NOMBRE: "",
   DIRECCION: "",
   TELEFONO: "",
-  FECHA_ENTREGA: "",
+  FECHA_ENTREGA: DateUtil.getDate,
   DESDE: "",
   HASTA: ""
 };

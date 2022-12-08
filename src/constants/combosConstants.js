@@ -11,5 +11,6 @@ export const List_Filtros = {
         {value: '1', label: 'MÁS RECIENTES'},
         {value: '2', label: 'MÁS ANTIGUOS'},
         {value: '3', label: 'POR COLABORADOR'},
-        {value: '4', label: 'POR PRECIO'}]
+        {value: '4', label: 'POR PRECIO'},
+        {value: '5', label: 'MIS ORDENES'}]
 }
