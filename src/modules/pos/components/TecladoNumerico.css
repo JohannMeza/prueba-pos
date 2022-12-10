@@ -1,0 +1,104 @@
+.tecladoNumerico__button {
+  z-index: 1
+}
+
+.tecladoNumerico__button:active {
+  box-shadow: 5px 5px 15px 0 rgba(0, 0, 0, 0.209);
+  transform: scale(1.1);
+  z-index: 10;
+}
+
+.tecladoNumerico {
+  min-width: 100%;
+  padding: 15px 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: 80px 1fr;
+  grid-gap: 15px;
+  grid-template-areas:  "cantidad   delete"
+                        "numeros    enter";
+}
+
+.teclado__cantidad {
+  grid-area: cantidad;
+  display: grid;
+  justify-content: center;
+  grid-template-columns: 25% 1fr 25%;
+  background: #EBECFF;
+  font-size: 20px;
+  font-style: italic;
+}
+
+  .teclado__cantidad > div {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+
+  .teclado__cantidad > div:last-child, .teclado__cantidad > div:first-child {
+    background: #D6D8F9;
+  }
+
+  .tecladoNumerico__cantidad-ingresada {
+    max-width: 130px;
+    padding: 0 15px;
+    overflow-y: auto;
+  }
+
+.teclado__delete {
+  grid-area: delete;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  font-size: 30px;
+  color: #fff;
+  background: #011765;
+}
+  .teclado__delete span {
+    transform: scale(1.5);
+  }
+
+.teclado__numeros {
+  grid-area: numeros;
+  display: grid;
+  grid-template-columns: 80px 80px 80px;
+  grid-gap: 10px;
+}
+
+.teclado__numeros__proceso_pago {
+  grid-row: 1 / -1;
+  display: grid;
+  grid-template-columns: 80px 80px 80px;
+  grid-gap: 10px;
+}
+
+  .teclado__numeros > div, .teclado__numeros__proceso_pago > div {
+    width: 100%;
+    height: 80px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    border: 1px solid #ccc;
+  }
+
+  .teclado__numeros > div:last-child, .teclado__numeros__proceso_pago > div:last-child {
+    grid-column: 1 / 3 span;
+  }
+
+.teclado__enter {
+  grid-area: enter;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 25px;
+  color: #fff;
+  font-size: 25px;
+  background: #070942;
+}
+
+.teclado__enter > span:last-child {
+  transform: scale(1.5);
+}
+
+  

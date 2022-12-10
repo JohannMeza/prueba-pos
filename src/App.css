@@ -1,0 +1,385 @@
+.title-header {
+    margin: 0;
+    font-family: "Roboto","Helvetica","Arial",sans-serif;
+    font-weight: 500;
+    font-size: 1.25rem;
+    line-height: 1.6;
+    letter-spacing: 0.0075em;
+    margin-bottom: 0.35em;
+    color: #070942 !important;
+    margin-top: -30px !important;
+}
+
+@media (min-width: 600px)
+{
+    .css-19r6kue-MuiContainer-root {
+        padding-left: 0px !important;
+        padding-right: 0px !important;
+    }
+}
+
+.css-19r6kue-MuiContainer-root {
+    width: 100%;
+    -webkit-transition: all 300ms cubic-bezier(0.4, 0, 0.2, 1) 0ms;
+    transition: all 300ms cubic-bezier(0.4, 0, 0.2, 1) 0ms;
+    background-color: white !important;
+}
+
+.css-1slnj5u-MuiPaper-root {
+    background-color: #fff;
+    color: rgba(0, 0, 0, 0.87);
+    -webkit-transition: box-shadow 300ms cubic-bezier(0.4, 0, 0.2, 1) 0ms;
+    transition: box-shadow 300ms cubic-bezier(0.4, 0, 0.2, 1) 0ms;
+    border-radius: 10px;
+    box-shadow: 0px 2px 1px -1px rgb(0 0 0 / 20%), 0px 1px 1px 0px rgb(0 0 0 / 14%), 0px 1px 3px 0px rgb(0 0 0 / 12%);
+    padding: 16px;
+    display: -webkit-box;
+    display: -webkit-flex;
+    display: -ms-flexbox;
+    display: flex;
+    -webkit-flex-direction: column;
+    -ms-flex-direction: column;
+    flex-direction: column;
+}
+
+.button-principal{
+    background-color: #070942 !important;
+    color: white !important;
+}
+
+
+.button-secondary{
+    background-color: white !important;
+    color: #070942 !important;
+}
+
+.button-blue{
+    background-color: #00497E !important;
+    color: white !important;
+}
+
+.button-danger{
+    background-color: red !important;
+    color: white !important;
+}
+
+.button-light-blue{
+    background-color: #EBECFF !important;
+    color: #070942 !important;
+}
+
+.button-light-600{
+    background-color: #01208B !important;
+    color: #EBECFF !important;
+}
+
+
+.css-1n4twyu-MuiInputBase-input-MuiOutlinedInput-input {
+    font: inherit;
+    letter-spacing: inherit;
+    color: #070942 !important;
+    padding: 4px 0 5px;
+    border: 0 initial #070942 !important;
+    box-sizing: content-box;
+    background: none;
+    height: 1.4375em;
+    margin: 0;
+    -webkit-tap-highlight-color: transparent;
+    margin-left: auto;
+    box-sizing: border-box;
+    margin-right: auto;
+    display: block;
+    padding-left: 0px !important;
+    padding-right: 0px !important;
+}
+
+.bg-base{
+    background-color: #EBECFF !important;
+    width: 100% !important;
+    min-height: 15px !important;
+}
+
+.h6-space{
+    width: 80px !important;
+}
+
+.css-label-red{
+    color: red !important;
+}
+
+.css-label-green{
+    color: green !important;
+}
+
+.css-label-blue{
+    color: blue !important;
+}
+
+.css-font-blue-light{
+    color: #00497E !important;
+}
+
+.css-font-blue{
+    color: #070942 !important;
+}
+
+.css-font-green{
+  color: #00930f !important;
+}
+
+.css-font-white{
+    color: white !important;
+}
+
+.css-font-gray{
+    color: gray !important;
+}
+
+.swal2-container{
+    z-index: 1300 !important;
+}
+
+.stack-btn-center{
+    margin-top: 0.25rem;
+}
+
+.css-border-red{
+    border: 1px solid red !important;
+    border-radius: 4px !important;
+    color: red !important;
+}
+
+.css-border-green{
+    border: 1px solid green !important;
+    border-radius: 4px !important;
+    color: green !important;
+}
+
+.css-ul{
+    margin-top: 0px;
+    margin-bottom: 0px;
+}
+
+.color-gray{
+    color: gray !important;
+}
+
+.color-principal{
+    color: rgb(7, 9, 66) !important
+}
+
+.button-disabled{
+    background-color: gray !important;
+    color: white !important;
+}
+
+  
+  /* Tamaño del scroll */
+  ::-webkit-scrollbar {
+    width: 9px;     /* Tamaño del scroll en vertical */
+    height: 9px;    /* Tamaño del scroll en horizontal */
+    display: auto;  /*Ocultar scroll*/
+  }
+  
+   /* Estilos barra (thumb) de scroll */
+  ::-webkit-scrollbar-thumb {
+    background: #ccc;
+    border-radius: 4px;
+  }
+  
+  ::-webkit-scrollbar-thumb:active {
+    background-color: #999999;
+  }
+  
+  ::-webkit-scrollbar-thumb:hover {
+    background: #b3b3b3;
+    box-shadow: 0 0 2px 1px rgba(0, 0, 0, 0.2);
+  }
+  
+   /* Estilos track de scroll */
+  ::-webkit-scrollbar-track {
+    background: #e1e1e1;
+    border-radius: 4px;
+  }
+  
+  ::-webkit-scrollbar-track:hover, 
+  ::-webkit-scrollbar-track:active {
+    background: #d4d4d4;
+  }
+  
+
+  .css-bg-stock{
+      background-color: #D6D8F9;
+  }
+
+
+  .css-navigate{
+      background-color: #070942;
+  }
+
+  .css-footer{
+    top: 'auto';
+    bottom: 0
+    }
+
+
+
+  .css-bg-celeste{
+      background-color: #EBECFF !important;
+  }
+.card-azul{
+    background-color: #070942;
+    color: white;
+}
+
+.card-celeste{
+  background: #01208B; 
+  color: #fff
+}
+
+.card-gray{
+    background-color: #525252;
+    color: white;
+  }
+  
+.card-black {
+  background-color: #19191D;
+  color: white;
+}
+
+.card-celeste-claro {
+  background-color: #D6D8F9;
+  color: #333333;
+}
+
+.card-anaranjado{
+    background-color: #F45800;
+    color: white;
+}
+
+.card-rojo{
+  background-color: #D60A0A !important;
+  color: white;
+}
+
+.css-bg-celeste{
+    background-color: #EBECFF !important;
+}
+
+   /*  Scroll personalizado con botones */
+  .scrollbar-box::-webkit-scrollbar {
+    width: 50px;
+    height: 50px;
+  }
+
+  .scrollbar-box::-webkit-scrollbar-track {
+    background: #e1e1e1;
+    border-radius: 4px;
+  }
+  
+  .scrollbar-box::-webkit-scrollbar-thumb {
+    box-shadow: inset 0px 0px 0px 6px #e1e1e1; 
+    /* border: 5px solid #e1e1e1; */
+    background: #ccc;
+    border-radius: 4px;
+  }
+
+  .scrollbar-box::-webkit-scrollbar-thumb:hover {
+    background: #b3b3b3;
+  }
+
+  .scrollbar-box::-webkit-scrollbar-button:single-button {
+    background-color: #ccc;
+    display: block;
+    background-size: 10px;
+    background-repeat: no-repeat;
+  }
+  
+  /* boton arriba */
+  .scrollbar-box::-webkit-scrollbar-button:single-button:vertical:decrement {
+    width: 16px;
+    height: 30px;
+    border-radius: 5px 5px 0 0;
+    background-position: center 10px;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='100' height='100' fill='rgb(7, 9, 66)'><polygon points='50,00 0,50 100,50'/></svg>");
+    background-size: 40%;
+  }
+
+  .scrollbar-box::-webkit-scrollbar-button:single-button:vertical:decrement:hover {
+    background: #b3b3b3;
+    border-radius: 5px 5px 0 0;
+    background-position: center 10px;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='100' height='100' fill='rgb(7, 9, 66)'><polygon points='50,00 0,50 100,50'/></svg>");
+    background-size: 40%;
+    background-repeat: no-repeat;
+  }
+  
+  /* boton abajo */
+  .scrollbar-box::-webkit-scrollbar-button:single-button:vertical:increment {
+    width: 16px;
+    height: 30px;
+    border-radius: 0px 0px 5px 5px;
+    background-position: center 10px;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='100' height='100' fill='rgb(7, 9, 66)'><polygon points='0,0 100,0 50,50'/></svg>");
+    background-size: 40%;
+  }
+
+  .scrollbar-box::-webkit-scrollbar-button:single-button:vertical:increment:hover {
+    background: #b3b3b3;
+    border-radius: 0px 0px 5px 5px;
+    background-position: center 10px;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='100' height='100' fill='rgb(7, 9, 66)'><polygon points='0,0 100,0 50,50'/></svg>");
+    background-size: 40%;
+    background-repeat: no-repeat;
+  }
+  
+  /* boton izquierda */
+  .scrollbar-box::-webkit-scrollbar-button:single-button:horizontal:decrement {
+    width: 12px;
+    height: 12px;
+    border-radius: 5px 0px 0 5px;
+    background-position: center 10px;
+    background-size: 40%;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='100' height='100' fill='rgb(7, 9, 66)'><polygon points='0,50 50,100 50,0'/></svg>");
+  }
+
+  .scrollbar-box::-webkit-scrollbar-button:single-button:horizontal:decrement:hover {
+    background: #b3b3b3;
+    border-radius: 5px 0px 0 5px;
+    background-position: center 10px;
+    background-size: 40%;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='100' height='100' fill='rgb(7, 9, 66)'><polygon points='0,50 50,100 50,0'/></svg>");
+    background-repeat: no-repeat;
+  }
+  
+  /* boton derecha */
+  .scrollbar-box::-webkit-scrollbar-button:single-button:horizontal:increment {
+    width: 12px;
+    height: 12px;
+    border-radius: 0 5px 5px 0;
+    background-position: center 10px;
+    background-size: 40%;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='100' height='100' fill='rgb(7, 9, 66)'><polygon points='0,0 0,100 50,50'/></svg>");
+  }
+
+  .scrollbar-box::-webkit-scrollbar-button:single-button:horizontal:increment:hover {
+    background: #b3b3b3;
+    border-radius: 0 5px 5px 0;
+    background-position: center 10px;
+    background-size: 40%;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='100' height='100' fill='rgb(7, 9, 66)'><polygon points='0,0 0,100 50,50'/></svg>");
+    background-repeat: no-repeat;
+  }
+
+  .header-table {
+    color: #070942 !important;
+    background-color: #EBECFF !important;
+    white-space: nowrap;
+  }
+
+  .table-btn-desagrupar {
+    height: 10px !important;
+    text-align: center;
+    text-decoration:underline ;
+    background-color: #EBECFF;
+  }

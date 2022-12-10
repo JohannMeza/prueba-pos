@@ -1,0 +1,17 @@
+import * as React from 'react';
+import PropTypes from 'prop-types';
+import Typography from '@mui/material/Typography';
+
+const Title = React.memo((props) => {
+  return (
+    <Typography component="h2" variant="h6" color="primary" gutterBottom className={"title-header"}>
+      {props.children}
+    </Typography>
+  );
+})
+
+Title.propTypes = {
+  children: PropTypes.node,
+};
+
+export default Title;
