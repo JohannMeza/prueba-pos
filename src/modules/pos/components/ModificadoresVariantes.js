@@ -986,19 +986,26 @@ const VariantesComponent = ({
           justifyContent="center"
           alignItems="center"
         >
-          <Controls.ButtonComponent
-            title="VOLVER"
-            icon={ICON.BACK}
-            className={"button-secondary"}
-            onClick={limpiarStateSalir}
-          />
+          <Button 
+            variant="outlined" 
+            onClick={handleClickListo}
+            >
+              <Stack direction="column" spacing={0}>
+                <span>{ICON.BACK}</span>
+                <span>VOLVER</span>
+              </Stack>
+            </Button>
           {varianteSelect && (
-            <Controls.ButtonComponent
-              title="LISTO"
-              icon={ICON.CHECK}
-              className={"button-principal"}
-              onClick={handleClickListo}
-            />
+            <Button 
+            variant="outlined" 
+            onClick={handleClickListo}
+            className="button-principal"
+            >
+              <Stack direction="column" spacing={0}>
+                <span>{ICON.CHECK}</span>
+                <span>LISTO</span>
+              </Stack>
+            </Button>
           )}
         </Stack>
       </Box>

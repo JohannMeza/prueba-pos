@@ -190,6 +190,7 @@ export default function TomaPedido({
         // console.log((typeof el.COMBOS_ADD === "string" ? JSON.parse(el.COMBOS_ADD): el.COMBOS_ADD) || [])
       }
     } else {
+      console.log(el)
       setComboSelect(null)
       if (el.FLG_ENVIADO) {
         handleMultiSelectProduct(el.ID_PEDIDO_PRODUCTO) 
@@ -205,7 +206,11 @@ export default function TomaPedido({
       <>
         <TableRow
           sx={{ cursor: "pointer" }}
-          className={el.FLG_ENVIADO && multiSelectProduct.includes(el.ID_PEDIDO_PRODUCTO) ? "css-bg-celeste" : ""}
+          className={
+            el.FLG_ENVIADO && multiSelectProduct.includes(el.ID_PEDIDO_PRODUCTO) 
+            ? "css-bg-celeste" 
+            : `${el.ID_PEDIDO_PRODUCTO === productSelect?.ID_PEDIDO_PRODUCTO ? "card-azul css-font-white" : ""}`
+          }
           onClick={() => handleClickProduct(el, index)}
         >
           <TableCell sx={{ padding: "5px 16px" }}>
@@ -220,7 +225,7 @@ export default function TomaPedido({
               {el.CANTIDAD || "01"}
             </span>
           </TableCell>
-          <TableCell sx={{ padding: "5px 16px", width: "120px" }}>
+          <TableCell sx={{ padding: "5px 16px", width: "120px", color: "inherit" }}>
             {el.NOMBRE}
             {el.MODIFICADORES &&
               (typeof el.MODIFICADORES === "string" ? JSON.parse(el.MODIFICADORES) : el.MODIFICADORES).map((modificador, index) => (
@@ -236,10 +241,10 @@ export default function TomaPedido({
                   </span>
                 </React.Fragment>
               ))}
-            <Typography variant="subtitle2" component="div" sx={{ display: "flex", gap: "3px", alignItems: "center" }} className="css-font-blue-light">{el.OBSERVACION && ICON.INFO}{el.OBSERVACION}</Typography>
+            <Typography variant="subtitle2" component="div" sx={{ display: "flex", gap: "3px", alignItems: "center" }} className={el.ID_PEDIDO_PRODUCTO === productSelect?.ID_PEDIDO_PRODUCTO ? "css-font-white" : "css-font-blue-light"}>{el.OBSERVACION && ICON.INFO}{el.OBSERVACION}</Typography>
           </TableCell>
-          <TableCell sx={{ padding: "5px 16px" }}>S/{ComponentsUtil.formatMoney(el.SUB_TOTAL)}</TableCell>
-          <TableCell sx={{ padding: "5px 16px" }}>
+          <TableCell sx={{ padding: "5px 16px", color: "inherit" }}>S/{ComponentsUtil.formatMoney(el.SUB_TOTAL)}</TableCell>
+          <TableCell sx={{ padding: "5px 16px", color: "inherit" }}>
             <Stack direction="row" alignItems="center" spacing={2}>
               { 
               parseFloat(el.TOTAL) !== parseFloat(el.TOTAL_SIN_DESCUENTO)
@@ -252,11 +257,12 @@ export default function TomaPedido({
               }
 
               {el.FLG_ENVIADO ? (
-                <Controls.ButtonIconComponent icon={ICON.CHECK} />
+                <Controls.ButtonIconComponent className={el.ID_PEDIDO_PRODUCTO === productSelect?.ID_PEDIDO_PRODUCTO ? "css-font-white" : null} icon={ICON.CHECK} />
               ) : (
                 <Controls.ButtonIconComponent
                   icon={ICON.DELETE}
                   title="Eliminar"
+                  className={el.ID_PEDIDO_PRODUCTO === productSelect?.ID_PEDIDO_PRODUCTO ? "css-font-white" : null}
                   onClick={(e) => deleteProducto(e, el)}
                 />
               )}
