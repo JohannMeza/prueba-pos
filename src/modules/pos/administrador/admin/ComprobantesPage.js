@@ -97,9 +97,23 @@ export default function ComprobantesPage() {
         ID_TIPO_DOCUMENTO: data.TIPO_DOCUMENTO,
         DESDE: data.DESDE,
         HASTA: data.HASTA,
+        ID_ESTADO: data.ID_ESTADO
+      },
+      fnOk: (resp) => {
+        setDocumentos(resp?.dataList || [])
+        setLoader(false);
+      },
+    });
+  }
+
+  const searchDocumentos = (orden) => {
+    setLoader(true);
+    LoadUtil.loadByQueryId({
+      url: EnvConstants.GET_FW_FORM_URL_LIST_BASE(),
+      queryId: 422,
+      params: { 
         NRO_COMPROBANTE: dataForm.NRO_COMPROBANTE,
-        ID_ESTADO: data.ID_ESTADO,
-        ORDER_LISTADO: data.ORDENAR_POR
+        ORDER_LISTADO: orden
       },
       fnOk: (resp) => {
         setDocumentos(resp?.dataList || [])
@@ -121,6 +135,16 @@ export default function ComprobantesPage() {
       }
     });
   };
+
+  const handleChange = (e) => {
+    let { name } = e.target;
+    
+    handleInputChange(e)
+
+    if (name === "ORDENAR_POR") {
+      searchDocumentos(e.target.value)
+    }
+  }
 
   // const listEstadosNotaCredito = () => {
   //   setLoader(true);
@@ -163,7 +187,7 @@ export default function ComprobantesPage() {
                         primaryItem="TIPO DE DOCUMENTO"
                         name="TIPO_DOCUMENTO"
                         value={data.TIPO_DOCUMENTO}
-                        onChange={handleInputChange}
+                        onChange={(e) => handleChange(e)}
                       />
                     </Stack>
                   </Grid>
@@ -175,7 +199,7 @@ export default function ComprobantesPage() {
                         primaryItem="FILTRAR POR"
                         name="ID_ESTADO"
                         value={data.ID_ESTADO}
-                        onChange={handleInputChange}
+                        onChange={(e) => handleChange(e)}
                       />
                     </Stack>
                   </Grid>
@@ -194,7 +218,7 @@ export default function ComprobantesPage() {
                         value={data.DESDE} 
                         name="DESDE" 
                         max={data.HASTA}
-                        onChange={handleInputChange}
+                        onChange={(e) => handleChange(e)}
                       />
                     </Stack>
                   </Grid>
@@ -212,7 +236,7 @@ export default function ComprobantesPage() {
                         min={data.DESDE}
                         max={DateUtil.getDate}
                         name="HASTA"
-                        onChange={handleInputChange}
+                        onChange={(e) => handleChange(e)}
                       />
                     </Stack>
                   </Grid>
@@ -253,6 +277,7 @@ export default function ComprobantesPage() {
                   name="NRO_COMPROBANTE"
                   value={dataForm.NRO_COMPROBANTE}
                   onClick={() => handleInputTeclado("NRO_COMPROBANTE")}
+                  onClickIcon={() => searchDocumentos()}
                 />
 
                 <Controls.SelectComponent
@@ -260,7 +285,7 @@ export default function ComprobantesPage() {
                   primaryItem="ORDENAR POR"
                   value={data.ORDENAR_POR}
                   name="ORDENAR_POR"
-                  onChange={handleInputChange}
+                  onChange={(e) => handleChange(e)}
                 />
               </Stack>
             </Grid>
@@ -300,7 +325,7 @@ export default function ComprobantesPage() {
                       <TableCell>{el.FECHA_EMISION}</TableCell>
                       <TableCell>{el.CLIENTE}</TableCell>
                       <TableCell style={{textAlign: 'right'}}>{el.NOMBRE_ESTACION}</TableCell>
-                      <TableCell style={{textAlign: 'right'}}>{el.MONTO}</TableCell>
+                      <TableCell style={{textAlign: 'right'}}>S/ {el.MONTO}</TableCell>
                       <TableCell>{el.ESTADO}</TableCell>
                     </TableRow>
                   ))}
