@@ -52,20 +52,20 @@ const useStyles = makeStyles({
 export const PedidosCajaDetailPage = () => {
   const classes = useStyles();
   //Con el context accederemos a los permisos o roles, tambien al loader general para cargas
-  const { setLoader } = useContext(Context);
+  const {setLoader} = useContext(Context);
   const [form, setForm] = useState({ID_AREA: 0, ID_ESTADO: 0, DESCRIPCION: '', ID_TIPO_ORDEN: 1, TEXTO_BUSQUEDA: ''});
   const [canalVenta, setCanalVenta] = useState([]);
   const [estados, setEstados] = useState([]);
   const [pedido, setPedidos] = useState([]);
   const [totalEstados, setTotalEstados] = useState({});
-  const [ totalPedido, setTotalPedidos] = useState(0);
+  const [totalPedido, setTotalPedidos] = useState(0);
   const [nameInputNumeric, setNameInputNumeric] = useState(null); // name del input
   const [openModal, setOpenModal] = useState(null); // modal
   const [typeTecladoNumerico, setTypeTecladoNumerico] = useState("number"); // typo de teclado numerico o decimal
   const [modalMoso, setModalMoso] = useState(false);
   const [camarero, setCamarero] = useState([]);
   const [activeCard, setActiveCard] = useState(0); // Activa la tarjeta del moso seleccionada
-  const [ idPerfil, setIdPerfil ] = useState(0);
+  const [idPerfil, setIdPerfil] = useState(0);
   const estacion = JSON.parse(localStorage.getItem("Estacion"));
   const [pedidosSelectPadre, setPedidosSelectPadre] = useState([])
 
@@ -110,7 +110,7 @@ export const PedidosCajaDetailPage = () => {
       url: EnvConstants.GET_FW_FORM_URL_LIST_BASE(),
       queryId: 365,
       params: {...formulario, ID_TIENDA: estacion?.ID_TIENDA},
-      fnOk: ({dataObject}) => {     
+      fnOk: ({dataObject}) => {   
         setPedidos(dataObject.PEDIDOS);
         setTotalPedidos(dataObject.PEDIDOS ? dataObject.PEDIDOS.length : 0);
         setTotalEstados({
@@ -219,29 +219,29 @@ export const PedidosCajaDetailPage = () => {
         </Grid>
         <Grid item xs={12}>
           <Stack direction="row" spacing={2} alignItems="center" className="color-principal" sx={{ padding: "0 20px" }}>
-            <Box>{totalPedido} pedidos ingresos</Box>
+            <Box>{totalPedido} pedidos ingresados</Box>
             <Box sx={{ display: "flex", gap: "5px", alignItems: "center" }}>
-              <Box sx={{ p: 1 }} className="css-bg-celeste">{totalEstados.ORDEN_VACIA}</Box>
+              <Box sx={{ p: 1 }} className="">{totalEstados.ORDEN_VACIA}</Box>
               <Box>ORDEN VACÍA</Box>
             </Box>
             <Box sx={{ display: "flex", gap: "5px", alignItems: "center" }}>
-              <Box sx={{ p: 1 }} className="css-bg-celeste">{totalEstados.ORDEN_INCOMPLETA}</Box>
+              <Box sx={{ p: 1 }} className="card-celeste-claro">{totalEstados.ORDEN_INCOMPLETA}</Box>
               <Box>ORDEN INCOMPLETA</Box>
             </Box>
             <Box sx={{ display: "flex", gap: "5px", alignItems: "center" }}>
-              <Box sx={{ p: 1 }} className="css-bg-celeste">{totalEstados.ORDEN_ENVIADA}</Box>
+              <Box sx={{ p: 1 }} className="card-azul">{totalEstados.ORDEN_ENVIADA}</Box>
               <Box>ORDEN ENVIADA</Box>
             </Box>
             <Box sx={{ display: "flex", gap: "5px", alignItems: "center" }}>
-              <Box sx={{ p: 1 }} className="css-bg-celeste">{totalEstados.ORDEN_CERRADA}</Box>
+              <Box sx={{ p: 1 }} className="card-gray">{totalEstados.ORDEN_CERRADA}</Box>
               <Box>ORDEN CERRADA</Box>
             </Box>
             <Box sx={{ display: "flex", gap: "5px", alignItems: "center" }}>
-              <Box sx={{ p: 1 }} className="css-bg-celeste">{totalEstados.ORDEN_ANULADA}</Box>
+              <Box sx={{ p: 1 }} className="card-black">{totalEstados.ORDEN_ANULADA}</Box>
               <Box>ORDEN ANULADA</Box>
             </Box>
             <Box sx={{ display: "flex", gap: "5px", alignItems: "center" }}>
-              <Box sx={{ p: 1 }} className="css-bg-celeste">{totalEstados.ORDEN_DIFERIDA}</Box>
+              <Box sx={{ p: 1 }} className="card-anaranjado">{totalEstados.ORDEN_DIFERIDA}</Box>
               <Box>ORDEN DIFERIDA</Box>
             </Box>
           </Stack>
@@ -253,7 +253,10 @@ export const PedidosCajaDetailPage = () => {
             setModalMoso={setModalMoso}
             setActiveCard={setActiveCard}
             idPerfil={idPerfil}
+            searchPedidos={searchPedidos}
             pedidosSelectPadre={pedidosSelectPadre}
+            setPedidosSelectPadre={setPedidosSelectPadre}
+            value={form.ID_AREA}
           />
         </Grid>
       </Grid>
@@ -283,9 +286,10 @@ export const PedidosCajaDetailPage = () => {
   );
 };
 
-const TableListaPedidos = ({title, rowsPerPage, page, total, onChangePage, onChangeRow, filter, pedidosSelectPadre, data, setModalMoso, setActiveCard, idPerfil}) => {
+const TableListaPedidos = ({title, rowsPerPage, page, total, searchPedidos, onChangePage, onChangeRow, filter, pedidosSelectPadre, data, setPedidosSelectPadre, value, setModalMoso, setActiveCard, idPerfil}) => {
     const { push } = useHistory();
     const { setLoader } = useContext(Context);
+    const estacion = JSON.parse(localStorage.getItem("Estacion"));
     const {
       isAdmin,
       closeOptionsAdmin,
@@ -298,6 +302,16 @@ const TableListaPedidos = ({title, rowsPerPage, page, total, onChangePage, onCha
     const [idPedidoSeleccionado, setIdPedidoSeleccionado] = useState(dataLocalContext?.ID_PEDIDO || null);
     const [pedidosSeleccionados, setPedidosSeleccionados] = useState(pedidosSelectPadre);
 
+    const _new = () => {
+      localStorage.setItem("id", "");
+      push(`/almacen/ajuste-diario/ajuste-diario`);
+    };
+  
+    const update = (id) => {
+      localStorage.setItem("id", `${id}`);
+      push(`/almacen/ajuste-diario/ajuste-diario/${id}`);
+    };
+
     const togglePedidos = (row) => {
       if (dataLocalContext && (row.ID_PEDIDO === parseInt(dataLocalContext.ID_PEDIDO))) return alert("No puedes seleccionar el mismo pedido");
   
@@ -309,8 +323,9 @@ const TableListaPedidos = ({title, rowsPerPage, page, total, onChangePage, onCha
         delete pedidosSeleccionados[row.ID_PEDIDO];
         return setPedidosSeleccionados({...pedidosSeleccionados});
       }
+
+      console.log("ENTRO")
   
-      
       if (Object.entries(pedidosSeleccionados).length === 0) {
         setPedidosSeleccionados({ ...pedidosSeleccionados, [row.ID_PEDIDO]: { CORRELATIVO: row.CORRELATIVO, ID_PEDIDO: row.ID_PEDIDO, ID_CANAL_VENTA: row.ID_CANAL_VENTA, FLG_PRINCIPAL: true } });
         setDataLocalContext({
@@ -324,21 +339,22 @@ const TableListaPedidos = ({title, rowsPerPage, page, total, onChangePage, onCha
           PEDIDOS_SELECT: { ...pedidosSeleccionados, [row.ID_PEDIDO]: { CORRELATIVO: row.CORRELATIVO, ID_PEDIDO: row.ID_PEDIDO, ID_CANAL_VENTA: row.ID_CANAL_VENTA } },
         });
       }
-  }
+    }
 
     const dirigirPedidos = (row) => {
+      
       if (optionsAdmin.UNIR_CUENTA) {
-        if (row.ID_ESTADO === 7) return alert("No puedes agregar pedidos anulados")
-        if (row.ID_ESTADO === 5) return alert("No puedes agregar pedidos cerrados")
-        row.CUENTA_INDEPENDIENTE !== false && togglePedidos(row)
+        if (row.ID_ESTADO === 7) return alert("No puedes agregar pedidos anulados");
+        if (row.ID_ESTADO === 5) return alert("No puedes agregar pedidos cerrados");
+        (row.CUENTA_INDEPENDIENTE !== false || row.ID_CANAL_VENTA !== 1) && togglePedidos(row)
     } else if (optionsAdmin.SEPERACION_CUENTA) {
-        if (row.ID_ESTADO === 7) return alert("No puedes agregar pedidos anulados")
-        if (row.ID_ESTADO === 5) return alert("No puedes agregar pedidos cerrados")
-        row.CUENTA_INDEPENDIENTE !== false && togglePedidos(row)
+        if (row.ID_ESTADO === 7) return alert("No puedes agregar pedidos anulados");
+        if (row.ID_ESTADO === 5) return alert("No puedes agregar pedidos cerrados");
+        (row.CUENTA_INDEPENDIENTE !== false || row.ID_CANAL_VENTA !== 1) && togglePedidos(row)
     } else if (optionsAdmin.TRANSFERIR_PRODUCTOS) {
-        if (row.ID_ESTADO === 7) return alert("No puedes agregar pedidos anulados")
-        if (row.ID_ESTADO === 5) return alert("No puedes agregar pedidos cerrados")
-        row.CUENTA_INDEPENDIENTE !== false && togglePedidos(row)
+        if (row.ID_ESTADO === 7) return alert("No puedes agregar pedidos anulados");
+        if (row.ID_ESTADO === 5) return alert("No puedes agregar pedidos cerrados");
+        (row.CUENTA_INDEPENDIENTE !== false || row.ID_CANAL_VENTA !== 1) && togglePedidos(row)
     } else {
         if (row.CUENTA_INDEPENDIENTE === false) {
             push(`${frontPath.CAJA_TOMA_PEDIDO}/${row.CUENTA_PADRE}`);
@@ -352,8 +368,104 @@ const TableListaPedidos = ({title, rowsPerPage, page, total, onChangePage, onCha
       }
     }
 
+    // LOGICA DE UNIR CUENTAS
+    const unirCuentas = () => {
+      let arrPedidos = [];
+      if (Object.entries(pedidosSeleccionados).length === 0) return;
+      
+      for (let pedidoSelect in pedidosSeleccionados) {
+        if (pedidosSeleccionados[pedidoSelect].FLG_PRINCIPAL) {
+          arrPedidos.unshift(pedidosSeleccionados[pedidoSelect])
+        } else {
+          arrPedidos.push(pedidosSeleccionados[pedidoSelect])
+        }
+      }
+      
+      setLoader(true);
+      LoadUtil.loadByQueryId({
+        url: EnvConstants.GET_FW_FORM_URL_SAVE_BASE(),
+        queryId: 385,
+        params: { 
+          PEDIDOS: arrPedidos,
+          ID_CANAL_VENTA: estacion.ID_CANAL_VENTA 
+        },
+        fnOk: (resp) => {
+          setDataLocalContext(null);
+          setPedidosSeleccionados([]);
+          searchPedidos();
+          closeOptionsAdmin();
+          setLoader(false);
+        },
+      });
+    }
+
+    const handleCancelarSelect = () => {
+      closeOptionsAdmin();
+      setDataLocalContext(null);
+      setPedidosSeleccionados([]);
+    };
+
+    // LOGICA DE SEPARACION DE CUENTAS
+    const agregarSeparacionCuenta = () => {      
+      let arrPedidos = [];
+      if (Object.entries(pedidosSeleccionados).length === 0) return;
+      
+      for (let pedidoSelect in pedidosSeleccionados) {
+        if (pedidosSeleccionados[pedidoSelect].FLG_PRINCIPAL) {
+          arrPedidos.unshift(pedidosSeleccionados[pedidoSelect])
+        } else {
+          arrPedidos.push(pedidosSeleccionados[pedidoSelect])
+        }
+      }
+
+      setDataLocalContext({
+        ID_PEDIDO: idPedidoSeleccionado,
+        PEDIDOS_SELECT: arrPedidos,
+      });
+      push(`${frontPath.CAJA_TOMA_PEDIDO}/${idPedidoSeleccionado}`);
+    };
+
+    const cancelarSepararCuentas = () => {
+      setPedidosSeleccionados([]);
+      push(`${frontPath.CAJA_TOMA_PEDIDO}/${idPedidoSeleccionado}`);
+    }
+
+    useEffect(() => {
+      setPedidosSelectPadre(pedidosSeleccionados)
+
+    }, [pedidosSeleccionados])
+
+    useEffect(() => {
+      let objPedidos = {};
+  
+      if (dataLocalContext) {
+        if (dataLocalContext?.ID_PEDIDO) { // SEPARACION CUENTAS
+          dataLocalContext?.PEDIDOS_SELECT?.forEach(pedido => {
+            objPedidos = {
+              ...objPedidos,
+              [pedido.ID_PEDIDO]: pedido
+            }
+          })
+        } else { // UNION DE CUENTAS
+          objPedidos = dataLocalContext?.PEDIDOS_SELECT || {};
+        }
+      }
+  
+      setPedidosSeleccionados(objPedidos)
+    }, [])
+
     return (
-        <Box sx={{ width: '100%', overflow: "auto", height: "520px" }} className="scrollbar-box">
+      <>
+        <Box 
+          sx={{ 
+            width: '100%', 
+            overflow: "auto", 
+            maxHeight:
+              optionsAdmin.UNIR_CUENTA || optionsAdmin.SEPERACION_CUENTA || optionsAdmin.TRANSFERIR_PRODUCTOS
+                ? "380px"
+                : "520px",
+          }} 
+          className="scrollbar-box">
           {(data?.length > 0) ? data.map((row,i) => (
           <Box sx={{ 
             padding: "5px", 
@@ -362,7 +474,17 @@ const TableListaPedidos = ({title, rowsPerPage, page, total, onChangePage, onCha
             display: "flex",
             justifyContent: "flex-end"
           }} key={i} >
-            <CardPedidoComponent idx={i} row={row} dirigirPedidos={dirigirPedidos} setModalMoso={setModalMoso} setActiveCard={setActiveCard} idPerfil={idPerfil} sx={{width: row.CUENTA_INDEPENDIENTE === false ? "95%" : "100%"}}/>
+            <CardPedidoComponent 
+              idx={i} 
+              row={row} 
+              pedidosSeleccionados={pedidosSeleccionados}
+              value={value === 0 ? row.ID_CANAL_VENTA : value}
+              dirigirPedidos={dirigirPedidos} 
+              setModalMoso={setModalMoso} 
+              setActiveCard={setActiveCard} 
+              idPerfil={idPerfil} 
+              sx={{width: row.CUENTA_INDEPENDIENTE === false && row.ID_CANAL_VENTA === 1 ? "95%" : "100%"}}
+            />
           </Box>                                       
           )) : (
           <TableRow>
@@ -371,6 +493,145 @@ const TableListaPedidos = ({title, rowsPerPage, page, total, onChangePage, onCha
             </TableCell>
           </TableRow>)}
         </Box>
+
+        {optionsAdmin.UNIR_CUENTA && (
+        <Stack
+          direction="row"
+          alignItems="stretch"
+          spacing={2}
+          sx={{ padding: "5px", paddingBottom: 1, height: "140px" }}
+        >
+          <Box
+            sx={{ width: "70%", overflow: "auto" }}
+            className="card-celeste-claro"
+          >
+            <Typography variant="h6" sx={{ padding: "10px" }} component="span">
+              CUENTAS A UNIR
+            </Typography>
+            <Box>
+              {Object.keys(pedidosSeleccionados).map((nroPedido, index) => (
+                <Controls.ButtonComponent
+                  title={pedidosSeleccionados[nroPedido].CORRELATIVO}
+                  key={index}
+                  className={pedidosSeleccionados[nroPedido]?.FLG_PRINCIPAL === true ? "card-azul" : "button-secondary"}
+                  sx={{ margin: "5px" }}
+                />
+              ))}
+            </Box>
+          </Box>
+          <Stack
+            direction="column"
+            spacing={2}
+            justifyContent="center"
+            alignItems="center"
+            sx={{ width: "30%" }}
+          >
+            <Controls.ButtonComponent
+              title="Confirmar"
+              className={"button-principal"}
+              onClick={unirCuentas}
+            />
+            <Controls.ButtonComponent
+              title="Cancelar"
+              onClick={handleCancelarSelect}
+              className={"button-secondary"}
+            />
+          </Stack>
+        </Stack>
+      )}
+
+      {optionsAdmin.SEPERACION_CUENTA && (
+        <Stack
+          direction="row"
+          alignItems="stretch"
+          spacing={2}
+          sx={{ padding: "5px", paddingBottom: 1, height: "140px" }}
+        >
+          <Box
+            sx={{ width: "70%", overflow: "auto" }}
+            className="card-celeste-claro"
+          >
+            <Typography variant="h6" sx={{ padding: "10px" }} component="span">
+              SELECCIONAR CUENTAS
+            </Typography>
+            <Box>
+              {Object.keys(pedidosSeleccionados).map((nroPedido, index) => (
+                <Controls.ButtonComponent
+                  title={pedidosSeleccionados[nroPedido].CORRELATIVO}
+                  key={index}
+                  className="button-secondary"
+                  sx={{ margin: "5px" }}
+                />
+              ))}
+            </Box>
+          </Box>
+          <Stack
+            direction="column"
+            spacing={2}
+            justifyContent="center"
+            alignItems="center"
+            sx={{ width: "30%" }}
+          >
+            <Controls.ButtonComponent
+              title="Confirmar"
+              className={"button-principal"}
+              onClick={agregarSeparacionCuenta}
+            />
+            <Controls.ButtonComponent
+              title="Cancelar"
+              onClick={cancelarSepararCuentas}
+              className={"button-secondary"}
+            />
+          </Stack>
+        </Stack>
+      )}
+
+      {optionsAdmin.TRANSFERIR_PRODUCTOS && (
+        <Stack
+          direction="row"
+          alignItems="stretch"
+          spacing={2}
+          sx={{ padding: "5px", paddingBottom: 1, height: "140px" }}
+        >
+          <Box
+            sx={{ width: "70%", overflow: "auto" }}
+            className="card-celeste-claro"
+          >
+            <Typography variant="h6" sx={{ padding: "10px" }} component="span">
+              SELECCIONA CUENTAS PARA REALIZAR TRANSFERENCIAS
+            </Typography>
+            <Box>
+            {Object.keys(pedidosSeleccionados).map((nroPedido, index) => (
+                <Controls.ButtonComponent
+                  title={pedidosSeleccionados[nroPedido].CORRELATIVO}
+                  key={index}
+                  className="button-secondary"
+                  sx={{ margin: "5px" }}
+                />
+              ))}
+            </Box>
+          </Box>
+          <Stack
+            direction="column"
+            spacing={2}
+            justifyContent="center"
+            alignItems="center"
+            sx={{ width: "30%" }}
+          >
+            <Controls.ButtonComponent
+              title="Confirmar"
+              className={"button-principal"}
+              onClick={agregarSeparacionCuenta}
+            />
+            <Controls.ButtonComponent
+              title="Cancelar"
+              onClick={cancelarSepararCuentas}
+              className={"button-secondary"}
+            />
+          </Stack>
+        </Stack>
+      )}
+      </>
     )
 }
 

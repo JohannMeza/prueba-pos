@@ -231,7 +231,7 @@ export default function TomaPedido({
               (typeof el.MODIFICADORES === "string" ? JSON.parse(el.MODIFICADORES) : el.MODIFICADORES).map((modificador, index) => (
                 <React.Fragment key={index}>
                   <span key={index}>
-                    {modificador.VARIANTES &&
+                    {modificador?.VARIANTES &&
                       modificador.VARIANTES.map((variante, index) => (
                         <React.Fragment key={index}>
                           <br />

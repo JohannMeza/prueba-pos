@@ -64,6 +64,8 @@ export const TomaPedidoPage = memo(() => {
   const { optionsAdmin, dataLocalContext, setDataLocalContext, closeOptionsAdmin } = useAdminContext();
   const [isSeparacionCuentas, setIsSeparacionCuentas] = useState(true);
   const [pedidoVisible, setPedidoVisible] = useState({})
+  const [isConfirmarSeparacion, setIsConfirmarSeparacion] = useState(false)
+  const { openOptionsAdmin } = useAdminContext();
 
   // ESTACION
   const estacion = JSON.parse(localStorage.getItem("Estacion") || '{}')
@@ -275,7 +277,7 @@ export const TomaPedidoPage = memo(() => {
       },
       fnOk: (resp) => {
         if (multiProductos.length === 0) {
-          push(frontPath.DELIVERY_ADMIN);
+          push(frontPath.CAJA_ADMIN);
         } else {
           getDataCabecera();
         }
@@ -967,7 +969,7 @@ export const TomaPedidoPage = memo(() => {
       PRODUCTOS: productosPedidoActual
     }
 
-    let pedido_secundarios = dataLocalContext.PEDIDOS_SELECT.map(el => {
+    let pedido_secundarios = dataLocalContext?.PEDIDOS_SELECT?.map(el => {
       let arrProductos = JSON.parse(el.PRODUCTOS || '[]')
       let productosPedidoSecundarios = Array.from(arrProductos, producto => { return { ID_PEDIDO_PRODUCTO: producto.ID_PEDIDO_PRODUCTO } });
 
@@ -989,11 +991,34 @@ export const TomaPedidoPage = memo(() => {
         CUENTAS_VACIAS: cuentasVacias
       },
       fnOk: (resp) => {
-        getDataCabecera()
+        openOptionsAdmin({});
+        push(frontPath.CAJA_PEDIDO);
+        // getDataCabecera()
         // setDataLocalContext(null)
         // closeOptionsAdmin()
-        setIsSeparacionCuentas(true)
+        // setIsSeparacionCuentas(true)
         setLoader(false);
+      },
+    });
+  }
+
+  const eliminarPedidosVacios = (cuentasVacias) => {
+    setLoader(true);
+    LoadUtil.loadByQueryId({
+      url: EnvConstants.GET_FW_FORM_URL_SAVE_BASE(),
+      queryId: 417,
+      params: { CUENTAS_VACIAS: cuentasVacias },
+      fnOk: (resp) => {
+        setLoader(false);
+
+        if (resp.error) {
+          let { type, title, message } = resp.error;
+          MessageUtil(type, title, message)
+          return;
+        }
+
+        MessageUtil("success", "En hora buena!!", resp.message)
+        setIsSeparacionCuentas(true)
       },
     });
   }
@@ -1027,7 +1052,7 @@ export const TomaPedidoPage = memo(() => {
 
   useEffect(() => {
     getDataCabecera();
-    setDataLocalContext(null)
+    // setDataLocalContext(null)
   }, []);
 
   useEffect(() => {
@@ -1058,6 +1083,7 @@ export const TomaPedidoPage = memo(() => {
       TOTAL_ORDEN: precioPedido.TOTAL,
     });
   }, [productSelect]);
+
   return (
     <IndexLayout
       footerBar={<FooterComponent idPedido={dataCabecera.ID_PEDIDO} />}
@@ -1199,6 +1225,11 @@ export const TomaPedidoPage = memo(() => {
               dataCabecera={dataCabecera}
               setIsSeparacionCuentas={setIsSeparacionCuentas}
               handleCloseSepararProductos={handleCloseSepararProductos}
+              separarCuentas={separarCuentas}
+              eliminarPedidosVacios={eliminarPedidosVacios}
+              isConfirmarSeparacion={isConfirmarSeparacion}
+              setIsConfirmarSeparacion={setIsConfirmarSeparacion}
+              getDataCabecera={getDataCabecera}
             />
           ) : (
             <ListasCuentasDesplazables
@@ -1213,6 +1244,10 @@ export const TomaPedidoPage = memo(() => {
               setPedidoVisible={setPedidoVisible}
               handleCloseSepararProductos={handleCloseSepararProductos}
               separarCuentas={separarCuentas}
+              eliminarPedidosVacios={eliminarPedidosVacios}
+              isConfirmarSeparacion={isConfirmarSeparacion}
+              setIsConfirmarSeparacion={setIsConfirmarSeparacion}
+              getDataCabecera={getDataCabecera}
             />
           )}
         </Grid>
@@ -2509,7 +2544,7 @@ const SepararCuentaPedidos = ({
   const [multiSelectProduct,] = useState([]);
 
   const editClient = () => {
-    setModalEditClient(true);
+    // setModalEditClient(true);
   };
 
   const calcularCantItems = () => {
@@ -2747,8 +2782,9 @@ const SepararCuentaPedidos = ({
                     textTransform: "uppercase",
                   }}
                 >
-                  {ICON.PERSON} {dataCabecera.NOMBRE_CANAL_VENTA}
+                  {ICON.ASSIGNMENT} {dataCabecera.NOMBRE_CANAL_VENTA}
                 </Box>
+
                 {dataCabecera.NOMBRE_CANAL_VENTA === "Salon" && (
                   <>
                     <Box
@@ -2769,10 +2805,11 @@ const SepararCuentaPedidos = ({
                         width: "100%",
                       }}
                     >
-                      {ICON.GROUP} {dataCabecera.COMENSALES || ""}
+                      {ICON.GROUP} {dataCabecera.COMENSALES || "0"}
                     </Box>
                   </>
                 )}
+                
                 <Box
                   sx={{
                     display: "flex",
@@ -2941,7 +2978,7 @@ const SepararCuentaPedidos = ({
   );
 };
 
-const ListasCuentasSelect = ({ dataCabecera, setIsSeparacionCuentas, handleCloseSepararProductos, separarCuentas }) => {
+const ListasCuentasSelect = ({ dataCabecera, setIsSeparacionCuentas, handleCloseSepararProductos, separarCuentas, eliminarPedidosVacios, isConfirmarSeparacion, setIsConfirmarSeparacion, getDataCabecera }) => {
   const { push } = useHistory();
   const [openModal, setOpenModal] = useState(false)
   const { closeOptionsAdmin, dataLocalContext, setDataLocalContext } = useAdminContext();
@@ -2958,7 +2995,7 @@ const ListasCuentasSelect = ({ dataCabecera, setIsSeparacionCuentas, handleClose
 
   // LOGICA DE SEPARACION CUENTAS
   const traerCuentas = () => {
-    push(frontPath.DELIVERY_ADMIN);
+    push(frontPath.CAJA_ADMIN);
   };
 
 
@@ -2969,7 +3006,7 @@ const ListasCuentasSelect = ({ dataCabecera, setIsSeparacionCuentas, handleClose
       queryId: 386,
       params: { 
         CANTIDAD: nroNuevasCuentas.NUEVAS_CUENTAS,
-        ID_CANAL_VENTA: dataCabecera.ID_CANAL_VENTA,
+        ID_CANAL_VENTA: estacion.ID_CANAL_VENTA,
         ID_ESTACION: estacion.ID_ESTACION,
         ID_TIENDA: estacion.ID_TIENDA,
         ID_TURNO: estacion.ID_TURNO,
@@ -3015,23 +3052,56 @@ const ListasCuentasSelect = ({ dataCabecera, setIsSeparacionCuentas, handleClose
   }
 
   const btnCancelarProductos = () => {
-    let cuentasVacias = cuentasSeleccionadas.filter(cuenta => JSON.parse(cuenta.PRODUCTOS || '[]').length === 0)
-    if (cuentasVacias.length === 0) {
-      handleCloseSepararProductos()
-      setDataLocalContext(null)
-      closeOptionsAdmin()
+    if (isConfirmarSeparacion) {
+      setIsConfirmarSeparacion(false)
+      getPedidosSeleccionados()
+      getDataCabecera()
+      // handleCloseSepararProductos()
     } else {
-      setOpenModal(true)
+      let cuentasVacias = cuentasSeleccionadas?.filter(cuenta => JSON.parse(cuenta.PRODUCTOS || '[]').length === 0)
+      if (cuentasVacias.length === 0) {
+        getDataCabecera()
+        // handleCloseSepararProductos()
+        setDataLocalContext(null)
+        closeOptionsAdmin()
+      } else {
+        setOpenModal(true)
+        setIsConfirmarSeparacion(false)
+      }
     }
   }
 
   const handleSepararCuentaDelete = (cuenta) => {
     const listCuentas = cuentasSeleccionadas.filter(el => (el.ID !== cuenta.ID) || (el.ID_PEDIDO !== cuenta.ID_PEDIDO))
-    setDataLocalContext({
-      ...dataLocalContext,
-      PEDIDOS_SELECT: listCuentas
-    })
-    setCuentasSeleccionadas(listCuentas)
+
+    if (cuenta.PRODUCTOS) {
+      setDataLocalContext({ ...dataLocalContext, PEDIDOS_SELECT: listCuentas })
+      setCuentasSeleccionadas(listCuentas)
+    } else {
+      setLoader(true);
+      LoadUtil.loadByQueryId({
+        url: EnvConstants.GET_FW_FORM_URL_SAVE_BASE(),
+        queryId: 418,
+        params: { ID_PEDIDO: cuenta.ID_PEDIDO },
+        fnOk: (resp) => {
+          setLoader(false);
+          console.log(resp)
+          if (resp.error) {
+            let { type, title, message } = resp.error;
+            MessageUtil(type, title, message)
+          }
+
+          MessageUtil("success", "¡¡¡En Hora Buena!!!", resp.message)
+          setDataLocalContext({ ...dataLocalContext, PEDIDOS_SELECT: listCuentas })
+          setCuentasSeleccionadas(listCuentas)
+        },
+      });
+    }
+  }
+
+  const confirmarSeparacion = () => {
+    separarCuentas()
+    setIsConfirmarSeparacion(false)
   }
 
   useEffect(() => {
@@ -3039,13 +3109,16 @@ const ListasCuentasSelect = ({ dataCabecera, setIsSeparacionCuentas, handleClose
   }, [nroNuevasCuentas])
 
   useEffect(() => {
-    if (cuentasSeleccionadas && cuentasSeleccionadas.length !== 0) getPedidosSeleccionados()     
+    if (!isConfirmarSeparacion) {
+      if (cuentasSeleccionadas && cuentasSeleccionadas.length !== 0) getPedidosSeleccionados()     
+    }
   }, [])
 
   return (
     <Grid item xs={6} sx={{ height: "80vh" }}>
       <Stack direction="row" justifyContent="center" spacing={2}>
         <Button
+          disabled={isConfirmarSeparacion}
           variant="outlined"
           onClick={() => {
             setNameInputNumeric("NUEVAS_CUENTAS");
@@ -3060,7 +3133,7 @@ const ListasCuentasSelect = ({ dataCabecera, setIsSeparacionCuentas, handleClose
           </Stack>
         </Button>
 
-        <Button variant="outlined" onClick={traerCuentas}>
+        <Button disabled={isConfirmarSeparacion} variant="outlined" onClick={traerCuentas}>
           <Stack direction="column" spacing={0}>
             <span>{ICON.SEARCH}</span>
             <span>
@@ -3071,7 +3144,7 @@ const ListasCuentasSelect = ({ dataCabecera, setIsSeparacionCuentas, handleClose
       </Stack>
       <br />
       <Box sx={{ padding: "5px", overflow: "auto", maxHeight: "410px" }}>
-        {cuentasSeleccionadas.map((cuenta, index) => (
+        {cuentasSeleccionadas?.map((cuenta, index) => (
           <Card sx={{ padding: "8px", marginBottom: "5px" }} key={index}>
             <Stack direction="row" spacing={2} justifyContent="space-between">
               <Box>
@@ -3090,6 +3163,7 @@ const ListasCuentasSelect = ({ dataCabecera, setIsSeparacionCuentas, handleClose
               <Controls.ButtonIconComponent
                 title="Eliminar"
                 icon={ICON.DELETE}
+                disabled={isConfirmarSeparacion ? true : false}
                 onClick={() => handleSepararCuentaDelete(cuenta)}
               />
             </Stack>
@@ -3109,9 +3183,9 @@ const ListasCuentasSelect = ({ dataCabecera, setIsSeparacionCuentas, handleClose
           onClick={btnCancelarProductos}
         />
         <Controls.ButtonComponent
-          title="Iniciar"
+          title={isConfirmarSeparacion ? "Confirmar" : "Iniciar"}
           className={"button-principal"}
-          onClick={iniciarSeparacion}
+          onClick={() => isConfirmarSeparacion ? confirmarSeparacion() : iniciarSeparacion()}
         />
       </Stack>
       {openModalTeclado && (
@@ -3133,6 +3207,7 @@ const ListasCuentasSelect = ({ dataCabecera, setIsSeparacionCuentas, handleClose
         dataLocalContext={dataLocalContext}
         setDataLocalContext={setDataLocalContext}
         separarCuentas={separarCuentas}
+        eliminarPedidosVacios={eliminarPedidosVacios}
         accionDespuesSeparar={accionDespuesSeparar}
         tipoMensaje={1}
         />
@@ -3151,7 +3226,11 @@ const ListasCuentasDesplazables = ({
   pedidoVisible, 
   setPedidoVisible,
   handleCloseSepararProductos,
-  separarCuentas
+  separarCuentas,
+  eliminarPedidosVacios,
+  isConfirmarSeparacion, 
+  setIsConfirmarSeparacion,
+  getDataCabecera
 }) => {
   const {dataLocalContext, setDataLocalContext} = useAdminContext();
   const [cuentasSeleccionadas, setCuentasSeleccionadas] = useState(dataLocalContext?.PEDIDOS_SELECT || []);
@@ -3218,31 +3297,15 @@ const ListasCuentasDesplazables = ({
           </TableCell>
           <TableCell sx={{ padding: "5px 16px" }}>
             <Stack direction="row" alignItems="center" spacing={2}>
-              {parseFloat(el.TOTAL) !== el.SUB_TOTAL * (el.CANTIDAD || 1) ? (
-                <Box>
-                  <Typography
-                    variant="subtitle2"
-                    component="div"
-                    sx={{ textDecoration: "line-through" }}
-                  >
-                    S/
-                    {ComponentsUtil.formatMoney(
-                      el.SUB_TOTAL * (el.CANTIDAD || 1)
-                    )}
-                  </Typography>
-                  <Typography
-                    variant="subtitle2"
-                    component="div"
-                    sx={{ color: "red" }}
-                  >
-                    S/{ComponentsUtil.formatMoney(el.TOTAL)}
-                  </Typography>
+              { 
+              parseFloat(el.TOTAL) !== parseFloat(el.TOTAL_SIN_DESCUENTO)
+              ? 
+                <Box sx={{ width: "80px" }}>
+                  <Typography variant="subtitle2" component="div" sx={{ textDecoration: "line-through" }}>S/{ComponentsUtil.formatMoney(el.SUB_TOTAL * (el.CANTIDAD || 1))}</Typography>
+                  <Typography variant="subtitle2" component="div" sx={{ color: "red" }}>S/{ComponentsUtil.formatMoney(el.TOTAL)}</Typography>
                 </Box>
-              ) : (
-                <Typography variant="subtitle2" component="div">
-                  S/{ComponentsUtil.formatMoney(el.TOTAL)}
-                </Typography>
-              )}
+              : <Typography sx={{ width: "80px" }} variant="subtitle2" component="div">S/{ComponentsUtil.formatMoney(el.TOTAL)}</Typography>
+              }
             </Stack>
           </TableCell>
         </TableRow>
@@ -3286,13 +3349,13 @@ const ListasCuentasDesplazables = ({
           <TableCell sx={{ padding: "5px 16px" }}>
             <Stack direction="row" alignItems="center" spacing={2}>
               { 
-              parseFloat(el.TOTAL) !== el.SUB_TOTAL * (el.CANTIDAD || 1)
+              parseFloat(el.TOTAL) !== parseFloat(el.TOTAL_SIN_DESCUENTO)
               ? 
-                <Box>
-                  <Typography variant="subtitle2" component="div" sx={{ textDecoration: "line-through" }}>S/{ComponentsUtil.formatMoney(el.SUB_TOTAL * (el.CANTIDAD || 1))}</Typography>
+                <Box sx={{ width: "80px" }}>
+                  <Typography variant="subtitle2" component="div" sx={{ textDecoration: "line-through" }}>S/{ComponentsUtil.formatMoney(el.TOTAL_SIN_DESCUENTO)}</Typography>
                   <Typography variant="subtitle2" component="div" sx={{ color: "red" }}>S/{ComponentsUtil.formatMoney(el.TOTAL)}</Typography>
                 </Box>
-              : <Typography variant="subtitle2" component="div">S/{ComponentsUtil.formatMoney(el.TOTAL)}</Typography>
+              : <Typography sx={{ width: "80px" }} variant="subtitle2" component="div">S/{ComponentsUtil.formatMoney(el.TOTAL)}</Typography>
               }
             </Stack>
           </TableCell>
@@ -3307,15 +3370,19 @@ const ListasCuentasDesplazables = ({
 
   const btnCancelarProductos = () => {
     setIsSeparacionCuentas(true)
-    handleCloseSepararProductos()
+    // handleCloseSepararProductos()
+    getDataCabecera()
   }
 
   const handleConfirmar = () => {
     let cuentasVacias = cuentasSeleccionadas.filter(cuenta => JSON.parse(cuenta.PRODUCTOS || '[]').length === 0)
+    
     if (cuentasVacias.length === 0) {
-      separarCuentas()
+      setIsSeparacionCuentas(true)
+      setIsConfirmarSeparacion(true)
     } else {
       setOpenModal(true)
+      setIsConfirmarSeparacion(true)
     }
   }
 
@@ -3456,7 +3523,7 @@ const ListasCuentasDesplazables = ({
               onClick={() => btnCancelarProductos()}
             />
             <Controls.ButtonComponent
-              title="CONFIRMAR"
+              title="FINALIZAR"
               className={"button-principal"}
               onClick={() => handleConfirmar()}
             />
@@ -3473,6 +3540,7 @@ const ListasCuentasDesplazables = ({
         dataLocalContext={dataLocalContext}
         setDataLocalContext={setDataLocalContext}
         separarCuentas={separarCuentas}
+        eliminarPedidosVacios={eliminarPedidosVacios}
         tipoMensaje={2}
         />
       }
@@ -3545,7 +3613,7 @@ const ModalEditClientes = ({
   );
 };
 
-const ModalDeleteCuentasVacias = ({openModal, setOpenModal, cuentasSeleccionadas, separarCuentas, setDataLocalContext, dataLocalContext, accionDespuesSeparar, tipoMensaje}) => {
+const ModalDeleteCuentasVacias = ({openModal, setOpenModal, cuentasSeleccionadas, separarCuentas, eliminarPedidosVacios, setDataLocalContext, dataLocalContext, accionDespuesSeparar, tipoMensaje}) => {
   const [cuentasVacias, setCuentasVacias] = useState(0) 
 
   const eliminarCuentasVacias = () => {
@@ -3553,13 +3621,13 @@ const ModalDeleteCuentasVacias = ({openModal, setOpenModal, cuentasSeleccionadas
     let arrIdCuentasVacias = Array.from(cuentasVacias, cuenta => cuenta.ID_PEDIDO);
     let arrPedidosSelect = dataLocalContext.PEDIDOS_SELECT.filter(el => !arrIdCuentasVacias.includes(el.ID_PEDIDO))
     setDataLocalContext({...dataLocalContext, PEDIDOS_SELECT: arrPedidosSelect})
-    separarCuentas && separarCuentas(cuentasVacias)
+    eliminarPedidosVacios && eliminarPedidosVacios(cuentasVacias)
     accionDespuesSeparar && accionDespuesSeparar()
   }
   
   const noEliminarCuentasVacias = () => {
     setOpenModal(false)
-    separarCuentas && separarCuentas()
+    eliminarPedidosVacios && eliminarPedidosVacios()
     accionDespuesSeparar && accionDespuesSeparar()
   }
 

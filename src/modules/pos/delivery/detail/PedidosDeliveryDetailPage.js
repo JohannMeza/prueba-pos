@@ -240,9 +240,7 @@ const TableListaPedidos = ({title, data, searchPedidos, pedidosSelectPadre, setP
   } = useAdminContext();
 
   // VARIABLES DE SEPERACION DE CUENTAS
-  const [idPedidoSeleccionado, setIdPedidoSeleccionado] = useState(
-    dataLocalContext?.ID_PEDIDO || null
-  );
+  const [idPedidoSeleccionado, setIdPedidoSeleccionado] = useState(dataLocalContext?.ID_PEDIDO || null);
   const [pedidosSeleccionados, setPedidosSeleccionados] = useState(pedidosSelectPadre);
     
   const _new = () => {

@@ -2781,7 +2781,7 @@ const SepararCuentaPedidos = ({
                     textTransform: "uppercase",
                   }}
                 >
-                  {ICON.PERSON} {dataCabecera.NOMBRE_CANAL_VENTA}
+                  {ICON.ASSIGNMENT} {dataCabecera.NOMBRE_CANAL_VENTA}
                 </Box>
                 {dataCabecera.NOMBRE_CANAL_VENTA === "Salon" && (
                   <>

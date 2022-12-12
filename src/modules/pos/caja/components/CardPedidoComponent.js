@@ -35,7 +35,7 @@ const useStyles = makeStyles({
   }
 });
 
-const CardPedidoComponent = memo(({idx,row, pedidosSeleccionados = [], dirigirPedidos, setModalMoso, setActiveCard, idPerfil, sx}) => {
+const CardPedidoComponent = memo(({idx,row, pedidosSeleccionados = [], dirigirPedidos, setModalMoso, setActiveCard, idPerfil, sx, value}) => {
   const classes = useStyles();
   const theme = useTheme();
   const { isAdmin, optionsAdmin } = useAdminContext();
@@ -173,12 +173,12 @@ const CardPedidoComponent = memo(({idx,row, pedidosSeleccionados = [], dirigirPe
                     </Stack>
                   </Grid>
 
-                  {
-                    ((optionsAdmin.UNIR_CUENTA || optionsAdmin.SEPERACION_CUENTA || optionsAdmin.TRANSFERIR_PRODUCTOS) && row.CUENTA_INDEPENDIENTE !== false) && 
-                    <Grid item xs={1} alignItems="center" onClick={() => dirigirPedidos(row)}>
-                      <Controls.CheckComponent checked={(pedidosSeleccionados.find(el => el.ID_PEDIDO === row.ID_PEDIDO ) ? true : false )} />
-                    </Grid>
-                  }
+                {
+                  ((optionsAdmin.UNIR_CUENTA || optionsAdmin.SEPERACION_CUENTA || optionsAdmin.TRANSFERIR_PRODUCTOS) && (row.CUENTA_INDEPENDIENTE !== false || value !== 1)) && 
+                  <Grid item xs={1} alignItems="center">
+                    <Controls.CheckComponent checked={pedidosSeleccionados[row.ID_PEDIDO] ? true : false} />
+                  </Grid>
+                }
               </Grid>
 
             </Grid>

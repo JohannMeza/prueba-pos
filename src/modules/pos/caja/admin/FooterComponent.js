@@ -11,6 +11,7 @@ import { useFormValidation } from '../../../../hooks/useFormValidation';
 import TecladoAlfanumerico from '../../components/TecladoAlfanumerico';
 import useAdminContext from "../../../../hooks/useAdminContext";
 import { frontPath } from "../../../../constants/path";
+import { AccesoAdminModal } from "../../components/AccesoAdminModal";
 
 function FooterComponent () {
   // const {validate} = useContext(ValidarBotonContext);
@@ -49,12 +50,12 @@ function FooterComponent () {
     }
   }
 
-  const openOptionAdmin = (option, redirectHome) => {
-    if (!isAdmin) return setOpenModal(true);
+  const openOptionAdmin = (option, redirectHome, accesoDirecto = false) => {
+    if (!isAdmin && !accesoDirecto) return setOpenModal(true);
     if (option === "UNIR_CUENTA") {
       openOptionsAdmin({ UNIR_CUENTA: true });
       setDataLocalContext(null);
-      (redirectHome && id) && push(frontPath.DELIVERY_ADMIN);
+      (redirectHome && id) && push(frontPath.CAJA_ADMIN);
     } else if (option === "SEPERACION_CUENTA" && id) {
       setDataLocalContext({
         ...dataLocalContext,
@@ -70,10 +71,12 @@ function FooterComponent () {
     }
   };
 
-  const openOptionAdminCierreCaja = (validator = false, view) => {
-    if (!validator) return setOpenModalCaja(true);
-    if (view === "Cierre caja") push(`/pos/caja/caja-cierre-caja`);
-    else push(`/pos/caja/caja-cierre-caja`);
+  const openOptionAdminCierreCaja = (validator = false) => {
+    if (!validator) {
+      return setOpenModalCaja(true);
+    } else {
+      push(frontPath.CAJA_CIERRE_CAJA);
+    }
   };
 
   const handleOpenModalCondiciones = (option) => {
@@ -82,7 +85,7 @@ function FooterComponent () {
   }
 
   const cierreCajaPage = () => {
-    if (estacion?.FLG_ESTADO_TURNO)  openOptionAdminCierreCaja();
+    if (estacion?.FLG_ESTADO_TURNO)  openOptionAdminCierreCaja(isAdmin);
     else return MessageUtil('warning', 'Debes aperturar la caja', '');
   };
   
@@ -194,7 +197,7 @@ function FooterComponent () {
         </Stack>
       </Box>
       {openModal && 
-        <AccesoAdminModal openModal={openModal} setOpenModal={setOpenModal} />
+        <AccesoAdminModal openModal={openModal} setOpenModal={setOpenModal} options={options} callback={openOptionAdmin} />
       }
       {openModalCaja && 
         <AccesoAdminModalCierreCaja openModal={openModalCaja} setOpenModal={setOpenModalCaja} openOptionAdminCierreCaja={openOptionAdminCierreCaja} setAdmin={setAdmin}/>
@@ -209,104 +212,6 @@ function FooterComponent () {
     </Stack>
   );
 }
-
-const AccesoAdminModal = ({ openModal, setOpenModal }) => {
-  const { openOptionsAdmin } = useAdminContext();
-  const { setLoader } = useContext(Context);
-  const { data } = useFormValidation({
-    USERNAME: "",
-    PASSWORD: "",
-  }); // STATE DE INPUTS AL ESCRIBIR
-  const {
-    nameInputFocus,
-    setNameInputFocus,
-    handleInputTeclado,
-    dataForm,
-    setDataForm,
-  } = useFormTeclado(data);
-
-  const loginAdmin = async (e) => {
-    setLoader(true);
-    LoadUtil.loadByQueryId({
-      url: EnvConstants.GET_FW_FORM_URL_LIST_BASE(),
-      queryId: 383,
-      params: { ...dataForm },
-      fnOk: (resp) => {
-        setLoader(false);
-        if (resp.error) {
-          MessageUtil("warning", "Advertencia", resp.error);
-        } else {
-          openOptionsAdmin({ UNIR_CUENTA: true });
-          MessageUtil("success", "Advertencia", resp.message);
-          setOpenModal(false);
-        }
-      },
-    });
-  };
-
-  return (
-    <Controls.ModalComponent
-      handleOpen={openModal}
-      handleClose={() => setOpenModal(false)}
-      maxWidth="xl"
-    >
-      <Box>
-        <Typography variant="h6" component="div" sx={{ textAlign: "center" }}>
-          Requerimos Validar tu Identidad
-        </Typography>
-        <br />
-        <Grid container direction="row" spacing={3} justifyContent="center">
-          <Grid item xs={8}>
-            <Controls.InputComponent
-              label="Usuario"
-              name="USERNAME"
-              value={dataForm.USERNAME}
-              onClick={() => handleInputTeclado("USERNAME")}
-            />
-          </Grid>
-          <Grid item xs={8}>
-            <Controls.InputComponent
-              label="Contraseña"
-              name="PASSWORD"
-              type="PASSWORD"
-              value={dataForm.PASSWORD}
-              onClick={() => handleInputTeclado("PASSWORD")}
-            />
-          </Grid>
-          <Grid item xs={8}>
-            <Stack
-              spacing={2}
-              direction="row"
-              justifyContent="center"
-              alignItems="center"
-            >
-              <Controls.ButtonComponent
-                title="CANCELAR"
-                className={"button-secondary"}
-                onClick={() => setOpenModal(false)}
-              />
-              <Controls.ButtonComponent
-                title="CONFIRMAR"
-                onClick={(e) => loginAdmin(e)}
-                className={"button-principal"}
-              />
-            </Stack>
-          </Grid>
-        </Grid>
-        <br />
-      </Box>
-
-      {nameInputFocus && (
-        <TecladoAlfanumerico
-          nameInputFocus={nameInputFocus}
-          setNameInputFocus={setNameInputFocus}
-          form={dataForm}
-          setForm={setDataForm}
-        />
-      )}
-    </Controls.ModalComponent>
-  );
-};
 
 const ModalCondiciones = ({openModal, setOpenModal, options, setOptions, openOptionAdmin }) => {
 
