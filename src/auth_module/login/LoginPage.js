@@ -156,7 +156,7 @@ const LoginPage = (props) => {
         <ImageListItem component="div">
           <img
               className={classes.img_logo}
-              src={`${"http://test.emilia.pe:8080/icon-logo.png"}?h=80&fit=crop&auto=format`}
+              src={`${"http://test.emilia.pe:8096/icon-logo.png"}?h=80&fit=crop&auto=format`}
               loading="lazy"
               height="80px !important"
               width="auto"
