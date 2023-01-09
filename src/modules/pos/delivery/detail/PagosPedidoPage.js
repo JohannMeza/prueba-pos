@@ -10,7 +10,7 @@ import { Context } from "../../../../framework/layout/ContainerLayout";
 import { useParams } from "react-router-dom";
 import RealizarPago from "../../components/RealizarPago";
 import ProcesoPago from "../../components/ProcesoPago";
-import EmisionCredito from "../../components/BoletaElectronica";
+import BoletaElectronica from "../../components/BoletaElectronica";
 import FooterComponent from "../admin/FooterComponent";
 import { frontPath } from "../../../../constants/path";
 
@@ -131,7 +131,7 @@ export const PagosPedidoPage = memo(() => {
         />
         {
           isPagado === true && dataCabecera.CANCELADO
-          ? <EmisionCredito setIsPagado={setIsPagado} dataCabecera={dataCabecera} isPagado={isPagado} />
+          ? <BoletaElectronica setIsPagado={setIsPagado} dataCabecera={dataCabecera} isPagado={isPagado} />
           : <ProcesoPago 
             precioPedido={precioPedido}
             dataCabecera={dataCabecera}

@@ -990,6 +990,7 @@ export const TomaPedidoPage = memo(() => {
         CUENTAS_VACIAS: cuentasVacias
       },
       fnOk: (resp) => {
+        setDataLocalContext(null);
         openOptionsAdmin({});
         push(frontPath.VITRINA_ADMIN);
 

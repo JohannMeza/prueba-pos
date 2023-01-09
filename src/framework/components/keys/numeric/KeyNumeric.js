@@ -15,18 +15,17 @@ const numbers = [
   { id: "NUMBER", value: "0" },
 ]
 
-export const KeyNumeric = ({ type = "number", value, onChange, onEnter }) => {
-  
+export const KeyNumeric = ({ type = "number", value, onChange, onEnter }) => {  
   const [ number, setNumber ] = useState('');
+  const [isInitial, setIsInitial] = useState(true);
 
   const actionTeclas = (id, newValue) => {
     if (id === "NUMBER") {
       if (type === "number") {
-        let numeroEntero = parseInt(number) || ""
+        let numeroEntero = isInitial ? "" : parseInt(number) || ""
         setNumber(numeroEntero.toString() + newValue)
-        if(onChange){
-          onChange(numeroEntero.toString() + newValue);
-        }
+        if(onChange) onChange(numeroEntero.toString() + newValue);
+        setIsInitial(false)
       }
 
       if (type === "decimal") {
@@ -45,9 +44,8 @@ export const KeyNumeric = ({ type = "number", value, onChange, onEnter }) => {
   
         setNumber(numeroFinal)
 
-        if(onChange){
-          onChange(numeroFinal);
-        }
+        if(onChange) onChange(numeroFinal);
+        setIsInitial(false)
       }
 
       

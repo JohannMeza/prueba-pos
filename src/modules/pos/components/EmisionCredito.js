@@ -33,7 +33,7 @@ export default function EmisionCredito({
   setMetodoPago,
   estacion,
   setViewEmisionCredito,
-  setViewBoleta
+  setViewBoleta,
 }) {
   const validate = (fieldValues = data) => {
     let temp = { ...errors };
@@ -164,12 +164,16 @@ export default function EmisionCredito({
     push(`/pos/administrador/documentos`);
   };
 
+  useEffect(() => tipoDlocumento(), [])
   useEffect(() => {
-    tipoDlocumento();
-  }, [])
-
-  useEffect(() => {
-    setData({ ...data, NUMERACION: documento.NRO_DOCUMENTO || '' })
+    setSerie(documento.SERIE || '')
+    setPrefijo(documento.PREFIJO || '');
+    setData({ 
+      ...data, 
+      NUMERACION: documento.NRO_DOCUMENTO || '', 
+      ID_TIPO_DOCUMENTO: documento.ID_TIPO_DOCUMENTO || 0,
+      SERIE: documento.SERIE || '' 
+    })
   }, [documento])
 
   return (
@@ -189,6 +193,7 @@ export default function EmisionCredito({
               <Grid item xs={9} sm={9} md={9} lg={9} xl={9} xxl={9}>
                 <FormControlLabel
                   value={row.value}
+                  checked={row.value === documento.ID_TIPO_DOCUMENTO}
                   control={<Radio />}
                   label={row.label.toUpperCase()}
                   style={{width: 'max-content'}}

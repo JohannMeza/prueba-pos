@@ -27,11 +27,14 @@ export default function TecladoNumerico ({
   handleClickEnter
 }) {
   const [enteredNumber, setEnteredNumber] = useState();
+  const [isInitial, setIsInitial] = useState(false);
+
   const actionTeclas = (value, number) => {
     if (value === "NUMBER") {
       if (type === "number") {
-        let numeroEntero = parseInt(enteredNumber) || ""
+        let numeroEntero = isInitial ? "" : parseInt(enteredNumber) || ""
         setEnteredNumber(numeroEntero.toString() + number)
+        setIsInitial(false)
       }
 
       if (type === "decimal") {
@@ -48,6 +51,7 @@ export default function TecladoNumerico ({
         let numeroFinal = separarNumerosBeforePoint + "." + separarNumerosAfterPoint;
   
         setEnteredNumber(numeroFinal)
+        setIsInitial(false)
       }
     }
   }
@@ -116,6 +120,7 @@ export default function TecladoNumerico ({
 
   useEffect(() => {
     setEnteredNumber(formNumeric[nameInputNumeric])
+    setIsInitial(true)
   }, [nameInputNumeric])
 
   return (

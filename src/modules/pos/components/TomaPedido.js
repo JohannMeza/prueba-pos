@@ -34,6 +34,7 @@ import { KeyNumeric } from "../../../framework/components/keys/numeric/KeyNumeri
 import useAdminContext from "../../../hooks/useAdminContext";
 import { DownloadUtil } from "../../../util/DownloadUtil";
 import { AccesoAdminModal } from "./AccesoAdminModal";
+const estacion = JSON.parse(localStorage.getItem("Estacion") || "{}");
 
 export default function TomaPedido({
   productos,
@@ -78,6 +79,8 @@ export default function TomaPedido({
   const [modalElegirMesaSalon, setModalElegirMesaSalon] = useState(false);
   const {isAdmin, openOptionsAdmin} = useAdminContext();
   const [openModalAdmin, setOpenModalAdmin] = useState(false)
+  const [isHandleClickPrecuenta, setIsHandleClickPrecuenta] = useState(false)
+  const [optionsAuthModal, setOptionsAuthModal] = useState({ })
 
   const addQuantity = (isSend, data, event) => {
     if (isSend) return;
@@ -399,7 +402,7 @@ export default function TomaPedido({
     openOptionsAdmin({})
   }
 
-  const searchPreCuenta = (ID_PEDIDO) => {
+  const searchPreCuenta = (ID_PEDIDO) => {  
     setLoader(true);
     DownloadUtil.donwloadPost(
       EnvConstants.GET_FW_URL_DOCUMENTO() + 'Documento_Pre_Cuenta', 
@@ -407,8 +410,27 @@ export default function TomaPedido({
       `PRE CUENTA.pdf`)
     .then( resp => {
       console.log(resp)
+      openOptionsAdmin({})
       setLoader(false)});
   };
+
+  const handleClickPrecuenta = (idPedido) => {
+    const abrirModalAuth = () => {
+      setIsHandleClickPrecuenta(true)
+      setOpenModalAdmin(true)
+    }
+    
+    setOptionsAuthModal({option: idPedido })
+
+    // VALIDAR SI NO EXISTE ESTACION
+    if (!estacion || !estacion.DOCUMENTOS) return abrirModalAuth()
+    if (isAdmin || (dataCabecera.CONTADOR_REIMPRESIONES < estacion.CANTIDAD_DOCUMENTOS || estacion.CANTIDAD_DOCUMENTOS_SIN_LIMITE)) {
+      searchPreCuenta(idPedido)
+    } else {
+      MessageUtil("warning", "Advertencia", "Limite de reimpresiones alcanzadas, inicia sesion como administrador para continuar")
+      abrirModalAuth()
+    }
+  }
 
   useEffect(() => {
     dataCabecera.OBSERVACION && setData({OBSERVACION: dataCabecera.OBSERVACION || ""})
@@ -604,14 +626,21 @@ export default function TomaPedido({
               </Stack>
             </Button> */}
 
-            <Button variant="outlined" onClick={() => searchPreCuenta(dataCabecera.ID_PEDIDO)}>
+            <Button variant="outlined" onClick={() => handleClickPrecuenta(dataCabecera.ID_PEDIDO)}>
               <Stack direction="column" spacing={0}>
                 <span>{ICON.PRINT}</span>
                 <span>CUENTA</span>
               </Stack>
             </Button>
 
-            <Button variant="outlined" onClick={() => isAdmin ? setOpenModalDelete(true) : setOpenModalAdmin(true)}>
+            <Button variant="outlined" onClick={() => {
+              if (isAdmin) {
+                setOpenModalDelete(true) 
+              }  else {
+                setOptionsAuthModal({option: true})
+                setOpenModalAdmin(true)
+              }
+            }}>
               <Stack direction="column" spacing={0}>
                 <span>{ICON.DELETE}</span>
                 <span>ELIMINAR</span>
@@ -745,7 +774,12 @@ export default function TomaPedido({
       }
 
       {openModalAdmin && (
-        <AccesoAdminModal openModal={openModalAdmin} setOpenModal={setOpenModalAdmin} options={{option: true}} callback={accessoEliminar} />
+        <AccesoAdminModal 
+          openModal={openModalAdmin} 
+          setOpenModal={setOpenModalAdmin} 
+          options={optionsAuthModal} 
+          callback={isHandleClickPrecuenta ? searchPreCuenta : accessoEliminar}
+        />
       )}
     </Grid>
   );

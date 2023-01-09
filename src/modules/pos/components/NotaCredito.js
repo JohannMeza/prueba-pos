@@ -92,7 +92,7 @@ export default function NotaCredito({
                 <TableRow>
                   <TableCell sx={{ padding: "5px" }}>NUMERACION</TableCell>
                   <TableCell sx={{ padding: "5px" }}>
-                    {dataEmision.NRO_DOCUMENTO}
+                    {dataEmision.NUMERACION}
                   </TableCell>
                 </TableRow>
                 <TableRow>

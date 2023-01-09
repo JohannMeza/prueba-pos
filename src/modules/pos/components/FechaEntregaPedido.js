@@ -114,7 +114,7 @@ export default function FechaEntregaPedido({ dataCabecera, toggleDrawer, redirig
     LoadUtil.loadByQueryId({
       url: EnvConstants.GET_FW_FORM_URL_SAVE_BASE(),
       queryId: 409,
-      params: { ID_PEDIDO: dataCabecera.ID_PEDIDO },
+      params: { ID_PEDIDO: dataCabecera.ID_PEDIDO, ID_PEDIDO_PROGRAMADO: data.ID_PEDIDO_PROGRAMADO },
       fnOk: (resp) => {
         if (resp.message) {
           MessageUtil("success", "En hora buena!!", resp.message)

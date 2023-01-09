@@ -206,7 +206,7 @@ export default function EmisionCredito({
           <Button disabled={eliminado} variant="outlined" onClick={() => setIsPagado(!isPagado)}>
             <Stack direction="column" spacing={0}>
               <span>{ICON.DELETE}</span>
-              <span>EDITAR</span>
+              <span>EDITAR 123</span>
             </Stack>
           </Button>
         </Stack>

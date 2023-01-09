@@ -290,8 +290,14 @@ export default function ProcesoPago({
     if (!tipoCambio)
       return MessageUtil(
         "warning",
-        "Advertencia!!",
+        "Advertencia",
         "No se agregó tipo cambio"
+      );
+    if ([2,3].includes(tipoEmision) && !dataCliente.ID_CLIENTE)
+      return MessageUtil(
+        "warning",
+        "Advertencia",
+        "No se ha ingresado RUC o DNI del cliente"
       );
 
     let tipoDocumento =
@@ -300,7 +306,7 @@ export default function ProcesoPago({
         : tipoEmision === 3
           ? tipoDocumentos[0]
           : null;
-
+  
     setLoader(true);
     LoadUtil.loadByQueryId({
       url: EnvConstants.GET_FW_FORM_URL_SAVE_BASE(),
@@ -348,6 +354,13 @@ export default function ProcesoPago({
         "Advertencia!!",
         "No hay cliente ingresado"
       );
+    if ([2,3].includes(tipoEmision) && !dataCliente.ID_CLIENTE)
+      return MessageUtil(
+        "warning",
+        "Advertencia",
+        "No se ha ingresado RUC o DNI del cliente"
+      );
+
     let tipoDocumento =
       tipoEmision === 1 || tipoEmision === 2
         ? tipoDocumentos[1]
@@ -395,12 +408,20 @@ export default function ProcesoPago({
   }
 
   const pagarPedidoCortesias = () => {
+    if ([2,3].includes(tipoEmision) && !dataCliente.ID_CLIENTE)
+      return MessageUtil(
+        "warning",
+        "Advertencia",
+        "No se ha ingresado RUC o DNI del cliente"
+      );
+
     let tipoDocumento =
     tipoEmision === 1 || tipoEmision === 2
       ? tipoDocumentos[1]
       : tipoEmision === 3
       ? tipoDocumentos[0]
       : null;
+      
 /*
     console.log({
       CODIGO: dataProcesoPago ? dataProcesoPago.CODIGO : null,
@@ -469,6 +490,13 @@ export default function ProcesoPago({
   }
 
   const pagarCuentasCorrientes = (dataElementSelect) => {
+    if ([2,3].includes(tipoEmision) && !dataCliente.ID_CLIENTE)
+      return MessageUtil(
+        "warning",
+        "Advertencia",
+        "No se ha ingresado RUC o DNI del cliente"
+      );
+
     let tipoDocumento =
     tipoEmision === 1 || tipoEmision === 2
       ? tipoDocumentos[1]
@@ -2862,7 +2890,7 @@ const ModalTarjeta = ({
 
         setEnteredNumber(numeroFinal);
       } else {
-        let numeroEntero = parseInt(enteredNumber) || "";
+        let numeroEntero = enteredNumber || "";
         setEnteredNumber(numeroEntero.toString() + number);
       }
     }
@@ -2872,7 +2900,7 @@ const ModalTarjeta = ({
     if (type === "number" || nameInput === "TARJETA") {
       const arrNumbers = enteredNumber.toString().split("");
       arrNumbers.splice(-1, 1);
-      setEnteredNumber(arrNumbers.join("") || "0");
+      setEnteredNumber(arrNumbers.join("") || "");
     }
 
     if (type === "decimal" && nameInput !== "TARJETA") {
@@ -2906,7 +2934,7 @@ const ModalTarjeta = ({
       return MessageUtil(
         "warning",
         "Advertencia!!",
-        "Ingresa numero de Tarjeta"
+        "Ingrese número de referencia"
       );
     setOpenModal(false);
     setMonto(enteredNumber);
@@ -2938,7 +2966,6 @@ const ModalTarjeta = ({
     >
       <Controls.InputComponent
         value={form.TARJETA}
-        type="number"
         label="Ingresa referencia"
         onClick={() => {
           setTipoPago(null);

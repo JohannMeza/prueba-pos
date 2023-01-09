@@ -14,6 +14,7 @@ import { UrlUtil } from '../../../../util/UrlUtil';
 import { MessageUtil } from "../../../../util/MessageUtil";
 import { FooterComponent } from "./FooterComponent";
 import { parse } from "date-fns";
+import ProcesoPago from "../../components/ProcesoPago";
 
 export default function EmitirNotaCreditoPage() {
   const { setLoader } = useContext(Context);
@@ -164,6 +165,10 @@ export default function EmitirNotaCreditoPage() {
     });
   };
 
+  const redigirPedidoPagado = () => {
+    console.log("redirigir")
+  }
+
   useEffect(() => {
     if (id === 'new') {
       setViewEmisionCredito(true);
@@ -201,9 +206,8 @@ export default function EmitirNotaCreditoPage() {
               estacion={estacion}
               setViewEmisionCredito={setViewEmisionCredito}
               setViewBoleta={setViewBoleta}
-            />
-            }
-            {(viewBoleta && Object.entries(dataCabecera || {}).length !== 0)&&
+            />}
+            {/* {(viewBoleta && Object.entries(dataCabecera || {}).length !== 0) &&
               <BoletaElectronica 
                 setIsPagado={setIsPagado} 
                 dataCabecera={dataCabecera} 
@@ -211,7 +215,27 @@ export default function EmitirNotaCreditoPage() {
                 eliminado={true}
                 getDocumento={getDocumento}
               />
-            }
+            } */}
+
+{/* isPagado === true && dataCabecera.CANCELADO */}
+        {
+          (viewBoleta && Object.entries(dataCabecera || {}).length !== 0)
+          ? <BoletaElectronica 
+              setIsPagado={setIsPagado} 
+              dataCabecera={dataCabecera} 
+              isPagado={isPagado}
+              eliminado={false}
+              getDocumento={getDocumento} 
+            />
+          : <ProcesoPago 
+            precioPedido={precioPedido}
+            dataCabecera={dataCabecera}
+            setIsPagado={setIsPagado}
+            getDataCabecera={getDataCabecera}
+            redigirPedidoPagado={redigirPedidoPagado}
+          />
+        }
+
             {/* {viewBoleta ? (
               <EmisionCredito 
               searchNotaCredito={searchNotaCredito}

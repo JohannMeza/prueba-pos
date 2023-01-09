@@ -1017,6 +1017,7 @@ export const PedidoPage = memo(() => {
         CUENTAS_VACIAS: cuentasVacias,
       },
       fnOk: (resp) => {
+        setDataLocalContext(null);
         openOptionsAdmin({});
         push(frontPath.SALON_ADMIN); 
         // getDataCabecera();
