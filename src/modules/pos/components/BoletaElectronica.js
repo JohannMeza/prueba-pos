@@ -26,6 +26,8 @@ import { DateUtil } from "../../../util/DateUtil";
 import { frontPath } from "../../../constants/path";
 import { useHistory } from "react-router";
 import { MessageUtil } from "../../../util/MessageUtil";
+import useAdminContext from "../../../hooks/useAdminContext";
+import { AccesoAdminModal } from "./AccesoAdminModal";
 
 const dataInitial = [
   { METODO_PAGO: "EFECTIVO", MONTO: "S/. 100.00" },
@@ -43,17 +45,15 @@ export default function EmisionCredito({
   getDocumento
 }) {
   const [openModal, setOpenModal] = useState(null);
-  const [cliente] = useState(
-    dataCabecera.PEDIDO_PROGRAMADO
-      ? JSON.parse(dataCabecera.PEDIDO_PROGRAMADO)[0]
-      : {}
-  );
+  const [cliente] = useState(dataCabecera.PEDIDO_PROGRAMADO ? JSON.parse(dataCabecera.PEDIDO_PROGRAMADO)[0]: {});
   const { setLoader } = useContext(Context);
   const [dataEmision, setDataEmision] = useState({});
   const [metodosPagos, setMetodosPagos] = useState([]);
   const [modalConfirmacion, setModalConfirmacion] = useState(false);
   const [modalDelete, setModalDelete] = useState(false);
   const estacion = JSON.parse(localStorage.getItem("Estacion") || '{}')
+  const [count, setCountReimpre] = useState(0)
+  const {isAdmin, openOptionsAdmin} = useAdminContext();
 
   const getDocumentoDetalle = () => {
     setLoader(true);
@@ -62,7 +62,6 @@ export default function EmisionCredito({
       queryId: 370,
       params: { ID_PEDIDO: dataCabecera.ID_PEDIDO },
       fnOk: (resp) => {
-        console.log(resp);
         setDataEmision(resp.dataObject);
         setMetodosPagos(JSON.parse(resp?.dataObject?.METODO_PAGOS || "[]"));
         setLoader(false);
@@ -72,6 +71,31 @@ export default function EmisionCredito({
       },
     });
   };
+
+  const impresionDocumento = (option, redirect, isSuccess) => {
+    //  ACTUALIZAR CONTADOR DE IMPRESIONES DE DOCUMENTOS POR CADA CLICK
+    //  QUITAR EL STATE Y CAMBIAR POR LA CANTIDAD DE LA BD -> CONTADOR_REIMPRESIONES
+    if (isSuccess) openOptionsAdmin({});
+    MessageUtil("success", "Impresion", "A que se debe imprimir el documento")
+    getDocumentoDetalle()
+    setCountReimpre((count) => count + 1)
+  }
+
+  const handleClickImprimir = () => {
+    const abrirModalAuth = () => {
+      setOpenModal(true)
+    }
+
+    // VALIDAR SI NO EXISTE ESTACION
+    if (!estacion || !estacion.DOCUMENTOS) return abrirModalAuth()
+    // if (isAdmin || (dataEmision.CONTADOR_REIMPRESIONES < estacion.CANTIDAD_DOCUMENTOS || estacion.CANTIDAD_DOCUMENTOS_SIN_LIMITE)) {
+    if (isAdmin || (count < estacion.CANTIDAD_DOCUMENTOS || estacion.CANTIDAD_DOCUMENTOS_SIN_LIMITE)) {
+      impresionDocumento()
+    } else {
+      MessageUtil("warning", "Advertencia", "Limite de reimpresiones alcanzadas, inicia sesion como administrador para continuar")
+      abrirModalAuth()
+    }
+  }
 
   useEffect(() => {
     getDocumentoDetalle();
@@ -189,7 +213,7 @@ export default function EmisionCredito({
           spacing={1}
           sx={{ padding: "5px 0", gap: "15px" }}
         >
-          <Button variant="outlined" onClick={() => setOpenModal(true)}>
+          <Button variant="outlined" onClick={handleClickImprimir}>
             <Stack direction="column" spacing={0}>
               <span>{ICON.PERSON}</span>
               <span>IMPRIMIR</span>
@@ -206,15 +230,24 @@ export default function EmisionCredito({
           <Button disabled={eliminado} variant="outlined" onClick={() => setIsPagado(!isPagado)}>
             <Stack direction="column" spacing={0}>
               <span>{ICON.DELETE}</span>
-              <span>EDITAR 123</span>
+              <span>EDITAR</span>
             </Stack>
           </Button>
         </Stack>
 
-        {openModal && (
+        {/* {openModal && (
           <ModalEmisionCredito
             openModal={openModal}
             setOpenModal={setOpenModal}
+          />
+        )} */}
+
+        {openModal && (
+          <AccesoAdminModal 
+            openModal={openModal} 
+            setOpenModal={setOpenModal} 
+            options={{}} 
+            callback={impresionDocumento}
           />
         )}
 
@@ -233,6 +266,7 @@ export default function EmisionCredito({
           dataEmision={dataEmision}
         />
       </Paper>
+
     </Grid>
   );
 }

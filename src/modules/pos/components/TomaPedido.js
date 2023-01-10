@@ -44,6 +44,7 @@ export default function TomaPedido({
   actualizarProducto,
   deleteProducto,
   dataCabecera,
+  getDataCabecera,
   updateCanalVenta,
   sendProductos,
   eliminarMultiProductos,
@@ -402,15 +403,15 @@ export default function TomaPedido({
     openOptionsAdmin({})
   }
 
-  const searchPreCuenta = (ID_PEDIDO) => {  
+  const searchPreCuenta = (ID_PEDIDO, redirect, isSuccess) => {  
     setLoader(true);
     DownloadUtil.donwloadPost(
       EnvConstants.GET_FW_URL_DOCUMENTO() + 'Documento_Pre_Cuenta', 
       {queryId: 393, params: {ID_PEDIDO}},
       `PRE CUENTA.pdf`)
     .then( resp => {
-      console.log(resp)
-      openOptionsAdmin({})
+      if (isSuccess) openOptionsAdmin({});
+      getDataCabecera()
       setLoader(false)});
   };
 
@@ -423,8 +424,8 @@ export default function TomaPedido({
     setOptionsAuthModal({option: idPedido })
 
     // VALIDAR SI NO EXISTE ESTACION
-    if (!estacion || !estacion.DOCUMENTOS) return abrirModalAuth()
-    if (isAdmin || (dataCabecera.CONTADOR_REIMPRESIONES < estacion.CANTIDAD_DOCUMENTOS || estacion.CANTIDAD_DOCUMENTOS_SIN_LIMITE)) {
+    if (!estacion || !estacion.PRECUENTAS) return abrirModalAuth()
+    if (isAdmin || (dataCabecera.CONTADOR_REIMPRESIONES < estacion.CANTIDAD_PRECUENTAS || estacion.CANTIDAD_PRECUENTAS_SIN_LIMITE)) {
       searchPreCuenta(idPedido)
     } else {
       MessageUtil("warning", "Advertencia", "Limite de reimpresiones alcanzadas, inicia sesion como administrador para continuar")

@@ -26,6 +26,8 @@ import { DateUtil } from "../../../util/DateUtil";
 import { frontPath } from "../../../constants/path";
 import { useHistory } from "react-router";
 import { MessageUtil } from "../../../util/MessageUtil";
+import { AccesoAdminModal } from "./AccesoAdminModal";
+import useAdminContext from "../../../hooks/useAdminContext";
 
 const dataInitial = [
   { METODO_PAGO: "EFECTIVO", MONTO: "S/. 100.00" },
@@ -40,10 +42,13 @@ export default function NotaCredito({
   dataCabecera,
   isPagado,
 }) {
+  const [openModal, setOpenModal] = useState(null);
   const { setLoader } = useContext(Context);
   const [dataEmision, setDataEmision] = useState({});
   const [metodosPagos, setMetodosPagos] = useState([]);
   const estacion = JSON.parse(localStorage.getItem("Estacion") || '{}')
+  const [setCount, setCountReimpre] = useState(0)
+  const {isAdmin, openOptionsAdmin} = useAdminContext();
 
   const getDocumentoDetalle = () => {
     setLoader(true);
@@ -61,6 +66,31 @@ export default function NotaCredito({
       },
     });
   };
+
+  const impresionDocumento = () => {
+    //  ACTUALIZAR CONTADOR DE IMPRESIONES DE DOCUMENTOS POR CADA CLICK
+    //  QUITAR EL STATE Y CAMBIAR POR LA CANTIDAD DE LA BD -> CONTADOR_REIMPRESIONES
+    openOptionsAdmin({})
+    MessageUtil("success", "Impresion", "A que se debe imprimir el documento")
+    setCountReimpre((setCount) => setCount + 1)
+    getDocumentoDetalle()
+  }
+
+  const handleClickImprimir = () => {
+    const abrirModalAuth = () => {
+      setOpenModal(true)
+    }
+
+    // VALIDAR SI NO EXISTE ESTACION
+    if (!estacion || !estacion.DOCUMENTOS) return abrirModalAuth()
+    // if (isAdmin || (dataEmision.CONTADOR_REIMPRESIONES < estacion.CANTIDAD_DOCUMENTOS || estacion.CANTIDAD_DOCUMENTOS_SIN_LIMITE)) {
+    if (isAdmin || (setCount < estacion.CANTIDAD_DOCUMENTOS || estacion.CANTIDAD_DOCUMENTOS_SIN_LIMITE)) {
+      impresionDocumento()
+    } else {
+      MessageUtil("warning", "Advertencia", "Limite de reimpresiones alcanzadas, inicia sesion como administrador para continuar")
+      abrirModalAuth()
+    }
+  }
 
   useEffect(() => {
     getDocumentoDetalle();
@@ -178,7 +208,7 @@ export default function NotaCredito({
           spacing={1}
           sx={{ padding: "5px 0", gap: "15px" }}
         >
-          <Button variant="outlined">
+          <Button variant="outlined" onClick={handleClickImprimir}>
             <Stack direction="column" spacing={0}>
               <span>{ICON.PERSON}</span>
               <span>IMPRIMIR</span>
@@ -200,6 +230,15 @@ export default function NotaCredito({
           </Button>
         </Stack>
       </Paper>
+
+      {openModal && (
+        <AccesoAdminModal 
+          openModal={openModal} 
+          setOpenModal={setOpenModal} 
+          options={{}} 
+          callback={handleClickImprimir}
+        />
+      )}
     </Grid>
   );
 }

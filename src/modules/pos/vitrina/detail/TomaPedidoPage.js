@@ -1126,6 +1126,7 @@ export const TomaPedidoPage = memo(() => {
               actualizarProducto={actualizarProducto}
               deleteProducto={deleteProducto}
               dataCabecera={dataCabecera}
+              getDataCabecera={getDataCabecera}
               updateCanalVenta={updateCanalVenta}
               sendProductos={sendProductos}
               eliminarMultiProductos={eliminarMultiProductos}
