@@ -16,13 +16,14 @@ const BotoneraAdminPage = lazy(() => import('./botonera/BotoneraRoutes'));
 
 const PosRoutes = () => {
     const returnIpLocal = async () => {
-        const res = await fetch('http://182.160.24.190:4000/');
-        let ipFetch = await res.json();
-        let ipLocal = '';
-        Object.entries(ipFetch).forEach(([key, value]) => {
-          ipLocal += value;
-        });
-        return ipLocal;
+        // const res = await fetch('http://182.160.24.190:4000/');
+        // let ipFetch = await res.json();
+        // let ipLocal = '';
+        // Object.entries(ipFetch).forEach(([key, value]) => {
+        //   ipLocal += value;
+        // });
+        // return ipLocal;
+        return "192.168.0.118";
     };
     
      const validTiendaPorTiendaEstacion = async () => {
@@ -30,7 +31,7 @@ const PosRoutes = () => {
           url: EnvConstants.GET_FW_FORM_URL_LIST_BASE(),
           queryId: 408,
           params: {IP: await returnIpLocal()},
-          fnOk: (resp) => {  
+        fnOk: (resp) => {  
             if (resp.error) {
                 SecurityUtil.setLogout()
                 return alert(resp.error)

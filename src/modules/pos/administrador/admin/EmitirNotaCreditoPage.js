@@ -166,7 +166,8 @@ export default function EmitirNotaCreditoPage() {
   };
 
   const redigirPedidoPagado = () => {
-    console.log("redirigir")
+    setIsPagado(true)
+    return MessageUtil("success","En Hora Buena","Se actualizó con éxito");
   }
 
   useEffect(() => {
@@ -207,6 +208,30 @@ export default function EmitirNotaCreditoPage() {
               setViewEmisionCredito={setViewEmisionCredito}
               setViewBoleta={setViewBoleta}
             />}
+
+            {(viewBoleta && Object.entries(dataCabecera || {}).length !== 0 && isPagado === true) &&
+              <BoletaElectronica 
+                setIsPagado={setIsPagado} 
+                dataCabecera={dataCabecera} 
+                isPagado={isPagado}
+                eliminado={false}
+                getDocumento={getDocumento} 
+              />
+            }
+
+            {
+              ((viewBoleta && Object.entries(dataCabecera || {}).length !== 0) && isPagado === false) &&
+              <ProcesoPago 
+                precioPedido={precioPedido}
+                dataCabecera={dataCabecera}
+                setIsPagado={setIsPagado}
+                getDataCabecera={getDataCabecera}
+                redigirPedidoPagado={redigirPedidoPagado}
+              />
+            }
+
+            
+
             {/* {(viewBoleta && Object.entries(dataCabecera || {}).length !== 0) &&
               <BoletaElectronica 
                 setIsPagado={setIsPagado} 
@@ -216,25 +241,6 @@ export default function EmitirNotaCreditoPage() {
                 getDocumento={getDocumento}
               />
             } */}
-
-{/* isPagado === true && dataCabecera.CANCELADO */}
-        {
-          (viewBoleta && Object.entries(dataCabecera || {}).length !== 0)
-          ? <BoletaElectronica 
-              setIsPagado={setIsPagado} 
-              dataCabecera={dataCabecera} 
-              isPagado={isPagado}
-              eliminado={false}
-              getDocumento={getDocumento} 
-            />
-          : <ProcesoPago 
-            precioPedido={precioPedido}
-            dataCabecera={dataCabecera}
-            setIsPagado={setIsPagado}
-            getDataCabecera={getDataCabecera}
-            redigirPedidoPagado={redigirPedidoPagado}
-          />
-        }
 
             {/* {viewBoleta ? (
               <EmisionCredito 

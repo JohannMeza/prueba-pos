@@ -71,7 +71,7 @@ export default function NotaCredito({
     //  ACTUALIZAR CONTADOR DE IMPRESIONES DE DOCUMENTOS POR CADA CLICK
     //  QUITAR EL STATE Y CAMBIAR POR LA CANTIDAD DE LA BD -> CONTADOR_REIMPRESIONES
     openOptionsAdmin({})
-    MessageUtil("success", "Impresion", "A que se debe imprimir el documento")
+    MessageUtil("success", "Impresion", "Aquí se debe imprimir el documento")
     setCountReimpre((setCount) => setCount + 1)
     getDocumentoDetalle()
   }

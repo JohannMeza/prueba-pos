@@ -76,7 +76,7 @@ export default function EmisionCredito({
     //  ACTUALIZAR CONTADOR DE IMPRESIONES DE DOCUMENTOS POR CADA CLICK
     //  QUITAR EL STATE Y CAMBIAR POR LA CANTIDAD DE LA BD -> CONTADOR_REIMPRESIONES
     if (isSuccess) openOptionsAdmin({});
-    MessageUtil("success", "Impresion", "A que se debe imprimir el documento")
+    MessageUtil("success", "Impresion", "Aquí se debe imprimir el documento")
     getDocumentoDetalle()
     setCountReimpre((count) => count + 1)
   }
