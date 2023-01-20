@@ -241,40 +241,42 @@ export default function ProcesoPago({
     },
   };
 
-  const convertJsonToXml = () => {
-    LoadUtil.requestApi({
-      url: EnvConstants.GET_FW_URL_CONVERT_XML(),
-      method: "POST",
-      params: dataFactura,
-      fnOk: (resp) => {
-        generarBoleta(resp);
-      },
-      fnError: (err) => {
-        console.log(err);
-      },
-    });
-  };
+  // const convertJsonToXml = () => {
+  //   LoadUtil.requestApi({
+  //     url: EnvConstants.GET_FW_URL_CONVERT_XML(),
+  //     method: "POST",
+  //     params: dataFactura,
+  //     fnOk: (resp) => {
+  //       generarBoleta(resp);
+  //     },
+  //     fnError: (err) => {
+  //       console.log(err);
+  //     },
+  //   });
+  // };
 
-  const generarBoleta = (xml) => {
-    LoadUtil.requestApi({
-      url: EnvConstants.POST_URI_FALECE_DECLARAR(),
-      method: "POST",
-      params: {
-        rucEmisor: "20601122406",
-        tipoDocumento: "01",
-        formato: "XMLv11",
-        documento: xml,
-      },
-      fnOk: (resp) => {
-        console.log(resp);
-      },
-      fnError: (err) => {
-        console.log(err);
-      },
-    });
-  };
+  // const generarBoleta = (xml) => {
+  //   LoadUtil.requestApi({
+  //     url: EnvConstants.POST_URI_FALECE_DECLARAR(),
+  //     method: "POST",
+  //     params: {
+  //       rucEmisor: "20601122406",
+  //       tipoDocumento: "01",
+  //       formato: "XMLv11",
+  //       documento: xml,
+  //     },
+  //     fnOk: (resp) => {
+  //       console.log(resp);
+  //     },
+  //     fnError: (err) => {
+  //       console.log(err);
+  //     },
+  //   });
+  // };
 
   const pagarPedido = () => {
+    debugger;
+
     if (tipoEmision !== 1 && Object.entries(dataCliente).length === 0)
       return MessageUtil(
         "warning",
@@ -340,6 +342,23 @@ export default function ProcesoPago({
         FLG_CUENTAS_CORRIENTES: 0,
       },
       fnOk: (resp) => {
+        debugger;
+        LoadUtil.loadByQueryId({
+          url: EnvConstants.GET_FW_URL_INVOICE() + 'Generar_Comprobante_Pago',
+          queryId: 425,
+          params: {
+            ID_PEDIDO: dataCabecera.ID_PEDIDO,
+            TIPO_EMISION: tipoEmision === 1 ? "BOLETA" : tipoEmision === 2? "BOLETA CON DNI" : tipoEmision === 3? "FACTURA" : "",
+          },
+          fnOk: (resp) => {
+            console.log(resp)
+            // setLoader(false);
+            // redigirPedidoPagado()
+          },
+        });
+
+
+
         console.log(resp)
         setLoader(false);
         redigirPedidoPagado()
