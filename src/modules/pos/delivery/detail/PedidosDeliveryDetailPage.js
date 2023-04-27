@@ -95,9 +95,20 @@ export const PedidosDeliveryDetailPage = memo(() => {
       queryId: 352,
       params: { ...form, ID_TIENDA: estacion.ID_TIENDA },
       fnOk: (resp) => {
-        setPedidos(resp.dataList);
-        setTotalPedidos(resp.dataList ? resp.dataList.length : 0);
         setLoader(false);
+        if (value === "3") {
+          let { PEDIDOS_HOY, PEDIDOS_MAÑANA } = resp.dataList[0];
+          let total = JSON.parse(PEDIDOS_HOY || '[]').length + JSON.parse(PEDIDOS_MAÑANA || '[]').length
+          setPedidos(resp.dataList);
+          setTotalPedidos(total);
+        } else if (value === "2") {
+          let arrPedidos = resp.dataList.map((el) => { return {...el, PEDIDOS_HIJOS: JSON.parse(el.PEDIDOS_HIJOS)} })
+          setPedidos(arrPedidos);
+          setTotalPedidos(arrPedidos ? arrPedidos.length : 0);
+        } else {
+          setPedidos(resp.dataList);
+          setTotalPedidos(resp.dataList ? resp.dataList.length : 0);
+        }
       },
     });
   };
@@ -327,7 +338,8 @@ const TableListaPedidos = ({title, data, searchPedidos, pedidosSelectPadre, setP
       queryId: 385,
       params: { 
         PEDIDOS: arrPedidos,
-        ID_CANAL_VENTA: estacion.ID_CANAL_VENTA 
+        ID_CANAL_VENTA: estacion.ID_CANAL_VENTA,
+        ID_TIENDA: estacion.ID_TIENDA
       },
       fnOk: (resp) => {
         setDataLocalContext(null);
@@ -367,6 +379,7 @@ const TableListaPedidos = ({title, data, searchPedidos, pedidosSelectPadre, setP
 
   const cancelarSepararCuentas = () => {
     setPedidosSeleccionados([]);
+    setDataLocalContext((value) => { return { ID_PEDIDO: value?.ID_PEDIDO, PEDIDOS_SELECT: [] } });
     push(`${frontPath.DELIVERY_TOMA_PEDIDO}/${idPedidoSeleccionado}`);
   }
 
@@ -409,12 +422,15 @@ const TableListaPedidos = ({title, data, searchPedidos, pedidosSelectPadre, setP
       >
         {data?.length > 0 ? (
           data.map((row, i) => (
-            <Box sx={{ 
+            <Box
+              sx={{ 
                 padding: "5px", 
                 pb: 1, 
                 cursor: 'pointer', 
                 display: "flex",
-                justifyContent: "flex-end"
+                alignItems: "flex-end",
+                flexDirection: "column",
+                gap: "15px"
               }} 
               key={i}
               onClick={() => dirigirPedidos(row)}
@@ -426,6 +442,19 @@ const TableListaPedidos = ({title, data, searchPedidos, pedidosSelectPadre, setP
                 sx={{width: row.CUENTA_INDEPENDIENTE === false && value === 2 ? "95%" : "100%"}}
                 value={value}
               />
+
+              {
+                row?.PEDIDOS_HIJOS?.map((row, index) => (
+                  <CardPedidoComponent
+                    key={index}
+                    idx={i}
+                    row={row}
+                    pedidosSeleccionados={pedidosSeleccionados}
+                    sx={{width: row.CUENTA_INDEPENDIENTE === false && value === 2 ? "95%" : "100%"}}
+                    value={value}
+                  />
+                ))
+              }
             </Box>
           ))
         ) : (

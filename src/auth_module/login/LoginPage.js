@@ -1,54 +1,83 @@
-import React, { useEffect, useContext } from 'react';
-import { SecurityUtil } from '../../util/SecurityUtil';
-import Avatar from '@material-ui/core/Avatar';
-import Button from '@material-ui/core/Button';
+import React, { useEffect, useContext, useState } from 'react';
 import CssBaseline from '@material-ui/core/CssBaseline';
-import TextField from '@material-ui/core/TextField';
-import LockOutlinedIcon from '@material-ui/icons/LockOutlined';
 import Typography from '@material-ui/core/Typography';
-import { makeStyles } from '@material-ui/core/styles';
 import Container from '@material-ui/core/Container';
-import { MessageUtil } from '../../util/MessageUtil';
-import  {useForm}  from './../../hooks/useForm';
 import Controls from './../../framework/components/Controls';
 import ImageListItem from '@material-ui/core/ImageListItem';
-import { LoadUtil } from '../../framework/util/LoadUtilCaja';
-import { EnvConstants } from '../../EnvConstants';
+import FondoImage from '../../assets/img/background.png';
+import LogoPSA from '../../assets/img/logo_psa_sin_fondo.png'
+import LogoEmilia from '../../assets/img/logo_emilia.png'
+import IconHuella from '../../assets/icon/huella.svg'
 import EstacionContext from '../../context/EstacionContext';
 import useAdminContext from '../../hooks/useAdminContext';
+import styled from 'styled-components';
+import { SecurityUtil } from '../../util/SecurityUtil';
+import { makeStyles } from '@material-ui/core/styles';
+import { MessageUtil } from '../../util/MessageUtil';
+import { LoadUtil } from '../../framework/util/LoadUtilCaja';
+import { EnvConstants } from '../../EnvConstants';
+import { Box, Stack } from '@mui/material';
+import { useForm }  from './../../hooks/useForm';
+import { ICON } from '../../framework/components/form/icons/Icons';
+
+const dataInitial = { username: '', password: '' };
 
 const useStyles = makeStyles((theme) => ({
   paper: {
-    marginTop: theme.spacing(8),
     display: 'flex',
     flexDirection: 'column',
     alignItems: 'center',
+    borderRadius: '15px'
   },
   avatar: {
     margin: theme.spacing(1),
-    backgroundColor: '#070942',
+    backgroundColor: '#00A0DF',
   },
   form: {
     width: '100%',
     marginTop: theme.spacing(1),
+    height: '80%',
+    display: 'flex',
+    flexDirection: 'column',
+    gap: '25px'
   },
   submit: {
     margin: theme.spacing(3, 0, 2),
-    backgroundColor: '#070942',
+    backgroundColor: '#00A0DF',
     color: '#EBECFF',
     '&:hover':{
       backgroundColor: 'white',
-      color: '#070942',
+      color: '#00A0DF',
     }
   },
   fondo:{
-    backgroundColor: '#ebecffcc',
+    backgroundColor: 'rgba(255, 255, 255, 0.5)',
+    backdropFilter: 'blur(12px)',
+    height: '80%',
+    paddingTop: '24px',
+    paddingBottom: '24px',
+    borderRadius: '15px',
+    margin: 0,
   },
   img_logo: {
-    objectFit: 'cover',    
+    objectFit: 'contain',    
+    height: '100px',
+    width: '150px'
+  },
+  img_logo_emilia: {
+    objectFit: 'contain',    
+    width: '250px',
+    display: 'block',
+    margin: '0 auto',
     height: '80px !important',
-    width: '100%'
-  }
+  },
+  icon_huella: {
+    objectFit: 'contain',    
+    width: '150px',
+    display: 'block',
+    margin: '0 auto',
+    height: '120px !important',
+  },
 }));
 
 const LoginPage = (props) => {
@@ -57,7 +86,7 @@ const LoginPage = (props) => {
   const [ loader, setLoader ] = React.useState(false);
   const [ loginForm, handleInputChange ] = useForm( {username: '', password: ''} );
   const { openOptionsAdmin } = useAdminContext();
-
+  const [ showPassword, setShowPassword ] = useState(false);
   const [data, setData] = React.useState(null);
   
   const handleLogin = async (e) => {
@@ -73,7 +102,6 @@ const LoginPage = (props) => {
     if (loginForm['username'] !== '' && loginForm['password'] !== '') {
 			try {
         window.localStorage.setItem('Estacion', JSON.stringify(data));
-        
         LoadUtil.loadByQueryId({
           url: EnvConstants.GET_FW_FORM_URL_LIST_BASE(),
           queryId: 383,
@@ -120,18 +148,15 @@ const LoginPage = (props) => {
       queryId: 388,
       params: {IP},
       fnOk: (resp) => {     
-        console.log(resp);      
         let estacionPorIP = resp?.dataList[0];   
-        setData(estacionPorIP);
-        // window.localStorage.setItem('Estacion', JSON.stringify(estacionPorIP));
+        setData({ FLG_ESTADO_TURNO: true, ...estacionPorIP });
       }
     });
   };
 
   const validarTurnoAbierto = () => {
     const estacion = window.localStorage.getItem('Estacion') ? JSON.parse(window.localStorage.getItem('Estacion')) : {FLG_ESTADO_TURNO: false}
-
-    if (estacion?.FLG_ESTADO_TURNO) setData(estacion);
+    if (estacion?.FLG_ESTADO_TURNO || estacion?.ID_TURNO) setData({ ...estacion, FLG_ESTADO_TURNO: true });
     else obtenerIp();
   };
 
@@ -147,68 +172,134 @@ const LoginPage = (props) => {
   }, []);
 
   return (
-    <Container component="main" maxWidth="xs" className={classes.fondo}>
-      <CssBaseline />
-      <div className={classes.paper}>
-        {/* <Avatar className={classes.avatar}>
-          <LockOutlinedIcon />
-        </Avatar> */}
-        <ImageListItem component="div">
-          <img
-              className={classes.img_logo}
-              src={`${"http://test.emilia.pe:8096/icon-logo.png"}?h=80&fit=crop&auto=format`}
-              loading="lazy"
-              height="80px !important"
-              width="auto"
+    <ImageBackground>
+      <Container component="main" maxWidth="xs" className={classes.fondo}>
+        <CssBaseline />
+        <div className={classes.paper}>
+          <ImageListItem component="div">
+            <img className={classes.img_logo} src={LogoPSA} loading="lazy" alt="Logo PSA" />
+          </ImageListItem>
+          <form className={classes.form} autoComplete="off">
+            <Stack direction={'column'} spacing={3}>
+              <InputComponent
+                required
+                placeholder="Nombre de usuario"
+                name="username"
+                type="text"
+                onChange={handleInputChange}
+                value={loginForm.username}
+                />
+
+              <span style={{ position: 'relative' }}>
+                <InputComponent
+                  required
+                  placeholder="Contraseña"
+                  name='password'
+                  type={showPassword ? 'text' : 'password'}
+                  onChange={handleInputChange}
+                  value={loginForm.password}
+                />
+                <ButtonPassword>
+                  {
+                    showPassword
+                    ? <Controls.ButtonIconComponent className={'color-gray'} title="" icon={ICON.EYE_OFF} onClick={() => {setShowPassword(!showPassword)}} />
+                    : <Controls.ButtonIconComponent className={'color-gray'} title="" icon={ICON.EYE} onClick={() => {setShowPassword(!showPassword)}}/>
+                  }
+                </ButtonPassword>
+              </span>
+            </Stack>
+
+            <Box sx={{ cursor: 'pointer', userSelect: "none" }}>
+              <img className={classes.icon_huella} src={IconHuella} loading="lazy" height="80px" width="auto" alt="Logo PSA" />
+              <Typography style={{ textAlign: 'center' }} variant='body1' component='div'>Ingresar con huella digital</Typography>
+            </Box>
+
+            {/* <TextField
+              variant="outlined"
+              margin="normal"
+              fullWidth
+              id="username"
+              label="Usuario"
+              name="username"
+              autoComplete="off"
+              autoFocus
+              size="small"
+              onChange={ handleInputChange }
+            />         
+            <TextField
+              variant="outlined"
+              margin="normal"
+              required
+              fullWidth
+              name="password"
+              label="Password"
+              type={showPassword ? 'text' : 'password'}
+              id="password"
+              size="small"
+              onKeyPress={handlePress}
+              onChange={ handleInputChange }
+              InputProps={{              
+                endAdornment: <InputAdornment position="end">{(showPassword ? <Controls.ButtonIconComponent className={'color-gray'} title="" icon={ICON.EYE_OFF} onClick={() => {setShowPassword(!showPassword)}}/>
+                :
+                <Controls.ButtonIconComponent className={'color-gray'} title="" icon={ICON.EYE} onClick={() => {setShowPassword(!showPassword)}}/>)}</InputAdornment>,              
+              }}
+            /> */}
+            {/* <FormControlLabel
+              control={<Checkbox value="remember" color="primary" />}
+              label="Remember me"
+            /> */}
+
+            <Controls.ButtonComponent
+              title='Iniciar Sesión'
+              className='button-principal'
+              onClick={handleLogin}
             />
-        </ImageListItem>
-        <Typography component="h6" variant="h6">
-          Te damos la bienvenida a Emilia.pe
-        </Typography>
-        <form className={classes.form} autoComplete="off">
-          <TextField
-            variant="outlined"
-            margin="normal"
-            required
-            fullWidth
-            id="username"
-            label="Usuario"
-            name="username"
-            autoComplete="off"
-            autoFocus
-            size="small"
-            onChange={ handleInputChange }
-          />
-          <TextField
-            variant="outlined"
-            margin="normal"
-            required
-            fullWidth
-            name="password"
-            label="Password"
-            type="password"
-            id="password"
-            size="small"
-            onChange={ handleInputChange }
-          />
-          {/* <FormControlLabel
-            control={<Checkbox value="remember" color="primary" />}
-            label="Remember me"
-          /> */}
-          <Button
-            type="button"
-            fullWidth
-            variant="contained"
-            className={classes.submit}
-            onClick={handleLogin}
-          >
-            Iniciar Sesión
-          </Button>
-        </form>
-      </div>
-      <Controls.SimpleBackdrop open={loader}/>
-    </Container>
+              
+            <img className={classes.img_logo_emilia} src={LogoEmilia} loading="lazy" height="80px" width="auto" alt="Logo PSA" />
+          </form>
+        </div>
+        <Controls.SimpleBackdrop open={loader}/>
+      </Container>
+    </ImageBackground>
   );
 };
+
+const ImageBackground = styled.div`
+  background: no-repeat 100%/100% url(${FondoImage});
+  background-attachment: fixed;
+  background-size: cover;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100vw;
+  height: 100vh;
+  position: absolute;
+  top: 0;
+`;
+
+const InputComponent = styled.input`
+  display: block;
+  width: 100%;
+  height: 35px;
+  padding: 0 10px;
+  font-family: roboto;
+  background: transparent;
+  border: 0.5px solid #333333;
+  border-radius: 8px;
+  outline: none;
+  
+  `;
+  // &:focus, &:hover, & { -webkit-box-shadow: 0 0 0px 1000px transparent inset },
+
+const ButtonPassword = styled.span`
+  position: absolute;
+  display: flex;
+  alignItems: center;
+  margin: auto 0;
+  bottom: 0;
+  right: 10px;
+  top: 0;
+`;
+
 
 export default LoginPage;

@@ -1,15 +1,17 @@
 import * as React from 'react';
+import Tooltip from '@mui/material/Tooltip';
+import MuiDrawer from '@mui/material/Drawer';
+import Controls from '../../components/Controls';
 import { NavLink as RouterLink } from 'react-router-dom';
 import { Toolbar, Box, Typography, Stack,ImageListItem,List, ListItemButton, ListItemIcon, ListItemText } from '@mui/material';
 import { LoadUtil } from '../../util/LoadUtil';
 import { EnvConstants } from '../../../EnvConstants';
-import Tooltip from '@mui/material/Tooltip';
 import { ICON } from '../../components/form/icons/Icons';
 import { SecurityUtil } from '../../../util/SecurityUtil';
 import { styled } from '@mui/material/styles';
-import MuiDrawer from '@mui/material/Drawer';
 import { makeStyles } from '@material-ui/core/styles';
-import Controls from '../../components/Controls';
+import logoPSA from '../../../assets/img/logo_psa_sin_fondo.png'
+import styledComponent from 'styled-components';
 
 const MenuLayout = ({open, setOpen}) => {
     
@@ -22,7 +24,7 @@ const MenuLayout = ({open, setOpen}) => {
       '& .MuiDrawer-paper': {
         position: 'relative',
         whiteSpace: 'nowrap',
-        backgroundColor: '#00011f',      
+        backgroundColor: 'var(--var-secundario-2)',      
         width: drawerWidth,
         // overflowY: 'scroll',
         overflow: 'auto',
@@ -103,10 +105,11 @@ const MenuLayout = ({open, setOpen}) => {
                 <ImageListItem>
                   <img
                       className={classes.img}
-                      src={`${"http://test.emilia.pe:8096/icon-logo.png"}?h=80&fit=crop&auto=format`}
+                      src={logoPSA}
                       loading="lazy"
                       height="80px !important"
                       width="auto"
+                      alt='logo'
                     />
                 </ImageListItem>
                 <Typography component="h6"></Typography>              
@@ -116,14 +119,14 @@ const MenuLayout = ({open, setOpen}) => {
           
               {(menu?.length > 0) ? menu.map((row,i) => (
                 <Tooltip title={row.name} key={`tool-tip-${row.name}`} placement="right">
-                        <List component="div" disablePadding key={row.name}>
+                        <LinkMenuComponent key={row.name}>
                           <ListItemButton component={CustomRouterLink} to={row.url} onClick={() => handleChangeOpcion(row.name)}>
                             <ListItemIcon>
-                              <i className={row.ICON} style={{color: 'white', textAlign: 'center'}}></i>
+                              <i className={row.ICON} style={{color: 'var(--var-principal-morado)', textAlign: 'center'}}></i>
                             </ListItemIcon>
-                        <ListItemText primary={ row.name } style={{color: 'white'}}/>
+                        <ListItemText primary={ row.name } style={{color: 'var(--var-principal-morado)'}}/>
                           </ListItemButton>
-                        </List>
+                        </LinkMenuComponent>
                 </Tooltip>
                 )) : (
                   null
@@ -131,7 +134,7 @@ const MenuLayout = ({open, setOpen}) => {
 
               <Stack spacing={0.3} direction="column" position="absolute" sx={{top: 'auto', bottom: 0 }} style={{width:'100%'}}>
              
-                <List component="div" disablePadding key={'CONFIGURACION'} style={{backgroundColor: '#070942'}}>
+                <List component="div" disablePadding key={'CONFIGURACION'} style={{backgroundColor: 'var(--var-principal-morado)'}}>
                   <ListItemButton component={CustomRouterLink} to={'/'} onClick={() => handleChangeOpcion('CONFIGURACION')}>
                     <ListItemIcon>
                       <i style={{color: 'white', textAlign: 'center'}}>{ICON.BUILD}</i>
@@ -140,7 +143,7 @@ const MenuLayout = ({open, setOpen}) => {
                   </ListItemButton>
                 </List>
                         
-                <List component="div" disablePadding key={'SALIR'} style={{backgroundColor: '#070942'}}>
+                <List component="div" disablePadding key={'SALIR'} style={{backgroundColor: 'var(--var-principal-morado)'}}>
                   <ListItemButton component={CustomRouterLink} to={'/'} onClick={logout}>
                     <ListItemIcon>
                       <i style={{color: 'white', textAlign: 'center'}}>{ICON.EXIT_APP}</i>
@@ -157,5 +160,11 @@ const MenuLayout = ({open, setOpen}) => {
     );
   
 }
+
+const LinkMenuComponent = styledComponent.div`
+  &:hover {
+    background: var(--var-gradient-gris-100);
+  }
+`
 
 export default MenuLayout;

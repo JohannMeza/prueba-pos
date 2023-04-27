@@ -181,10 +181,10 @@ export const SalonAdminPage = memo((props) => {
             <Box sx={{mt: -3}}>
                 <CssBaseline />
                 <Global styles={{ ".MuiDrawer-root > .MuiPaper-root": { height: "100%",  overflow: "visible" } }} />
-                <Box sx={{ textAlign: "center", alignItems: 'center', pt: 1, backgroundColor: "#00497E", color: 'white', height: '50px' }}>
+                <Box sx={{ textAlign: "center", alignItems: 'center', pt: 1, backgroundColor: "var(--var-principal-morado)", color: 'white', height: '50px' }}>
                     <Box onClick={() => toggleDrawer(true)}> Abrir Mesas { ICON.FORK } </Box>
                 </Box>
-                <Box sx={{textAlign: "center", pt: 1, backgroundColor: "#00497E", marginLeft: "15.85%", marginRight: "15.85%", borderRadius: "0px 0px 15px 15px", color: 'white', height: '50px', '&:hover': { cursor: 'pointer' } }} >
+                <Box sx={{textAlign: "center", pt: 1, backgroundColor: "var(--var-principal-morado)", marginLeft: "15.85%", marginRight: "15.85%", borderRadius: "0px 0px 15px 15px", color: 'white', height: '50px', '&:hover': { cursor: 'pointer' } }} >
                     <Box onClick={() => toggleDrawer(true)}> { ICON.KEY_DOWN_DOUBLE } </Box>
                 </Box>
                 <br/>
@@ -304,10 +304,10 @@ export const SalonAdminPage = memo((props) => {
                     
 
                     <Box sx={{ width: "100%", position: "fixed", bottom: "0" }} >
-                        <Box sx={{ textAlign: "center", backgroundColor: "#00497E", marginLeft: "15.85%", marginRight: "15.85%", borderRadius: "15px 15px 0px 0px", color: 'white', height: '50px', '&:hover': { cursor: 'pointer' }  }} >
+                        <Box sx={{ textAlign: "center", backgroundColor: "var(--var-principal-morado)", marginLeft: "15.85%", marginRight: "15.85%", borderRadius: "15px 15px 0px 0px", color: 'white', height: '50px', '&:hover': { cursor: 'pointer' }  }} >
                             <Box onClick={() => toggleDrawer(false)}> { ICON.KEY_UP_DOUBLE } </Box>
                         </Box>
-                        <Box sx={{ textAlign: "center", alignItems: 'center', pt: 1, backgroundColor: "#00497E", color: 'white', height: '50px' }}>
+                        <Box sx={{ textAlign: "center", alignItems: 'center', pt: 1, backgroundColor: "var(--var-principal-morado)", color: 'white', height: '50px' }}>
                             <Box onClick={() => toggleDrawer(false)}> Cerrar Mesas { ICON.FORK }</Box>
                         </Box>
                     </Box>
@@ -527,6 +527,7 @@ const TableListaPedidos = ({ data, searchPedidos, pedidosSelectPadre, setPedidos
 
     const cancelarSepararCuentas = () => {
         setPedidosSeleccionados([]);
+      setDataLocalContext((value) => { return { ID_PEDIDO: value?.ID_PEDIDO, PEDIDOS_SELECT: [] } });
         push(`${frontPath.SALON_TOMA_PEDIDO}/${idPedidoSeleccionado}`);
     }
 

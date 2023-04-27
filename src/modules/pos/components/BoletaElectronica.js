@@ -215,21 +215,21 @@ export default function EmisionCredito({
         >
           <Button variant="outlined" onClick={handleClickImprimir}>
             <Stack direction="column" spacing={0}>
-              <span>{ICON.PERSON}</span>
+              <span>{ICON.PRINT}</span>
               <span>IMPRIMIR</span>
             </Stack>
           </Button>
 
           <Button disabled={!getDocumento && eliminado} variant="outlined" onClick={() => getDocumento ? getDocumento() : setModalConfirmacion(true)}>
             <Stack direction="column" spacing={0}>
-              <span>{ICON.PRINT}</span>
+              <span>{getDocumento ? ICON.ASSIGNMENT: ICON.DELETE}</span>
               <span>{getDocumento ? "EMITIR N. CRÉDITO": "ELIMINAR"}</span>
             </Stack>
           </Button>
 
           <Button disabled={eliminado} variant="outlined" onClick={() => setIsPagado(!isPagado)}>
             <Stack direction="column" spacing={0}>
-              <span>{ICON.DELETE}</span>
+              <span>{ICON.EDIT}</span>
               <span>EDITAR</span>
             </Stack>
           </Button>

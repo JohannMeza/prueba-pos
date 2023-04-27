@@ -19,7 +19,7 @@ import { useFormTeclado } from "../../../hooks/useFormTeclado";
 import { useFormValidation } from "../../../hooks/useFormValidation";
 import { ComponentsUtil } from "../../../util/ComponentsUtil";
 
-export default function TomaPedido({productos, dataCabecera, precioPedido, actualizarPedido, vistaNotaCredito = true}) {  
+export default function TomaPedido({productos, dataCabecera, precioPedido, actualizarPedido, vistaNotaCredito = true, disabled = false}) {  
   const [modalEditClient, setModalEditClient] = useState(false);
   const [modalObservaciones, setModalObservaciones] = useState(false);
   const {data, setData, handleInputFormChange} = useFormValidation({ OBSERVACION: "" }); 
@@ -264,7 +264,7 @@ export default function TomaPedido({productos, dataCabecera, precioPedido, actua
                   width: "auto",
                 }}
               >
-                <Controls.ButtonComponent title="Editar" icon={ICON.EDIT} onClick={editClient} />
+                <Controls.ButtonComponent title="Editar" icon={ICON.EDIT} onClick={editClient} disabled={disabled} />
               </Box>
             </Stack>
 
@@ -273,6 +273,7 @@ export default function TomaPedido({productos, dataCabecera, precioPedido, actua
               title={data.OBSERVACION ? "OBSERVACIÓN" : "AÑADIR OBSERVACIÓN"}
               className={data.OBSERVACION ? "button-secondary" : "button-blue"}
               onClick={() => setModalObservaciones(true)}
+              disabled={disabled}
             />
           </Box>
 

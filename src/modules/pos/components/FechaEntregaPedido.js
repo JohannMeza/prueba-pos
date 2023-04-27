@@ -116,21 +116,13 @@ export default function FechaEntregaPedido({ dataCabecera, toggleDrawer, redirig
       queryId: 409,
       params: { ID_PEDIDO: dataCabecera.ID_PEDIDO, ID_PEDIDO_PROGRAMADO: data.ID_PEDIDO_PROGRAMADO },
       fnOk: (resp) => {
-        if (resp.message) {
-          MessageUtil("success", "En hora buena!!", resp.message)
-        }
-        
-        if (resp.error) {
-          MessageUtil("success", "En hora buena!!", resp.message)
-        }
-
+        if (resp.message) MessageUtil("success", "En hora buena!!", resp.message)
+        if (resp.error) MessageUtil("warning", "Error", resp.error)
       }
     })
   }
 
-  useEffect(() => {
-    validate()
-  }, [data])
+  useEffect(() => validate(), [data])
 
   useEffect(() => {
     if (dataCabecera.PEDIDO_PROGRAMADO) {
@@ -260,9 +252,10 @@ export default function FechaEntregaPedido({ dataCabecera, toggleDrawer, redirig
                   <Button
                     variant="outlined"
                     onClick={() => setIsSave(false)}
+                    disabled={data?.FLG_ENTREGADO || false}
                   >
                     <Stack direction="column" spacing={0}>
-                      <span>{ICON.CHECK}</span>
+                      <span>{ICON.EDIT}</span>
                       <span>EDITAR</span>
                     </Stack>
                   </Button>
@@ -272,6 +265,7 @@ export default function FechaEntregaPedido({ dataCabecera, toggleDrawer, redirig
                     sx={{ background: "#070942", color: "#fff" }}
                     className="button-principal"
                     onClick={() => entregarPedido()}
+                    disabled={data?.FLG_ENTREGADO || false}
                   >
                     <Stack direction="column" spacing={0}>
                       <span>{ICON.CHECK}</span>

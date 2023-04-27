@@ -15,7 +15,7 @@ const CajaRoutes = lazy(() => import('./caja/CajaRoutes'));
 const BotoneraAdminPage = lazy(() => import('./botonera/BotoneraRoutes'));
 
 const PosRoutes = () => {
-    const returnIpLocal = async () => {
+    const returnIpLocal = () => {
         // const res = await fetch('http://182.160.24.190:4000/');
         // let ipFetch = await res.json();
         // let ipLocal = '';
@@ -30,8 +30,8 @@ const PosRoutes = () => {
         LoadUtil.loadByQueryId({
           url: EnvConstants.GET_FW_FORM_URL_LIST_BASE(),
           queryId: 408,
-          params: {IP: await returnIpLocal()},
-        fnOk: (resp) => {  
+          params: {IP: returnIpLocal()},
+          fnOk: (resp) => {  
             if (resp.error) {
                 SecurityUtil.setLogout()
                 return alert(resp.error)

@@ -3147,7 +3147,7 @@ const handleSepararCuentaDelete = (cuenta) => {
                 </Typography>
                 <Stack direction="row" justifyContent="space-between" spacing={2}>
                   <Typography variant="subtitle" component="div">
-                    {(cuenta.PRODUCTOS && JSON.parse(cuenta.PRODUCTOS).length) || 0} PRODUCTOS
+                    {(cuenta.PRODUCTOS && cuenta.CANTIDAD) || 0} PRODUCTOS
                   </Typography>
                   <Typography variant="subtitle" component="div">
                     TOTAL: S/ {ComponentsUtil.formatMoney(cuenta?.TOTAL || 0)}

@@ -81,9 +81,11 @@ export default function TomaPedido({
   const {isAdmin, openOptionsAdmin} = useAdminContext();
   const [openModalAdmin, setOpenModalAdmin] = useState(false)
   const [isHandleClickPrecuenta, setIsHandleClickPrecuenta] = useState(false)
-  const [optionsAuthModal, setOptionsAuthModal] = useState({ })
+  const [optionsAuthModal, setOptionsAuthModal] = useState({})
+  const [pedidoProgramado, setPedidoProgramado] = useState({})
 
   const addQuantity = (isSend, data, event) => {
+    if (pedidoProgramado?.FLG_ENTREGADO) return; // Validar Pedido Programado
     if (isSend) return;
     event.stopPropagation()
     setOpenTeclado(true);
@@ -184,6 +186,8 @@ export default function TomaPedido({
   };
 
   const handleClickProduct = (el, index) => {
+    console.log(pedidoProgramado)
+    if (pedidoProgramado?.FLG_ENTREGADO) return; // Validar Pedido Programado
     if (el.ID_TIPO_PRODUCTO_VENTA === 4) { // PRODUCTO COMBO
       if (el.FLG_ENVIADO) {
         handleMultiSelectProduct(el.ID_PEDIDO_PRODUCTO) 
@@ -268,6 +272,7 @@ export default function TomaPedido({
                   title="Eliminar"
                   className={el.ID_PEDIDO_PRODUCTO === productSelect?.ID_PEDIDO_PRODUCTO ? "css-font-white" : null}
                   onClick={(e) => deleteProducto(e, el)}
+                  disabled={pedidoProgramado?.FLG_ENTREGADO || false}
                 />
               )}
             </Stack>
@@ -334,6 +339,7 @@ export default function TomaPedido({
                   icon={ICON.DELETE}
                   title="Eliminar"
                   onClick={(e) => deleteProducto(e, el)}
+                  disabled={pedidoProgramado?.FLG_ENTREGADO || false}  
                 />
               )}
             </Stack>
@@ -434,7 +440,8 @@ export default function TomaPedido({
   }
 
   useEffect(() => {
-    dataCabecera.OBSERVACION && setData({OBSERVACION: dataCabecera.OBSERVACION || ""})
+    dataCabecera.OBSERVACION && setData({ OBSERVACION: dataCabecera.OBSERVACION || "" })
+    dataCabecera?.PEDIDO_PROGRAMADO && setPedidoProgramado(JSON.parse(dataCabecera.PEDIDO_PROGRAMADO)[0])
     setCantidadProductos(dataCabecera.CANTIDAD_ITEMS)
   }, [dataCabecera]); 
 
@@ -543,6 +550,7 @@ export default function TomaPedido({
                   title="Editar" 
                   icon={ICON.EDIT} 
                   onClick={editClient} 
+                  disabled={pedidoProgramado?.FLG_ENTREGADO || false}
                 />
               </Box>
             </Stack>
@@ -551,6 +559,7 @@ export default function TomaPedido({
               icon={data.OBSERVACION ? ICON.ASSIGNMENT : ICON.ADD}
               title={data.OBSERVACION ? "OBSERVACIÓN" : "AÑADIR OBSERVACIÓN"}
               className={data.OBSERVACION ? "button-secondary" : "button-blue"}
+              disabled={pedidoProgramado?.FLG_ENTREGADO || false}
               onClick={() => setModalObservaciones(true)}
             />
           </Box>
@@ -611,7 +620,7 @@ export default function TomaPedido({
             spacing={1}
             sx={{ padding: "5px 0" }}
           >
-            <Button variant="outlined" onClick={() => {
+            <Button disabled={pedidoProgramado?.FLG_ENTREGADO || false} variant="outlined" onClick={() => {
               productos.length === 0 ? alert("No tienes productos guardados para aplicar descuento") : setOpenModal(true)
             }}>
               <Stack direction="column" spacing={0}>
@@ -627,14 +636,14 @@ export default function TomaPedido({
               </Stack>
             </Button> */}
 
-            <Button variant="outlined" onClick={() => handleClickPrecuenta(dataCabecera.ID_PEDIDO)}>
+            <Button disabled={pedidoProgramado?.FLG_ENTREGADO || false} variant="outlined" onClick={() => handleClickPrecuenta(dataCabecera.ID_PEDIDO)}>
               <Stack direction="column" spacing={0}>
                 <span>{ICON.PRINT}</span>
                 <span>CUENTA</span>
               </Stack>
             </Button>
 
-            <Button variant="outlined" onClick={() => {
+            <Button disabled={pedidoProgramado?.FLG_ENTREGADO || false} variant="outlined" onClick={() => {
               if (isAdmin) {
                 setOpenModalDelete(true) 
               }  else {
@@ -665,6 +674,7 @@ export default function TomaPedido({
             </Button> */}
             {isCaja ? ( 
               <Button
+                disabled={pedidoProgramado?.FLG_ENTREGADO || false}
                 endIcon={ICON.SEND}
                 className="button-principal"
                 variant="outlined"
@@ -679,6 +689,7 @@ export default function TomaPedido({
                     endIcon={ICON.SEND}
                     className="button-principal"
                     variant="outlined"
+                    disabled={pedidoProgramado?.FLG_ENTREGADO || false}
                     onClick={() => {
                       pagarPedido()
                     }}
@@ -690,6 +701,7 @@ export default function TomaPedido({
                     endIcon={ICON.SEND}
                     className="button-principal"
                     variant="outlined"
+                    disabled={pedidoProgramado?.FLG_ENTREGADO || false}
                     onClick={() => {
                       if (productos.length === 0) {
                         alert("No tienes productos guardados para que puedas a enviar") 

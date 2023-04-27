@@ -166,18 +166,6 @@ export default function FooterComponent({ idPedido, page }) {
             textAlign: "center",
             alignItems: "center",
           }}
-        >
-          <Typography sx={{ marginTop: "5px" }}> CIERRE TURNO </Typography>
-        </Box>
-        <Box
-          sx={{
-            minWidth: "155px",
-            minHeight: "35px",
-            border: 1,
-            borderColor: "white",
-            textAlign: "center",
-            alignItems: "center",
-          }}
           onClick={() =>
             push(`${frontPath.VITRINA_PROGRAMAR_PEDIDO}/${idPedido}`)
           }

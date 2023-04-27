@@ -210,21 +210,21 @@ export default function NotaCredito({
         >
           <Button variant="outlined" onClick={handleClickImprimir}>
             <Stack direction="column" spacing={0}>
-              <span>{ICON.PERSON}</span>
+              <span>{ICON.PRINT}</span>
               <span>IMPRIMIR</span>
             </Stack>
           </Button>
 
           <Button disabled>
             <Stack direction="column" spacing={0}>
-              <span>{ICON.PRINT}</span>
+              <span>{ICON.DELETE}</span>
               <span>ELIMINAR</span>
             </Stack>
           </Button>
 
           <Button disabled>
             <Stack direction="column" spacing={0}>
-              <span>{ICON.DELETE}</span>
+              <span>{ICON.EDIT}</span>
               <span>EDITAR</span>
             </Stack>
           </Button>

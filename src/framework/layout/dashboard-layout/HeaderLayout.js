@@ -21,7 +21,7 @@ import { EnvConstants } from '../../../EnvConstants';
 
     const AppBar = styled(MuiAppBar, { shouldForwardProp: (prop) => prop !== 'open' })(({ theme, open }) => ({
     zIndex: theme.zIndex.drawer + 1,
-    backgroundColor: '#00011F',
+    backgroundColor: 'var(--var-principal-lila)',
     transition: theme.transitions.create(['width', 'margin'], {
         easing: theme.transitions.easing.sharp,
         duration: theme.transitions.duration.leavingScreen,
@@ -29,7 +29,7 @@ import { EnvConstants } from '../../../EnvConstants';
     ...(open && {
         marginLeft: drawerWidth,
         width: `calc(100% - ${drawerWidth}px)`,
-        backgroundColor: '#00011F',
+        backgroundColor: 'var(--var-principal-lila)',
         transition: theme.transitions.create(['width', 'margin'], {
         easing: theme.transitions.easing.sharp,
         duration: theme.transitions.duration.enteringScreen,
@@ -73,7 +73,9 @@ const HeaderLayout = ({open, setOpen, title, headerBar}) => {
         // const estacion = window.localStorage.getItem('Estacion') ? JSON.parse(window.localStorage.getItem('Estacion')) : {FLG_ESTADO_TURNO: false}
 
         // if (estacion?.FLG_ESTADO_TURNO) return MessageUtil('warning', 'Debes cerrar la caja antes!', '');
-        // localStorage.removeItem('Estacion');
+        const estacion = JSON.parse(localStorage.getItem('Estacion')) || { FLG_ESTADO_TURNO: false } ;
+        localStorage.removeItem("Estacion");
+        localStorage.setItem("Estacion", JSON.stringify({ ...estacion, FLG_ESTADO_TURNO: false }));
         SecurityUtil.setLogout();
     }
 

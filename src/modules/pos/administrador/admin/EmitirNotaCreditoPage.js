@@ -191,6 +191,7 @@ export default function EmitirNotaCreditoPage() {
                 dataCabecera={dataCabecera}
                 precioPedido={precioPedido}
                 isSend={isSend}
+                disabled={true}
                 vistaNotaCredito={false}
               />
             ):(

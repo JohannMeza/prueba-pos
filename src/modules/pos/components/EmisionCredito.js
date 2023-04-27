@@ -11,7 +11,7 @@ import {
 } from "@mui/material";
 import Controls from "../../../framework/components/Controls";
 import { Box } from "@mui/system";
-import { useHistory } from "react-router";
+import { useHistory, useParams } from "react-router";
 import TecladoEmisionCredito from './TecladoEmisionCredito.js';
 import { Context } from '../../../framework/layout/ContainerLayout';
 import { LoadUtil } from '../../../framework/util/LoadUtil';
@@ -68,6 +68,7 @@ export default function EmisionCredito({
   const [serie, setSerie] = useState('');
   const [tipoDocumento, setTipoDocumento] = useState([]);
   const [notaCredito, setNotaCredito] = useState({SERIE: '', NUMERACION: ''});
+  const { id } = useParams();
 
   const handleImputChange = ({target}) => {
     setSelectedImput(target.name)
@@ -156,7 +157,7 @@ export default function EmisionCredito({
   const handleInputChangesRadio = (row) => {
     setPrefijo(row.PREFIJO);
     setSerie(row?.SERIE);
-    setData({...data, ID_TIPO_DOCUMENTO: row.value})
+    setData((data) => { return { ...data, ID_TIPO_DOCUMENTO: row.value } })
   };
 
   const salir = () => {
@@ -191,15 +192,28 @@ export default function EmisionCredito({
           {tipoDocumento.length > 0 && tipoDocumento.map((row, index) => (
             <Stack direction="row" key={index} spacing={3} alignItems="center"> 
               <Grid item xs={9} sm={9} md={9} lg={9} xl={9} xxl={9}>
-                <FormControlLabel
+                {id ? (
+                  <FormControlLabel
+                    value={row.value}
+                    checked={row.value === documento.ID_TIPO_DOCUMENTO}
+                    control={<Radio />}
+                    label={row.label.toUpperCase()}
+                    style={{width: 'max-content'}}
+                    labelPlacement="end"
+                    onChange={() => handleInputChangesRadio(row)}
+                  />
+                ) : (
+                  <FormControlLabel
                   value={row.value}
-                  checked={row.value === documento.ID_TIPO_DOCUMENTO}
-                  control={<Radio />}
-                  label={row.label.toUpperCase()}
-                  style={{width: 'max-content'}}
-                  labelPlacement="end"
-                  onChange={() => handleInputChangesRadio(row)}
-                />
+                  checked={row.value === data.ID_TIPO_DOCUMENTO}
+                      control={<Radio />}
+                      label={row.label.toUpperCase()}
+                      style={{width: 'max-content'}}
+                      labelPlacement="end"
+                      onChange={() => handleInputChangesRadio(row)}
+                      />
+                  )
+                }
               </Grid>
             </Stack>
           ))}
@@ -353,20 +367,23 @@ export default function EmisionCredito({
                 />
               </Stack>
             </React.Fragment>
-            <Typography 
-              variant="body3" 
-              component="div" 
-              className="css-font-blue" 
-              sx={{ marginTop: "30px", textDecoration: "underline", textAlign: "center", cursor: "pointer" }}
-              onClick={() => {
-                if (Object.entries(documento).length === 0) return MessageUtil("warning", "Advertencia", "El documento no fue encontrado.")
-                
-                setViewEmisionCredito(false); 
-                setViewBoleta(true)
-              }}
-              >
+            {
+              Object.entries(documento).length !== 0 && 
+              <Typography 
+                variant="body3" 
+                component="div" 
+                className="css-font-blue" 
+                sx={{ marginTop: "30px", textDecoration: "underline", textAlign: "center", cursor: "pointer" }}
+                onClick={() => {
+                  if (Object.entries(documento).length === 0) return MessageUtil("warning", "Advertencia", "El documento no fue encontrado.")
+                  
+                  setViewEmisionCredito(false); 
+                  setViewBoleta(true)
+                }}
+                >
                 <b>Ver Comprobante</b>
               </Typography>
+            }
           </Grid>
         </Grid>
       </Box>

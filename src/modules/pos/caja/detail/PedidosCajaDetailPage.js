@@ -110,9 +110,10 @@ export const PedidosCajaDetailPage = () => {
       url: EnvConstants.GET_FW_FORM_URL_LIST_BASE(),
       queryId: 365,
       params: {...formulario, ID_TIENDA: estacion?.ID_TIENDA},
-      fnOk: ({dataObject}) => {   
-        setPedidos(dataObject.PEDIDOS);
-        setTotalPedidos(dataObject.PEDIDOS ? dataObject.PEDIDOS.length : 0);
+      fnOk: ({ dataObject }) => {   
+        let arrPedidos = dataObject.PEDIDOS?.map((el) => { return {...el, PEDIDOS_HIJOS: el?.PEDIDOS_HIJOS || [] }})
+        setPedidos(arrPedidos);
+        setTotalPedidos(arrPedidos ? arrPedidos.length : 0);
         setTotalEstados({
           ORDEN_ANULADA: dataObject.ORDEN_ANULADA,
           ORDEN_CERRADA: dataObject.ORDEN_CERRADA,
@@ -324,8 +325,6 @@ const TableListaPedidos = ({title, rowsPerPage, page, total, searchPedidos, onCh
         return setPedidosSeleccionados({...pedidosSeleccionados});
       }
 
-      console.log("ENTRO")
-  
       if (Object.entries(pedidosSeleccionados).length === 0) {
         setPedidosSeleccionados({ ...pedidosSeleccionados, [row.ID_PEDIDO]: { CORRELATIVO: row.CORRELATIVO, ID_PEDIDO: row.ID_PEDIDO, ID_CANAL_VENTA: row.ID_CANAL_VENTA, FLG_PRINCIPAL: true } });
         setDataLocalContext({
@@ -355,8 +354,10 @@ const TableListaPedidos = ({title, rowsPerPage, page, total, searchPedidos, onCh
         if (row.ID_ESTADO === 7) return alert("No puedes agregar pedidos anulados");
         if (row.ID_ESTADO === 5) return alert("No puedes agregar pedidos cerrados");
         (row.CUENTA_INDEPENDIENTE !== false || row.ID_CANAL_VENTA !== 1) && togglePedidos(row)
-    } else {
-        if (row.CUENTA_INDEPENDIENTE === false) {
+      } else {
+        if (row.FLG_ENTREGADO) {
+          push(`${frontPath.CAJA_PAGOS_PEDIDO}/${row.CUENTA_PADRE}`);
+        } else if  (row.CUENTA_INDEPENDIENTE === false) {
             push(`${frontPath.CAJA_TOMA_PEDIDO}/${row.CUENTA_PADRE}`);
         } else if (row.ID_ESTADO === 5) {
             // push(`${frontPath.SALON_PEDIDO_ANULADO}/${row.ID_PEDIDO}`);
@@ -427,6 +428,7 @@ const TableListaPedidos = ({title, rowsPerPage, page, total, searchPedidos, onCh
 
     const cancelarSepararCuentas = () => {
       setPedidosSeleccionados([]);
+      setDataLocalContext((value) => { return { ID_PEDIDO: value?.ID_PEDIDO, PEDIDOS_SELECT: [] } });
       push(`${frontPath.CAJA_TOMA_PEDIDO}/${idPedidoSeleccionado}`);
     }
 
@@ -466,15 +468,36 @@ const TableListaPedidos = ({title, rowsPerPage, page, total, searchPedidos, onCh
                 : "520px",
           }} 
           className="scrollbar-box">
-          {(data?.length > 0) ? data.map((row,i) => (
-          <Box sx={{ 
+          {(data?.length > 0) ? data.map((row,i) => ( 
+          <Box
+          sx={{ 
             padding: "5px", 
             pb: 1, 
             cursor: 'pointer', 
             display: "flex",
-            justifyContent: "flex-end"
-          }} key={i} >
-            <CardPedidoComponent 
+            alignItems: "flex-end",
+            flexDirection: "column",
+            gap: "15px"
+          }} 
+          key={i}
+          onClick={() => dirigirPedidos(row)}
+        >
+          <CardPedidoComponent
+               idx={i} 
+               row={row} 
+               pedidosSeleccionados={pedidosSeleccionados}
+               value={value === 0 ? row.ID_CANAL_VENTA : value}
+               dirigirPedidos={() => {}} 
+               setModalMoso={setModalMoso} 
+               setActiveCard={setActiveCard} 
+               idPerfil={idPerfil} 
+               sx={{width: row.CUENTA_INDEPENDIENTE === false && row.ID_CANAL_VENTA === 1 ? "95%" : "100%"}}
+          />
+
+          {
+            row?.PEDIDOS_HIJOS?.map((row, index) => (
+              <CardPedidoComponent
+              key={index}
               idx={i} 
               row={row} 
               pedidosSeleccionados={pedidosSeleccionados}
@@ -484,8 +507,10 @@ const TableListaPedidos = ({title, rowsPerPage, page, total, searchPedidos, onCh
               setActiveCard={setActiveCard} 
               idPerfil={idPerfil} 
               sx={{width: row.CUENTA_INDEPENDIENTE === false && row.ID_CANAL_VENTA === 1 ? "95%" : "100%"}}
-            />
-          </Box>                                       
+              />
+            ))
+          }
+        </Box>
           )) : (
           <TableRow>
             <TableCell p={10} colSpan={12} align="center">

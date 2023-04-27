@@ -8,7 +8,7 @@ const drawerWidth = 260;
 
 const FooterBar = styled(MuiAppBar, { shouldForwardProp: (prop) => prop !== 'open' })(({ theme, open }) => ({
   zIndex: theme.zIndex.drawer + 1,
-  backgroundColor: '#00011F',
+  backgroundColor: 'var(--var-principal-lila)',
   transition: theme.transitions.create(['width', 'margin'], {
     easing: theme.transitions.easing.sharp,
     duration: theme.transitions.duration.leavingScreen,
@@ -16,7 +16,7 @@ const FooterBar = styled(MuiAppBar, { shouldForwardProp: (prop) => prop !== 'ope
   ...(open && {
     marginLeft: drawerWidth,
     width: `calc(100% - ${drawerWidth}px)`,
-    backgroundColor: '#00011F',
+    backgroundColor: 'var(--var-principal-lila)',
     transition: theme.transitions.create(['width', 'margin'], {
       easing: theme.transitions.easing.sharp,
       duration: theme.transitions.duration.enteringScreen,
