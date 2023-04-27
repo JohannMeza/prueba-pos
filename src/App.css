@@ -17,7 +17,8 @@
   /* Colores Auxiliares */
   --var-auxiliar-verde-pantone: #52C072;
   --var-auxiliar-rojo-pantone: #DE1510;
-  --var-auxiliar-orange-pantone: #FF5800;
+  --var-auxiliar-naranja-pantone: #FF5800;
+  --var-auxiliar-rosa-pantone: #EF5DA8;
 }
 
 
@@ -36,7 +37,7 @@
 /* Colores Auxiliares */
 .color-auxiliar-verde-pantone { color: var(--var-auxiliar-verde-pantone) }
 .color-auxiliar-rojo-pantone { color: var(--var-auxiliar-rojo-pantone) }
-.color-auxiliar-orange-pantone { color: var(--var-auxiliar-orange-pantone) }
+.color-auxiliar-naranja-pantone { color: var(--var-auxiliar-naranja-pantone) }
 /* Colores Textos */
 .color-texto-1 { color: var(--var-gradient-gris-700) }
 .color-texto-2 { color: var(--var-gradient-gris-500) }
@@ -57,7 +58,24 @@
 /* Background Auxiliares */
 .bg-auxiliar-verde-pantone { background: var(--var-auxiliar-verde-pantone) }
 .bg-auxiliar-rojo-pantone { background: var(--var-auxiliar-rojo-pantone) }
-.bg-auxiliar-orange-pantone { background: var(--var-auxiliar-orange-pantone) }
+.bg-auxiliar-naranja-pantone { background: var(--var-auxiliar-naranja-pantone) }
+
+
+/* Card Principales */
+.card-principal-turquesa { background: var(--var-principal-turquesa); color: var(--var-gradient-gris-100) }
+.card-principal-morado { background: var(--var-principal-morado); color: var(--var-gradient-gris-100) }
+.card-principal-lila { background: var(--var-principal-lila); color: var(--var-gradient-gris-100) }
+/* Card Secundarios */
+.card-secundario-1 { background: var(--var-secundario-1); color: var(--var-gradient-gris-700) }
+.card-secundario-2 { background: var(--var-secundario-2); color: var(--var-gradient-gris-700) }
+/* Card Escala Grises */
+.card-gradient-gris-700 { background: var(--var-gradient-gris-700); color: var(--var-gradient-gris-100)}
+.card-gradient-gris-100 { background: var(--var-gradient-gris-100); color: var(--var-gradient-gris-700)}
+/* Card Auxiliares */
+.card-auxiliar-verde-pantone { background: var(--var-auxiliar-verde-pantone) }
+.card-auxiliar-rojo-pantone { background: var(--var-auxiliar-rojo-pantone); color: var(--var-gradient-gris-100) }
+.card-auxiliar-naranja-pantone { background: var(--var-auxiliar-naranja-pantone) }
+.card-auxiliar-rosa-pantone { background: var(--var-auxiliar-rosa-pantone); color: var(--var-gradient-gris-100) }
 
 .title-header {
     display: inline-block;

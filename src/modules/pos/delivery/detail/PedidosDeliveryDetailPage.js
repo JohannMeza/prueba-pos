@@ -179,21 +179,21 @@ export const PedidosDeliveryDetailPage = memo(() => {
                   >
                     <Box sx={{ p: 1 }} className={(
                       el.ID_ESTADO === 1 // ORDEN VACIA
-                      ? "" 
+                      ? "card-gradient-gris-100" 
                       : el.ID_ESTADO === 2 // ORDEN INCOMPLETA
-                      ? "card-celeste-claro" 
+                      ? "card-secundario-1" 
                       : el.ID_ESTADO === 3 // ORDEN ENVIADA
-                      ? "card-azul" 
+                      ? "card-principal-turquesa" 
                       : el.ID_ESTADO === 4 // PEDIDO SIN MOVIMIENTO
-                      ? "card-rojo"
+                      ? "card-auxiliar-rojo-pantone"
                       :  el.ID_ESTADO === 5 // ORDEN CERRADA
-                      ? "card-gray"
+                      ? "card-principal-lila"
                       :  el.ID_ESTADO === 6 // ORDEN UNIDAD TRANSFERIDA
                       ? ""
                       : el.ID_ESTADO === 7 // ORDEN ANULADA
-                      ? "card-black"
+                      ? "card-gradient-gris-700"
                       : el.ID_ESTADO === 8 // ORDEN DIFERIDA
-                      ? "card-anaranjado"
+                      ? "card-auxiliar-rosa-pantone"
                       : ""
                     )}>
                       {estadosCanal.CANTIDAD[el.ID_ESTADO] || 0}

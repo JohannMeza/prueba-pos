@@ -176,23 +176,23 @@ export const VitrinaAdminPage = memo(() => {
                 estadosCanal.ESTADOS.map((el, index) => (
                   <Box sx={{ display: "flex", gap: "5px", alignItems: "center" }} key={index}>
                     <Box sx={{ p: 1 }} className={(
-                      el.ID_ESTADO === 1 // ORDEN VACIA
-                      ? "" 
-                      : el.ID_ESTADO === 2 // ORDEN INCOMPLETA
-                      ? "card-celeste-claro" 
-                      : el.ID_ESTADO === 3 // ORDEN ENVIADA
-                      ? "card-azul" 
-                      : el.ID_ESTADO === 4 // PEDIDO SIN MOVIMIENTO
-                      ? "card-rojo"
-                      :  el.ID_ESTADO === 5 // ORDEN CERRADA
-                      ? "card-gray"
-                      :  el.ID_ESTADO === 6 // ORDEN UNIDAD TRANSFERIDA
-                      ? ""
-                      : el.ID_ESTADO === 7 // ORDEN ANULADA
-                      ? "card-black"
-                      : el.ID_ESTADO === 8 // ORDEN DIFERIDA
-                      ? "card-anaranjado"
-                      : ""
+                     el.ID_ESTADO === 1 // ORDEN VACIA
+                     ? "card-gradient-gris-100" 
+                     : el.ID_ESTADO === 2 // ORDEN INCOMPLETA
+                     ? "card-secundario-1" 
+                     : el.ID_ESTADO === 3 // ORDEN ENVIADA
+                     ? "card-principal-turquesa" 
+                     : el.ID_ESTADO === 4 // PEDIDO SIN MOVIMIENTO
+                     ? "card-auxiliar-rojo-pantone"
+                     :  el.ID_ESTADO === 5 // ORDEN CERRADA
+                     ? "card-principal-lila"
+                     :  el.ID_ESTADO === 6 // ORDEN UNIDAD TRANSFERIDA
+                     ? ""
+                     : el.ID_ESTADO === 7 // ORDEN ANULADA
+                     ? "card-gradient-gris-700"
+                     : el.ID_ESTADO === 8 // ORDEN DIFERIDA
+                     ? "card-auxiliar-rosa-pantone"
+                     : ""
                     )}>
                       {estadosCanal.CANTIDAD[el.ID_ESTADO] || 0}
                     </Box>

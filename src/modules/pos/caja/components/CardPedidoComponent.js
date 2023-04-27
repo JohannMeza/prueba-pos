@@ -54,21 +54,21 @@ const CardPedidoComponent = memo(({idx,row, pedidosSeleccionados = [], dirigirPe
             sx={{ height: "auto", display: "flex", alignItems: "center" }}
             className={(
               row.ID_ESTADO === 1 // ORDEN VACIA
-              ? "" 
+              ? "card-gradient-gris-100" 
               : row.ID_ESTADO === 2 // ORDEN INCOMPLETA
-              ? "card-celeste-claro" 
+              ? "card-secundario-1" 
               : row.ID_ESTADO === 3 // ORDEN ENVIADA
-              ? "card-azul" 
+              ? "card-principal-turquesa" 
               : row.ID_ESTADO === 4 // PEDIDO SIN MOVIMIENTO
-              ? "card-rojo"
+              ? "card-auxiliar-rojo-pantone"
               :  row.ID_ESTADO === 5 // ORDEN CERRADA
-              ? "card-gray"
+              ? "card-principal-lila"
               :  row.ID_ESTADO === 6 // ORDEN UNIDAD TRANSFERIDA
               ? ""
               : row.ID_ESTADO === 7 // ORDEN ANULADA
-              ? "card-black"
+              ? "card-gradient-gris-700"
               : row.ID_ESTADO === 8 // ORDEN DIFERIDA
-              ? "card-anaranjado"
+              ? "card-auxiliar-rosa-pantone"
               : ""
             )}
           >
