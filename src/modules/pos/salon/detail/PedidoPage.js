@@ -900,6 +900,13 @@ export const PedidoPage = memo(() => {
     return total;
   };
 
+  const calcularCantidadPedido = (arrProductos) => {
+    let cantidad = 0;
+    if (typeof arrProductos === "string") arrProductos = JSON.parse(arrProductos || '[]'); 
+    arrProductos.forEach(el => cantidad += el?.CANTIDAD || 0)
+    return cantidad;
+  }
+
   const handleClickProductSepararCuenta = (el, isAdd) => {
     // isAdd -> Valida si se va agregar o quitar a listado principal de productos
 
@@ -934,6 +941,7 @@ export const PedidoPage = memo(() => {
 
           pedido.PRODUCTOS = JSON.stringify(arrProductAdd);
           pedido.TOTAL = calcularCantidadSeparacion(productoQuitar);
+          pedido.CANTIDAD = calcularCantidadPedido(productoQuitar)
         }
       });
 
@@ -960,6 +968,7 @@ export const PedidoPage = memo(() => {
       let arrProductos = JSON.stringify([...arrProductosAgregar, el]);
       setPedidoVisible({
         ...pedidoVisible,
+        CANTIDAD: calcularCantidadPedido(arrProductos),
         PRODUCTOS: arrProductos,
         TOTAL: calcularCantidadSeparacion(arrProductos),
       });
@@ -970,6 +979,7 @@ export const PedidoPage = memo(() => {
           pedido = pedidoVisible;
           pedido.PRODUCTOS = arrProductos;
           pedido.TOTAL = calcularCantidadSeparacion(arrProductos);
+          pedido.CANTIDAD = calcularCantidadPedido(productoQuitar)
         }
 
         return pedido;
@@ -1039,12 +1049,13 @@ export const PedidoPage = memo(() => {
         setLoader(false);
 
         if (resp.error) {
-          let { type, title, message } = resp.error;
+          let { type, title, message } = JSON.parse(resp.error);
           MessageUtil(type, title, message)
           return;
         }
 
-        MessageUtil("success", "En hora buena!!", resp.message)
+        if (resp.message) MessageUtil("success", "En hora buena!!", resp.message)
+
         setIsSeparacionCuentas(true)
       },
     });
@@ -3225,7 +3236,8 @@ const ListasCuentasSelect = ({ dataCabecera, setIsSeparacionCuentas, handleClose
                 </Stack>
               </Box>
               <Controls.ButtonIconComponent
-                title="Eliminar"
+                title={isConfirmarSeparacion ? null : "Eliminar"}
+                disabled={isConfirmarSeparacion ? true : false}
                 icon={ICON.DELETE}
                 onClick={() => handleSepararCuentaDelete(cuenta)}
               />

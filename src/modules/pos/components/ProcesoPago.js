@@ -1386,7 +1386,7 @@ const ModalCancelarProductos = ({
       queryId: 71,
       params: {
         ID_TIPO_FILTRO: 2,
-        FLG_ESTADO: true,
+        FLG_ESTADO: 1,
         DESCRIPCION: dataForm.SEARCH,
       },
       fnOk: (resp) => {
