@@ -132,14 +132,11 @@ const LoginPage = (props) => {
 }
 
   const obtenerIp = async () => {
-    // const res = await fetch('http://localhost:4000/'); // 182.160.24.190:4000
-    // let ipFetch = await res.json();
-    // let ipLocal = '';
-    // Object.entries(ipFetch).forEach(([key, value]) => {
-    //   ipLocal += value;
-    // });
-    // await searchEstacion("192.168.0.118");
-    searchEstacion("192.168.0.118");
+    const res = await fetch('http://localhost:4000/'); // 182.160.24.190:4000
+    let ipFetch = await res.json();
+    let ipLocal = '';
+    Object.entries(ipFetch).forEach(([key, value]) => { ipLocal += value });
+    searchEstacion(ipLocal);
   };
 
   const searchEstacion = (IP) => {
