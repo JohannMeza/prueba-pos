@@ -88,7 +88,11 @@ const LoginPage = (props) => {
   const { openOptionsAdmin } = useAdminContext();
   const [ showPassword, setShowPassword ] = useState(false);
   const [data, setData] = React.useState(null);
-  
+
+  const urlParams = new URLSearchParams(window.location.search);
+  const urlActual = new URL(window.location.href);
+  const rutaActualSinParams = urlActual.origin + urlActual.pathname;
+
   const handleLogin = async (e) => {
     setLoader(true);
     e.preventDefault(); 
@@ -133,14 +137,7 @@ const LoginPage = (props) => {
 }
 
   const obtenerIp = async () => {
-    const urlParams = new URLSearchParams(window.location.search);
-    const urlActual = new URL(window.location.href);
-    const rutaActualSinParams = urlActual.origin + urlActual.pathname;
-    if (urlParams.get('IP')) {
-      localStorage.setItem("IP", urlParams.get('IP'));
-      window.location.assign(rutaActualSinParams);
-    }
-
+    if (urlParams.get('IP')) localStorage.setItem("IP", urlParams.get('IP'));
     searchEstacion(localStorage.getItem("IP"));
   };
 
@@ -170,7 +167,8 @@ const LoginPage = (props) => {
   }
 
   useEffect(() => {
-    validarTurnoAbierto();
+    if (urlParams.get('IP')) window.location.assign(rutaActualSinParams);
+    validarTurnoAbierto()
   }, []);
 
   return (
