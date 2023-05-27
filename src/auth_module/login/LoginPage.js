@@ -102,6 +102,7 @@ const LoginPage = (props) => {
     if (loginForm['username'] !== '' && loginForm['password'] !== '') {
 			try {
         window.localStorage.setItem('Estacion', JSON.stringify(data));
+        window.localStorage.setItem('IP', data.IP_ESTACION);
         LoadUtil.loadByQueryId({
           url: EnvConstants.GET_FW_FORM_URL_LIST_BASE(),
           queryId: 383,
@@ -132,11 +133,15 @@ const LoginPage = (props) => {
 }
 
   const obtenerIp = async () => {
-    const res = await fetch('http://localhost:4000/'); // 182.160.24.190:4000
-    let ipFetch = await res.json();
-    let ipLocal = '';
-    Object.entries(ipFetch).forEach(([key, value]) => { ipLocal += value });
-    searchEstacion(ipLocal);
+    const urlParams = new URLSearchParams(window.location.search);
+    const urlActual = new URL(window.location.href);
+    const rutaActualSinParams = urlActual.origin + urlActual.pathname;
+    if (urlParams.get('IP')) {
+      localStorage.setItem("IP", urlParams.get('IP'));
+      window.location.assign(rutaActualSinParams);
+    }
+
+    searchEstacion(localStorage.getItem("IP"));
   };
 
   const searchEstacion = (IP) => {
