@@ -388,6 +388,7 @@ const TableListaPedidos = ({title, rowsPerPage, page, total, searchPedidos, onCh
         queryId: 385,
         params: { 
           PEDIDOS: arrPedidos,
+          ID_TIENDA: estacion.ID_TIENDA,
           ID_CANAL_VENTA: estacion.ID_CANAL_VENTA 
         },
         fnOk: (resp) => {

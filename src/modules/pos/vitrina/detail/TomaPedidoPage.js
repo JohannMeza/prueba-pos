@@ -187,7 +187,6 @@ export const TomaPedidoPage = memo(() => {
           });
       });
 
-    console.log(suma);
     return suma;
   };
 
@@ -365,10 +364,7 @@ export const TomaPedidoPage = memo(() => {
       // calcular el subtotal
       subtotal_variante += variante.PRECIO * variante.CANTIDAD;
     });
-    console.log(
-      subtotal_variante + product.PRECIO_BASE,
-      cantidad || parseInt(product.CANT) || 1
-    );
+
     let updateProduct = {
       ID_PEDIDO: dataCabecera.ID_PEDIDO,
       ID_PEDIDO_PRODUCTO: product.ID_PEDIDO_PRODUCTO,
@@ -386,7 +382,6 @@ export const TomaPedidoPage = memo(() => {
         (subtotal_variante + product.PRECIO_BASE) *
         (cantidad || parseInt(product.CANT) || 1),
     };
-    console.log(updateProduct);
     setLoader(true);
     LoadUtil.loadByQueryId({
       url: EnvConstants.GET_FW_FORM_URL_SAVE_BASE(),
@@ -747,7 +742,6 @@ export const TomaPedidoPage = memo(() => {
       productos[productSelect.index].TOTAL = total_combo || 0;
       productos[productSelect.index].OBSERVACION = productSelect.OBSERVACION || "";
       let updateProductCombo = productos[productSelect.index];
-      console.log(updateProductCombo);
       // return
       setLoader(true);
       LoadUtil.loadByQueryId({
@@ -1897,7 +1891,6 @@ const ComboModifiVariComponent = ({
     calcularCantidadProductos(); // CALCULAR CANTIDAD TOTAL DE PRODUCTOS INGRESADOS
     calcularPreciosOrden();
 
-    // console.log(productSelect)
 
     // let precioQuitado = 0
     // if (precioCombo.TOTAL_COMBO > productSelect.PRECIO_BASE + total) { // DISMINUYE EL PRECIO
@@ -3089,7 +3082,6 @@ const handleSepararCuentaDelete = (cuenta) => {
         params: { ID_PEDIDO: cuenta.ID_PEDIDO },
         fnOk: (resp) => {
           setLoader(false);
-          console.log(resp)
           if (resp.error) {
             let { type, title, message } = resp.error;
             MessageUtil(type, title, message)

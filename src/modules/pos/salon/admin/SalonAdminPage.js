@@ -206,7 +206,7 @@ export const SalonAdminPage = memo((props) => {
                 <Grid item xs={12}>
                     <Box sx={{p:1}}>
                         <Box>{totalPedido} pedidos ingresados</Box>
-                        <TableListaPedidos value={2} data={pedido} searchPedidos={searchPedidos} setPedidosSelectPadre={setPedidosSelectPadre} pedidosSelectPadre={pedidosSelectPadre} />
+                        <TableListaPedidos value={2} data={pedido} searchPedidos={searchPedidos} estacion={estacion} setPedidosSelectPadre={setPedidosSelectPadre} pedidosSelectPadre={pedidosSelectPadre} />
                     </Box>
                 </Grid>
 
@@ -398,7 +398,7 @@ const ModalElegirMesa = ({handleOpen, handleClose, params, addMesa, estacion}) =
     )
 }
 
-const TableListaPedidos = ({ data, searchPedidos, pedidosSelectPadre, setPedidosSelectPadre, value}) => {
+const TableListaPedidos = ({ data, searchPedidos, pedidosSelectPadre, setPedidosSelectPadre, estacion, value}) => {
     const { push } = useHistory();
     const { setLoader } = useContext(Context);
     const {
@@ -487,7 +487,8 @@ const TableListaPedidos = ({ data, searchPedidos, pedidosSelectPadre, setPedidos
           queryId: 385,
           params: { 
             PEDIDOS: arrPedidos, 
-            ID_CANAL_VENTA: 1 // estacion.ID_CANAL_VENTA 
+            ID_TIENDA: estacion.ID_TIENDA,
+            ID_CANAL_VENTA: 1 // estacion.ID_CANAL_VENTA - 1 -> POR DEFAULT
           },
           fnOk: () => {
             setDataLocalContext(null);

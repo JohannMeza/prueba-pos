@@ -339,7 +339,7 @@ const TableListaPedidos = ({title, data, searchPedidos, pedidosSelectPadre, setP
     LoadUtil.loadByQueryId({
       url: EnvConstants.GET_FW_FORM_URL_SAVE_BASE(),
       queryId: 385,
-      params: { PEDIDOS: arrPedidos, ID_CANAL_VENTA: estacion.ID_CANAL_VENTA },
+      params: { PEDIDOS: arrPedidos, ID_TIENDA: estacion.ID_TIENDA, ID_CANAL_VENTA: estacion.ID_CANAL_VENTA },
       fnOk: () => {
         setDataLocalContext(null);
         setPedidosSeleccionados([]);
