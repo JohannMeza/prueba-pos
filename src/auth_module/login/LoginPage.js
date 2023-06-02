@@ -97,6 +97,7 @@ const LoginPage = (props) => {
     setLoader(true);
     e.preventDefault(); 
     localStorage.clear();
+    window.localStorage.setItem('IP', data?.IP_ESTACION);
 
     if(!data?.ID_ESTACION) {
       MessageUtil('warning','No se encontro una estación', '');
@@ -106,20 +107,20 @@ const LoginPage = (props) => {
     if (loginForm['username'] !== '' && loginForm['password'] !== '') {
 			try {
         window.localStorage.setItem('Estacion', JSON.stringify(data));
-        window.localStorage.setItem('IP', data.IP_ESTACION);
         LoadUtil.loadByQueryId({
           url: EnvConstants.GET_FW_FORM_URL_LIST_BASE(),
-          queryId: 383,
-          params: { USERNAME: loginForm['username'], PASSWORD: loginForm['password'] },
+          queryId: 434,
+          params: { USERNAME: loginForm['username'], PASSWORD: loginForm['password'], IP_TIENDA_ESTACION: data?.ID_TIENDA },
           fnOk: (resp) => {
-            if (!resp.error) {
-              openOptionsAdmin({}); 
-            }
-            
             setLoader(false);
-            SecurityUtil.login(loginForm['username'],  loginForm['password']).then( x => {
-              setLoader(false);
-            })
+
+            if (resp.error) {
+              openOptionsAdmin({}); 
+              MessageUtil('error', 'Error', resp.error)
+              return;
+            }
+
+            SecurityUtil.login(loginForm['username'],  loginForm['password']).then( x => setLoader(false))
           },
         });
         
