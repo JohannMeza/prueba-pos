@@ -100,7 +100,7 @@ export const PagoProductoPage = memo(() => {
     let saveProduct = {
       ID_PEDIDO: dataCabecera.ID_PEDIDO,
       ID_DETALLE: 0,
-      INGREDIENTES: JSON.parse(product.INGREDIENTES) || [],
+      INGREDIENTES: JSON.parse(product.INGREDIENTES || '[]') || [],
       ID_PRODUCTO: product.ID_PRODUCTO,
       NOMBRE: product.NOMBRE,
       CANTIDAD: product.CANT || 1,
