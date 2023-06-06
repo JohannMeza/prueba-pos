@@ -76,6 +76,7 @@ export const PedidoPage = memo(() => {
 
   // #### VALORES QUE CAMBIA POR MODULO ####
   const toggleDrawer = () => {
+    setDataLocalContext(null)
     closeOptionsAdmin();
     goBack();
   };

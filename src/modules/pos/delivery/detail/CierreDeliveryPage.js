@@ -29,6 +29,7 @@ import { useEffect } from "react";
 import { useFormTeclado } from "../../../../hooks/useFormTeclado";
 import TecladoAlfanumerico from "../../components/TecladoAlfanumerico";
 import { DownloadUtil } from '../../../../util/DownloadUtil';
+import { UserUtil } from "../../../../util/UserUtil";
 
 export const CierreDeliveryPage = () => {
   const { setLoader } = useContext(Context);
@@ -71,6 +72,7 @@ export const CierreDeliveryPage = () => {
     TOTAL_2: "0.00",
   });
   const [tipoDetalle, setTipoDetalle] = useState(1);
+  const estacion = JSON.parse(localStorage.getItem("Estacion") || '{}')
 
   const addTotal = () => {
     let total1 = 0;
@@ -227,13 +229,11 @@ export const CierreDeliveryPage = () => {
     });
   };
 
-  const tipoPagoSelecion = (type) => {
-    return type === 3 ? montoTarjeta : depositos;
-  };
+  const tipoPagoSelecion = (type) => type === 3 ? montoTarjeta : depositos;
 
-  const setTipoPagoSelecion = (type) => {
-    return type === 3 ? setMontoTarjeta : setDepositos;
-  };
+  const setTipoPagoSelecion = (type) => type === 3 ? setMontoTarjeta : setDepositos;
+
+  const handleInputSaveObs = (obs) => setData(data => ({...data, OBSERVACION: obs}))
 
   const searchReportCaja = () => {
     setLoader(true);
@@ -241,7 +241,12 @@ export const CierreDeliveryPage = () => {
 
     DownloadUtil.donwloadPost(
       EnvConstants.GET_FW_URL_REPORT() + 'Caja', 
-      {queryId: 395, params: {ID_TURNO}},
+      {queryId: 395, params: {
+        ID_TURNO: estacion?.ID_TURNO, 
+        ID_TIENDA: estacion?.D_TIENDA, 
+        ID_ESTACION: estacion?.ID_ESTACION, 
+        id_user: UserUtil.getUserId()},
+      },
       `REPORTE_CAJA.pdf`
     ).then( resp => {
       setLoader(false)});
@@ -253,7 +258,6 @@ export const CierreDeliveryPage = () => {
 
   useEffect(() => {
     let estacion = JSON.parse(window.localStorage.getItem("Estacion"));
-    console.log(estacion);
     searchTurno(estacion?.ID_TURNO);
     listCanalVentas();
     listTarjetaCredito();
@@ -317,18 +321,25 @@ export const CierreDeliveryPage = () => {
                 <span>DESCARGAR</span>
               </Stack>
             </Button> */}
-
-            <Button 
-              variant="outlined"
-              onClick={() => {setGroupComponent(11); setModalObservaciones(true);}}
-              className={groupComponent === 11 ? "button-blue" : ""}
-            >
-              <Stack direction="column" spacing={0}>
-                <span>{ICON.DELETE}</span>
-                <span>OBSERVACION</span>
-              </Stack>
-            </Button>
           </Stack>
+
+          <br />
+          <Grid container>
+            <Grid item xs={12}>
+              <Typography
+                variant="body1"
+                component="p"
+                className="css-bg-celeste"
+                onClick={() => {setGroupComponent(11); setModalObservaciones(true)}}
+                sx={{
+                  padding: "10px",
+                  textAlign: "center",
+                }}
+              >
+                {observacion.OBSERVACION || "Sin Observaciones"}
+              </Typography>
+            </Grid>
+          </Grid>
 
           <br />
           {/* EFECTIVO APERTURA */}
@@ -1016,6 +1027,7 @@ export const CierreDeliveryPage = () => {
           setOpenModal={setModalObservaciones} 
           data={observacion}
           setData={setObservacion}
+          handleInputFormChange={handleInputSaveObs}
         />
       }
     </IndexLayout>
@@ -1052,6 +1064,7 @@ const ModalObservacion = ({
 
   const guardarObservacion = () => {
     setData(dataForm)
+    handleInputFormChange(dataForm?.OBSERVACION)
     setOpenModal(false)
   };
 
@@ -1063,11 +1076,11 @@ const ModalObservacion = ({
     >
       <Grid container>
         <Grid item xs={12}>
-          <h2 style={{ textAlign: "center" }}>OBSERVACIÓN DE LA ORDEN</h2>
+          <h2 style={{ textAlign: "center" }}>OBSERVACIÓN DEL CIERRE DE TURNO</h2>
           <textarea 
-            placeholder="Ingresa aquí alguna observación para la Orden"
+            placeholder="Ingresa aquí alguna observación del cierre de Turno"
             name="OBSERVACION"
-            value={dataForm.OBSERVACION}
+            value={dataForm?.OBSERVACION}
             onChange={handleInputFormChange}
             onClick={() => handleInputTeclado("OBSERVACION")}
             style={textarea}

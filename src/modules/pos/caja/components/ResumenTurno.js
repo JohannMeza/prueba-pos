@@ -124,7 +124,6 @@ export default function ResumenTurno({ groupComponent, setGroupComponent, data, 
       DEPOSITO: updateDeposito,
       OTROS: updateOtros,
     });
-
     LoadUtil.loadByQueryId({
       url: EnvConstants.GET_FW_FORM_URL_SAVE_BASE(),
       queryId: 390,

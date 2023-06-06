@@ -29,6 +29,7 @@ import { useEffect } from "react";
 import { useFormTeclado } from "../../../../hooks/useFormTeclado";
 import TecladoAlfanumerico from "../../components/TecladoAlfanumerico";
 import { DownloadUtil } from '../../../../util/DownloadUtil';
+import { UserUtil } from "../../../../util/UserUtil";
 
 export const CierreCajaPage = () => {
   const { setLoader } = useContext(Context);
@@ -306,6 +307,8 @@ export const CierreCajaPage = () => {
     // return type === 3 ? setMontoTarjeta : setDepositos;
   };
 
+  const handleInputSaveObs = (obs) => setData(data => ({...data, OBSERVACION: obs}))
+
   const searchReportCaja = () => {
     setLoader(true);
     let {ID_TURNO} = JSON.parse(window.localStorage.getItem("Estacion"));
@@ -313,7 +316,12 @@ export const CierreCajaPage = () => {
 
     DownloadUtil.donwloadPost(
       EnvConstants.GET_FW_URL_REPORT() + 'Caja', 
-      {queryId: 395, params: {ID_TURNO, ID_TURNO: estacion?.ID_TURNO}},
+      {queryId: 395, params: {
+        ID_TURNO: estacion?.ID_TURNO, 
+        ID_TIENDA: estacion?.D_TIENDA, 
+        ID_ESTACION: estacion?.ID_ESTACION, 
+        id_user: UserUtil.getUserId()},
+      },
       `REPORTE_CAJA.pdf`
     ).then( resp => {
       setLoader(false)});
@@ -325,7 +333,6 @@ export const CierreCajaPage = () => {
 
   useEffect(() => {
     let estacion = JSON.parse(window.localStorage.getItem("Estacion"));
-    console.log(estacion);
     searchTurno(estacion?.ID_TURNO);
     listDepositos();
     listOtros();
@@ -370,17 +377,24 @@ export const CierreCajaPage = () => {
                 <span>RESUMEN</span>
               </Stack>
             </Button>
-            <Button 
-              variant="outlined"
-              onClick={() => {setGroupComponent(11); setModalObservaciones(true);}}
-              className={groupComponent === 11 ? "button-blue" : ""}
-            >
-              <Stack direction="column" spacing={0}>
-                <span>{ICON.COMMENT}</span>
-                <span>OBSERVACION</span>
-              </Stack>
-            </Button>
           </Stack>
+          <br />
+          <Grid container>
+            <Grid item xs={12}>
+              <Typography
+                variant="body1"
+                component="p"
+                className="css-bg-celeste"
+                onClick={() => {setGroupComponent(11); setModalObservaciones(true)}}
+                sx={{
+                  padding: "10px",
+                  textAlign: "center",
+                }}
+              >
+                {observacion.OBSERVACION || "Sin Observaciones"}
+              </Typography>
+            </Grid>
+          </Grid>
           <br />
           {/* TARJETA VENTAS */}
           {groupComponent === 3 && (
@@ -649,6 +663,7 @@ export const CierreCajaPage = () => {
           setOpenModal={setModalObservaciones} 
           data={observacion}
           setData={setObservacion}
+          handleInputFormChange={handleInputSaveObs}
         />
       }
     </IndexLayout>
@@ -685,6 +700,7 @@ const ModalObservacion = ({
 
   const guardarObservacion = () => {
     setData(dataForm)
+    handleInputFormChange(dataForm?.OBSERVACION)
     setOpenModal(false)
   };
 
@@ -696,11 +712,11 @@ const ModalObservacion = ({
     >
       <Grid container>
         <Grid item xs={12}>
-          <h2 style={{ textAlign: "center" }}>OBSERVACIÓN DE LA ORDEN</h2>
+          <h2 style={{ textAlign: "center" }}>OBSERVACIÓN DEL CIERRE DE TURNO</h2>
           <textarea 
-            placeholder="Ingresa aquí alguna observación para la Orden"
+            placeholder="Ingresa aquí alguna observación del cierre de Turno"
             name="OBSERVACION"
-            value={dataForm.OBSERVACION}
+            value={dataForm?.OBSERVACION}
             onChange={handleInputFormChange}
             onClick={() => handleInputTeclado("OBSERVACION")}
             style={textarea}

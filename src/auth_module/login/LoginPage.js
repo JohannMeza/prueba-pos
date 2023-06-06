@@ -116,7 +116,7 @@ const LoginPage = (props) => {
 
             if (resp.error) {
               openOptionsAdmin({}); 
-              MessageUtil('error', 'Error', resp.error)
+              MessageUtil('warning', 'Lo sentimos', resp.error)
               return;
             }
 

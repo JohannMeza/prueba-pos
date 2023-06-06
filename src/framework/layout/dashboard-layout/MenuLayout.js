@@ -12,11 +12,11 @@ import { styled } from '@mui/material/styles';
 import { makeStyles } from '@material-ui/core/styles';
 import logoPSA from '../../../assets/img/logo_psa_sin_fondo.png'
 import styledComponent from 'styled-components';
+import useAdminContext from '../../../hooks/useAdminContext';
 
-const MenuLayout = ({open, setOpen}) => {
-    
-  const [ menu, setMenu ] = React.useState({});
-
+const MenuLayout = ({open, setOpen}) => {    
+  const [ menu, setMenu ] = React.useState({});  
+  const { setDataLocalContext, closeOptionsAdmin } = useAdminContext();
   const drawerWidth = 260;
 
   const Drawer = styled(MuiDrawer, { shouldForwardProp: (prop) => prop !== 'open' })(
@@ -75,6 +75,8 @@ const MenuLayout = ({open, setOpen}) => {
   ));
 
   const handleChangeOpcion = (name) => {
+    setDataLocalContext(null)
+    closeOptionsAdmin()
     localStorage.setItem('opcion_name', name)
   };
 
@@ -100,60 +102,59 @@ const MenuLayout = ({open, setOpen}) => {
       <Box sx={{ overflowY: 'auto' }} className='css-navigate'>
           <Drawer variant="permanent" open={open} >
             <Toolbar sx={{ display: 'flex', alignItems: 'center',justifyContent:"center", px: [1], }} variant="dense" spacing={2}>
-            <Stack spacing={3} direction="row" justifyContent="center" alignItems="center">
-                <Typography component="h6"></Typography>
-                <ImageListItem>
-                  <img
-                      className={classes.img}
-                      src={logoPSA}
-                      loading="lazy"
-                      height="80px !important"
-                      width="auto"
-                      alt='logo'
-                    />
-                </ImageListItem>
-                <Typography component="h6"></Typography>              
-                <Controls.ButtonIconComponent className={'css-font-white'} title="Ocultar" onClick={toggleDrawer} color="inherit" icon={ICON.LEFT} />             
-            </Stack>
+              <Stack spacing={3} direction="row" justifyContent="center" alignItems="center">
+                  <Typography component="h6"></Typography>
+                  <ImageListItem>
+                    <img
+                        className={classes.img}
+                        src={logoPSA}
+                        loading="lazy"
+                        height="80px !important"
+                        width="auto"
+                        alt='logo'
+                      />
+                  </ImageListItem>
+                  <Typography component="h6"></Typography>              
+                  <Controls.ButtonIconComponent className={'css-font-white'} title="Ocultar" onClick={toggleDrawer} color="inherit" icon={ICON.LEFT} />             
+              </Stack>
             </Toolbar>        
           
-              {(menu?.length > 0) ? menu.map((row,i) => (
-                <Tooltip title={row.name} key={`tool-tip-${row.name}`} placement="right">
-                        <LinkMenuComponent key={row.name}>
-                          <ListItemButton component={CustomRouterLink} to={row.url} onClick={() => handleChangeOpcion(row.name)}>
-                            <ListItemIcon>
-                              <i className={row.ICON} style={{color: 'var(--var-principal-morado)', textAlign: 'center'}}></i>
-                            </ListItemIcon>
-                        <ListItemText primary={ row.name } style={{color: 'var(--var-principal-morado)'}}/>
-                          </ListItemButton>
-                        </LinkMenuComponent>
-                </Tooltip>
-                )) : (
-                  null
-              )}
+            {(menu?.length > 0) ? menu.map((row,i) => (
+              <Tooltip title={row.name} key={`tool-tip-${row.name}`} placement="right">
+                      <LinkMenuComponent key={row.name}>
+                        <ListItemButton component={CustomRouterLink} to={row.url} onClick={() => handleChangeOpcion(row.name)}>
+                          <ListItemIcon>
+                            <i className={row.ICON} style={{color: 'var(--var-principal-morado)', textAlign: 'center'}}></i>
+                          </ListItemIcon>
+                      <ListItemText primary={ row.name } style={{color: 'var(--var-principal-morado)'}}/>
+                        </ListItemButton>
+                      </LinkMenuComponent>
+              </Tooltip>
+              )) : (
+                null
+            )}
 
-              <Stack spacing={0.3} direction="column" position="absolute" sx={{top: 'auto', bottom: 0 }} style={{width:'100%'}}>
-             
-                <List component="div" disablePadding key={'CONFIGURACION'} style={{backgroundColor: 'var(--var-principal-morado)'}}>
-                  <ListItemButton component={CustomRouterLink} to={'/'} onClick={() => handleChangeOpcion('CONFIGURACION')}>
-                    <ListItemIcon>
-                      <i style={{color: 'white', textAlign: 'center'}}>{ICON.BUILD}</i>
-                    </ListItemIcon>
-                    <ListItemText primary={ 'CONFIGURACION' } style={{color: 'white'}}/>
-                  </ListItemButton>
-                </List>
-                        
-                <List component="div" disablePadding key={'SALIR'} style={{backgroundColor: 'var(--var-principal-morado)'}}>
-                  <ListItemButton component={CustomRouterLink} to={'/'} onClick={logout}>
-                    <ListItemIcon>
-                      <i style={{color: 'white', textAlign: 'center'}}>{ICON.EXIT_APP}</i>
-                    </ListItemIcon>
-                    <ListItemText primary={ 'SALIR' } style={{color: 'white'}}/>
-                  </ListItemButton>
-                </List>
+            <Stack spacing={0.3} direction="column" position="absolute" sx={{top: 'auto', bottom: 0 }} style={{width:'100%'}}>
+            
+              <List component="div" disablePadding key={'CONFIGURACION'} style={{backgroundColor: 'var(--var-principal-morado)'}}>
+                <ListItemButton component={CustomRouterLink} to={'/'} onClick={() => handleChangeOpcion('CONFIGURACION')}>
+                  <ListItemIcon>
+                    <i style={{color: 'white', textAlign: 'center'}}>{ICON.BUILD}</i>
+                  </ListItemIcon>
+                  <ListItemText primary={ 'CONFIGURACION' } style={{color: 'white'}}/>
+                </ListItemButton>
+              </List>
+                      
+              <List component="div" disablePadding key={'SALIR'} style={{backgroundColor: 'var(--var-principal-morado)'}}>
+                <ListItemButton component={CustomRouterLink} to={'/'} onClick={logout}>
+                  <ListItemIcon>
+                    <i style={{color: 'white', textAlign: 'center'}}>{ICON.EXIT_APP}</i>
+                  </ListItemIcon>
+                  <ListItemText primary={ 'SALIR' } style={{color: 'white'}}/>
+                </ListItemButton>
+              </List>
 
-              </Stack>
-
+            </Stack>
           </Drawer>
         </Box>
     </> 
