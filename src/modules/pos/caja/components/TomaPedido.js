@@ -349,7 +349,7 @@ export default function TomaPedido({
         : combo?.COMBOS_ADD?.forEach(producto => arrProductsCombo.push({...producto, PRODUCTO_VENTA: "Combo", NOMBRE_COMBO: combo.NOMBRE}))
     )
     let arrIdImpresoras = Array.from(arrProductsNotSend.concat(arrProductsCombo), producto => (producto.IMPRESION && !producto.FLG_ENVIADO) && Array.from(typeof producto.IMPRESION === "string" ? JSON.parse(producto.IMPRESION || '[]') : producto.IMPRESION, impresion => impresion.ID_TIENDA_IMPRESORA ))
-    arrIdImpresoras = Object.values(arrIdImpresoras).reduce((a, b) => a.concat(b))
+    arrIdImpresoras = Object.values(arrIdImpresoras).length ? Object.values(arrIdImpresoras).reduce((a, b) => a.concat(b)) : []
     arrIdImpresoras = arrIdImpresoras.filter((el,index) => arrIdImpresoras.indexOf(el) === index)
     arrIdImpresoras.forEach(id => { arrImpresorasUnicas.push({ID_TIENDA_IMPRESION: id})});
     arrProductos = arrProductsNotSend.concat(arrProductsCombo);
