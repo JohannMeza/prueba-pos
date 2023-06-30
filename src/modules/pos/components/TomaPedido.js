@@ -399,7 +399,7 @@ export default function TomaPedido({
         : combo?.COMBOS_ADD?.forEach(producto => arrProductsCombo.push({...producto, PRODUCTO_VENTA: "Combo", NOMBRE_COMBO: combo.NOMBRE}))
     )
     let arrIdImpresoras = Array.from(arrProductsNotSend.concat(arrProductsCombo), producto => (producto.IMPRESION && !producto.FLG_ENVIADO) && Array.from(typeof producto.IMPRESION === "string" ? JSON.parse(producto.IMPRESION || '[]') : producto.IMPRESION, impresion => impresion.ID_TIENDA_IMPRESORA ))
-    arrIdImpresoras = Object.values(arrIdImpresoras).reduce((a, b) => a.concat(b))
+    arrIdImpresoras = Object.values(arrIdImpresoras).length ? Object.values(arrIdImpresoras).reduce((a, b) => a.concat(b)) : []
     arrIdImpresoras = arrIdImpresoras.filter((el,index) => arrIdImpresoras.indexOf(el) === index)
     arrIdImpresoras.forEach(id => { arrImpresorasUnicas.push({ID_TIENDA_IMPRESION: id})});
     arrProductos = arrProductsNotSend.concat(arrProductsCombo);
@@ -428,39 +428,43 @@ export default function TomaPedido({
       })
     })
 
-    arrImpresorasUnicas.forEach(impresora => {
-      let arrProductosCombos = impresora.PRODUCTOS.filter(el => el.PRODUCTO_VENTA === "Combo")
-      let arrProductosNoCombos = impresora.PRODUCTOS.filter(el => el.PRODUCTO_VENTA !== "Combo")
-      let arrNewProductos = arrProductosNoCombos.map(producto => {
-        let arrCon = (typeof producto?.MODIFICADORES === "string" ? JSON.parse(producto?.MODIFICADORES || "[]") : producto?.MODIFICADORES || []).filter(el => el.FLG_VARIANTE && el)
-        let arrSin = (typeof producto?.MODIFICADORES === "string" ? JSON.parse(producto?.MODIFICADORES || "[]") : producto?.MODIFICADORES || []).filter(el => !el.FLG_VARIANTE && el)
-        return {
-          PRODUCTO_VENTA: producto.PRODUCTO_VENTA,
-          CANTIDAD: producto.CANTIDAD,
-          NOMBRE: producto.NOMBRE,
-          CON: arrCon.map(el => ({ NOMBRE_MODIFI: el.NOMBRE_MODIFI, VARIANTES: el.VARIANTES || [] })),
-          SIN: arrSin.map(el => ({ NOMBRE_MODIFI: el.NOMBRE_MODIFI, VARIANTES: el.VARIANTES || [] })),
-          OBSERVACION: producto.OBSERVACION
-        }
+    if (arrImpresorasUnicas.length) {
+      arrImpresorasUnicas.forEach(impresora => {
+        let arrProductosCombos = impresora.PRODUCTOS.filter(el => el.PRODUCTO_VENTA === "Combo")
+        let arrProductosNoCombos = impresora.PRODUCTOS.filter(el => el.PRODUCTO_VENTA !== "Combo")
+        let arrNewProductos = arrProductosNoCombos.map(producto => {
+          let arrCon = (typeof producto?.MODIFICADORES === "string" ? JSON.parse(producto?.MODIFICADORES || "[]") : producto?.MODIFICADORES || []).filter(el => el.FLG_VARIANTE && el)
+          let arrSin = (typeof producto?.MODIFICADORES === "string" ? JSON.parse(producto?.MODIFICADORES || "[]") : producto?.MODIFICADORES || []).filter(el => !el.FLG_VARIANTE && el)
+          return {
+            PRODUCTO_VENTA: producto.PRODUCTO_VENTA,
+            CANTIDAD: producto.CANTIDAD,
+            NOMBRE: producto.NOMBRE,
+            CON: arrCon.map(el => ({ NOMBRE_MODIFI: el.NOMBRE_MODIFI, VARIANTES: el.VARIANTES || [] })),
+            SIN: arrSin.map(el => ({ NOMBRE_MODIFI: el.NOMBRE_MODIFI, VARIANTES: el.VARIANTES || [] })),
+            OBSERVACION: producto.OBSERVACION
+          }
+        })
+  
+        arrNewProductos = [...arrNewProductos, ...arrProductosCombos.map(producto => {
+          let arrCon = (typeof producto?.MODIFICADORES_ADD === "string" ? JSON.parse(producto?.MODIFICADORES_ADD || "[]") : producto?.MODIFICADORES_ADD || []).filter(el => el.FLG_VARIANTE && el)
+          let arrSin = (typeof producto?.MODIFICADORES_ADD === "string" ? JSON.parse(producto?.MODIFICADORES_ADD || "[]") : producto?.MODIFICADORES_ADD || []).filter(el => !el.FLG_VARIANTE && el)
+   
+          return {
+            PRODUCTO_VENTA: producto.PRODUCTO_VENTA,
+            CANTIDAD: producto.CANT,
+            NOMBRE_COMBO: producto.NOMBRE_COMBO,
+            NOMBRE: producto.NOMBRE,
+            CON: arrCon.map(el => ({ NOMBRE_MODIFI: el.NOMBRE_MODIFI, VARIANTES: JSON.parse(el?.VARIANTES || "[]").map(el => ({ NOMBRE: el.NOMBRE })) })),
+            SIN: arrSin.map(el => ({ NOMBRE_MODIFI: el.NOMBRE_MODIFI, VARIANTES: JSON.parse(el?.VARIANTES || "[]").map(el => ({ NOMBRE: el.NOMBRE })) })),
+            OBSERVACION: producto.OBSERVACION
+          }
+        })]
+  
+        searchReportComandas(dataCabecera.ID_PEDIDO, { ID_TIENDA_IMPRESION: impresora.ID_TIENDA_IMPRESION, PRODUCTOS: arrNewProductos })
       })
-
-      arrNewProductos = [...arrNewProductos, ...arrProductosCombos.map(producto => {
-        let arrCon = (typeof producto?.MODIFICADORES_ADD === "string" ? JSON.parse(producto?.MODIFICADORES_ADD || "[]") : producto?.MODIFICADORES_ADD || []).filter(el => el.FLG_VARIANTE && el)
-        let arrSin = (typeof producto?.MODIFICADORES_ADD === "string" ? JSON.parse(producto?.MODIFICADORES_ADD || "[]") : producto?.MODIFICADORES_ADD || []).filter(el => !el.FLG_VARIANTE && el)
- 
-        return {
-          PRODUCTO_VENTA: producto.PRODUCTO_VENTA,
-          CANTIDAD: producto.CANT,
-          NOMBRE_COMBO: producto.NOMBRE_COMBO,
-          NOMBRE: producto.NOMBRE,
-          CON: arrCon.map(el => ({ NOMBRE_MODIFI: el.NOMBRE_MODIFI, VARIANTES: JSON.parse(el?.VARIANTES || "[]").map(el => ({ NOMBRE: el.NOMBRE })) })),
-          SIN: arrSin.map(el => ({ NOMBRE_MODIFI: el.NOMBRE_MODIFI, VARIANTES: JSON.parse(el?.VARIANTES || "[]").map(el => ({ NOMBRE: el.NOMBRE })) })),
-          OBSERVACION: producto.OBSERVACION
-        }
-      })]
-
-      searchReportComandas(dataCabecera.ID_PEDIDO, { ID_TIENDA_IMPRESION: impresora.ID_TIENDA_IMPRESION, PRODUCTOS: arrNewProductos })
-    })
+    } else {
+      MessageUtil("warning", "Advertencia", "No se emitira ninguna comanda ya que ningun producto no cuenta con punto de impresión")
+    }
 
     // comanda = { ID_PEDIDO: dataCabecera.ID_PEDIDO, IMPRESO_TIENDA: arrImpresorasUnicas }
     // searchReportComandas(dataCabecera.ID_PEDIDO, arrImpresorasUnicas[2])
