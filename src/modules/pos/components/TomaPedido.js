@@ -490,7 +490,13 @@ export default function TomaPedido({
     setLoader(true);
     DownloadUtil.donwloadPost(
       EnvConstants.GET_FW_URL_DOCUMENTO() + 'Documento_Pre_Cuenta', 
-      {queryId: 393, params: {ID_PEDIDO}},
+      {queryId: 393,
+        params: {
+          ID_PEDIDO:ID_PEDIDO,
+          ID_ESTACION: estacion.ID_ESTACION,
+          ID_TURNO: estacion.ID_TURNO
+        }  
+      },
       `PRE CUENTA.pdf`)
     .then( resp => {
       if (isSuccess) openOptionsAdmin({});
