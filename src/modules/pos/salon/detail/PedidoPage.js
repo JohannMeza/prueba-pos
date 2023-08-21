@@ -13,6 +13,9 @@ import {
   Typography,
   Button,
   Card,
+  IconButton,
+  DialogContent,
+  DialogActions,
 } from "@mui/material";
 import IndexLayout from "../../../../framework/layout/dashboard-layout/IndexLayout";
 import TomaPedido from "../../components/TomaPedido";
@@ -34,6 +37,7 @@ import TecladoNumerico from "../../components/TecladoNumerico";
 import { ComponentsUtil } from "../../../../util/ComponentsUtil";
 import { frontPath } from "../../../../constants/path";
 import useAdminContext from "../../../../hooks/useAdminContext";
+import { BootstrapDialog } from "../../../../framework/components/form/modal/ModalComponent";
 
 export const PedidoPage = memo(() => {
   const [productos, setProductos] = useState([]);
@@ -1257,6 +1261,10 @@ export const PedidoPage = memo(() => {
             precioPedido={precioPedido}
             isSeparacionCuentas={isSeparacionCuentas}
             handleClickProductSepararCuenta={handleClickProductSepararCuenta}
+            actualizarProducto={actualizarProducto}
+            productSelect={productSelect}
+            setProductSelect={setProductSelect}
+            desagruparProductos={desagruparProductos}
           />
           {isSeparacionCuentas ? (
             <ListasCuentasSelect
@@ -2568,11 +2576,15 @@ const SepararCuentaPedidos = ({
   precioPedido,
   isSeparacionCuentas,
   handleClickProductSepararCuenta,
+  actualizarProducto,
+  productSelect,
+  setProductSelect,
+  desagruparProductos
 }) => {
   const [openTeclado, setOpenTeclado] = useState(false);
   const [nameInputNumeric, setNameInputNumeric] = useState("");
   const [form, setForm] = useState({ cantidad: 0, desagrupar: 0 });
-  const [, setConfirmUngroup] = useState(false);
+  const [confirmUngroup, setConfirmUngroup] = useState(false);
   const [cantidadItems, setCantidadItems] = useState(0);
   const [modalEditClient, setModalEditClient] = useState(false);
   const [modalObservaciones, setModalObservaciones] = useState(false);
@@ -2692,6 +2704,18 @@ const SepararCuentaPedidos = ({
             </Stack>
           </TableCell>
         </TableRow>
+        {(el.CANTIDAD > 1 && !el.FLG_ENVIADO) && 
+          <tr
+          onClick={(e) => handleClickDesagrupar(el, index, e)}
+          >
+            <td 
+              colSpan={4} 
+              className={"table-btn-desagrupar"} 
+            >
+              DESAGRUPAR
+            </td>
+          </tr>
+        } 
       </>
     );
   };
@@ -2771,6 +2795,70 @@ const SepararCuentaPedidos = ({
       </>
     );
   };
+
+  const handleClose = () => {
+    setConfirmUngroup(false);
+    setProductSelect(null)
+  }
+
+  const productUngroup = () => {
+    let cantOrigen = productSelect.CANTIDAD;
+    let i = 0;
+    const newProducts = [];
+    let SIN = [];
+    let variantes = [];
+
+    productSelect.MODIFICADORES &&
+    productSelect.MODIFICADORES.forEach((modificador) => {
+      modificador.ID_PRODUCTO = productSelect.ID_PRODUCTO;
+
+      modificador.VARIANTES.forEach((variante) => {
+        variante.ID_MODIFICADOR = modificador.ID_MODIFICADOR;
+        variante.ID_PRODUCTO_PADRE = productSelect.ID_PRODUCTO;
+        variante.PRODUCTOS_COMPOSION_VARIANTE = 
+          variante.COMPOSICION_VARIANTE && typeof variante.COMPOSICION_VARIANTE === "string"
+            ? JSON.parse(variante.COMPOSICION_VARIANTE) 
+            : variante.COMPOSICION_VARIANTE;
+        variante.ID_VARIANTE ? variantes.push(variante) : SIN.push(variante);
+      });
+    }); 
+
+    while(i < cantOrigen) {
+      let newM = productSelect.MODIFICADORES 
+        ? JSON.parse(JSON.stringify(productSelect?.MODIFICADORES))
+        : null;
+
+      newProducts.push(
+        { 
+          ID_PRODUCTO: productSelect.ID_PRODUCTO, 
+          ID_SUB_CATEGORIA: productSelect.ID_SUB_CATEGORIA,
+          NOMBRE: productSelect.NOMBRE,
+          INGREDIENTES: productSelect.CONFIGURACION_VENTA !== "Sin Configuracion de venta"
+            ? productSelect.CONFIGURACION_VENTA
+            : [],
+          SIN: JSON.stringify(SIN),
+          VARIANTES: JSON.stringify(variantes),
+          INDISPENSABLE: 0,
+          MODIFICADORES: newM,
+          PRECIO: productSelect.PRECIO_BASE,
+          OBSERVACION: productSelect.OBSERVACION || "",
+          CANTIDAD: 1,
+          IGV: productSelect.IGV,
+          SUB_TOTAL: productSelect.SUB_TOTAL,
+          TOTAL: productSelect.TOTAL
+        }
+      );
+      i++;
+    }
+    desagruparProductos(productSelect, newProducts)
+    setProductSelect(null)
+  };
+
+  const handleClickDesagrupar = (data, index, event) => {
+    event.stopPropagation()
+    setConfirmUngroup(true);
+    setProductSelect({...data, index});
+  }
 
   useEffect(() => {
     dataCabecera.OBSERVACION &&
@@ -3052,6 +3140,14 @@ const SepararCuentaPedidos = ({
           updateCanalVenta={updateCanalVenta}
         />
       )}
+
+      {confirmUngroup &&
+        <ConfirmUngroup 
+          handleOpen={confirmUngroup}
+          handleClose={handleClose}
+          productUngroup={productUngroup}
+          actualizarProducto={actualizarProducto}
+      />}
     </Grid>
   );
 };
@@ -3751,4 +3847,75 @@ const ModalDeleteCuentasVacias = ({openModal, setOpenModal, cuentasSeleccionadas
       </Grid>
     </Controls.ModalComponent>
   );
+};
+
+
+const ConfirmUngroup = ({ handleClose, handleOpen, productUngroup, actualizarProducto }) => {
+  return (
+    <>
+      <BootstrapDialog
+        onClose={handleClose}
+        aria-labelledby="customized-dialog-title"
+        open={handleOpen}
+        fullWidth={true}
+        maxWidth={"sm"}
+      >
+        <Box style={{ width: '95%', height: '20px', margin: '10px auto', position: 'relative' }} >
+          <IconButton
+            aria-label="close"
+            onClick={handleClose}
+            sx={{
+              position: 'absolute',
+              right: '-10px',
+              top: '-10px',
+              color: "#070942",
+            }}
+          >
+            {ICON.CLOSE}
+          </IconButton>
+        </Box>
+        <DialogContent>
+          <Grid item xs={12} sm={12} md={12} lg={12} xl={12} xxl={12}>
+            <React.Fragment>
+              <Box style={{ textAlign: 'center', margin: 'auto', marginBottom: '20px', width: '434px' }}>
+                <Typography style={{ fontSize: '32px', marginBottom: '20px' }} color="initial">¿Deseas desagrupar?</Typography>
+                <Typography style={{ fontSize: '24px' }} color="initial">Se crearán tarjetas independientes de cada uno</Typography>
+              </Box>
+            </React.Fragment>
+          </Grid>
+          <DialogActions>
+            <Stack
+              p={1}
+              spacing={2}
+              width="100%"
+              direction="row"
+              justifyContent="center"
+              alignItems="center"
+            >
+              <Button
+                className={"button-secondary"}
+                variant="contained"
+                onClick={() => {
+                  handleClose();
+                }}
+              >
+                CANCELAR
+              </Button>
+              <Button
+                className={"button-blue"}
+                style= {{ color: '#070942' }}
+                variant="contained"
+                onClick={() => {
+                  handleClose();
+                  productUngroup();
+                }}
+              >
+                Confirmar
+              </Button>
+            </Stack>
+          </DialogActions>
+        </DialogContent>  
+      </BootstrapDialog>
+    </>
+  )
 };
