@@ -50,7 +50,8 @@ const BotoneraCategoriesDetailPage = ({
 }) => {
   const [ listCategories, setListCategories ] = useState([]);
   const [ listCategoriesTable, setListCategoriesTable ] = useState([]);
-  const [ categoriesTemporary, setCategoriesTemporary ] = useState([]);
+  const [ categoriesTemporaryAll, setCategoriesTemporaryAll ] = useState(categories);
+  const [ categoriesTemporary, setCategoriesTemporary ] = useState(categories);
   const [ categorieSelected, setCategorieSelected ] = useState(0);
   const [ pagination, setPagination ] = useState( { rowsPerPage: 10, page: 0, total: 0 } );
 
@@ -75,10 +76,8 @@ const BotoneraCategoriesDetailPage = ({
       params: { ID_CATEGORIA },
       fnOk: (resp) => {
         let categoriesFetch = resp.dataList;
-        const idCategories = [];
+        const idCategories = Array.from(categoriesTemporaryAll, (el) => el.ID_CATEGORIA);
         const newCategoriesTemporary = []
-        categories.forEach(categories => idCategories.push(categories.ID_CATEGORIA));
-
         const new_list = categoriesFetch.map(categorie => {
           if(idCategories.includes(categorie.ID_CATEGORIA)){
             newCategoriesTemporary.push({ ...categorie, CHECK_ORDEN: true })
@@ -104,33 +103,19 @@ const BotoneraCategoriesDetailPage = ({
   }
 
   const confirmCategories = () => {
-    // const newCategorieTable = categoriesTemporary.map(categorie => {
-    //   return {
-    //     ...categorie,
-    //     BOTON: 0,
-    //     CHECK_ORDEN: true
-    //   }
-    // });
-
-    // setCountSelectedCategories(newCategorieTable?.length);
-    // setCategories(newCategorieTable);
-    // handleClose();
-
     const idCategories = [];
     const newCategorieSelected = [];
     categories.forEach(categories => idCategories.push(categories.ID_CATEGORIA));
-
+    
     categoriesTemporary.forEach(categorie => {
-      if (!idCategories.includes(categorie.ID_CATEGORIA)){
-        newCategorieSelected.push({ ...categorie, CHECK_ORDEN: true, BOTON: 0 })
+      if (!idCategories.includes(categorie.ID_CATEGORIA) && categorie.CHECK_ORDEN){
+        newCategorieSelected.push({ ...categorie, CHECK_ORDEN: categorie.CHECK_ORDEN, BOTON: 0 })
       }
     });
 
     /* Juntamos las categorias existentes con las nuevas ingresadas */
-    const newCategorieTable = [...categories, ...newCategorieSelected ];   
+    const newCategorieTable = categoriesTemporaryAll;   
 
-
-    console.log(newCategorieTable);
     setCountSelectedCategories(newCategorieTable?.length);
     setCategories(newCategorieTable);
     handleClose();
@@ -194,6 +179,8 @@ const BotoneraCategoriesDetailPage = ({
             setCountSelectedCategories={setCountSelectedCategories}
             categoriesTemporary={categoriesTemporary}
             setCategoriesTemporary={setCategoriesTemporary}
+            categoriesTemporaryAll={categoriesTemporaryAll}
+            setCategoriesTemporaryAll={setCategoriesTemporaryAll}
           />
           <Stack spacing={1} justifyContent="flex-start" alignItems="center" direction="row" style={{ margin: 'auto', marginTop: '15px', marginBottom: '40px', width: '97%'}} >
             <span style={{ fontWeight: '500', fontSize: '20px' }}>{`(${countSelectedCategories === 0 ? '000' : '0' + countSelectedCategories})`}</span>
@@ -234,10 +221,26 @@ const TableCategories = ({
   countSelectedCategories, 
   setCountSelectedCategories, 
   categoriesTemporary,
-  setCategoriesTemporary 
+  setCategoriesTemporary,
+  categoriesTemporaryAll, 
+  setCategoriesTemporaryAll
 }) => {
   const [ checkAll, setCheckAll ] = useState(false);
   const classes = useStyles();
+
+  const listSelectCategories = (checked, list) => {
+    if (checked) { 
+      const list_filter_check = list.filter(categorie => categorie.CHECK_ORDEN);
+      const list_id = Array.from(categoriesTemporaryAll, el => el.ID_CATEGORIA);
+      const list_temporary_all = [...categoriesTemporaryAll, ...list_filter_check.filter(categorie => !list_id.includes(categorie.ID_CATEGORIA))]
+      return list_temporary_all
+    } else {
+      const list_filter_uncheck = list.filter(categorie => !categorie.CHECK_ORDEN);
+      const list_prueba_id = Array.from(list_filter_uncheck, el => el.ID_CATEGORIA);
+      const list_prueba = categoriesTemporaryAll.filter(categorie => !list_prueba_id.includes(categorie.ID_CATEGORIA))
+      return list_prueba;
+    }
+  }
 
   const handleInputTableChange = (e, index, row) => {
     const { checked } = e?.target;
@@ -251,31 +254,32 @@ const TableCategories = ({
     let idCAtegoria = new_list[index]['ID_CATEGORIA'];
 
     if (checked) {
-      if (countSelectedCategories === 9)
-        return MessageUtil("warning","Alerta", "No es posible agregar mas categorias!");
+      if (countSelectedCategories === 9) return MessageUtil("warning","Alerta", "No es posible agregar mas categorias!");
+      const list_categories = listSelectCategories(checked, new_list);
 
-      setCategoriesTemporary([...categoriesTemporary, {...row, CHECK_ORDEN: checked}])
-      setCountSelectedCategories(categoriesTemporary.length + 1);
+      setCategoriesTemporary(list_categories)
+      setCategoriesTemporaryAll(list_categories)
+      setCountSelectedCategories(list_categories.length);
     }
     else {
       const categoriesSelected = categoriesTemporary.filter(categorie => categorie.ID_CATEGORIA != idCAtegoria);
       setCategoriesTemporary(categoriesSelected);
       setCountSelectedCategories(categoriesSelected.length);
+      setCategoriesTemporaryAll(categoriesSelected)
     }
-
     setList(new_list);
   };
   
   const handleChangeCheckAll = (e) => {
     const { checked } = e?.target;
-    const new_list = list.map( categorie => {
-      return {
-        ...categorie,
-        CHECK_ORDEN: checked
-      }
-    })
+    const new_list = list.map( categorie => ({ ...categorie, CHECK_ORDEN: checked }));
+    const list_categories = listSelectCategories(checked, new_list);
+
     setCheckAll(checked);
     setList(new_list);
+    
+    setCategoriesTemporaryAll(list_categories)
+    setCountSelectedCategories(list_categories.length);
   }
 
   const handleChangePage = (event, newPage) => {

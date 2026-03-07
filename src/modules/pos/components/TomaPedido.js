@@ -494,7 +494,8 @@ export default function TomaPedido({
         params: {
           ID_PEDIDO:ID_PEDIDO,
           ID_ESTACION: estacion.ID_ESTACION,
-          ID_TURNO: estacion.ID_TURNO
+          ID_TURNO: estacion.ID_TURNO,
+          ID_TIENDA: dataCabecera.ID_TIENDA,
         }  
       },
       `PRE CUENTA.pdf`)
